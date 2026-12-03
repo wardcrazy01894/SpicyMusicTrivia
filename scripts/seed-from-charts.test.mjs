@@ -3,7 +3,8 @@
  * network off (`--offline --raw DIR`): what it writes and how it exits.
  * The failure paths of the network are tested in lib/fetcher.test.mjs.
  */
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import {
   mkdirSync,
   mkdtempSync,
@@ -16,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { parseSeed } from './lib/catalog.mjs'
+import { parseCandidates } from './lib/charts.mjs'
 
 const script = fileURLToPath(new URL('./seed-from-charts.mjs', import.meta.url))
 
@@ -103,14 +105,22 @@ const WHOLE = {
     7,
     'Harborlight',
   ),
-  // Cached, and empty: a song iTunes does not have.
-  'itunes/song-search-wumpet-vell--zzyx-ferry.json': {
-    resultCount: 0,
-    results: [],
-  },
+  // A search that found other people's songs only: the song is on no album.
+  'itunes/song-search-wumpet-vell--zzyx-ferry.json': found(
+    'Another Song',
+    9,
+    'Elsewhere',
+  ),
   'itunes/album-7.json': album(7, ['Zzyx Lanterns', 'Zzyx Rivers', ...FILLER]),
-  'itunes/artist-55.json': { resultCount: 0, results: [] },
+  'itunes/artist-55.json': {
+    resultCount: 1,
+    results: [
+      { wrapperType: 'artist', artistId: 55, artistName: 'Qvarn Harbors' },
+    ],
+  },
 }
+const ROW =
+  'E|Qvarn Harbors|Harborlight|1983|Zzyx Lanterns; Zzyx Rivers|# 1984 #1, 2 charting songs; itunes 7; genre Pop; at 1984#1 1984#2'
 
 describe('seed-from-charts, run', () => {
   it('writes the rows and exits 0 when every song was looked up', () => {
@@ -118,9 +128,7 @@ describe('seed-from-charts, run', () => {
     // Three ranks are the whole of this invented chart.
     const got = runScript(box, '--years', '1984')
     const text = readFileSync(box.out, 'utf8')
-    expect(rowsOf(box.out)).toEqual([
-      'E|Qvarn Harbors|Harborlight|1983|Zzyx Lanterns; Zzyx Rivers|# 1984 #1, 2 charting songs; itunes 7; genre Pop',
-    ])
+    expect(rowsOf(box.out)).toEqual([ROW])
     expect(parseSeed(text)).toHaveLength(1)
     // The made-up chart has 3 ranks, not 100: the sanity check must say so,
     // in the file and on the console, and the run must not exit 0.
@@ -150,6 +158,23 @@ describe('seed-from-charts, run', () => {
     expect(got.stdout).toMatch(
       /1984 #1 Qvarn Harbors — Zzyx Lanterns \(offline\)/,
     )
+  })
+
+  it('does not believe an empty answer an older run left in the cache', () => {
+    const empty = { resultCount: 0, results: [] }
+    const box = sandbox({
+      ...WHOLE,
+      // Once read as "no such song" and as "no other albums": now a miss.
+      'itunes/song-search-wumpet-vell--zzyx-ferry.json': empty,
+      'itunes/artist-55.json': empty,
+    })
+    const got = runScript(box, '--years', '1984')
+    expect(rowsOf(box.out)).toEqual([])
+    expect(readFileSync(box.out, 'utf8')).toMatch(
+      /^# PENDING: 3 songs were not looked up \(offline: 3\)/m,
+    )
+    expect(got.stdout).not.toMatch(/not found/)
+    expect(got.status).toBe(1)
   })
 
   it('says a chart it could not get was not read, and exits 1', () => {
@@ -193,4 +218,72 @@ describe('seed-from-charts, run', () => {
     expect(got.stderr).toMatch(/--replace/)
     expect(readFileSync(box.out, 'utf8')).toBe(mine)
   })
+
+  /**
+   * The script with 1984 in the cache and 1985 to fetch from a server of
+   * ours that never answers; `signal` is sent once it is waiting there.
+   */
+  const interrupted = (signal) =>
+    new Promise((resolve, reject) => {
+      const box = sandbox(WHOLE)
+      let child
+      const server = createServer(() => child.kill(signal))
+      server.on('error', reject)
+      server.listen(0, '127.0.0.1', () => {
+        child = spawn(
+          process.execPath,
+          // No iTunes call can be made: everything 1984 needs is cached.
+          [
+            script,
+            '--raw',
+            box.raw,
+            '--out',
+            box.out,
+            '--max-calls',
+            '0',
+          ].concat(['--years', '1984,1985']),
+          {
+            env: {
+              ...process.env,
+              SEED_WIKI_API: `http://127.0.0.1:${server.address().port}/w/api.php`,
+            },
+            stdio: ['ignore', 'pipe', 'pipe'],
+          },
+        )
+        let stdout = ''
+        child.stdout.on('data', (chunk) => (stdout += chunk))
+        child.on('error', reject)
+        child.on('exit', (code, killedBy) => {
+          server.closeAllConnections()
+          server.close()
+          resolve({ box, code, killedBy, stdout })
+        })
+      })
+    })
+
+  it.each([
+    ['SIGINT', 130],
+    ['SIGTERM', 143],
+  ])(
+    'on %s exits %i, having written a file that parses and says it was cut short',
+    async (signal, status) => {
+      const got = await interrupted(signal)
+      // Its own exit, with the code a shell gives that signal — not killed.
+      expect(got.killedBy).toBe(null)
+      expect(got.code).toBe(status)
+      const text = readFileSync(got.box.out, 'utf8')
+      expect(rowsOf(got.box.out)).toEqual([ROW])
+      expect(parseCandidates(text)).toHaveLength(1)
+      expect(parseSeed(text)).toHaveLength(1)
+      expect(text).toMatch(
+        new RegExp(
+          `^# INCOMPLETE: the run was interrupted \\(${signal}\\) before it finished`,
+          'm',
+        ),
+      )
+      expect(got.stdout).toMatch(/NOT COMPLETE/)
+      expect(readdirSync(got.box.dir).sort()).toEqual(['out.psv', 'raw'])
+    },
+    30_000,
+  )
 })

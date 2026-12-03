@@ -473,10 +473,11 @@ export const STUDIO_SHARE = 0.75
  *   'single'       fewer than MIN_TRACKS tracks;
  *   'not found'    the song is not on it.
  *
- * With `ok` come `artistId` (whose album list to check for an original) and
+ * With `ok` come `artistId` (whose album list to check for an original),
  * `mostlyFrom`: the year most of its tracks date from when at least half are
  * OLDER than the album itself — an earlier album put out again under a new
- * name — else null.
+ * name — else null; and `hitYear`, the year the hit's own track dates from
+ * (null when iTunes gives none).
  */
 export function vetAlbum(entry, lookupResults) {
   const no = (reason) => ({ ok: false, reason })
@@ -484,10 +485,11 @@ export function vetAlbum(entry, lookupResults) {
   const tracks = lookupResults.filter(
     (r) => r.wrapperType === 'track' && r.kind === 'song',
   )
-  if (!head || !tracks.some((t) => sameTitle(t.trackName ?? '', entry.title)))
-    return no('not found')
-  if (tracks.length < MIN_TRACKS) return no('single')
   const yearOf = (r) => Number(String(r.releaseDate ?? '').slice(0, 4)) || null
+  const theHit = tracks.filter((t) => sameTitle(t.trackName ?? '', entry.title))
+  if (!head || !theHit.length) return no('not found')
+  if (tracks.length < MIN_TRACKS) return no('single')
+  const hitYears = theHit.map(yearOf).filter(Boolean)
   const year = yearOf(head)
   if (year && year > entry.year) return no('reissue')
   const years = tracks.map(yearOf).filter(Boolean)
@@ -509,6 +511,7 @@ export function vetAlbum(entry, lookupResults) {
     year: year ?? Math.min(common ?? entry.year, entry.year),
     ...(head.artistId ? { artistId: head.artistId } : {}),
     mostlyFrom,
+    hitYear: hitYears.length ? Math.min(...hitYears) : null,
   }
 }
 
@@ -614,8 +617,12 @@ const songsOf = (rows) =>
  *   - One that LACKS the hit: this record is its reissue with the hit added.
  *     The row stays (the hit is on no other album) with the note
  *     "reissue of <title>", which caps its tier at M.
- *   - Most tracks older than the album and no original to be found: the note
- *     "repackage? most tracks date from <year>", capped the same.
+ *   - Most tracks older than the album, the hit among them (`vet.hitYear`
+ *     before `vet.year`, or unknown) and no original to be found: the note
+ *     "repackage? most tracks date from <year>", capped the same. A hit that
+ *     dates from the album's own year is new on it: an ordinary album, whose
+ *     other tracks iTunes dates early (singles that came first, or — it
+ *     happens — dates that are simply wrong), and no note.
  *   - An earlier edition under the same title: its year is the album's,
  *     with a note saying where the year came from.
  *
@@ -649,7 +656,8 @@ export function settleEdition(entry, album, vet, found, lookupOf) {
     notes.push(`reissue of ${cleanName(original.name)}`)
     break
   }
-  if (!notes.length && vet.mostlyFrom)
+  const hitIsNew = Boolean(vet.hitYear && vet.year && vet.hitYear >= vet.year)
+  if (!notes.length && vet.mostlyFrom && !hitIsNew)
     notes.push(`repackage? most tracks date from ${vet.mostlyFrom}`)
   let year = album.year
   if (found.earlier && found.earlier.year < year) {
@@ -663,12 +671,20 @@ export function settleEdition(entry, album, vet, found, lookupOf) {
 
 /** The most tracks one album lookup returns (the API's own cap, per album). */
 export const LOOKUP_LIMIT = 200
+/**
+ * A batched album with this many tracks short of the cap, or more, is not
+ * trusted to be whole: it is asked for alone, as the build would ask.
+ */
+export const BATCH_MARGIN = 20
 
 /**
  * The iTunes lookup of one album or several: the collection and its tracks.
  * For one id it is the very URL the build asks for. Several ids come back
  * in one answer, each album's rows together, and `limit` counts per album —
- * measured on 2026-12-03 (limit=5 over three albums gave five tracks each).
+ * measured on 2026-12-03: limit=5 over three albums gave five tracks each,
+ * and limit=200 over albums of 203, 165, 79 and 10 tracks gave 457 rows,
+ * 200 + 165 + 78 + 10 tracks, the long ones row for row what a lookup of
+ * each alone gave. splitLookup does not lean on it all the same.
  */
 export function lookupUrl(ids) {
   return `https://itunes.apple.com/lookup?id=${ids.join(',')}&entity=song&limit=${LOOKUP_LIMIT}&country=US`
@@ -676,35 +692,52 @@ export function lookupUrl(ids) {
 
 /**
  * A batched lookup's rows → Map(id → that album's rows, as a lookup of it
- * alone would give them). `null` for an id whose collection row or tracks
- * are missing, or whose tracks reach the cap: not proof the album is absent
- * — ask for it alone.
+ * alone would give them). `null` — not proof the album is absent: ask for it
+ * alone — for an id whose collection row or tracks are missing, whose tracks
+ * come within BATCH_MARGIN of the cap, or whose tracks are not as many as
+ * its own collection row counts (`trackCount`; an album with a video or a
+ * track not sold in the US is short of it asked alone too, about one in
+ * ten — that costs a call, never a cut-off album in the build's cache).
  */
 export function splitLookup(results, ids) {
   const out = new Map()
   for (const id of ids) {
-    const rows = results.filter((r) => r.collectionId === id)
+    const rows = results.filter((r) => r?.collectionId === id)
+    const head = rows.find((r) => r.wrapperType === 'collection')
     const tracks = rows.filter((r) => r.wrapperType === 'track')
     const whole =
-      rows.some((r) => r.wrapperType === 'collection') &&
+      head !== undefined &&
       tracks.length > 0 &&
-      tracks.length < LOOKUP_LIMIT
+      tracks.length < LOOKUP_LIMIT - BATCH_MARGIN &&
+      tracks.length === head.trackCount
     out.set(id, whole ? rows : null)
   }
   return out
 }
 
-const only = (fields) => (data) => ({
-  resultCount: data?.resultCount ?? 0,
-  results: (data?.results ?? []).map((r) =>
+/**
+ * The rows of an iTunes answer — none when it is not shaped like one (a
+ * `results` that is no list, a row that is no object): never a throw.
+ */
+export function rowsOf(data) {
+  const results = data?.results
+  return Array.isArray(results)
+    ? results.filter((r) => r !== null && typeof r === 'object')
+    : []
+}
+
+const only = (fields) => (data) => {
+  const results = rowsOf(data).map((r) =>
     Object.fromEntries(fields.filter((f) => f in r).map((f) => [f, r[f]])),
-  ),
-})
+  )
+  return { resultCount: results.length, results }
+}
 
 /**
  * What is kept of each answer in data/raw/: a full run asks ten thousand
  * questions, and most of an answer is prices and store links. A song search
- * keeps what rankAlbums reads.
+ * keeps what rankAlbums reads. An answer of the wrong shape trims to an
+ * empty one (`resultCount` is the rows kept).
  */
 export const trimSearch = only([
   'wrapperType',
@@ -762,12 +795,24 @@ export const trimAlbums = only([
   'releaseDate',
 ])
 
+/** A chart place as it is written: "1984#3". */
+export const placeOf = (entry) => `${entry.year}#${entry.rank}`
+const placed = (place) => {
+  const [year, rank] = place.split('#').map(Number)
+  return { year, rank }
+}
+/** Best rank first, then the earlier year. */
+const byPlace = (a, b) =>
+  placed(a).rank - placed(b).rank || placed(a).year - placed(b).year
+
 const albumKey = (a) => `${artistKey(a.artist)}|${matchKey(bare(a.album))}`
 
 /**
  * [{ entry, album }] (a chart entry and what pickAlbum chose for it) →
  * albums, each with its charting songs best rank first. Two editions of an
  * album are one album; a song that charted in two years counts once.
+ * `places[i]` lists every chart place ("year#rank") that makes `hits[i]` a
+ * hit, best first: what a later merge needs to know what it may remove.
  */
 export function groupAlbums(picks) {
   const byKey = new Map()
@@ -779,14 +824,27 @@ export function groupAlbums(picks) {
     let group = byKey.get(key)
     if (!group) {
       const { track: _track, notes: _notes, ...rest } = album
-      group = { ...rest, hits: [], bestRank: entry.rank, bestYear: entry.year }
+      group = {
+        ...rest,
+        hits: [],
+        places: [],
+        bestRank: entry.rank,
+        bestYear: entry.year,
+      }
       byKey.set(key, group)
     }
     group.year = Math.min(group.year, album.year)
     for (const note of album.notes ?? [])
       if (!(group.notes ??= []).includes(note)) group.notes.push(note)
-    if (!group.hits.some((h) => normalize(h) === normalize(album.track)))
-      group.hits.push(album.track)
+    let at = group.hits.findIndex(
+      (h) => normalize(h) === normalize(album.track),
+    )
+    if (at === -1) {
+      at = group.hits.push(album.track) - 1
+      group.places.push([])
+    }
+    const place = placeOf(entry)
+    if (!group.places[at].includes(place)) group.places[at].push(place)
   }
   return [...byKey.values()]
 }
@@ -831,8 +889,11 @@ const note = (s) => field(s).replace(/;/g, ',')
  * Candidate rows in the seed's format, oldest first, under `header` (comment
  * lines). After the hits comes one more field the seed parser ignores: where
  * the row comes from — the best year-end rank, how many songs charted, the
- * iTunes collection it was matched to, its iTunes genre, and any notes
- * ("reissue of …", see settleEdition).
+ * iTunes collection it was matched to, its iTunes genre, the chart places
+ * behind each hit in the hits' order ("at 1984#3 1985#9+1984#60 ?": one
+ * word a hit, `+` between the places of a song that charted twice, `?` for
+ * a place an older file did not record), and any notes ("reissue of …",
+ * see settleEdition).
  */
 export function formatCandidates(albums, header = []) {
   const rows = [...albums]
@@ -855,6 +916,11 @@ export function formatCandidates(albums, header = []) {
           `# ${a.bestYear} #${a.bestRank}${more}`,
           `itunes ${a.collectionId}`,
           `genre ${note(a.genre ?? 'Music')}`,
+          ...(a.places?.some((p) => p.length)
+            ? [
+                `at ${a.hits.map((_, i) => a.places[i]?.join('+') || '?').join(' ')}`,
+              ]
+            : []),
           ...(a.notes ?? []).map(note),
         ].join('; '),
       ].join('|')
@@ -862,13 +928,20 @@ export function formatCandidates(albums, header = []) {
   return [...header.map((h) => `# ${h}`), ...rows].join('\n') + '\n'
 }
 
-const PROVENANCE =
-  /^# (\d{4}) #(\d+)(?:, \d+ charting songs)?; itunes (\d+)(?:; genre ([^;]+))?((?:; [^;]+)*)$/
+const PLACES = String.raw`(?:\d{4}#\d+(?:\+\d{4}#\d+)*|\?)`
+const PROVENANCE = new RegExp(
+  String.raw`^# (\d{4}) #(\d+)(?:, \d+ charting songs)?; itunes (\d+)(?:; genre ([^;]+))?` +
+    `(?:; at (${PLACES}(?: ${PLACES})*))?((?:; [^;]+)*)$`,
+)
 
 /**
  * A candidates file → the albums formatCandidates wrote into it (comment
  * lines apart). Throws, naming the line, on a row it did not write: a file
  * somebody edited by hand is not merged into or overwritten unasked.
+ *
+ * A row written before places were recorded (no "at …") still reads: its
+ * first hit is at the best place — all that was written down — and the
+ * places of its other hits are unknown (`[]`).
  */
 export function parseCandidates(text) {
   const albums = []
@@ -885,20 +958,29 @@ export function parseCandidates(text) {
       !from
     )
       throw new Error(`line ${i + 1} is not a row this script wrote: "${line}"`)
-    const notes = from[5]
+    const notes = from[6]
       .split('; ')
       .map((n) => n.trim())
       .filter(Boolean)
+    const hitList = hits
+      .split(';')
+      .map((h) => h.trim())
+      .filter(Boolean)
+    const places = from[5]
+      ? from[5].split(' ').map((p) => (p === '?' ? [] : p.split('+')))
+      : hitList.map((_, at) => (at === 0 ? [`${from[1]}#${from[2]}`] : []))
+    if (places.length !== hitList.length)
+      throw new Error(
+        `line ${i + 1} has ${hitList.length} hits and ${places.length} places: "${line}"`,
+      )
     albums.push({
       collectionId: Number(from[3]),
       artist,
       album,
       year: Number(year),
       genre: from[4]?.trim() ?? 'Music',
-      hits: hits
-        .split(';')
-        .map((h) => h.trim())
-        .filter(Boolean),
+      hits: hitList,
+      places,
       bestRank: Number(from[2]),
       bestYear: Number(from[1]),
       ...(notes.length ? { notes } : {}),
@@ -911,36 +993,50 @@ export function parseCandidates(text) {
  * Put a run's albums into what the file already held: `{ albums, kept }`.
  *
  * `covered` is the set of "year#rank" chart places this run settled (found
- * an album for, or a reason there is none). An old row stays unless its
- * best place is among them — then this run has looked at that song again
- * and its answer stands, row or no row. A place still pending keeps its old
- * row. An album in both is joined: every hit, the better rank, and this
- * run's year, collection and notes. `kept` counts old rows carried over
- * untouched.
+ * an album for, or a reason there is none): for those, this run's answer
+ * stands. So an old row loses exactly the places among them — a hit goes
+ * when every place it is known by is gone, a row when no hit is left — and
+ * nothing else: a hit from a year this run did not read, a place still
+ * pending, and a hit whose place an older file never recorded all stay
+ * (the last until a `--replace` run). What is left of an old row is joined
+ * with this run's row for the same album: this run's year, collection and
+ * notes; the hits of both, best place first; the best rank among the places
+ * that stand. `kept` counts old rows this run had no row for.
  */
 export function mergeCandidates(existing, fresh, covered) {
   const byKey = new Map(fresh.map((a) => [albumKey(a), a]))
   let kept = 0
   for (const old of existing) {
+    const hits = []
+    old.hits.forEach((hit, i) => {
+      const known = old.places?.[i] ?? []
+      const stand = known.filter((p) => !covered.has(p))
+      if (known.length && !stand.length) return
+      hits.push({ hit, places: stand })
+    })
+    if (!hits.length) continue
     const key = albumKey(old)
     const now = byKey.get(key)
-    if (now) {
-      const better = old.bestRank < now.bestRank ? old : now
-      byKey.set(key, {
-        ...now,
-        hits: [
-          ...old.hits,
-          ...now.hits.filter(
-            (h) => !old.hits.some((o) => normalize(o) === normalize(h)),
-          ),
-        ],
-        bestRank: better.bestRank,
-        bestYear: better.bestYear,
-      })
-    } else if (!covered.has(`${old.bestYear}#${old.bestRank}`)) {
-      byKey.set(key, old)
-      kept++
-    }
+    if (!now) kept++
+    ;(now?.hits ?? []).forEach((hit, i) => {
+      const places = now.places?.[i] ?? []
+      const same = hits.find((h) => normalize(h.hit) === normalize(hit))
+      if (!same) return void hits.push({ hit, places: [...places] })
+      for (const p of places) if (!same.places.includes(p)) same.places.push(p)
+    })
+    for (const h of hits) h.places.sort(byPlace)
+    // Best place first; a hit whose place is unknown keeps its turn after.
+    const known = hits.filter((h) => h.places.length)
+    known.sort((a, b) => byPlace(a.places[0], b.places[0]))
+    const ordered = [...known, ...hits.filter((h) => !h.places.length)]
+    const best = known.length ? placed(known[0].places[0]) : null
+    byKey.set(key, {
+      ...(now ?? old),
+      hits: ordered.map((h) => h.hit),
+      places: ordered.map((h) => h.places),
+      bestRank: best?.rank ?? old.bestRank,
+      bestYear: best?.year ?? old.bestYear,
+    })
   }
   return { albums: [...byKey.values()], kept }
 }
@@ -1063,20 +1159,42 @@ export function formatReport(rows, need) {
 }
 
 /**
+ * An empty answer to a song search is what iTunes gives for a song it does
+ * not have — and what it gives when it throttles. Up to EMPTY_FEW such
+ * songs, or EMPTY_SHARE of the songs searched for, is believed; more is not.
+ */
+export const EMPTY_SHARE = 0.1
+export const EMPTY_FEW = 2
+
+/**
  * Is a run complete, and if not, what is missing — in plain sentences, for
  * the console and for the head of the output file alike:
  * `{ complete, lines }`.
  *
  *   years    [{ year, status, why, problems }] — status 'ok' (problems:
  *            readChart's), 'absent' (no such page), 'refused' (the request
- *            failed), 'uncached' (not asked: offline or the call limit)
+ *            failed), 'uncached' (not asked: offline or the call limit),
+ *            'error' (reading it threw)
  *   pending  [{ entry, why }] songs not looked up
+ *   nothing  chart entries whose only answer was an empty one, out of
+ *            `searched` songs searched for: a few are songs iTunes does not
+ *            have, said in `notes` (lines that do not make a run incomplete);
+ *            more than EMPTY_FEW and more than EMPTY_SHARE of the songs is
+ *            throttling, and not complete
  *   blocked  hosts given up on, as the fetcher words it
  *   ending   'finished', 'running' (a checkpoint), 'interrupted (…)' or
  *            'crashed: …'
  */
-export function runStatus({ years, pending, blocked, ending }) {
+export function runStatus({
+  years,
+  pending,
+  nothing = [],
+  searched = 0,
+  blocked,
+  ending,
+}) {
   const lines = []
+  const notes = []
   if (ending === 'running')
     lines.push(
       'INCOMPLETE: written while the run was still going. If it is not running now, it was killed: run it again.',
@@ -1101,6 +1219,10 @@ export function runStatus({ years, pending, blocked, ending }) {
       )
     else if (y.status === 'uncached')
       lines.push(`CHART NOT READ, ${y.year}: not fetched (${y.why}).`)
+    else if (y.status === 'error')
+      lines.push(
+        `CHART NOT READ, ${y.year}: reading it failed (${y.why}). That is a fault in the script: the other years are not affected.`,
+      )
   }
   for (const y of years)
     if (y.status === 'ok' && y.problems?.length)
@@ -1122,5 +1244,23 @@ export function runStatus({ years, pending, blocked, ending }) {
         `${tally((p) => p.entry.year)}. Run it again: only these are asked.`,
     )
   }
-  return { complete: ending === 'finished' && lines.length === 0, lines }
+  if (nothing.length) {
+    const count = new Map()
+    for (const e of nothing) count.set(e.year, (count.get(e.year) ?? 0) + 1)
+    const byYear = [...count].map(([y, n]) => `${y}: ${n}`).join(', ')
+    const share = `${nothing.length} of the ${searched} songs searched for got an empty answer`
+    if (nothing.length > Math.max(EMPTY_FEW, EMPTY_SHARE * searched))
+      lines.push(
+        `TOO MANY EMPTY ANSWERS: ${share} from iTunes — ${byYear}. That is how it throttles: run it again later, only these are asked.`,
+      )
+    else
+      notes.push(
+        `ITUNES HAD NOTHING: ${share} — ${byYear}. They are no candidates, and are asked again on every run.`,
+      )
+  }
+  return {
+    complete: ending === 'finished' && lines.length === 0,
+    lines,
+    notes,
+  }
 }

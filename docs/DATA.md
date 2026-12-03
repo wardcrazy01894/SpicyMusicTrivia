@@ -56,17 +56,27 @@ soundtrack credited to the artist, `--max-calls N` stops after N iTunes
 calls, `--offline` and `--refresh` are as in the build, `--raw DIR` and
 `--out FILE` move the cache and the output.
 
-**The file is merged into, not overwritten.** A run keeps the rows of
-years (and ranks) it did not read, redoes its own — a song it looked at
-again gets this run's answer, row or no row — and joins an album found in
-both (every hit, the better rank). So a narrow run cannot wipe out a wide
-one. `--replace` writes the file anew, which is what a full run wants: a
-merge never forgets a hit an earlier run gave an album. A file with a row
-the script did not write (edited by hand) is refused, untouched, unless
-`--replace` is given.
+**The file is merged into, not overwritten.** Every row records the chart
+place behind each of its hits (`at 1984#3 1985#40`, below), and a merge
+removes from the old file exactly the places this run settled again — for
+those, this run's answer stands, row or no row — and nothing else. A hit
+goes when every place it is known by was settled again and this run did
+not put it there; a row goes when no hit is left. So a narrow run cannot
+wipe out a wide one: an album with a 1984 hit and a 1985 hit keeps its
+row, and its 1985 hit, when only 1984 is read again and its song lands
+elsewhere. A place still pending, or one iTunes gave an empty answer for,
+is not settled and removes nothing. Where both the file and the run have
+an album, the row is this run's (year, collection, notes) with the hits of
+both that still stand, best place first. A row written before places were
+recorded still reads: its first hit is at the best place — all that was
+written — and the places of its other hits are unknown; those hits (and
+the old rank, if nothing known is left) stay until a `--replace` run.
+`--replace` writes the file anew, which is what a full run wants. A file
+with a row the script did not write (edited by hand) is refused, untouched,
+unless `--replace` is given.
 
 **Leaving it running.** The full run is half a day, so the script is built
-to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`):
+to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
 
 - Every answer is cached as it arrives, written to a temporary file and
   renamed, so a kill never leaves half a file — and a cache file that will
@@ -80,16 +90,48 @@ to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`):
   failures in a row — about three hours of waiting — and iTunes is taken
   for blocked: nothing more is asked of it, the rest is answered from the
   cache or left pending. (Wikipedia: 4 tries a year, 9 in a row.)
-- An empty iTunes answer is never cached: iTunes answers "no results" when
-  it throttles, so those songs are asked again next run.
+- **An empty iTunes answer proves nothing**: iTunes answers 200 and "no
+  results" when it throttles. It is never cached, never resets the count of
+  failures, and an empty one already in the cache (older runs wrote them)
+  is asked for again.
+  - An album lookup or an artist's album list is asked by an id a search
+    just gave, so it cannot rightly be empty: that is a failed attempt like
+    a 403 — waited out, tried again — and if it stays empty the song is
+    **pending**. It is never read as "the song is not on that album" or
+    "no other albums", which is how a reissue once got a row without its
+    note.
+  - A song search can rightly be empty — iTunes does not have every song —
+    so one empty search is not retried. Three in a row (`EMPTY_RUN`; cached
+    answers do not count) are taken for throttling: the fetcher backs off
+    as for a refusal, and those songs are asked again, up to twice
+    (`EMPTY_REASKS`), the wait doubling. If nothing but empties come, that
+    ends in iTunes being called blocked like any other run of failures, and
+    the songs are pending.
+  - A song whose only answer was an empty one is listed apart — **"iTunes
+    had nothing"** — not among the songs looked up and found on no album;
+    its chart place is not settled, so a merge removes nothing for it, and
+    it is asked again on every run. The summary and the head of the file
+    say how many (`ITUNES HAD NOTHING: 2 of the 4980 songs searched for…`).
+    A couple (`EMPTY_FEW`), or up to a tenth of the songs searched for
+    (`EMPTY_SHARE`), is believed; more is `TOO MANY EMPTY ANSWERS`, and
+    the run is not complete.
+- **One song cannot stop the run.** An error thrown while a song is looked
+  up or a chart is read — an answer of a shape nobody foresaw — leaves that
+  song pending, or that year `CHART NOT READ`, with the error's message,
+  and the run goes on. (An answer whose `results` is not a list of records
+  is read as an empty one.) The same song will fail the same way on a
+  rerun: the message is there to fix the script by.
 - **However it ends** — finished, blocked, crashed, Ctrl-C, `kill` — the
   output file holds what was found by then, and its first lines say what
   is missing: `INCOMPLETE`, `STOPPED ASKING`, `CHART NOT READ`,
-  `CHART LOOKS WRONG`, `PENDING`. It is also rewritten after every year, so
-  even `kill -9` or a power cut costs one year's rows at most.
+  `CHART LOOKS WRONG`, `PENDING`, `TOO MANY EMPTY ANSWERS`. It is also
+  rewritten after every year, so even `kill -9` or a power cut costs one
+  year's rows at most. (Ctrl-C and `kill` are tested on the script itself:
+  it exits 130 or 143, and the file it leaves parses.)
 - **Exit code 0 means complete**: every chart read whole, every song looked
-  up. Anything else is 1 (130 for Ctrl-C). Run the same command again and
-  only what is pending is asked.
+  up, no more empty answers than is believable. Anything else is 1 (130
+  for Ctrl-C, 143 for `kill`). Run the same command again and only what is
+  pending is asked.
 
 ```bash
 SEED_USER_AGENT='seed-from-charts/1.0 (you@example.org)' \
@@ -161,11 +203,23 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    quarters of its tracks from within a year of each other
    (`STUDIO_SHARE`) — a compilation. The first that passes is the album,
    and its release year the row's. The three are asked for in **one**
-   call (`lookup?id=A,B,C`; iTunes answers each album's rows together and
-   applies `limit` per album — measured), and each is cached on its own as
-   the build would; one the answer lacks or cuts off is asked for alone.
-   Albums already in the cache are not asked for, and if the likeliest is
-   there and passes, nothing is.
+   call (`lookup?id=A,B,C`), and each is cached on its own as the build
+   would cache it — it is the build's own cache file, so it must be the
+   album whole. Measured on 2026-12-03 with `limit=200` over albums of 203,
+   165, 79 and 10 tracks: 457 rows came back, each album's together — 200,
+   165, 78 and 10 tracks — and the two long ones were row for row what a
+   lookup of each alone gave. So the cap of 200 is **per album**, and a
+   batch cuts an album only where a single lookup does. The script does
+   not lean on that staying true: a batched album is kept only if its
+   tracks number what its own record says (`trackCount`) and fewer than
+   180 (`LOOKUP_LIMIT` − `BATCH_MARGIN`); any other, and one the answer
+   lacks, is asked for alone, by the build's own URL. (About one album in
+   ten has a video or a track not sold in the US and is a track short of
+   its count either way — 4 of 39 in the sample's cache — which costs that
+   one extra call.) A test holds the build's `albumTracks` to the same
+   result from this cache file as from its own lookup. Albums already in
+   the cache are not asked for, and if the likeliest is there and passes,
+   nothing is.
 4. The artist's album list (the build's `itunes/artist-<id>.json`) then
    settles the edition (`originalsOf`, `settleEdition`):
    - an album whose title this one extends (_Global Warming_ for _Global
@@ -173,9 +227,14 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
      the hit is on the original, **the original is the row**; if not, the
      row stays — the hit is on no other album — with the note
      `reissue of <title>`;
-   - at least half the tracks older than the album itself and no original
-     on iTunes (_Talk Dirty_, the US edition of an album not sold there):
-     the note `repackage? most tracks date from <year>`;
+   - at least half the tracks older than the album itself, **the hit
+     among them**, and no original on iTunes (_Talk Dirty_, the US edition
+     of an album not sold there): the note
+     `repackage? most tracks date from <year>`. A hit that dates from the
+     album's own year is new on it, so the album is an ordinary one whose
+     other tracks iTunes dates early — singles that came first, or dates
+     that are simply wrong (_Self Control_, 1984, has six of its ten tracks
+     dated 1983) — and gets no note;
    - an earlier edition under the same title, at most two years back
      (_Break Out (1983 Version)_): the row takes **its** year, with the
      note `year from an earlier edition (itunes <id>)`.
@@ -194,21 +253,25 @@ forgotten, or that a famous album had one modest single.
 **The file.** Seed rows with one more field, which the seed parser ignores:
 
 ```
-E|Some Artist|Some Album|1984|Big Hit; Other Hit|# 1984 #3, 2 charting songs; itunes 123456789; genre Pop
-M|Some Artist|Some Album: Encore|1984|Late Hit|# 1985 #2; itunes 123456790; genre Pop; reissue of Some Album
+E|Some Artist|Some Album|1984|Big Hit; Other Hit|# 1984 #3, 2 charting songs; itunes 123456789; genre Pop; at 1984#3+1985#88 1984#40
+M|Some Artist|Some Album: Encore|1984|Late Hit|# 1985 #2; itunes 123456790; genre Pop; at 1985#2; reissue of Some Album
 ```
 
 — the best year-end rank and its year, how many songs charted, the iTunes
-collection the row was matched to, its iTunes genre, and any notes. Above
-the rows, comment lines say which charts were read and whether the run was
-complete.
+collection the row was matched to, its iTunes genre, `at` — the chart
+place of each hit as `year#rank`, one word a hit in the hits' order, `+`
+between the places of a song that charted in two years, `?` for a place an
+older file did not record: what a merge goes by — and any notes. Above
+the rows, comment lines say which charts were read, how many songs iTunes
+had nothing for, and whether the run was complete.
 
 **From candidate to seed row** — by hand, in a reviewed PR:
 
 1. Read the row. Is it the album you would name for that song? Is the tier
    right? The run's summary lists every song that gave no candidate and
    why: a soundtrack hit or a song that first came out on a greatest-hits
-   record is worth a hand-written row.
+   record is worth a hand-written row — and so, perhaps, is one iTunes had
+   nothing for.
 2. Move the row into `data/albums.psv` (the last field may stay or go).
 3. To hold the build to the same edition, put the `itunes` number in
    `data/pins.json` under the row's key (§Pins) — otherwise the build
@@ -244,8 +307,9 @@ the one iTunes gives that edition, and can be a year off where iTunes has
 no earlier edition to correct it by. A song first released on an expanded
 reissue is credited to it and noted (the sample's _Global Warming:
 Meltdown_); `repackage?` is a guess from track dates, and iTunes' track
-dates are sometimes wrong on a perfectly ordinary album (the sample's _Self
-Control_). An artist's album list stops at 200 records, so a very prolific
+dates are sometimes wrong — the note is only given when the hit's own date
+is early too, so a repackage whose hit iTunes dates to the new record goes
+unflagged. An artist's album list stops at 200 records, so a very prolific
 act's original can go unseen. A bonus track of a later edition can put a
 single on an album it was never on (_Philadelphia Freedom_). A
 compilation whose tracks all carry one date and whose name gives nothing

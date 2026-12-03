@@ -369,6 +369,108 @@ describe('createFetcher', () => {
     expect(asked).toHaveLength(0)
   })
 
+  it('names the reason a caller gives for a come-back-later, and gives up on it', async () => {
+    const empty = { resultCount: 0, results: [] }
+    const { fetcher, fs, sleeps } = harness([ok(empty), ok(empty), ok(empty)])
+    const got = await fetcher.get('a.json', 'https://h.test/a', {
+      retry: (d) => d.resultCount === 0 && 'an empty answer',
+    })
+    expect(got).toEqual({ pending: 'an empty answer' })
+    // Waited out like any refusal, and counted as one.
+    expect(sleeps).toEqual([10_000, 20_000])
+    expect(fetcher.state.failures).toBe(3)
+    expect(fs.store.size).toBe(0)
+  })
+
+  it('does not take an answer it will not keep as proof the host is well', async () => {
+    const { fetcher } = harness([
+      refused(403),
+      ok({ resultCount: 0 }),
+      ok({ resultCount: 0 }),
+      ok({ resultCount: 1 }),
+    ])
+    const keep = (d) => d.resultCount > 0
+    // One refusal, then an answer with nothing in it: the count stands.
+    await fetcher.get('a.json', 'https://h.test/a', { keep })
+    expect(fetcher.state.failures).toBe(1)
+    await fetcher.get('b.json', 'https://h.test/b', { keep })
+    expect(fetcher.state.failures).toBe(1)
+    await fetcher.get('c.json', 'https://h.test/c', { keep })
+    expect(fetcher.state.failures).toBe(0)
+  })
+
+  it('does not answer from a cache file the caller would not have kept', async () => {
+    const fs = memoryFs({ '/raw/a.json': '{"resultCount":0,"results":[]}' })
+    const keep = (d) => d.resultCount > 0
+    const { fetcher, asked } = harness([ok({ resultCount: 2 })], { fs })
+    expect(await fetcher.get('a.json', 'https://h.test/a', { keep })).toEqual({
+      data: { resultCount: 2 },
+      cached: false,
+    })
+    expect(asked).toHaveLength(1)
+    const off = harness([], {
+      fs: memoryFs({ '/raw/a.json': '{}' }),
+      offline: true,
+    })
+    expect(
+      await off.fetcher.get('a.json', 'https://h.test/a', {
+        keep: (d) => d.resultCount > 0,
+      }),
+    ).toEqual({ pending: 'offline' })
+  })
+
+  it("answers pending, at once and without blaming the host, when the caller's own code throws", async () => {
+    const boom = () => {
+      throw new TypeError('r is not an object')
+    }
+    for (const options of [{ trim: boom }, { keep: boom }, { retry: boom }]) {
+      const { fetcher, fs, sleeps, asked } = harness([
+        ok({ a: 1 }),
+        ok({ b: 2 }),
+      ])
+      expect(await fetcher.get('a.json', 'https://h.test/a', options)).toEqual({
+        pending: 'error: r is not an object',
+      })
+      expect(asked).toHaveLength(1)
+      expect(sleeps).toEqual([])
+      expect(fetcher.state.failures).toBe(0)
+      expect(fs.store.size).toBe(0)
+      // And the run goes on.
+      expect((await fetcher.get('b.json', 'https://h.test/b')).data).toEqual({
+        b: 2,
+      })
+    }
+  })
+
+  it('answers pending when the cache cannot be written', async () => {
+    const fs = memoryFs()
+    fs.writeFile = async () => {
+      throw new Error('ENOSPC: no space left')
+    }
+    const { fetcher } = harness([ok({ a: 1 })], { fs })
+    expect(await fetcher.get('a.json', 'https://h.test/a')).toEqual({
+      pending: 'error: ENOSPC: no space left',
+    })
+  })
+
+  it('can be told the host is throttling: a failure like any other', async () => {
+    const { fetcher, sleeps, asked } = harness([ok({ a: 1 }), ok({ a: 2 })])
+    await fetcher.get(null, 'https://h.test/a')
+    expect(fetcher.penalize('3 empty answers in a row')).toBe(null)
+    expect(fetcher.state.failures).toBe(1)
+    expect(fetcher.state.failed).toBe(1)
+    await fetcher.get(null, 'https://h.test/a')
+    // The next call waits out the back-off, not the plain gap.
+    expect(sleeps).toEqual([POLICY.baseDelayMs])
+    expect(asked[1].at - asked[0].at).toBe(POLICY.baseDelayMs)
+    for (let i = 0; i < POLICY.blockedAfter; i++) fetcher.penalize('empty')
+    expect(fetcher.state.blocked).toMatch(/looks blocked.*the last empty/)
+    expect(fetcher.penalize('empty')).toBe(fetcher.state.blocked)
+    expect(await fetcher.get(null, 'https://h.test/a')).toEqual({
+      pending: fetcher.state.blocked,
+    })
+  })
+
   it('with refresh, does not peek at what an earlier run left', async () => {
     const fs = memoryFs({ '/raw/a.json': '{"old":true}' })
     const { fetcher } = harness([], { fs, refresh: true })
