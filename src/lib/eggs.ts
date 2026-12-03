@@ -1,6 +1,7 @@
 /**
  * Easter eggs: the owner's own rotation, hidden where people who know him
- * might catch it. Pure. None of it changes a score or a lineup.
+ * might catch it. Pure. None of it changes a score or a lineup. Song TITLES
+ * and names only — never a line of anyone's lyrics (CLAUDE.md).
  */
 import type { Index } from './catalog'
 import { hashString } from './daily'
@@ -20,6 +21,10 @@ export const HOUSE_FAVOURITES: [string, string][] = [
   ['Kiss Me Thru the Phone', "Soulja Boy Tell 'Em"],
   ['BedRock', 'Young Money'],
   ['Sexy Can I', 'Ray J'],
+  ['The Downeaster "Alexa"', 'Billy Joel'],
+  ['Dancing Queen', 'ABBA'],
+  ['Super Trouper', 'ABBA'],
+  ['Lay All Your Love on Me', 'ABBA'],
 ]
 
 /** The favourites that are actually in the catalogue, as song ids. */
@@ -43,6 +48,7 @@ export const LOADING_LINES = [
   'Turning the car radio back on…',
   'Cueing up So Sick (again)…',
   'Kissing you thru the phone…',
+  'Taking the Downeaster Alexa out…',
 ]
 export function loadingLine(rand: () => number = Math.random): string {
   return LOADING_LINES[
@@ -62,12 +68,15 @@ export function typedEgg(text: string): string | null {
   if (!t) return null
   if (t === 'dj oaf') return 'DJ OAF is in the building. Yes, they mash.'
   if (t === 'rascacielo')
-    return 'Como un rascacielo. 🏙️ (It’s filed under “Skyscraper”.)'
+    return 'Rascacielo. 🏙️ (It’s filed under “Skyscraper”.)'
   // The number from the song is typed, never shown: someone may own it.
   if (t === '6789998212' || t === '678 999 8212')
     return 'Kiss me thru the phone. 📱'
   if (t === 'here tonight acoustic')
     return 'The acoustic one. Correct taste. (Just “Here Tonight” here.)'
+  if (t === 'alexa' || t === 'downeaster alexa')
+    return 'She’s a Downeaster. ⚓ (Billy Joel filed it as The Downeaster “Alexa”.)'
+  if (t === 'mamma mia') return 'Mamma mia, indeed. 💃'
   if (t === 'spicy al') return 'That’s the guy. 🌶️'
   return null
 }
@@ -78,7 +87,9 @@ export const NAME_IDEAS = [
   'Blurryface',
   'DJ OAF',
   'Mr. Bedrock',
-  'So Sick of Love Songs',
+  'Mr. So Sick',
+  'Dancing Queen',
+  'Downeaster Alex',
 ]
 export function nameIdea(dateKey: string): string {
   return NAME_IDEAS[hashString(`name|${dateKey}`) % NAME_IDEAS.length]
@@ -98,8 +109,10 @@ export const LOGO_SECRETS = [
   '🌶️ You found it. Now go play So Sick.',
   '📱 Kiss me thru the phone. (You know the number.)',
   '🎚️ DJ OAF says: everything mashes.',
-  '🛏️ Call me Mr. Flintstone, I can make your bed rock.',
+  '🛏️ BedRock. Enough said.',
   '🎸 Here Tonight. The acoustic version. Always.',
+  '⚓ Captain of the Downeaster Alexa, reporting for trivia.',
+  '💃 Dancing Queen energy. Thank you for the music.',
 ]
 export function logoSecret(n: number): string {
   return LOGO_SECRETS[n % LOGO_SECRETS.length]
