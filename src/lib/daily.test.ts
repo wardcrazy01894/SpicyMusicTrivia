@@ -20,7 +20,9 @@ import {
   kindPlan,
   lineupFor,
   puzzleNumber,
+  spareFor,
 } from './daily'
+import { boardId } from './board'
 import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { makeCatalog } from '../test/fixture'
 
@@ -359,5 +361,144 @@ describe('filtered dailies', () => {
   it('pins a filtered board’s seed (do not change casually)', () => {
     // `<board id>:<date>|<kind>:<id>` — the board id stands where the game's did.
     expect(hashString('clip~grock:2026-12-03|clip:s5000')).toBe(1766225522)
+  })
+})
+
+describe('spareFor (the swap for a question that cannot be asked)', () => {
+  const make = () => buildIndex(makeCatalog(60, 45))
+  const ix = make()
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const keys = (mode: Parameters<typeof lineupFor>[1], f: Filter, n: number) =>
+    lineupFor(ix, mode, f, day(n))!.map((it) => it.key)
+
+  it('draws nothing itself: every lineup is exactly what it was', () => {
+    // An index nobody ever asked a spare of…
+    const plain = make()
+    // …and one asked for spares first, out of order, before any lineup.
+    const asked = make()
+    for (const n of [12, 3, 20])
+      for (const f of [NO_FILTER, ROCK])
+        for (const mode of MODES)
+          for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
+            const lineup = lineupFor(plain, mode, f, day(n))!
+            spareFor(
+              asked,
+              mode,
+              f,
+              day(n),
+              lineup.map((it) => it.key),
+              slot,
+            )
+          }
+    for (let n = 0; n < 25; n++)
+      for (const f of [NO_FILTER, ROCK])
+        for (const mode of MODES)
+          expect(
+            lineupFor(asked, mode, f, day(n))!.map((it) => it.key),
+          ).toEqual(lineupFor(plain, mode, f, day(n))!.map((it) => it.key))
+    // The day's games drawn together, too.
+    expect(dayLineups(asked, day(24))).toEqual(dayLineups(plain, day(24)))
+  })
+
+  it('is an easy question of the slot’s kind, not in the lineup and not a recent one', () => {
+    for (const f of [NO_FILTER, ROCK])
+      for (const mode of MODES)
+        for (const n of [0, 9, 30]) {
+          const lineup = keys(mode, f, n)
+          const recent = new Set<string>()
+          // What the draw itself was resting: the game's cooldown window (a
+          // filtered board's is at least the day before).
+          const window = f === NO_FILTER ? cooldownWindow(ix, mode) : 1
+          for (let back = 1; back <= Math.min(n, window); back++)
+            keys(mode, f, n - back).forEach((k) => recent.add(k))
+          for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
+            const spare = spareFor(ix, mode, f, day(n), lineup, slot)!
+            expect(spare).toBeTruthy()
+            expect(spare.kind).toBe(ix.item.get(lineup[slot])!.kind)
+            expect(spare.tier).toBe('easy')
+            expect(lineup).not.toContain(spare.key)
+            expect(recent.has(spare.key)).toBe(false)
+            expect(matches(f, spare)).toBe(true)
+          }
+        }
+  })
+
+  it('is the best-ranked of what is left, by an artist not asked about that day', () => {
+    // Day 0: no cooldown in play yet, so "what is left" is easy to list.
+    for (const f of [NO_FILTER, ROCK]) {
+      const lineup = keys('clip', f, 0)
+      const seed = `${boardId('clip', f)}:${day(0)}`
+      // The official day keeps all its games' artists apart; a filtered
+      // board only its own five.
+      const asked = new Set(
+        (f === NO_FILTER
+          ? MODES.flatMap((m) => dayLineups(ix, day(0))[m])
+          : lineup.map((k) => ix.item.get(k)!)
+        ).map((it) => it.artist),
+      )
+      const left = ix.pools.clip
+        .filter(
+          (it) =>
+            it.tier === 'easy' &&
+            matches(f, it) &&
+            !lineup.includes(it.key) &&
+            !asked.has(it.artist),
+        )
+        .sort(
+          (a, b) =>
+            hashString(`${seed}|${a.key}`) - hashString(`${seed}|${b.key}`),
+        )
+      expect(left.length).toBeGreaterThan(1)
+      expect(spareFor(ix, 'clip', f, day(0), lineup, 2)!.key).toBe(left[0].key)
+    }
+  })
+
+  it('is the same spare for everyone', () => {
+    const other = make()
+    for (const f of [NO_FILTER, ROCK])
+      for (const mode of MODES) {
+        const lineup = keys(mode, f, 14)
+        expect(spareFor(other, mode, f, day(14), lineup, 3)!.key).toBe(
+          spareFor(ix, mode, f, day(14), lineup, 3)!.key,
+        )
+      }
+  })
+
+  it('keeps a decade game’s slot in its era', () => {
+    for (const mode of ['eras', 'spin'] as const)
+      for (const n of [0, 6]) {
+        const lineup = keys(mode, NO_FILTER, n)
+        const eras = eraPlan(mode, dateSeed(mode, day(n)))
+        for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++)
+          expect(spareFor(ix, mode, NO_FILTER, day(n), lineup, slot)!.era).toBe(
+            eras[slot],
+          )
+      }
+  })
+
+  it('never hands the same spare to two questions of one game', () => {
+    const lineup = keys('finish', NO_FILTER, 2)
+    const first = spareFor(ix, 'finish', NO_FILTER, day(2), lineup, 0)!
+    const swapped = [first.key, ...lineup.slice(1)]
+    const second = spareFor(ix, 'finish', NO_FILTER, day(2), swapped, 1)!
+    expect(second.key).not.toBe(first.key)
+    // Nor the question that was swapped out.
+    expect(second.key).not.toBe(lineup[0])
+    expect(swapped).not.toContain(second.key)
+    expect(second.artist).not.toBe(first.artist)
+  })
+
+  it('is null when there is nothing fit to swap in', () => {
+    // One easy artist: the lineup itself already leans on harder tiers.
+    const tiny = buildIndex(makeCatalog(3, 1))
+    const lineup = dailyLineup(tiny, 'tracks', day(0)).map((it) => it.key)
+    expect(spareFor(tiny, 'tracks', NO_FILTER, day(0), lineup, 0)).toBeNull()
+    // A slot that does not exist; a board that has no daily.
+    expect(
+      spareFor(ix, 'clip', NO_FILTER, day(0), keys('clip', NO_FILTER, 0), 5),
+    ).toBeNull()
+    const country: Filter = { decades: [], genres: ['Country'] }
+    expect(spareFor(ix, 'clip', country, day(0), [], 0)).toBeNull()
   })
 })

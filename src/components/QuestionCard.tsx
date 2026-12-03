@@ -8,6 +8,7 @@ import {
   giveUp,
   guess,
   takeHint,
+  untouched,
 } from '../lib/game'
 import {
   type Question,
@@ -32,6 +33,11 @@ interface Props {
   question: Question
   state: QuestionState
   onChange: (next: QuestionState) => void
+  /** Replace this question with a spare. Offered only when its lyrics will
+   *  not load and nobody has touched it; absent when there is no spare. */
+  onSwap?: () => void
+  /** This question is itself a spare: it is not swapped a second time. */
+  spare?: boolean
 }
 
 type Lyrics =
@@ -66,7 +72,14 @@ function useLyrics(id: number | undefined): [Lyrics, () => void] {
 }
 
 /** One question of any kind: the exhibit, the hint ladder, the answer box, the reveal. */
-export function QuestionCard({ ix, question, state, onChange }: Props) {
+export function QuestionCard({
+  ix,
+  question,
+  state,
+  onChange,
+  onSwap,
+  spare,
+}: Props) {
   const { kind, album, artist, song } = question
   const { stage, done } = state
   const needsLyrics = kind === 'finish' || kind === 'lyric'
@@ -163,6 +176,20 @@ export function QuestionCard({ ix, question, state, onChange }: Props) {
               <button type="button" className="link" onClick={retry}>
                 Try again
               </button>
+              {untouched(state) && onSwap && (
+                <>
+                  {' or '}
+                  <button type="button" className="link" onClick={onSwap}>
+                    Swap this question
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+          {broken && spare && !done && (
+            <p className="muted">
+              This was the spare, and its lyrics won’t load either — the lyrics
+              service may be having a moment. “I don’t know” moves on.
             </p>
           )}
           {finish && (
