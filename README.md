@@ -25,7 +25,7 @@ Free · no sign-up · no ads · five questions a day
 | :-: | -------------------- | ------------------------------------------- | ---------- |
 | 📼  | **Daily Mixtape**    | one question from each game below           | everything |
 | 💿  | **Track List**       | an album's track list, the hits blacked out | the album  |
-| 🖼️  | **Cover Story**      | an album title and a very pixelated cover   | the artist |
+| 🖼️  | **Cover Story**      | a very pixelated album cover, nothing else  | the artist |
 | 🎧  | **Needle Drop**      | two seconds of a song                       | the song   |
 | 🎤  | **Finish the Lyric** | a line that stops short                     | the ending |
 | ✍️  | **Who Sang It?**     | a song's opening lines                      | the artist |
@@ -44,7 +44,7 @@ Free · no sign-up · no ads · five questions a day
 </div>
 
 And a bonus track: **🎛️ DJ OAF — Do They Mash?** Two songs at random; could
-they mash together? (Take your time.)
+DJ OAF mash them together? (Take your time.)
 
 Every game has a **daily** — five household names, the same for everyone,
 new at your midnight — and **free play**, which digs through the whole
@@ -56,13 +56,22 @@ crate, deep cuts included.
 <img src="docs/screenshots/clip.png" width="235" alt="Needle Drop: a vinyl record with a play button" />
 </div>
 
+<div align="center">
+<img src="docs/screenshots/filters.png" width="260" alt="Free play filtered to 80s and 90s rock" />
+</div>
+
+**Free play, your way.** In any game's free play, tick the decades and
+genres you want — 80s and 90s rock, 2000s hip-hop, whatever — and that's all
+you'll get. (The dailies stay the same for everyone, so the leaderboard is
+fair.)
+
 ## 🌶️ Fewer hints, more points
 
 Every question climbs the same ladder. Answer early and it's worth more.
 
 | You answer…          | Points  | 💿 Track List  | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? |
 | -------------------- | :-----: | -------------- | ------------------ | -------------- | ------------------- | --------------- |
-| 🟩 cold              | **100** | deep cuts only | 10-pixel cover     | 2 seconds      | just the line       | two lines       |
+| 🟩 cold              | **100** | deep cuts only | 16-pixel cover     | 2 seconds      | just the line       | two lines       |
 | 🟨 after one hint    | **75**  | + the hits     | sharper + the year | 6 seconds      | + the artist        | four lines      |
 | 🟧 after two         | **50**  | + the artist   | sharper + songs    | 15 s + artist  | + the song          | + the song      |
 | 🟥 from four choices | **25**  | tap one        | tap one            | tap one        | tap one             | tap one         |

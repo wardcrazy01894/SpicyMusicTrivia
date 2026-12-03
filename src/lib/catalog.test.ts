@@ -4,6 +4,7 @@ import {
   appleUrl,
   artUrl,
   buildIndex,
+  coverSongs,
   hiddenTracks,
   isSelfTitled,
   isTitleTrack,
@@ -34,6 +35,14 @@ describe('title tracks and self-titled albums', () => {
     expect(isTitleTrack(album({ n: 'Weezer (Blue Album)' }), 'Weezer')).toBe(
       true,
     )
+  })
+  it('names three songs for the cover hint, never the title track', () => {
+    expect(coverSongs(album({ h: [2, 0] }))).toEqual([
+      'Let’s Go Crazy',
+      'Take Me with U',
+      'Rainy Day',
+    ])
+    expect(coverSongs(album({ h: [] }))).not.toContain('Purple Rain')
   })
   it('hides the hits and the title track', () => {
     expect([...hiddenTracks(album({}))].sort()).toEqual([0, 2])
@@ -71,6 +80,7 @@ describe('buildIndex', () => {
       artist: 'artist-0',
       year: 1970,
       era: 'classic',
+      genre: 'Pop',
     })
     expect(ix.item.get('clip:s5000')?.artist).toBe('artist-0')
   })

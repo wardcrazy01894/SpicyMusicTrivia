@@ -305,7 +305,10 @@ describe('the decade games', () => {
     render(<App />)
     await home()
     fireEvent.click(screen.getByRole('button', { name: 'Play the 80s' }))
-    expect(screen.getByText(/The 80s crate · free play/)).toBeTruthy()
+    expect(screen.getByText('Daily Mixtape · free play')).toBeTruthy()
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      '80s',
+    )
     for (let i = 0; i < 6; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
       expect(screen.getByRole('status').textContent).toMatch(/198\d · /)
@@ -319,7 +322,9 @@ describe('bonus track and secrets', () => {
     render(<App />)
     await home()
     fireEvent.click(screen.getByRole('button', { name: 'Ask DJ OAF' }))
-    expect(screen.getByText('Could these two mash together?')).toBeTruthy()
+    expect(
+      screen.getByText('Could DJ OAF mash these two together?'),
+    ).toBeTruthy()
   })
   it('seven taps on the logo reveal a secret', async () => {
     render(<App />)
@@ -338,5 +343,83 @@ describe('bonus track and secrets', () => {
       target: { value: 'dj oaf' },
     })
     expect(screen.getByText(/DJ OAF is in the building/)).toBeTruthy()
+  })
+})
+
+describe('free-play filters', () => {
+  const openFree = async () => {
+    render(<App />)
+    await home()
+    // Track List's free play.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[1])
+  }
+  const reveal = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    return screen.getByRole('status').textContent!
+  }
+
+  it('ticking decades and a genre narrows what is dealt, and is remembered', async () => {
+    await openFree()
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      'Everything',
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: '80s' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: '90s' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      '80s, 90s · Rock',
+    )
+    for (let i = 0; i < 8; i++) {
+      expect(reveal()).toMatch(/19[89]\d · Rock/)
+      fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    }
+    expect(JSON.parse(localStorage.getItem('smt:v1:filter')!)).toEqual({
+      decades: [1980, 1990],
+      genres: ['Rock'],
+    })
+    cleanup()
+    await openFree()
+    expect(
+      (screen.getByRole('checkbox', { name: 'Rock' }) as HTMLInputElement)
+        .checked,
+    ).toBe(true)
+  })
+
+  it('a filtered run keeps its own best, apart from the game’s real one', async () => {
+    await openFree()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    const q = document.querySelector('.kind-tag')
+    expect(q).toBeTruthy()
+    // Answer one right under the filter.
+    const album = [...ix.album.values()].find((a) =>
+      document.querySelector('.tracks')!.textContent!.includes(a.tr[1]),
+    )!
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: album.n },
+    })
+    fireEvent.mouseDown(screen.getByRole('option', { name: album.n }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guess' }))
+    expect(
+      JSON.parse(localStorage.getItem('smt:v1:free:tracks:filtered')!),
+    ).toEqual({
+      streak: 1,
+    })
+    expect(localStorage.getItem('smt:v1:free:tracks')).toBeNull()
+  })
+
+  it('says so when nothing fits, clears in one tap, and never touches a daily', async () => {
+    await openFree()
+    // The fixture has no Country albums.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Country' }))
+    expect(screen.getByText(/Nothing fits that combination/)).toBeTruthy()
+    expect(document.querySelector('.question')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.queryByText(/Nothing fits/)).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Country' }))
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
+    expect(document.querySelector('.filters')).toBeNull()
+    const first = dailyLineup(ix, 'tracks', TODAY)[0]
+    expect(reveal()).toContain(ix.album.get(first.id)!.n)
   })
 })

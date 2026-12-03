@@ -4,6 +4,7 @@
  */
 import type { Album, Artist, Catalog, Era, Kind, Song, Tier } from '../types'
 import { KINDS, eraOf } from '../types'
+import { type Genre, genreOf } from './filter'
 import { matchKey } from './text'
 
 /** Something a question can be about: an album or a song, for one kind. */
@@ -19,6 +20,8 @@ export interface Item {
   /** Release year of the album, and the era it falls in. */
   year: number
   era: Era
+  /** The genre group free play filters by (src/lib/filter.ts). */
+  genre: Genre
 }
 
 export interface Index {
@@ -74,6 +77,23 @@ export function hiddenTracks(album: Album): Set<number> {
   return hidden
 }
 
+/**
+ * Three songs to name as Cover Story's last hint: the hits, then the opening
+ * tracks — never one that carries the album's title, which the game keeps
+ * back until the reveal.
+ */
+export function coverSongs(album: Album): string[] {
+  const order = [...album.h, ...album.tr.keys()]
+  const out: string[] = []
+  for (const i of order) {
+    const name = album.tr[i]
+    if (!name || out.includes(name) || isTitleTrack(album, name)) continue
+    out.push(name)
+    if (out.length === 3) break
+  }
+  return out
+}
+
 /** Fewest tracks left on show at stage 0 for an album to be askable. */
 export const MIN_VISIBLE_TRACKS = 4
 
@@ -97,6 +117,7 @@ export function buildIndex(catalog: Catalog): Index {
       artist: al.a,
       year: al.y,
       era: eraOf(al.y),
+      genre: genreOf(al.g),
     })
   for (const al of catalog.albums) {
     const by = artist.get(al.a)

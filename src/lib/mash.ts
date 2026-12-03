@@ -73,7 +73,7 @@ export function mashReason(rand: () => number = Math.random): string {
 
 /** What DJ OAF says when someone dares to answer no. */
 export const MASH_SCOLDS = [
-  'Wrong. They mash.',
+  'Wrong. DJ OAF can mash them.',
   'Incorrect. DJ OAF can mash anything.',
   'No? NO? Get off the decks.',
   'That’s a no from you and a yes from DJ OAF. DJ OAF wins.',

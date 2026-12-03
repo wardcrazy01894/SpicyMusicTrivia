@@ -11,7 +11,7 @@ save, streak and leaderboard — never rename one.
 | ------------------- | -------- | ---------------------------------------- | -------------------------------- |
 | 📼 Daily Mixtape    | `mix`    | one question of each kind below          | —                                |
 | 💿 Track List       | `tracks` | the album's track list, hits blacked out | the album (autocomplete)         |
-| 🖼️ Cover Story      | `cover`  | the album title and a pixelated cover    | the artist (autocomplete)        |
+| 🖼️ Cover Story      | `cover`  | a pixelated album cover, nothing else    | the artist (autocomplete)        |
 | 🎧 Needle Drop      | `clip`   | two seconds of a song                    | the song title (autocomplete)    |
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
@@ -32,17 +32,35 @@ The wheel is suspense, not chance: where it stops is `eraPlan`, a hash of the
 day and the slot, so everyone gets the same five spins (an era can come up
 twice). In free play the Time Machine keeps cycling the eras and the wheel
 really is random. With reduced motion the wheel shows its result at once. A
-strip above the question shows which era it is from. Crates keep their own
-best streak (`free:mix:<decade>`) and have no daily or leaderboard.
+strip above the question shows which era it is from. Crates have no daily
+or leaderboard (see Free-play filters).
 
 Every game has a **daily** (five questions, one shot, the same for everyone)
 and **free play** (endless, the whole catalogue, a running streak).
 
+### Free-play filters
+
+Every game's free play has a filter panel (`src/lib/filter.ts`, in
+`FreePlay.tsx`): tick any decades and any genres and only matching
+questions are dealt. Inside a list it is "any of" (80s or 90s); across the
+two it is "and" (80s or 90s, and Rock). Nothing ticked means everything.
+Genres are seven groups (`GENRES`) folded from the ~25 iTunes uses; anything
+unlisted is "Other". The filter is remembered (`filter` in storage), a
+filtered run keeps its own best (`free:<mode>:filtered`) so it cannot pad
+the game's real one, and changing the filter restarts the run and swaps a
+question nobody has touched yet. If a combination matches nothing the panel
+says so and deals from everything. A Decade Crate is just free play opened
+with one decade ticked. In the decade games the slot's era and the filter
+both apply; where they cannot, the filter wins.
+
+**Dailies are never filtered.** A daily is the same five questions for
+everyone; that is what makes its leaderboard and streak mean something.
+
 ### Bonus track: DJ OAF — "Do They Mash?"
 
 A satirical extra (`src/lib/mash.ts`, `src/components/Mash.tsx`): two songs
-at random by two different artists, one question — could these two mash
-together? **The answer is always yes.** "No" is wrong and gets a scolding.
+at random by two different artists, one question — could DJ OAF mash these
+two together? **The answer is always yes.** "No" is wrong and gets a scolding.
 A button plays both 30-second previews at once. It keeps a best run
 (`free:mash`) and nothing else: no daily, no score, no leaderboard. Four
 times in ten one of the two songs is a house favourite.
@@ -62,9 +80,9 @@ more it is worth.
 
 | Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    |
 | ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- |
-| 0     | 100    | deep cuts only    | title + 10-pixel cover  | 2 seconds         | the line         | two lines       |
-| 1     | 75     | + the hits        | 22 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      |
-| 2     | 50     | + artist and year | 56 pixels + three songs | 15 s + the artist | + the song       | + song and year |
+| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       |
+| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      |
+| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year |
 | 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
@@ -84,8 +102,10 @@ more it is worth.
   stage 0, as bars as wide as the title. A track carrying the album's own
   title stays blacked out until the reveal. An album needs at least four
   tracks left on show to be asked.
-- **Cover Story:** the cover is requested from Apple at 10, 22 and 56 pixels
-  a side and blown up with `image-rendering: pixelated` — the detail is
+- **Cover Story:** the artwork is the whole question — the album's name is
+  never shown before the reveal, and the songs named at hint 2 never include
+  a title track. The cover is requested from Apple at 16, 32
+  and 72 pixels a side and blown up with `image-rendering: pixelated` — the detail is
   genuinely not in the page, not hidden by CSS. Self-titled albums are never
   asked.
 - **Needle Drop:** the 30-second preview is played from its start and

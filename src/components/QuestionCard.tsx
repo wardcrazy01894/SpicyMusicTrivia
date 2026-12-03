@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Index } from '../lib/catalog'
-import { appleUrl, artUrl } from '../lib/catalog'
+import { appleUrl, artUrl, coverSongs } from '../lib/catalog'
 import {
   type QuestionState,
   LAST_STAGE,
@@ -102,11 +102,7 @@ export function QuestionCard({ ix, question, state, onChange }: Props) {
       {
         at: 2,
         label: 'On it',
-        value: (album.h.length ? album.h : [0, 1, 2])
-          .slice(0, 3)
-          .map((i) => album.tr[i])
-          .filter(Boolean)
-          .join(' · '),
+        value: coverSongs(album).join(' · '),
       },
     ],
     clip: [
@@ -145,10 +141,8 @@ export function QuestionCard({ ix, question, state, onChange }: Props) {
             height={260}
             draggable={false}
           />
-          <div className="cover-title">
-            <span className="muted small">The album</span>
-            <strong>{album.n}</strong>
-          </div>
+          {/* The artwork is the whole question: the album's name would give
+              the artist away, so it waits for the reveal. */}
         </div>
       )}
 

@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  GENRES,
+  NO_FILTER,
+  describe as label,
+  genreOf,
+  isActive,
+  matches,
+  sanitize,
+  toggle,
+} from './filter'
+import { loadFilter, saveFilter } from './storage'
+
+beforeEach(() => localStorage.clear())
+
+describe('genres', () => {
+  it('groups what iTunes calls things into a handful of choices', () => {
+    expect(genreOf('Hard Rock')).toBe('Rock')
+    expect(genreOf('Hip-Hop/Rap')).toBe('Hip-Hop')
+    expect(genreOf('R&B/Soul')).toBe('R&B')
+    expect(genreOf('Singer/Songwriter')).toBe('Alternative')
+    expect(genreOf('Jazz')).toBe('Other')
+    expect(genreOf('Something New')).toBe('Other')
+  })
+})
+
+describe('matches', () => {
+  const song = { year: 1987, genre: 'Rock' as const }
+  it('lets everything through when nothing is ticked', () => {
+    expect(isActive(NO_FILTER)).toBe(false)
+    expect(matches(NO_FILTER, song)).toBe(true)
+  })
+  it('is "any of" inside a list and "and" across the two', () => {
+    expect(matches({ decades: [1980], genres: [] }, song)).toBe(true)
+    expect(matches({ decades: [1970, 1990], genres: [] }, song)).toBe(false)
+    expect(
+      matches({ decades: [1970, 1980], genres: ['Pop', 'Rock'] }, song),
+    ).toBe(true)
+    expect(matches({ decades: [1980], genres: ['Pop'] }, song)).toBe(false)
+    expect(matches({ decades: [], genres: ['Rock'] }, song)).toBe(true)
+    // The decade is the calendar one: 1989 is the 80s, 1990 is not.
+    expect(
+      matches({ decades: [1980], genres: [] }, { ...song, year: 1989 }),
+    ).toBe(true)
+    expect(
+      matches({ decades: [1980], genres: [] }, { ...song, year: 1990 }),
+    ).toBe(false)
+  })
+})
+
+describe('toggle and describe', () => {
+  it('adds and removes', () => {
+    expect(toggle([1980], 1990)).toEqual([1980, 1990])
+    expect(toggle([1980, 1990], 1980)).toEqual([1990])
+  })
+  it('reads back in a fixed order, whatever order it was ticked in', () => {
+    expect(label(NO_FILTER)).toBe('Everything')
+    expect(label({ decades: [2000, 1980], genres: ['Rock', 'Pop'] })).toBe(
+      '80s, 2000s · Pop, Rock',
+    )
+    expect(label({ decades: [], genres: ['Country'] })).toBe('Country')
+  })
+})
+
+describe('sanitize and storage', () => {
+  it('drops junk instead of trusting it', () => {
+    expect(sanitize(null)).toEqual(NO_FILTER)
+    expect(sanitize('x')).toEqual(NO_FILTER)
+    expect(
+      sanitize({
+        decades: [1980, 1985, '1990', 1980, 99990],
+        genres: ['Rock', 'Polka', 3],
+      }),
+    ).toEqual({ decades: [1980], genres: ['Rock'] })
+    expect(GENRES).toContain('Other')
+  })
+  it('remembers the last filter', () => {
+    expect(loadFilter()).toEqual(NO_FILTER)
+    saveFilter({ decades: [1990], genres: ['Hip-Hop'] })
+    expect(loadFilter()).toEqual({ decades: [1990], genres: ['Hip-Hop'] })
+    localStorage.setItem('smt:v1:filter', '{broken')
+    expect(loadFilter()).toEqual(NO_FILTER)
+  })
+})
