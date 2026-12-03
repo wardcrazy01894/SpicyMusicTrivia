@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 // node:sqlite needs Node >= 22.5 (package.json `engines`).
 import { DatabaseSync } from 'node:sqlite'
@@ -21,10 +21,12 @@ import {
   registerAccount,
   MAX_TOKENS_PER_ACCOUNT,
   isBoard,
+  validatePrefs,
+  GENRE_NAMES,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
 import { boardId, parseBoard } from '../src/lib/board.ts'
-import { GENRES } from '../src/lib/filter.ts'
+import { GENRES, canonical, sanitize } from '../src/lib/filter.ts'
 import { MODES } from '../src/types.ts'
 
 /** Minimal D1-shaped adapter over node:sqlite running the REAL migrations. */
@@ -46,10 +48,10 @@ function d1(db) {
     batch: async (stmts) => stmts.map((s) => s.all()),
   }
 }
-function freshDb() {
+function freshDb(upTo = Infinity) {
   const raw = new DatabaseSync(':memory:')
   const dir = new URL('./migrations/', import.meta.url)
-  for (const f of readdirSync(dir).sort())
+  for (const f of readdirSync(dir).sort().slice(0, upTo))
     raw.exec(readFileSync(new URL(f, dir), 'utf8'))
   return d1(raw)
 }
@@ -658,5 +660,149 @@ describe('worker routes', () => {
         })
       ).status,
     ).toBe(400)
+  })
+})
+
+describe('music preferences on the account', () => {
+  const ROCK = { decades: [1990, 1980], genres: ['Rock', 'Pop'] }
+  const signedIn = async (t = 'a', username = 'spicyal') => {
+    await post('/register', { token: tok(t), username, pass: PASS })
+    return tok(t)
+  }
+
+  it('validatePrefs writes the one canonical spelling, as compact JSON', () => {
+    expect(validatePrefs(ROCK)).toEqual({
+      ok: true,
+      value: '{"decades":[1980,1990],"genres":["Pop","Rock"]}',
+    })
+    // Repeats go; every genre ticked is the same as none; nothing is fine.
+    expect(
+      validatePrefs({ decades: [2000, 2000], genres: [...GENRE_NAMES, 'Pop'] })
+        .value,
+    ).toBe('{"decades":[2000],"genres":[]}')
+    expect(validatePrefs({ decades: [], genres: [] }).value).toBe(
+      '{"decades":[],"genres":[]}',
+    )
+    // Anything else in the body is not stored.
+    expect(
+      validatePrefs({ decades: [], genres: [], x: 'y'.repeat(99) }),
+    ).toEqual({ ok: true, value: '{"decades":[],"genres":[]}' })
+  })
+  it('validatePrefs refuses anything the client could not have built', () => {
+    for (const bad of [
+      undefined,
+      null,
+      'rock',
+      [],
+      {},
+      { decades: [1980] },
+      { decades: '1980', genres: [] },
+      { decades: [1985], genres: [] },
+      { decades: [1890], genres: [] },
+      { decades: [2110], genres: [] },
+      { decades: ['1980'], genres: [] },
+      { decades: [1980.5], genres: [] },
+      { decades: [], genres: ['rock'] },
+      { decades: [], genres: ['Jazz'] },
+      { decades: [], genres: [1] },
+      { decades: Array(40).fill(1980), genres: [] },
+      { decades: [], genres: Array(40).fill('Rock') },
+    ])
+      expect(validatePrefs(bad), JSON.stringify(bad)).toMatchObject({
+        ok: false,
+        status: 400,
+      })
+  })
+  it('agrees with the client on the genres and on the canonical spelling', () => {
+    expect(GENRE_NAMES).toEqual([...GENRES])
+    for (const f of [
+      ROCK,
+      { decades: [2100, 1900, 1900], genres: ['Other', 'R&B', 'Hip-Hop'] },
+      { decades: [], genres: [...GENRES].reverse() },
+      { decades: [], genres: [] },
+    ])
+      expect(JSON.parse(validatePrefs(f).value)).toEqual(canonical(sanitize(f)))
+  })
+
+  it('a signed-in player saves them and /me hands them to another device', async () => {
+    const token = await signedIn()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+    const saved = await post('/prefs', { token, prefs: ROCK })
+    expect(saved).toEqual({
+      status: 200,
+      body: {
+        ok: true,
+        prefs: { decades: [1980, 1990], genres: ['Pop', 'Rock'] },
+      },
+    })
+    expect(
+      db.prepare(`SELECT prefs FROM players WHERE username = 'spicyal'`).first()
+        .prefs,
+    ).toBe('{"decades":[1980,1990],"genres":["Pop","Rock"]}')
+    const phone = (await post('/login', { username: 'spicyal', pass: PASS }))
+      .body.token
+    expect((await post('/me', { token: phone })).body.prefs).toEqual({
+      decades: [1980, 1990],
+      genres: ['Pop', 'Rock'],
+    })
+    // Clearing the music is a preference too: stored, not forgotten.
+    await post('/prefs', { token: phone, prefs: { decades: [], genres: [] } })
+    expect((await post('/me', { token })).body.prefs).toEqual({
+      decades: [],
+      genres: [],
+    })
+  })
+  it('only for accounts: an anonymous or unknown token is refused and nothing is stored', async () => {
+    await post('/name', { token: tok('b'), name: 'Anon' })
+    for (const token of [tok('b'), tok('c')]) {
+      const r = await post('/prefs', { token, prefs: ROCK })
+      expect(r.status).toBe(403)
+      expect((await post('/me', { token })).body.prefs).toBeNull()
+    }
+    expect(db.prepare(`SELECT prefs FROM players`).first().prefs).toBeNull()
+    // And no player row is made for a token the server has never seen.
+    expect(db.prepare('SELECT COUNT(*) AS n FROM players').first().n).toBe(1)
+    // Signed out: the token no longer speaks for the account.
+    const token = await signedIn('d', 'other')
+    await post('/logout', { token })
+    expect((await post('/prefs', { token, prefs: ROCK })).status).toBe(403)
+  })
+  it('refuses a bad token or bad preferences', async () => {
+    const token = await signedIn()
+    expect((await post('/prefs', { token: 'nope', prefs: ROCK })).status).toBe(
+      400,
+    )
+    for (const prefs of [undefined, 'x', { decades: [1985], genres: [] }])
+      expect((await post('/prefs', { token, prefs })).status).toBe(400)
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+  })
+  it("one account's preferences are never another's", async () => {
+    const a = await signedIn('a', 'first')
+    const b = await signedIn('b', 'second')
+    await post('/prefs', { token: a, prefs: ROCK })
+    expect((await post('/me', { token: b })).body.prefs).toBeNull()
+  })
+  it('a stored value that is not a filter reads as none', async () => {
+    const token = await signedIn()
+    await db
+      .prepare(`UPDATE players SET prefs = ?1`)
+      .bind('{"decades":[1985],"genres":"x"}')
+      .run()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+    await db.prepare(`UPDATE players SET prefs = 'not json'`).run()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+  })
+  it('/me still answers on a database that has not had the migration yet', async () => {
+    const old = { ...env, DB: freshDb(1) }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await post(
+      '/register',
+      { token: tok('a'), username: 'early', pass: PASS },
+      old,
+    )
+    const me = await post('/me', { token: tok('a') }, old)
+    expect(me.body).toMatchObject({ ok: true, username: 'early', prefs: null })
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
   })
 })

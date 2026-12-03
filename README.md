@@ -98,7 +98,8 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 - **Streaks** per game, and a **daily leaderboard** per game (and per mix of
   music, if you filter).
 - **Pick a name, or don't.** You're anonymous by default; an optional
-  username + password (no email, ever) carries your streaks across devices.
+  username + password (no email, ever) carries your streaks and your music
+  preferences across devices.
 - **🐛 Report a bug** from any screen — it lands in this repo's issues.
 - **🔎 Is it in the game?** Search the albums and artists from the home
   screen; if yours is missing, one tap asks for it.
