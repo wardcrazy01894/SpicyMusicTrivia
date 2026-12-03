@@ -21,9 +21,9 @@ Free · no sign-up · no ads · five questions a day
 
 ## 🎛️ Six ways to play
 
-|     | Game                 | You get                                    | You name   |
-| :-: | -------------------- | ------------------------------------------ | ---------- |
-| 📼  | **Daily Mixtape**    | one question from each game below          | everything |
+|     | Game                 | You get                                     | You name   |
+| :-: | -------------------- | ------------------------------------------- | ---------- |
+| 📼  | **Daily Mixtape**    | one question from each game below           | everything |
 | 💿  | **Track List**       | an album's track list, the hits blacked out | the album  |
 | 🖼️  | **Cover Story**      | an album title and a very pixelated cover   | the artist |
 | 🎧  | **Needle Drop**      | two seconds of a song                       | the song   |
@@ -44,16 +44,16 @@ crate, deep cuts included.
 
 Every question climbs the same ladder. Answer early and it's worth more.
 
-| You answer…           | Points | 💿 Track List     | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? |
-| --------------------- | :----: | ----------------- | ------------------ | -------------- | ------------------- | --------------- |
-| 🟩 cold               | **100** | deep cuts only    | 10-pixel cover     | 2 seconds      | just the line       | two lines       |
-| 🟨 after one hint     | **75**  | + the hits        | sharper + the year | 6 seconds      | + the artist        | four lines      |
-| 🟧 after two          | **50**  | + the artist      | sharper + songs    | 15 s + artist  | + the song          | + the song      |
-| 🟥 from four choices  | **25**  | tap one           | tap one            | tap one        | tap one             | tap one         |
-| ⬛ wrong tap / pass   |    0    |                   |                    |                |                     |                 |
+| You answer…          | Points  | 💿 Track List  | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? |
+| -------------------- | :-----: | -------------- | ------------------ | -------------- | ------------------- | --------------- |
+| 🟩 cold              | **100** | deep cuts only | 10-pixel cover     | 2 seconds      | just the line       | two lines       |
+| 🟨 after one hint    | **75**  | + the hits     | sharper + the year | 6 seconds      | + the artist        | four lines      |
+| 🟧 after two         | **50**  | + the artist   | sharper + songs    | 15 s + artist  | + the song          | + the song      |
+| 🟥 from four choices | **25**  | tap one        | tap one            | tap one        | tap one             | tap one         |
+| ⬛ wrong tap / pass  |    0    |                |                    |                |                     |                 |
 
 A wrong typed guess costs you a hint. Typed answers autocomplete, so nobody
-loses points to spelling *Lynyrd Skynyrd*.
+loses points to spelling _Lynyrd Skynyrd_.
 
 <div align="center">
 <img src="docs/screenshots/results.png" width="260" alt="A finished Daily Mixtape: the score, the squares and a 12-day streak" />
@@ -79,11 +79,11 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 
 ## 🎼 Where the music comes from
 
-|                      | Source                          | How it's used                                                  |
-| -------------------- | ------------------------------- | -------------------------------------------------------------- |
-| Albums, track lists  | iTunes Search API (free, no key) | read once by a build script into a small catalogue of facts    |
-| Cover art, 30 s clips | Apple's preview servers         | streamed by your browser while you play                        |
-| Lyrics               | [LRCLIB](https://lrclib.net) (free, open) | fetched by your browser when a lyric question comes up |
+|                       | Source                                    | How it's used                                               |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| Albums, track lists   | iTunes Search API (free, no key)          | read once by a build script into a small catalogue of facts |
+| Cover art, 30 s clips | Apple's preview servers                   | streamed by your browser while you play                     |
+| Lyrics                | [LRCLIB](https://lrclib.net) (free, open) | fetched by your browser when a lyric question comes up      |
 
 **This repository contains no audio, no artwork and no lyrics, and the site
 does not download, store or re-host any.** The catalogue is titles, years,
@@ -127,13 +127,13 @@ npm run build-catalog  # rebuild the catalogue from data/albums.psv
 
 Requires Node 22.22+ or 24.15+.
 
-| Read this                                    | For                                             |
-| -------------------------------------------- | ----------------------------------------------- |
-| [docs/PLAN.md](docs/PLAN.md)                 | the rules, daily selection, API, architecture   |
-| [docs/DATA.md](docs/DATA.md)                 | the catalogue: seed, build, what is never stored |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md)     | hosting, the worker, a custom domain            |
-| [BACKLOG.md](BACKLOG.md)                     | what's next                                     |
-| [CLAUDE.md](CLAUDE.md)                       | how changes get made (PRs, TDD, CI gates)       |
+| Read this                                | For                                              |
+| ---------------------------------------- | ------------------------------------------------ |
+| [docs/PLAN.md](docs/PLAN.md)             | the rules, daily selection, API, architecture    |
+| [docs/DATA.md](docs/DATA.md)             | the catalogue: seed, build, what is never stored |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | hosting, the worker, a custom domain             |
+| [BACKLOG.md](BACKLOG.md)                 | what's next                                      |
+| [CLAUDE.md](CLAUDE.md)                   | how changes get made (PRs, TDD, CI gates)        |
 
 `main` is protected: every change arrives by pull request and has to pass
 type-check + lint + build, the test suite and a secret scan.
