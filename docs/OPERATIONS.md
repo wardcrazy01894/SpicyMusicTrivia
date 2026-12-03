@@ -58,6 +58,14 @@ gh variable set VITE_API_ENDPOINT -b "https://smt-api.wardcrazy01894.workers.dev
 Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
 **before** deploying code that needs a new migration.
 
+- **Migrations so far:** `0001_init.sql` (the tables) and `0002_prefs.sql`
+  (`players.prefs`, the music preferences saved on an account). For 0002 the
+  order is: `npm run worker:migrate`, **then** `npm run worker:deploy` — the
+  new `/prefs` route writes that column. Until both are done the site works
+  as before: the music stays on each device and nothing is shown about it
+  (the client treats a worker without `prefs` as "no account preferences";
+  `/me` also keeps answering if the worker is deployed first by mistake, but
+  `/prefs` then fails with a 503 until the migration is run).
 - `ALLOWED_ORIGIN` in `worker/wrangler.toml` must list every origin the site
   is served from. It already lists the github.io origin and
   spicymusictrivia.com.
@@ -73,6 +81,13 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   unknown board. Deploy the worker
   **before** (or right after) merging such a change: a result the worker
   refuses is only re-sent while its day is still inside the −2…+1 window.
+- Browsing every board of a game (`/boards`, the chips on the leaderboard
+  screen) needs a worker deployed since that route was added: run
+  `npm run worker:deploy`. Order does not matter — until then the route
+  answers 404 and the screen shows only Everyone and the player's own music,
+  without player counts. Migration `0003_scores_by_day.sql` adds the index
+  that keeps the route cheap (`npm run worker:migrate`); the route works
+  without it, reading more rows than it needs to.
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other

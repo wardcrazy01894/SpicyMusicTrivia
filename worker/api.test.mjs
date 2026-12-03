@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 // node:sqlite needs Node >= 22.5 (package.json `engines`).
 import { DatabaseSync } from 'node:sqlite'
@@ -16,17 +16,23 @@ import {
   ensurePlayer,
   submitAndRank,
   readBoard,
+  listBoards,
+  validateBoardsQuery,
+  BOARDS_LIMIT,
+  GENRE_SLUGS,
   pruneIfDue,
   pruneOrphanPlayers,
   registerAccount,
   MAX_TOKENS_PER_ACCOUNT,
   isBoard,
   DEEP_START_DATE_KEY,
+  validatePrefs,
+  GENRE_NAMES,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
 import { boardId, parseBoard } from '../src/lib/board.ts'
 import { DEEP_START_DATE_KEY as CLIENT_DEEP_START } from '../src/lib/daily.ts'
-import { GENRES } from '../src/lib/filter.ts'
+import { GENRES, canonical, sanitize } from '../src/lib/filter.ts'
 import { MODES } from '../src/types.ts'
 
 /** Minimal D1-shaped adapter over node:sqlite running the REAL migrations. */
@@ -48,10 +54,10 @@ function d1(db) {
     batch: async (stmts) => stmts.map((s) => s.all()),
   }
 }
-function freshDb() {
+function freshDb(upTo = Infinity) {
   const raw = new DatabaseSync(':memory:')
   const dir = new URL('./migrations/', import.meta.url)
-  for (const f of readdirSync(dir).sort())
+  for (const f of readdirSync(dir).sort().slice(0, upTo))
     raw.exec(readFileSync(new URL(f, dir), 'utf8'))
   return d1(raw)
 }
@@ -709,5 +715,362 @@ describe('worker routes', () => {
         })
       ).status,
     ).toBe(400)
+  })
+})
+
+describe('every board of a game on a day (real SQL)', () => {
+  const NOW = 1_800_000_000_000
+  const day = '2026-11-11'
+  const raw = (board, playerId, date = day) =>
+    db
+      .prepare(
+        `INSERT INTO scores (board, date, player_id, score, marks, created_at)
+         VALUES (?1, ?2, ?3, 100, '40000', ?4)`,
+      )
+      .bind(board, date, playerId, NOW)
+      .run()
+
+  it('validates the game and the day', () => {
+    expect(validateBoardsQuery({ mode: 'clip', date: day })).toEqual({
+      ok: true,
+      value: { mode: 'clip', date: day },
+    })
+    for (const mode of MODES)
+      expect(validateBoardsQuery({ mode, date: day }).ok, mode).toBe(true)
+    for (const mode of [
+      'clip~d1980',
+      'nfl',
+      '',
+      'Clip',
+      'clip%',
+      null,
+      undefined,
+      7,
+      ['clip'],
+      { toString: () => 'clip' },
+    ])
+      expect(
+        validateBoardsQuery({ mode, date: day }),
+        String(mode),
+      ).toMatchObject({ ok: false, status: 400 })
+    for (const date of ['2026-13-01', 'today', '', null, undefined, 20261111])
+      expect(
+        validateBoardsQuery({ mode: 'clip', date }),
+        String(date),
+      ).toMatchObject({ ok: false, status: 400 })
+    expect(validateBoardsQuery(null).ok).toBe(false)
+  })
+
+  it('lists that game’s boards with their player counts, most players first', async () => {
+    await raw('clip', 1)
+    await raw('clip', 2)
+    await raw('clip', 3)
+    await raw('clip~d1980~grock', 1)
+    await raw('clip~d1980~grock', 2)
+    await raw('clip~ghiphop', 4)
+    await raw('clip~d1990', 5)
+    // Other games, other days: not this list's business.
+    await raw('mix', 1)
+    await raw('mix~d1980~grock', 1)
+    await raw('cover~d1980', 1)
+    await raw('clip', 9, '2026-11-10')
+    await raw('clip~d2000', 9, '2026-11-12')
+    expect(await listBoards(db, 'clip', day)).toEqual([
+      { board: 'clip', total: 3 },
+      { board: 'clip~d1980~grock', total: 2 },
+      // Ties go by board id.
+      { board: 'clip~d1990', total: 1 },
+      { board: 'clip~ghiphop', total: 1 },
+    ])
+    expect(await listBoards(db, 'mix', day)).toEqual([
+      { board: 'mix', total: 1 },
+      { board: 'mix~d1980~grock', total: 1 },
+    ])
+  })
+
+  it('lists a game’s Deep Cuts board with the rest (the client shows it as a chip)', async () => {
+    await raw('clip', 1)
+    await raw('clip~deep', 1)
+    await raw('clip~deep', 2)
+    await raw('clip~d1990', 3)
+    await raw('mix~deep', 1)
+    // Never a board: Deep Cuts with a filter.
+    await raw('clip~deep~d1980', 1)
+    expect(await listBoards(db, 'clip', day)).toEqual([
+      { board: 'clip~deep', total: 2 },
+      { board: 'clip', total: 1 },
+      { board: 'clip~d1990', total: 1 },
+    ])
+  })
+
+  it('a day nobody has finished is an empty list', async () => {
+    await raw('clip', 1)
+    expect(await listBoards(db, 'clip', '2026-11-12')).toEqual([])
+    expect(await listBoards(db, 'spin', day)).toEqual([])
+  })
+
+  it('only returns ids that are boards, and only that game’s', async () => {
+    await raw('clip', 1)
+    await raw('clip~d1980', 1)
+    // Rows no worker would have accepted: never echoed back.
+    await raw('clip~<script>', 1)
+    await raw('clip~d1990.1980', 1)
+    await raw('clip~', 1)
+    await raw('clipx', 1)
+    await raw('clipx~d1980', 1)
+    await raw('clip\u007f', 1)
+    await raw('cli', 1)
+    expect((await listBoards(db, 'clip', day)).map((b) => b.board)).toEqual([
+      'clip',
+      'clip~d1980',
+    ])
+  })
+
+  it('is capped', async () => {
+    const decades = Array.from({ length: 13 }, (_, i) => 1900 + i * 10)
+    for (const d of decades)
+      for (const g of ['', ...GENRE_SLUGS.map((x) => `~g${x}`)])
+        await raw(`clip~d${d}${g}`, 1)
+    const many = await listBoards(db, 'clip', day)
+    expect(BOARDS_LIMIT).toBe(100)
+    expect(many).toHaveLength(BOARDS_LIMIT)
+    expect(many.every((b) => isBoard(b.board))).toBe(true)
+  })
+
+  it('reads a range of the index, never the whole table', async () => {
+    const seen = []
+    const spy = {
+      prepare: (sql) => ({
+        bind: (...args) => {
+          seen.push({ sql, args })
+          return db.prepare(sql).bind(...args)
+        },
+      }),
+    }
+    await listBoards(spy, 'clip', day)
+    expect(seen).toHaveLength(1)
+    const plan = db
+      .prepare('EXPLAIN QUERY PLAN ' + seen[0].sql)
+      .bind(...seen[0].args)
+      .all()
+      .results.map((r) => r.detail)
+      .join(' | ')
+    expect(plan).toMatch(/SEARCH/)
+    expect(plan).toMatch(/USING (COVERING )?INDEX/)
+    expect(plan).not.toMatch(/SCAN (scores|s)\b/)
+    // …and of that day only (migration 0003): the cost does not grow with
+    // how many days of results are kept.
+    expect(plan).toMatch(/scores_day \(date=\?/)
+    expect(plan).not.toMatch(/scores_rank/)
+  })
+
+  it('POST /boards: the route, its checks, and nothing about players', async () => {
+    const date = today()
+    for (const [t, board] of [
+      ['a', 'clip'],
+      ['b', 'clip'],
+      ['a', 'clip~d1980~grock'],
+      ['c', 'tracks'],
+    ])
+      expect(
+        (
+          await post('/score', {
+            token: tok(t),
+            board,
+            date,
+            score: 500,
+            marks: '44444',
+          })
+        ).status,
+      ).toBe(200)
+    await post('/name', { token: tok('a'), name: 'Spicy Al' })
+    const r = await post('/boards', { mode: 'clip', date })
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({
+      ok: true,
+      boards: [
+        { board: 'clip', total: 2 },
+        { board: 'clip~d1980~grock', total: 1 },
+      ],
+    })
+
+    expect((await post('/boards', { mode: 'nfl', date })).status).toBe(400)
+    expect(
+      (await post('/boards', { mode: 'clip~d1980', date })).body.error,
+    ).toBe('unknown game')
+    expect((await post('/boards', { mode: 'clip', date: 'x' })).status).toBe(
+      400,
+    )
+    expect(
+      (await post('/boards', { mode: "clip' OR 1=1 --", date })).status,
+    ).toBe(400)
+    // The same gates as every route.
+    expect(
+      (await post('/boards', { mode: 'clip', date }, env, 'https://evil.test'))
+        .status,
+    ).toBe(403)
+    const limited = { limit: async () => ({ success: false }) }
+    expect(
+      (
+        await post(
+          '/boards',
+          { mode: 'clip', date },
+          { ...env, RATE_LIMITER: limited },
+        )
+      ).status,
+    ).toBe(429)
+    expect(
+      (
+        await post(
+          '/boards',
+          { mode: 'clip', date },
+          { ...env, RATE_LIMITER: undefined },
+        )
+      ).status,
+    ).toBe(503)
+  })
+})
+
+describe('music preferences on the account', () => {
+  const ROCK = { decades: [1990, 1980], genres: ['Rock', 'Pop'] }
+  const signedIn = async (t = 'a', username = 'spicyal') => {
+    await post('/register', { token: tok(t), username, pass: PASS })
+    return tok(t)
+  }
+
+  it('validatePrefs writes the one canonical spelling, as compact JSON', () => {
+    expect(validatePrefs(ROCK)).toEqual({
+      ok: true,
+      value: '{"decades":[1980,1990],"genres":["Pop","Rock"]}',
+    })
+    // Repeats go; every genre ticked is the same as none; nothing is fine.
+    expect(
+      validatePrefs({ decades: [2000, 2000], genres: [...GENRE_NAMES, 'Pop'] })
+        .value,
+    ).toBe('{"decades":[2000],"genres":[]}')
+    expect(validatePrefs({ decades: [], genres: [] }).value).toBe(
+      '{"decades":[],"genres":[]}',
+    )
+    // Anything else in the body is not stored.
+    expect(
+      validatePrefs({ decades: [], genres: [], x: 'y'.repeat(99) }),
+    ).toEqual({ ok: true, value: '{"decades":[],"genres":[]}' })
+  })
+  it('validatePrefs refuses anything the client could not have built', () => {
+    for (const bad of [
+      undefined,
+      null,
+      'rock',
+      [],
+      {},
+      { decades: [1980] },
+      { decades: '1980', genres: [] },
+      { decades: [1985], genres: [] },
+      { decades: [1890], genres: [] },
+      { decades: [2110], genres: [] },
+      { decades: ['1980'], genres: [] },
+      { decades: [1980.5], genres: [] },
+      { decades: [], genres: ['rock'] },
+      { decades: [], genres: ['Jazz'] },
+      { decades: [], genres: [1] },
+      { decades: Array(40).fill(1980), genres: [] },
+      { decades: [], genres: Array(40).fill('Rock') },
+    ])
+      expect(validatePrefs(bad), JSON.stringify(bad)).toMatchObject({
+        ok: false,
+        status: 400,
+      })
+  })
+  it('agrees with the client on the genres and on the canonical spelling', () => {
+    expect(GENRE_NAMES).toEqual([...GENRES])
+    for (const f of [
+      ROCK,
+      { decades: [2100, 1900, 1900], genres: ['Other', 'R&B', 'Hip-Hop'] },
+      { decades: [], genres: [...GENRES].reverse() },
+      { decades: [], genres: [] },
+    ])
+      expect(JSON.parse(validatePrefs(f).value)).toEqual(canonical(sanitize(f)))
+  })
+
+  it('a signed-in player saves them and /me hands them to another device', async () => {
+    const token = await signedIn()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+    const saved = await post('/prefs', { token, prefs: ROCK })
+    expect(saved).toEqual({
+      status: 200,
+      body: {
+        ok: true,
+        prefs: { decades: [1980, 1990], genres: ['Pop', 'Rock'] },
+      },
+    })
+    expect(
+      db.prepare(`SELECT prefs FROM players WHERE username = 'spicyal'`).first()
+        .prefs,
+    ).toBe('{"decades":[1980,1990],"genres":["Pop","Rock"]}')
+    const phone = (await post('/login', { username: 'spicyal', pass: PASS }))
+      .body.token
+    expect((await post('/me', { token: phone })).body.prefs).toEqual({
+      decades: [1980, 1990],
+      genres: ['Pop', 'Rock'],
+    })
+    // Clearing the music is a preference too: stored, not forgotten.
+    await post('/prefs', { token: phone, prefs: { decades: [], genres: [] } })
+    expect((await post('/me', { token })).body.prefs).toEqual({
+      decades: [],
+      genres: [],
+    })
+  })
+  it('only for accounts: an anonymous or unknown token is refused and nothing is stored', async () => {
+    await post('/name', { token: tok('b'), name: 'Anon' })
+    for (const token of [tok('b'), tok('c')]) {
+      const r = await post('/prefs', { token, prefs: ROCK })
+      expect(r.status).toBe(403)
+      expect((await post('/me', { token })).body.prefs).toBeNull()
+    }
+    expect(db.prepare(`SELECT prefs FROM players`).first().prefs).toBeNull()
+    // And no player row is made for a token the server has never seen.
+    expect(db.prepare('SELECT COUNT(*) AS n FROM players').first().n).toBe(1)
+    // Signed out: the token no longer speaks for the account.
+    const token = await signedIn('d', 'other')
+    await post('/logout', { token })
+    expect((await post('/prefs', { token, prefs: ROCK })).status).toBe(403)
+  })
+  it('refuses a bad token or bad preferences', async () => {
+    const token = await signedIn()
+    expect((await post('/prefs', { token: 'nope', prefs: ROCK })).status).toBe(
+      400,
+    )
+    for (const prefs of [undefined, 'x', { decades: [1985], genres: [] }])
+      expect((await post('/prefs', { token, prefs })).status).toBe(400)
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+  })
+  it("one account's preferences are never another's", async () => {
+    const a = await signedIn('a', 'first')
+    const b = await signedIn('b', 'second')
+    await post('/prefs', { token: a, prefs: ROCK })
+    expect((await post('/me', { token: b })).body.prefs).toBeNull()
+  })
+  it('a stored value that is not a filter reads as none', async () => {
+    const token = await signedIn()
+    await db
+      .prepare(`UPDATE players SET prefs = ?1`)
+      .bind('{"decades":[1985],"genres":"x"}')
+      .run()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+    await db.prepare(`UPDATE players SET prefs = 'not json'`).run()
+    expect((await post('/me', { token })).body.prefs).toBeNull()
+  })
+  it('/me still answers on a database that has not had the migration yet', async () => {
+    const old = { ...env, DB: freshDb(1) }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await post(
+      '/register',
+      { token: tok('a'), username: 'early', pass: PASS },
+      old,
+    )
+    const me = await post('/me', { token: tok('a') }, old)
+    expect(me.body).toMatchObject({ ok: true, username: 'early', prefs: null })
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
   })
 })

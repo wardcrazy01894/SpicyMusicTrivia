@@ -85,6 +85,8 @@ export const QUESTIONS = 5
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */
 export const MARK_POINTS = { 4: 100, 3: 75, 2: 50, 1: 25, 0: 0 }
 export const TOP_LIMIT = 50
+/** Most boards `/boards` lists for one game on one day. */
+export const BOARDS_LIMIT = 100
 export const RETENTION_DAYS = 400
 export const MAX_TOKENS_PER_ACCOUNT = 10
 /** Server half of the split KDF — small because Workers Free allows ~10 ms CPU. */
@@ -191,6 +193,64 @@ export function validateBoardQuery(body) {
   if (!isValidDateKey(date)) return fail(400, 'invalid date')
   const token = isValidToken(body?.token) ? body.token : null
   return { ok: true, value: { board, date, token } }
+}
+
+/** `/boards`: a game (never a filtered board) and a day. */
+export function validateBoardsQuery(body) {
+  const mode = body?.mode
+  if (typeof mode !== 'string' || !BOARDS.has(mode))
+    return fail(400, 'unknown game')
+  const date = body?.date
+  if (!isValidDateKey(date)) return fail(400, 'invalid date')
+  return { ok: true, value: { mode, date } }
+}
+
+/**
+ * The genres a player can tick, in the order they are stored. Mirrors GENRES
+ * in src/lib/filter.ts (worker/api.test.mjs holds the two to each other).
+ */
+export const GENRE_NAMES = [
+  'Pop',
+  'Rock',
+  'Alternative',
+  'Hip-Hop',
+  'R&B',
+  'Country',
+  'Other',
+]
+/** More entries than any real filter has (21 decades, 7 genres). */
+export const MAX_PREFS_ITEMS = 32
+
+/**
+ * Music preferences (`Filter` in src/lib/filter.ts) as the account stores
+ * them: compact JSON in the one canonical spelling — decades ascending,
+ * genres in GENRE_NAMES order, no repeats, every genre written as none —
+ * the client's `canonical(sanitize(…))`. Unlike the client's `sanitize`,
+ * junk is refused rather than dropped: this is a write to the database.
+ * Nothing but the two lists is kept, so the value is at most ~200 bytes.
+ */
+export function validatePrefs(raw) {
+  const bad = fail(400, 'invalid preferences')
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad
+  const { decades, genres } = raw
+  if (!Array.isArray(decades) || !Array.isArray(genres)) return bad
+  if (decades.length > MAX_PREFS_ITEMS || genres.length > MAX_PREFS_ITEMS)
+    return bad
+  if (
+    !decades.every(
+      (d) => Number.isInteger(d) && d % 10 === 0 && d >= 1900 && d <= 2100,
+    )
+  )
+    return bad
+  if (!genres.every((g) => GENRE_NAMES.includes(g))) return bad
+  const kept = GENRE_NAMES.filter((g) => genres.includes(g))
+  return {
+    ok: true,
+    value: JSON.stringify({
+      decades: [...new Set(decades)].sort((a, b) => a - b),
+      genres: kept.length === GENRE_NAMES.length ? [] : kept,
+    }),
+  }
 }
 
 /**
@@ -371,6 +431,44 @@ export async function renamePlayer(db, playerId, name) {
     .prepare(`UPDATE players SET name = ?1 WHERE id = ?2`)
     .bind(name, playerId)
     .run()
+}
+
+/**
+ * Save an ACCOUNT's music preferences (`json` from validatePrefs). False when
+ * the player is not an account: an anonymous device keeps its own.
+ */
+export async function savePrefs(db, playerId, json) {
+  const res = await db
+    .prepare(
+      `UPDATE players SET prefs = ?1 WHERE id = ?2 AND username IS NOT NULL`,
+    )
+    .bind(json, playerId)
+    .run()
+  return (res?.meta?.changes ?? 0) === 1
+}
+
+/**
+ * An account's saved music preferences, or null when it has none. Read on
+ * its own (not in playerForToken) and never thrown from: `/me` must keep
+ * answering on a database that has not had migration 0002 yet. Whatever is
+ * stored goes back through validatePrefs, so only a real filter is served.
+ */
+export async function readPrefs(db, playerId) {
+  if (playerId == null) return null
+  try {
+    const row = await db
+      .prepare(
+        `SELECT prefs FROM players WHERE id = ?1 AND username IS NOT NULL`,
+      )
+      .bind(playerId)
+      .first()
+    if (typeof row?.prefs !== 'string') return null
+    const v = validatePrefs(JSON.parse(row.prefs))
+    return v.ok ? JSON.parse(v.value) : null
+  } catch (e) {
+    console.warn('prefs read failed', { error: String(e) })
+    return null
+  }
 }
 
 /**
@@ -666,6 +764,33 @@ export async function readBoard(db, board, date, playerId = null) {
   const own = mineRes.results[0]
   if (own && !entries.some((e) => e.you)) entries.push(shape(own))
   return { total: Number(countRes.results[0].total) || 0, entries }
+}
+
+/**
+ * Every board of one game with at least one result that day, and how many
+ * players each has: the game's own (`clip`), one per music filter
+ * (`clip~d1980~grock`) and its Deep Cuts board (`clip~deep`). Most players first, ties by id, at most BOARDS_LIMIT.
+ *
+ * Reads that day's rows only, through the (date, board) index of migration
+ * 0003: the game's own board, and the ids from `clip~` up to (not including)
+ * `clip\x7f`, i.e. everything that starts `clip~`. So the cost follows how
+ * much was played that day, not how many days are kept. (On a database
+ * without that index the answer is the same, just read the slow way.) Ids that are not
+ * boards (`isBoard`) are dropped rather than echoed. Counts only: no names,
+ * ids or tokens.
+ */
+export async function listBoards(db, mode, date) {
+  const res = await db
+    .prepare(
+      `SELECT board, COUNT(*) AS total FROM scores
+       WHERE date = ?4 AND (board = ?1 OR (board >= ?2 AND board < ?3))
+       GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`,
+    )
+    .bind(mode, mode + '~', mode + '\x7f', date, BOARDS_LIMIT)
+    .all()
+  return (res.results ?? [])
+    .filter((r) => isBoard(r.board))
+    .map((r) => ({ board: r.board, total: Number(r.total) || 0 }))
 }
 
 /**

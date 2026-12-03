@@ -94,6 +94,21 @@ export function coverSongs(album: Album): string[] {
   return out
 }
 
+/**
+ * A track that is not a song: a skit, an interlude, an intro or outro, a
+ * snippet named in double brackets ("((home movie: 1994))"), or a title with
+ * no letter or digit in it. They are part of an album's track list, but
+ * nobody is ever asked to name one, so they do not belong among the songs the
+ * answer box suggests (issue #13).
+ */
+export function isFiller(track: string): boolean {
+  return (
+    /\b(skit|interlude|intro|outro)\b/i.test(track) ||
+    /^\s*\(\(.*\)\)\s*$/.test(track) ||
+    !/[\p{L}\p{N}]/u.test(track)
+  )
+}
+
 /** Fewest tracks left on show at stage 0 for an album to be askable. */
 export const MIN_VISIBLE_TRACKS = 4
 
@@ -142,7 +157,12 @@ export function buildIndex(catalog: Catalog): Index {
     song,
     albumTitles: unique(catalog.albums.map((a) => a.n)),
     artistNames: unique(catalog.artists.map((a) => a.n)),
-    songTitles: unique(catalog.albums.flatMap((a) => a.tr)),
+    // Every track that is a song, plus every song that is asked (a hit is
+    // an answer whatever it is called).
+    songTitles: unique([
+      ...catalog.songs.map((s) => s.n),
+      ...catalog.albums.flatMap((a) => a.tr).filter((t) => !isFiller(t)),
+    ]),
     pools,
     item,
   }

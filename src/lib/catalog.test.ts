@@ -6,6 +6,7 @@ import {
   buildIndex,
   coverSongs,
   hiddenTracks,
+  isFiller,
   isSelfTitled,
   isTitleTrack,
 } from './catalog'
@@ -114,6 +115,67 @@ describe('buildIndex', () => {
         a.localeCompare(b, 'en', { sensitivity: 'base' }),
       ),
     )
+  })
+})
+
+describe('song autocomplete: only things that are songs (issue #13)', () => {
+  it('knows a skit, an interlude, an intro or an outro when it sees one', () => {
+    for (const filler of [
+      'Paul (Skit)',
+      'Bar One [Skit]',
+      'School Spirit Skit 1',
+      'Interlude',
+      'Bamboo (Interlude)',
+      'Interlude: Pledge',
+      'Buried Alive Interlude',
+      'Intro',
+      'The Chronic (Intro)',
+      'G Funk Intro',
+      'Intro-Lude',
+      'Outro',
+      'I Pray (outro)',
+      'Manifest/Outro',
+      '((home movie: 1994))',
+      '!!!!!!!',
+      '?',
+    ])
+      expect(isFiller(filler), filler).toBe(true)
+  })
+  it('leaves real songs alone, however they are punctuated', () => {
+    for (const song of [
+      'Home',
+      '(Nice Dream)',
+      '(You Drive Me) Crazy',
+      '...Baby One More Time',
+      "'Till I Collapse",
+      '#41',
+      '22',
+      'i',
+      'XO',
+      'Introduction to Love',
+      'Skittles',
+      'Wasted Time (Reprise)',
+      'Devil in a New Dress',
+      'Outrospection',
+    ])
+      expect(isFiller(song), song).toBe(false)
+  })
+  it('keeps filler out of the song list — unless it is one of the answers', () => {
+    const c = makeCatalog(3, 3)
+    c.albums[0].tr[1] = 'Lunch Break (Skit)'
+    c.albums[0].tr[2] = '((home movie: 1994))'
+    // A hit that happens to be called "Intro" is a song people are asked for.
+    const hit = c.songs.find((s) => s.al === c.albums[1].id)!
+    const at = c.albums[1].tr.indexOf(hit.n)
+    c.albums[1].tr[at] = 'Intro'
+    hit.n = 'Intro'
+    const x = buildIndex(c)
+    expect(x.songTitles).not.toContain('Lunch Break (Skit)')
+    expect(x.songTitles).not.toContain('((home movie: 1994))')
+    expect(x.songTitles).toContain('Intro')
+    expect(x.songTitles).toHaveLength(58)
+    // The album's own track list is untouched: Track List shows it all.
+    expect(x.album.get(c.albums[0].id)!.tr).toContain('Lunch Break (Skit)')
   })
 })
 

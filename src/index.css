@@ -1327,6 +1327,13 @@ textarea {
   color: #fff;
   font-weight: 700;
 }
+/* How many players are on a board, inside its chip. */
+.tab .count {
+  margin-left: 6px;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
 .board-rows {
   list-style: none;
   margin: 0;

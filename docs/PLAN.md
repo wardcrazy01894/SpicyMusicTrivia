@@ -57,6 +57,10 @@ seven groups (`GENRES`) folded from the ~25 iTunes uses; anything unlisted
 is "Other". The preference is remembered (`prefs` in storage — not the
 `filter` key free play used before dailies could be filtered, so nobody was
 moved onto a filtered daily by a filter they once ticked for free play).
+Signed in, it is saved on the account as well and follows the player to
+their other devices (see API, Music preferences); signed out, the home
+screen's panel says so: "Want to keep your music preferences everywhere?
+Create an account." (only when the API is configured).
 
 In free play only matching questions are dealt; a filtered run keeps its own
 best (`free:<mode>:filtered`) so it cannot pad the game's real one, and
@@ -86,7 +90,11 @@ single-kind game, 4 of each kind for a mixed one) by at least ten different
 artists (`MIN_FILTERED_ARTISTS`). Otherwise that game's daily button is
 disabled ("Not enough music") and the panel says why; free play still works.
 A filtered daily already started or finished stays open whatever a later
-catalogue does to its filter: it keeps the lineup it was started on.
+catalogue does to its filter: it keeps the lineup it was started on. The
+home screen's button and the game itself decide that by one rule
+(`src/lib/resume.ts`): the save must hold five questions and five answers,
+and be finished or ask only questions that still exist — so a malformed save
+never opens a daily that has no lineup.
 How a filtered lineup is drawn is under Daily selection.
 
 ### Deep Cuts
@@ -108,9 +116,10 @@ On the home screen it is one shelf after "Through the decades": a line of
 blurb and one compact button per game showing its state (play / continue /
 done · points; "Not enough music" if the catalogue ever had too little
 medium and hard music for that game — `dailyAvailable(…, deep)`, the same
-test as a filtered board's). The 🏆 screen has a Dailies / Deep Cuts switch
-once Deep Cuts has started. How a deep lineup is drawn is under Daily
-selection.
+test as a filtered board's). On the 🏆 screen a game's Deep Cuts board is one
+of the chips ("Deep Cuts"), there once somebody has finished it that day —
+see the leaderboard screen under API. How a deep lineup is drawn is under
+Daily selection.
 
 ### Bonus track: DJ OAF — "Do They Mash?"
 
@@ -142,7 +151,10 @@ more it is worth.
 | 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
-  artist or track title in the catalogue. Picking a suggestion only fills the
+  artist or track title in the catalogue. Song suggestions leave out tracks
+  that are not songs (`isFiller`: skits, interludes, intros and outros,
+  double-bracketed snippets, titles with no letter or digit) unless one is
+  itself an answer; an album's track list still shows them all. Picking a suggestion only fills the
   box; the Guess button (or Enter) submits, so a stray tap can't cost a
   stage. "Finish the Lyric" has no list: what is typed is the guess.
 - A **wrong typed guess** advances one stage (and leaves the suggestions). A
@@ -293,7 +305,11 @@ a question swapped for a spare is replaced in that lineup, and its slot is
 listed in `swapped`; a day synced in from another device shows the day's
 own lineup, since the server only knows the marks),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
-token, display name, username), `volume`, `prefs` (the music preferences).
+token, display name, username), `volume`, `prefs` (the music preferences),
+`prefs:unsent` (the account a change to them was made under, until the
+server has confirmed it) and `prefs:owner` (the account the device's music
+belongs to; absent for music ticked while never signed in) — see API, Music
+preferences.
 `<board>` is the game id for the game's own daily and the full board id for
 a filtered one (`daily:clip~grock:<date>`) or a Deep Cuts one
 (`daily:clip~deep:<date>`, `stats:clip~deep`); such a save also carries its
@@ -326,7 +342,7 @@ GitHub Pages (static)                 Cloudflare (free tier)
 ┌──────────────────────────┐          ┌────────────────────────┐
 │ React + Vite SPA         │  POST    │ Worker  smt-api        │
 │ public/catalog.json      │ ───────▶ │  /score /board /me     │
-└──────────────────────────┘  JSON    │  /name /register       │
+└──────────────────────────┘  JSON    │  /name /register /prefs│
    │ artwork + 30 s previews          │  /login /logout /bug   │
    │   streamed from Apple            │ D1 (SQLite)            │
    │ lyrics fetched from LRCLIB       └────────────────────────┘
@@ -371,6 +387,92 @@ today (`dailyBoards`) so one finished before signing in is handed over too,
 and a result for a filter this build's catalogue cannot make a daily of is
 skipped. Deep Cuts boards sync the same way; a deep result dated before
 `DEEP_START_DATE_KEY` is refused (there was no such daily).
+
+**Music preferences** (`/prefs`, `prefs` in `/me`; `src/lib/prefs.ts`): an
+account keeps the player's music (`players.prefs`, migration 0002) so it
+follows them between devices. `/prefs` is for accounts only (anonymous or
+unknown token: 403, and no player row is made) and validates strictly
+(`validatePrefs`: decades 1900–2100 in tens, the seven genre names, at most
+32 entries a list, anything else a 400), storing compact JSON in the one
+canonical spelling — the client's `canonical(sanitize(…))`, held to it by
+`worker/api.test.mjs`. `/me` returns it, or `null` when none was ever saved;
+"everything", once saved, is a preference like any other. Which side wins is
+`planPrefs`, run with the rest of the sync (so only from the home screen,
+never under a daily on screen) and right after signing in or registering:
+
+- the account has preferences → they replace the device's — but not while
+  one of today's dailies for the device's music is started and unfinished
+  (`playingToday`). Adopting changes the board, and the started game would
+  look unstarted; so the sync waits, and a later one (the daily finished, or
+  another day) adopts them. Nothing is lost either way: a save stays on the
+  device under its own board and comes back when that music is ticked again;
+- it has none and the device has something ticked → the device's are
+  uploaded;
+- after that every change made while signed in (home screen or free play)
+  is saved to the account: one request about a second after the last tick
+  (`queuePrefs`, `PUSH_DELAY_MS`), the latest value only, not one per tick.
+  From the tick until the server confirms it, the device remembers the
+  change as unsent (`prefs:unsent`, per account) and the next sync sends it
+  again rather than taking the account's older choice. A save still waiting
+  is sent early when the page is left (`pagehide`, or the tab hidden; the
+  request is `keepalive`) and before signing out, while the token still
+  works. It carries the token and account it was ticked under, so it is sent
+  as that account or not at all;
+- signed out, nothing is sent: the device keeps its own.
+
+**The music follows the account, not the browser.** The device records
+whose its music is (`prefs:owner`): the account it was last set, adopted or
+confirmed under, or nobody's when it was ticked while never signed in. On
+signing out — from the dialog, or when `/me` says the session is gone
+(ended from another device) — music that belongs to an account is reset to
+"everything" and the unsent marker is dropped (`releasePrefs`), so the next
+person to sign in on a shared browser is not handed it (signing out in the
+middle of that music's daily goes back to the home screen; the save stays).
+Music nobody owns stays, and is what a first sign-in or registration hands
+to the account — the point of the plug in the panel. An unsent marker for
+any account other than the one `/me` names is stale and is cleared
+(`unsentIsStale`), and music owned by a different account is never
+uploaded: the new account's replaces it, or it is reset.
+
+Two more rules keep a sync from surprising anyone. An answer from `/me`
+that was asked for before a tick (`prefsEdits`) is not applied to the music:
+the tick may already be saved and confirmed, and the older answer would undo
+it; the next sync decides. And signing out with nothing ticked changes no
+board, so it leaves the screen — a daily included — exactly as it is.
+
+None of it can show an error. A worker that predates the feature (no `prefs`
+in `/me`, `/prefs` a 404) simply reads as "no account preferences" and the
+device carries on locally; `/me` itself keeps answering (with `prefs: null`)
+on a database that has not had the migration.
+
+**The leaderboard screen** (🏆 on the home screen) lets anyone browse every
+board of a game that day, whether or not they have music ticked. Under the
+game tabs is a row of chips (`boardChoices` in `src/lib/board.ts`):
+**Everyone** — the game's own board — first; the player's own music second
+when they have some ticked, even with nobody on it yet; then **Deep Cuts**
+(`<game>~deep`) when it has a result that day; then every other board with a
+result that day, most players first. Each chip says the filter in words
+("80s · Rock") and how many players it has. The screen opens on the
+player's music, or on Everyone with nothing ticked. A pick is remembered as
+its music (or as Deep Cuts), so changing game keeps it when that game has
+such a board that day and shows Everyone when it does not (`chooseBoard`).
+Under a finished daily — a Deep Cuts one included — the board shown is always
+that daily's own, with no chips.
+
+**Listing boards** (`/boards`): `{mode, date}` → `{boards: [{board, total}]}`
+— every board of that game with at least one result that day and its player
+count, most players first (ties by id), at most 100 (`BOARDS_LIMIT`). `mode`
+must be a game id (`BOARDS`), never a filtered board; the date only has to be
+a real date, as for `/board`. It is one query over that day's rows alone
+(the `(date, board)` index, migration 0003) — the game's own board, and the
+ids that start `<game>~` — so its cost follows how much was played that day,
+not how many days are kept. It returns counts only: no names, ids or tokens. Ids that are
+not boards (`isBoard`) are dropped, and the client skips any it cannot read
+itself (`parseBoard` — a kind of board added by a later build). The route is
+optional to the client: a worker deployed before it answers 404, and on that
+or any failure the screen offers Everyone and the player's own music,
+without counts, never an error. A list that has not come within four seconds
+is treated the same way, so the screen never sits waiting on it.
 
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a
@@ -430,7 +532,8 @@ bug report (requests and bug reports share the daily and per-minute
 allowance). The box takes 100 characters and needs at least two to send. A
 request is sent once: the button is locked while it is in flight, and the
 same text is not offered again in that browser session (remembered in
-`sessionStorage`, so not after a game or a reload either). On failure the text stays and the
+`sessionStorage`, so not after a game or a reload either; what is read back
+is not trusted — only a github.com link is ever shown). On failure the text stays and the
 prefilled GitHub issue link is offered, exactly as for a bug report.
 
 ## Not built yet

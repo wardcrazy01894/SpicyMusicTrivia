@@ -5,7 +5,6 @@ import { buildIndex } from './lib/catalog'
 import { boardId } from './lib/board'
 import {
   DEEP_START_DATE_KEY,
-  QUESTIONS_PER_DAY,
   dailyAvailable,
   deepOpen,
   getDateKey,
@@ -15,7 +14,18 @@ import {
 import { type Filter, describe, isActive } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
-import { buildQuestion } from './lib/question'
+import { isWhole, resumable } from './lib/resume'
+import {
+  dropQueuedPrefs,
+  flushPrefs,
+  planPrefs,
+  playingToday,
+  prefsEdits,
+  pushPrefs,
+  queuePrefs,
+  releasePrefs,
+  unsentIsStale,
+} from './lib/prefs'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -24,9 +34,13 @@ import {
   loadDaily,
   loadFilter,
   loadIdentity,
+  loadPrefsOwner,
+  loadPrefsUnsent,
   loadStats,
   saveFilter,
   saveIdentity,
+  savePrefsOwner,
+  savePrefsUnsent,
 } from './lib/storage'
 import { log } from './lib/log'
 import { syncProgress } from './lib/sync'
@@ -53,7 +67,7 @@ type View =
   // `deep`: the game's Deep Cuts board (medium and hard albums) instead.
   | { screen: 'daily'; mode: Mode; deep?: boolean }
   | { screen: 'free'; mode: Mode; decade?: number }
-  | { screen: 'board'; mode: Mode; deep?: boolean }
+  | { screen: 'board'; mode: Mode }
   | { screen: 'mash' }
 
 export function App() {
@@ -73,11 +87,31 @@ export function App() {
 
   // The player's music (decades, genres): narrows free play AND picks which
   // daily each game offers — a filtered daily is a board of its own.
+  // Signed in, they are saved on the account too and follow the player to
+  // other devices (src/lib/prefs.ts); signed out, they stay on this one.
   const [prefs, setPrefs] = useState<Filter>(loadFilter)
   const changePrefs = (next: Filter) => {
     setPrefs(next)
     saveFilter(next)
+    // One save for a burst of ticks, about a second after the last.
+    if (apiEnabled && identity.username)
+      queuePrefs(identity.token, identity.username, next)
   }
+  // A save still waiting goes out as the page is left (it stays marked
+  // unsent either way, so the next sync would send it again).
+  useEffect(() => {
+    const leave = () => void flushPrefs()
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') leave()
+    }
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', hidden)
+      dropQueuedPrefs()
+    }
+  }, [])
 
   const changeIdentity = (next: Identity) => {
     setIdentity(next)
@@ -115,6 +149,7 @@ export function App() {
     if (!apiEnabled || !ix || !onHome) return
     let live = true
     const { token } = identity
+    const editsAtAsk = prefsEdits()
     fetchMe(token).then(async (r) => {
       if (!live || !r.ok) return
       const next = {
@@ -124,6 +159,47 @@ export function App() {
       }
       if (next.name !== identity.name || next.username !== identity.username)
         changeIdentity(next)
+      // The music: the account's wins if it has any, else the device's is
+      // handed over. Only here, on the home screen (`live`), so the music is
+      // never changed under a daily on screen. Read from storage, not from
+      // this render's state: a tick made while /me was in flight counts.
+      let pending = loadPrefsUnsent()
+      // An unsent change is only ever sent as the account it was made under.
+      if (unsentIsStale(pending, r.username)) {
+        dropQueuedPrefs()
+        savePrefsUnsent(undefined)
+        pending = undefined
+      }
+      const device = loadFilter()
+      // An answer asked for before a tick knows nothing of it — and the
+      // tick may already be saved and confirmed, so nothing else would stop
+      // this older value undoing it. Leave the music to the next sync.
+      const outdated = !!r.username && prefsEdits() !== editsAtAsk
+      const music: ReturnType<typeof planPrefs> = outdated
+        ? { do: 'wait' }
+        : planPrefs({
+            username: r.username,
+            account: r.prefs,
+            device,
+            pending,
+            owner: loadPrefsOwner(),
+            // The real local day: a started daily is not left behind.
+            busy: playingToday(device, getDateKey()),
+          })
+      if (music.do === 'adopt' && r.username) {
+        setPrefs(music.prefs)
+        saveFilter(music.prefs)
+        savePrefsUnsent(undefined)
+        savePrefsOwner(r.username)
+      } else if (music.do === 'upload' && r.username)
+        void pushPrefs(token, r.username, music.prefs)
+      else if (music.do === 'reset') {
+        // The account this music belonged to is not signed in here any more.
+        const cleared = releasePrefs()
+        if (cleared) setPrefs(cleared)
+      } else if (music.do === 'nothing' && r.username && r.prefs !== undefined)
+        // The two agree: the device's music is this account's.
+        savePrefsOwner(r.username)
       // The real local day, never a ?date= practice day.
       const changed = await syncProgress(
         ix,
@@ -218,7 +294,10 @@ export function App() {
    */
   const dailyState = (mode: Mode, deep = false) => {
     const board = boardId(mode, prefs, deep)
-    const saved = official ? loadDaily(board, dateKey) : undefined
+    const loaded = official ? loadDaily(board, dateKey) : undefined
+    // A malformed save (not five questions and five answers) is one the game
+    // would not resume: it counts as no save at all.
+    const saved = loaded && isWhole(loaded) ? loaded : undefined
     const done = !!saved?.questions.every((q) => q.done)
     const started = !!saved?.questions.some((q) => q.done || q.stage > 0)
     return {
@@ -231,11 +310,8 @@ export function App() {
         !!ix &&
         !done &&
         !dailyAvailable(ix, mode, prefs, deep) &&
-        !(
-          started &&
-          saved?.lineup.length === QUESTIONS_PER_DAY &&
-          saved.lineup.every((key) => buildQuestion(ix, key))
-        ),
+        // The rule DailyGame resumes a save by (src/lib/resume.ts).
+        !(started && !!saved && resumable(ix, saved)),
       points: saved ? totalPoints(saved.questions) : 0,
       streak: liveStreak(loadStats(board), dateKey),
     }
@@ -330,6 +406,18 @@ export function App() {
                 <p className="dialog-message" role="status">
                   We don’t have enough {describe(prefs)} for every daily yet.
                   Tick a little more to bring the rest back.
+                </p>
+              )}
+              {apiEnabled && !identity.username && (
+                <p className="muted small">
+                  Want to keep your music preferences everywhere?{' '}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => setAccountOpen(true)}
+                  >
+                    Create an account.
+                  </button>
                 </p>
               )}
             </FilterPanel>
@@ -679,19 +767,10 @@ export function App() {
           <Leaderboard
             mode={view.mode}
             filter={prefs}
-            deep={view.deep}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={identity.name.length}
-            onModeChange={(mode) =>
-              setView({ screen: 'board', mode, deep: view.deep })
-            }
-            // Deep Cuts' boards: reachable once it has started.
-            onDeepChange={
-              deepOpen(dateKey)
-                ? (deep) => setView({ screen: 'board', mode: view.mode, deep })
-                : undefined
-            }
+            onModeChange={(mode) => setView({ screen: 'board', mode })}
           />
         )}
 
@@ -720,7 +799,26 @@ export function App() {
       {accountOpen && (
         <AccountDialog
           identity={identity}
-          onChange={changeIdentity}
+          onChange={(next) => {
+            changeIdentity(next)
+            // Signed in, registered or signed out: ask the server again now
+            // (registering keeps the token, so nothing else would), so the
+            // music is settled with the account straight away.
+            if (next.username !== identity.username) {
+              if (!next.username) {
+                // Signed out: the account's music leaves with it (the
+                // dialog sent any change still waiting first), so the next
+                // account to sign in here is not handed it. A daily on
+                // screen was that music's: back to the home screen.
+                const cleared = releasePrefs()
+                if (cleared) {
+                  setPrefs(cleared)
+                  if (view.screen === 'daily') goHome()
+                }
+              }
+              setSyncAsk((n) => n + 1)
+            }
+          }}
           onClose={() => setAccountOpen(false)}
         />
       )}
@@ -731,7 +829,7 @@ export function App() {
             screen:
               view.screen === 'home' || view.screen === 'mash'
                 ? view.screen
-                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs, view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
+                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs, view.screen === 'daily' && view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}
           onClose={() => setBugOpen(false)}

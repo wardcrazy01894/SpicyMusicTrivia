@@ -24,7 +24,10 @@ function loadSent(): Map<string, string> {
     const raw = JSON.parse(sessionStorage.getItem(SENT_KEY) ?? '{}')
     return new Map(
       Object.entries(raw as Record<string, unknown>).filter(
-        (e): e is [string, string] => typeof e[1] === 'string',
+        // The value becomes a link: only ever an issue on GitHub, or none.
+        (e): e is [string, string] =>
+          e[1] === '' ||
+          (typeof e[1] === 'string' && e[1].startsWith('https://github.com/')),
       ),
     )
   } catch {

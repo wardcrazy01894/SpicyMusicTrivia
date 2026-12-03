@@ -74,6 +74,8 @@ describe('App', () => {
       6,
     )
     expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(8)
+    // No API configured here: nothing offers an account for the music.
+    expect(screen.queryByText(/keep your music preferences/)).toBeNull()
   })
 
   it('never shows a difficulty tier', async () => {
@@ -576,6 +578,44 @@ describe('filtered dailies', () => {
     expect(
       screen.getAllByRole('button', { name: 'Not enough music' }),
     ).toHaveLength(7)
+  })
+
+  it('a malformed save never opens a daily that has no lineup', async () => {
+    // Country has no daily in the fixture. These saves have a full lineup
+    // but not five answers, so the game would not resume them — and there
+    // is no lineup to start afresh on: the buttons must stay disabled.
+    const lineup = dailyLineup(ix, 'tracks', TODAY).map((it) => it.key)
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Country'] }),
+    )
+    const answered = {
+      stage: 0,
+      wrong: [],
+      done: true,
+      correct: true,
+      gaveUp: false,
+      points: 100,
+    }
+    for (const [mode, questions] of [
+      ['tracks', [answered, { ...answered, done: false }]],
+      ['cover', []],
+    ] as const)
+      localStorage.setItem(
+        `smt:v1:daily:${mode}~gcountry:${TODAY}`,
+        JSON.stringify({
+          mode,
+          board: `${mode}~gcountry`,
+          dateKey: TODAY,
+          lineup,
+          questions,
+        }),
+      )
+    render(<App />)
+    await home()
+    expect(
+      screen.getAllByRole('button', { name: 'Not enough music' }),
+    ).toHaveLength(8)
   })
 
   it('a ticked decade the panel would not offer can still be unticked', async () => {
