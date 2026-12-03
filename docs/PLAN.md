@@ -357,8 +357,7 @@ the link. No answers.
 
 "📊 Your stats" — a 📊 button in the header on every screen, a button in the
 profile dialog and one on the home screen (all there with or without the
-API) — is the
-player's own scores and streaks, per game. It adds no storage key and makes
+API) — is the player's own scores and streaks, per game. It adds no storage key and makes
 no request: `allDailies` (`src/lib/storage.ts`) lists every `daily:` save on
 the device and `buildStats` (`src/lib/stats.ts`, pure) counts the whole,
 finished ones — an unfinished daily is not a day played, and a practice day

@@ -189,13 +189,26 @@ button.link {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Three buttons share the header: on a phone the profile is its icon. */
+/* Three buttons share the header. On a phone the profile is its icon and
+   the buttons are tighter; on the narrowest (320px) the logo stands alone.
+   Measured at 320, 360, 375 and 414px: nothing is cut off. */
+.top-actions {
+  flex-shrink: 0;
+}
 @media (max-width: 460px) {
   .me-name {
     display: none;
   }
   .top-actions {
     gap: 6px;
+  }
+  .top-actions button {
+    padding: 8px 9px;
+  }
+}
+@media (max-width: 350px) {
+  .brand-name {
+    display: none;
   }
 }
 .row {
