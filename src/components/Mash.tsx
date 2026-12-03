@@ -45,7 +45,14 @@ export function Mash({ ix }: { ix: Index }) {
     for (const a of decks.current) a?.pause()
     setDropping(false)
   }
-  useEffect(() => silence, [])
+  // Leaving the screen stops the music (the elements are captured here: by
+  // the time a cleanup runs React has already cleared the refs).
+  useEffect(() => {
+    const playing = decks.current
+    return () => {
+      for (const a of [...playing]) a?.pause()
+    }
+  }, [pair])
 
   const answer = (said: string) => {
     if (verdict) return
@@ -71,8 +78,7 @@ export function Mash({ ix }: { ix: Index }) {
   const drop = () => {
     if (dropping) return silence()
     setDropping(true)
-    for (const a of decks.current)
-      if (a) start(a).catch(() => setDropping(false))
+    for (const a of decks.current) if (a) start(a).catch(silence)
   }
 
   return (
@@ -104,7 +110,9 @@ export function Mash({ ix }: { ix: Index }) {
                 }}
                 src={PREVIEW_PREFIX + d.song.p}
                 preload="none"
-                onEnded={() => setDropping(false)}
+                // One deck ending or failing ends the mash: never half a drop.
+                onEnded={silence}
+                onError={silence}
               />
             </figure>
           ))}

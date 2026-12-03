@@ -14,6 +14,8 @@ import {
   addDays,
   cooldownFor,
   cooldownWindow,
+  dateSeed,
+  eraPlan,
   dayLineups,
 } from './daily'
 import { freePool } from './freeplay'
@@ -165,6 +167,16 @@ describe('a year of dailies on the real catalogue', () => {
           expect(new Set(day[mode].map((it) => it.kind)).size).toBe(5)
         else expect(day[mode].every((it) => it.kind === mode)).toBe(true)
       }
+  })
+
+  it('the decade games always ask from the era their slot planned', () => {
+    days.forEach((day, n) => {
+      const date = addDays(EPOCH_DATE_KEY, n)
+      for (const mode of ['eras', 'spin'] as const)
+        expect(day[mode].map((it) => it.era)).toEqual(
+          eraPlan(mode, dateSeed(mode, date)),
+        )
+    })
   })
 
   it('no game repeats a question inside its cooldown window', () => {

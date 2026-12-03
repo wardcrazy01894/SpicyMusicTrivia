@@ -42,7 +42,7 @@ export const LOADING_LINES = [
   'Rewinding the mixtape…',
   'Turning the car radio back on…',
   'Cueing up So Sick (again)…',
-  'Calling 678-999-8212…',
+  'Kissing you thru the phone…',
 ]
 export function loadingLine(rand: () => number = Math.random): string {
   return LOADING_LINES[
@@ -63,6 +63,7 @@ export function typedEgg(text: string): string | null {
   if (t === 'dj oaf') return 'DJ OAF is in the building. Yes, they mash.'
   if (t === 'rascacielo')
     return 'Como un rascacielo. 🏙️ (It’s filed under “Skyscraper”.)'
+  // The number from the song is typed, never shown: someone may own it.
   if (t === '6789998212' || t === '678 999 8212')
     return 'Kiss me thru the phone. 📱'
   if (t === 'here tonight acoustic')
@@ -83,11 +84,19 @@ export function nameIdea(dateKey: string): string {
   return NAME_IDEAS[hashString(`name|${dateKey}`) % NAME_IDEAS.length]
 }
 
-/** Tap the logo this many times, quickly, for a secret. */
+/** Tap the logo this many times, each within LOGO_TAP_MS of the last, for a secret. */
 export const LOGO_TAPS = 7
+export const LOGO_TAP_MS = 1500
+/** The run of quick taps after one more at `now` (pure). */
+export function tapRun(
+  prev: { count: number; at: number },
+  now: number,
+): { count: number; at: number } {
+  return { count: now - prev.at <= LOGO_TAP_MS ? prev.count + 1 : 1, at: now }
+}
 export const LOGO_SECRETS = [
   '🌶️ You found it. Now go play So Sick.',
-  '📱 678-999-8212. Kiss me thru the phone.',
+  '📱 Kiss me thru the phone. (You know the number.)',
   '🎚️ DJ OAF says: everything mashes.',
   '🛏️ Call me Mr. Flintstone, I can make your bed rock.',
   '🎸 Here Tonight. The acoustic version. Always.',

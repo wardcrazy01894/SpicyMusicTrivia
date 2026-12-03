@@ -31,7 +31,7 @@ import { AccountDialog } from './components/AccountDialog'
 import { BugReport } from './components/BugReport'
 import { Logo } from './components/Logo'
 import { Mash } from './components/Mash'
-import { LOGO_TAPS, loadingLine, logoSecret } from './lib/eggs'
+import { LOGO_TAPS, loadingLine, logoSecret, tapRun } from './lib/eggs'
 
 type View =
   | { screen: 'home' }
@@ -176,7 +176,8 @@ export function App() {
   }, [deployed, onHome, dialogOpen, current])
 
   // Tap the logo seven times: a secret for people who know the owner.
-  const [taps, setTaps] = useState(0)
+  const [taps, setTaps] = useState({ count: 0, at: 0 })
+  const [secrets, setSecrets] = useState(0)
   const [loading] = useState(loadingLine)
   const goHome = () => {
     setDay(resolveDay(window.location.search, new Date()))
@@ -204,7 +205,9 @@ export function App() {
           type="button"
           className="brand"
           onClick={() => {
-            setTaps((n) => n + 1)
+            const run = tapRun(taps, Date.now())
+            setTaps(run)
+            if (run.count === LOGO_TAPS) setSecrets((n) => n + 1)
             goHome()
           }}
         >
@@ -240,9 +243,9 @@ export function App() {
           </p>
         )}
         {!ix && !loadError && <p className="muted">{loading}</p>}
-        {taps >= LOGO_TAPS && taps % LOGO_TAPS === 0 && onHome && (
+        {taps.count >= LOGO_TAPS && onHome && (
           <p className="secret" role="status">
-            {logoSecret(taps / LOGO_TAPS - 1)}
+            {logoSecret(secrets - 1)}
           </p>
         )}
 
