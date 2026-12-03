@@ -182,12 +182,26 @@ export function DailyGame(props: Props) {
   // if the question cannot be asked (its lyrics will not load).
   const asked = game.questions[index]
   const wasSwapped = !!game.swapped?.includes(index)
+  // Only a lyric question can ever be swapped: no spare is looked up for
+  // the other kinds.
+  const askedKind = lineup[index]?.kind
+  const swappable = askedKind === 'finish' || askedKind === 'lyric'
   const spare = useMemo(
     () =>
-      asked && untouched(asked) && !wasSwapped
+      swappable && asked && untouched(asked) && !wasSwapped
         ? spareFor(ix, mode, filter, dateKey, game.lineup, index)
         : null,
-    [ix, mode, filter, dateKey, game.lineup, index, asked, wasSwapped],
+    [
+      ix,
+      mode,
+      filter,
+      dateKey,
+      game.lineup,
+      index,
+      asked,
+      wasSwapped,
+      swappable,
+    ],
   )
   const swap = (i: number, key: string) => {
     if (overtaken()) return

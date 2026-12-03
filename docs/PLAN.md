@@ -159,12 +159,16 @@ more it is worth.
   fetch failed, or the record no longer holds a usable line) can also be
   swapped for a spare, so an LRCLIB hiccup does not cost a player 100 points.
   It is offered next to "Try again", only after the fetch has failed, and
-  only on a question nobody has touched (no guess, no hint) — never for
-  lyrics that loaded, and never for the other kinds. In **free play** another
+  only on a question nobody has touched (no guess, no hint) — never while
+  its lyrics are on screen, and never for the other kinds. (Someone who has
+  read the line and then reloads with LRCLIB unreachable is offered the swap
+  too; like the rest of the game, this is not built to stop a cheat.) In **free play** another
   question is simply dealt (nothing is counted as played, the run goes on).
   In a **daily** the spare is the day's own (`spareFor`, see Daily
-  selection): one per question, of the same kind, the same for everyone who
-  swaps that question. If the spare's lyrics will not load either the card
+  selection): one per question, of the same kind, and the same for everyone
+  who swaps that question on the same lineup — a player who has already
+  swapped an earlier question, or who started the day on an older catalogue,
+  can be dealt a different one. If the spare's lyrics will not load either the card
   says so and offers no second swap — "Try again" and "I don't know" remain.
   The spare is asked for the same points on the same ladder; the score is
   still five marks, so nothing changes on the leaderboard or in the worker.
