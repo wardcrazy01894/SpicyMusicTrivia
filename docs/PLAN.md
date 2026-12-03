@@ -53,8 +53,10 @@ decades and any genres, ticked in the "Your music" panel on the home screen
 or in any game's free play (`FilterPanel.tsx` — the same panel, the same
 preference). Inside a list it is "any of" (80s or 90s); across the two it is
 "and" (80s or 90s, and Rock). Nothing ticked means everything. Genres are
-seven groups (`GENRES`) folded from the ~25 iTunes uses; anything unlisted
-is "Other". The preference is remembered (`prefs` in storage — not the
+seven groups (`GENRES`) folded from the ~30 iTunes uses (`GENRE_OF`);
+anything unlisted is "Other". A label is only added to `GENRE_OF` while no
+album in the live catalogue carries it: regrouping an album that is already
+there would change that group's dailies. The preference is remembered (`prefs` in storage — not the
 `filter` key free play used before dailies could be filtered, so nobody was
 moved onto a filtered daily by a filter they once ticked for free play).
 Signed in, it is saved on the account as well and follows the player to

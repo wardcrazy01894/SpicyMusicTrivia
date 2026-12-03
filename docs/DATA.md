@@ -32,7 +32,10 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
 - **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
   It?, and the tracks blacked out at the first stage of Track List.
 
-To add an album, add a line and run the build. To request one without
+To add an album, add a line and run the build. Check the genre iTunes files
+it under: one that `GENRE_OF` (`src/lib/filter.ts`) does not know lands in
+"Other", and can be given a group in the same PR — but only if no album
+already in the live catalogue carries that label (PLAN §Free-play filters). To request one without
 touching the repo, use the 🐛 button on the site.
 
 ## The build: `npm run build-catalog`
