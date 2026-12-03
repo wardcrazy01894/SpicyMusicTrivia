@@ -27,10 +27,41 @@ describe('isGoodLine', () => {
     expect(isGoodLine('Seven little sparrows sitting on the wire')).toBe(true)
     expect(isGoodLine('word '.repeat(40))).toBe(false)
   })
-  it('refuses a line with a blocked word, whole words only', () => {
-    expect(isClean('I walked the whole goddamn way to town')).toBe(false)
-    expect(isClean('We built a dam across the river')).toBe(true)
+  it('lets profanity through: the site is for adults', () => {
+    for (const line of [
+      'I walked the whole goddamn way to town',
+      'This shit is bananas all the fucking time',
+      'Kiss my ass and call me a bitch tonight',
+      'We built a dam across the river',
+    ]) {
+      expect(isClean(line), line).toBe(true)
+      expect(isGoodLine(line), line).toBe(true)
+    }
+  })
+  it('still keeps slurs out of the game, whole words only', () => {
+    expect(isClean('Some line that throws a faggot in')).toBe(false)
+    expect(isGoodLine('Some line that throws a faggot in')).toBe(false)
+    expect(isClean('He ran the spice rack like a chinked armor joke')).toBe(
+      true,
+    )
     expect(isClean('Pass the class and grab a glass')).toBe(true)
+  })
+  it('asks for a swear word like any other ending', () => {
+    const lyrics = [
+      'Driving all night with the radio loud',
+      'Nobody told me this town was full of shit',
+      'Counting the streetlights one by one',
+      'Nobody told me this town was full of shit',
+      'Morning comes over the water tower',
+      'Nobody told me this town was full of shit',
+      'Tell my mother I am doing fine',
+      'Sleeping in the car beside the river',
+      'Carry the lantern down to the shore',
+      'Wake me when the summer rolls around',
+    ].join('\n')
+    const q = pickFinish(lyrics, 'Water Tower')
+    expect(q?.shown).toBe('Nobody told me this town was full of')
+    expect(q?.answer).toBe('shit')
   })
 })
 

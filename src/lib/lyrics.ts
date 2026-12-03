@@ -21,18 +21,15 @@ const FILLER = new Set(
 )
 
 /**
- * Words that keep a line out of the game (it is played at work and with
- * kids around). Whole-word matches on the normalised line.
+ * Slurs keep a line out of the game. Nothing else does: the site is for
+ * adults, so swearing is asked, shown and typed like any other word. (This
+ * list used to hold every swear word too.) Whole-word matches on the
+ * normalised line.
  */
 const BLOCKED = new Set(
   (
-    'fuck fucks fucked fucking fuckin fucker fuckers motherfucker ' +
-    'motherfuckers motherfucking motherfuckin shit shits shitty bullshit ' +
-    'bitch bitches bitchin ass asses asshole assholes dick dicks cock cocks ' +
-    'pussy pussies cunt cunts whore whores hoe hoes slut sluts nigga ' +
-    'niggas nigger niggers faggot faggots fag fags retard retarded cum ' +
-    'titties tits dyke kike spic chink bastard bastards goddamn ' +
-    'piss pissed rape raped'
+    'nigga niggas nigger niggers faggot faggots fag fags retard retarded ' +
+    'dyke kike spic chink'
   ).split(' '),
 )
 
@@ -46,11 +43,12 @@ export function lyricLines(plain: string): string[] {
     .filter((l) => l && !/^\[.*\]$/.test(l) && !/^\(.*\)$/.test(l))
 }
 
+/** True unless the line holds a slur. Profanity is fine. */
 export function isClean(line: string): boolean {
   return !words(line).some((w) => BLOCKED.has(w))
 }
 
-/** A line worth showing: a few real words, no blocked ones, not a paragraph. */
+/** A line worth showing: a few real words, no slur, not a paragraph. */
 export function isGoodLine(line: string): boolean {
   const w = words(line)
   return (

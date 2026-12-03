@@ -100,7 +100,7 @@ describe('catalog.json', () => {
     }
   })
 
-  it('keeps blocked words out of anything shown as an answer', () => {
+  it('keeps slurs out of anything shown as an answer (profanity is fine)', () => {
     for (const a of catalog.artists) expect(isClean(a.n), a.n).toBe(true)
     for (const al of catalog.albums) {
       expect(isClean(al.n), al.n).toBe(true)

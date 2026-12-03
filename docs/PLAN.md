@@ -192,8 +192,10 @@ more it is worth.
   (`src/lib/lyrics.ts`): "Who Sang It?" shows the first four good lines;
   "Finish the Lyric" takes the most repeated good line (usually the hook) and
   blanks its last word — two words if the last one is under four letters.
-  Lines with profanity, and endings that the song's title would give away,
-  are never used. A typed ending matches after normalising; one typo is
+  Endings that the song's title would give away are never used, nor is a
+  line with a slur in it. Profanity is not filtered anywhere — titles,
+  lyrics, answers or covers: the site is for adults (a swear word can be the
+  ending a player is asked to type). A typed ending matches after normalising; one typo is
   forgiven in an answer of five letters or more, and typing more of the line
   than was asked is fine. If the lyrics cannot be fetched the card offers
   "Try again"; "I don't know" still works, so a day can always be finished.
