@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Song } from '../types'
 import { PREVIEW_PREFIX } from '../types'
 import { CLIP_SECONDS } from '../lib/question'
+import { canSetVolume } from '../lib/audio'
 import { loadVolume, saveVolume } from '../lib/storage'
 import { log } from '../lib/log'
 
@@ -43,6 +44,8 @@ export function ClipPlayer({ song, seconds }: Props) {
   const [failed, setFailed] = useState(false)
   const retried = useRef(false)
   const [volume, setVolume] = useState(loadVolume)
+  // Safari on iPhone and iPad ignores `audio.volume`: no slider there.
+  const [adjustable] = useState(() => canSetVolume())
   // `timeupdate` only fires a few times a second (less on some phones), so
   // on its own a "2 second" clip could run long: a timer lifts the needle.
   const cutoff = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -165,22 +168,24 @@ export function ClipPlayer({ song, seconds }: Props) {
             />
           ))}
         </div>
-        <label className="volume">
-          <span aria-hidden="true">🔈</span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={volume}
-            aria-label="Volume"
-            onChange={(e) => {
-              const v = Number(e.target.value)
-              setVolume(v)
-              saveVolume(v)
-            }}
-          />
-        </label>
+        {adjustable && (
+          <label className="volume">
+            <span aria-hidden="true">🔈</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={volume}
+              aria-label="Volume"
+              onChange={(e) => {
+                const v = Number(e.target.value)
+                setVolume(v)
+                saveVolume(v)
+              }}
+            />
+          </label>
+        )}
       </div>
     </div>
   )

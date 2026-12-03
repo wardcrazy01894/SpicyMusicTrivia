@@ -3,13 +3,19 @@ import type { Mode } from '../types'
 import { MODE_EMOJI, MODE_LABEL } from '../types'
 import type { Index } from '../lib/catalog'
 import { type BoardId, boardId, boardLabel } from '../lib/board'
-import { QUESTIONS_PER_DAY, lineupFor, puzzleNumber } from '../lib/daily'
+import {
+  QUESTIONS_PER_DAY,
+  lineupFor,
+  puzzleNumber,
+  spareFor,
+} from '../lib/daily'
 import type { Filter } from '../lib/filter'
 import {
   type QuestionState,
   MAX_QUESTION_POINTS,
   newQuestion,
   totalPoints,
+  untouched,
 } from '../lib/game'
 import { type Question, buildQuestion, recapLabel } from '../lib/question'
 import {
@@ -101,16 +107,19 @@ export function DailyGame(props: Props) {
   // Also when the question asked for no longer exists in the catalogue.
   const showResults = finished && (index >= QUESTIONS_PER_DAY || !lineup[index])
 
-  const update = (i: number, q: QuestionState) => {
-    // Another tab may have synced this day in as finished on another device
-    // while this one sat on a question. That result is the one the server
-    // keeps, so show it rather than overwrite it with answers typed here.
+  // Another tab may have synced this day in as finished on another device
+  // while this one sat on a question. That result is the one the server
+  // keeps, so show it rather than overwrite it with what is done here.
+  const overtaken = (): boolean => {
     const stored = official ? loadDaily(board, dateKey) : undefined
-    if (stored?.synced && stored.questions.every((x) => x.done)) {
-      setGame(stored)
-      setIndex(QUESTIONS_PER_DAY)
-      return
-    }
+    if (!stored?.synced || !stored.questions.every((x) => x.done)) return false
+    setGame(stored)
+    setIndex(QUESTIONS_PER_DAY)
+    return true
+  }
+
+  const update = (i: number, q: QuestionState) => {
+    if (overtaken()) return
     const questions = game.questions.map((x, j) => (j === i ? q : x))
     const next = {
       ...game,
@@ -167,6 +176,31 @@ export function DailyGame(props: Props) {
     // must be stamped as that account's).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, identity.token, identity.username])
+
+  // The spare for the question on screen (src/lib/daily.ts): one per
+  // question, and only while nobody has touched it. The card offers it only
+  // if the question cannot be asked (its lyrics will not load).
+  const asked = game.questions[index]
+  const wasSwapped = !!game.swapped?.includes(index)
+  const spare = useMemo(
+    () =>
+      asked && untouched(asked) && !wasSwapped
+        ? spareFor(ix, mode, filter, dateKey, game.lineup, index)
+        : null,
+    [ix, mode, filter, dateKey, game.lineup, index, asked, wasSwapped],
+  )
+  const swap = (i: number, key: string) => {
+    if (overtaken()) return
+    const next = {
+      ...game,
+      // The swapped lineup is this game's from here on, like any lineup a
+      // game was started on.
+      lineup: game.lineup.map((k, j) => (j === i ? key : k)),
+      swapped: [...(game.swapped ?? []), i],
+    }
+    setGame(next)
+    if (official) saveDaily(next)
+  }
 
   const stats = loadStats(board)
   const streak = Math.max(
@@ -322,6 +356,8 @@ export function DailyGame(props: Props) {
           question={current}
           state={q}
           onChange={(next) => update(index, next)}
+          onSwap={spare ? () => swap(index, spare.key) : undefined}
+          spare={wasSwapped}
         />
       )}
       {q.done && (

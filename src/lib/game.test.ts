@@ -7,6 +7,7 @@ import {
   newQuestion,
   takeHint,
   totalPoints,
+  untouched,
 } from './game'
 
 describe('the hint ladder', () => {
@@ -46,5 +47,12 @@ describe('the hint ladder', () => {
     ]
     expect(totalPoints(qs)).toBe(150)
     expect(qs.map(mark).join('')).toBe('420')
+  })
+  it('a question is untouched until it is guessed at, hinted or ended', () => {
+    expect(untouched(newQuestion())).toBe(true)
+    expect(untouched(takeHint(newQuestion()))).toBe(false)
+    expect(untouched(guess(newQuestion(), false, 'nope'))).toBe(false)
+    expect(untouched(guess(newQuestion(), true, 'yes'))).toBe(false)
+    expect(untouched(giveUp(newQuestion()))).toBe(false)
   })
 })

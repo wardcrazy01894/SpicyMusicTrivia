@@ -3,7 +3,7 @@ import type { Era, Mode } from '../types'
 import { ERAS, MODE_LABEL } from '../types'
 import type { Index, Item } from '../lib/catalog'
 import { type Filter, describe, isActive, matches } from '../lib/filter'
-import { type QuestionState, newQuestion } from '../lib/game'
+import { type QuestionState, newQuestion, untouched } from '../lib/game'
 import { decades, freePool, nextFreeItem } from '../lib/freeplay'
 import { type Question, buildQuestion } from '../lib/question'
 import { loadFreeBest, saveFreeBest } from '../lib/storage'
@@ -96,6 +96,15 @@ export function FreePlay({ ix, mode, decade, prefs, onPrefsChange }: Props) {
     setSpinning(mode === 'spin')
   }
 
+  // A lyric question whose lyrics will not load: deal another in its place.
+  // Nothing was played, so nothing is counted and the run goes on.
+  const swap = () => {
+    const seen = [...recent, question.key]
+    setRecent(seen)
+    setQuestion(deal(ix, mode, seen, filter, era))
+    setState(newQuestion())
+  }
+
   const changeFilter = (to: Filter) => {
     setFilter(to)
     // A crate is a visit, not a preference: what is ticked inside one is not
@@ -104,9 +113,8 @@ export function FreePlay({ ix, mode, decade, prefs, onPrefsChange }: Props) {
     // A run is counted under one filter: changing it starts a new run.
     setRun(0)
     // A question nobody has touched yet is swapped for one that fits.
-    const untouched = !state.done && state.stage === 0 && !state.wrong.length
     const current = ix.item.get(question.key)
-    if (untouched && current && !matches(to, current)) {
+    if (untouched(state) && current && !matches(to, current)) {
       setQuestion(deal(ix, mode, recent, to, era))
       setState(newQuestion())
     }
@@ -161,6 +169,7 @@ export function FreePlay({ ix, mode, decade, prefs, onPrefsChange }: Props) {
           question={question}
           state={state}
           onChange={onChange}
+          onSwap={swap}
         />
       )}
       {state.done && (
