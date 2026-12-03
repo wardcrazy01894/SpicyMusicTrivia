@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Defense-in-depth: no inline/injected scripts (self + the optional
+         analytics beacon only). Cover art and 30-second previews are streamed
+         from Apple's CDNs, so img-src and media-src stay open; lyrics come
+         from LRCLIB and scores go to the API worker (connect-src). -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src https:; connect-src *; font-src 'self' data:"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SpicyMusicTrivia — the daily music trivia game</title>
+    <meta
+      name="description"
+      content="A free daily music trivia game: name the album from its track list, the artist from a pixelated cover, the song from a two-second clip, and finish the lyric. Streaks and a daily leaderboard."
+    />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="theme-color" content="#150a1f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SpicyMusic" />
+
+    <link
+      rel="canonical"
+      href="https://wardcrazy01894.github.io/SpicyMusicTrivia/"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://wardcrazy01894.github.io/SpicyMusicTrivia/"
+    />
+    <meta property="og:site_name" content="SpicyMusicTrivia" />
+    <meta
+      property="og:title"
+      content="SpicyMusicTrivia — albums, covers, clips and lyrics"
+    />
+    <meta
+      property="og:description"
+      content="Five music questions a day. Fewer hints, more points."
+    />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>SpicyMusicTrivia</h1>
+      <p>
+        A free daily music trivia game: name the album, the artist, the lyric
+        and the song. JavaScript is required to play.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

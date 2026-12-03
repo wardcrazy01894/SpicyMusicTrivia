@@ -1,0 +1,203 @@
+/**
+ * Guards on the REAL catalogue (public/catalog.json): the shape the app
+ * relies on, deep enough pools for every game, and a simulated year of
+ * dailies. These run in CI, so a bad rebuild cannot merge.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import type { Catalog } from '../types'
+import { KINDS, MODES } from '../types'
+import { buildIndex } from './catalog'
+import {
+  EPOCH_DATE_KEY,
+  QUESTIONS_PER_DAY,
+  addDays,
+  cooldownFor,
+  dayLineups,
+} from './daily'
+import { freePool } from './freeplay'
+import { isClean } from './lyrics'
+import { buildQuestion } from './question'
+import { matchKey } from './text'
+
+const catalog = JSON.parse(
+  readFileSync(new URL('../../public/catalog.json', import.meta.url), 'utf8'),
+) as Catalog
+const ix = buildIndex(catalog)
+
+describe('catalog.json', () => {
+  it('is a real catalogue, not a stub', () => {
+    expect(catalog.albums.length).toBeGreaterThanOrEqual(250)
+    expect(catalog.artists.length).toBeGreaterThanOrEqual(180)
+    expect(catalog.songs.length).toBeGreaterThanOrEqual(600)
+  })
+
+  it('has well-formed, unique ids and resolvable references', () => {
+    const unique = (ids: string[]) => expect(new Set(ids).size).toBe(ids.length)
+    unique(catalog.artists.map((a) => a.id))
+    unique(catalog.albums.map((a) => a.id))
+    unique(catalog.songs.map((s) => s.id))
+    for (const a of catalog.artists) {
+      expect(a.id).toMatch(/^[a-z0-9-]+$/)
+      expect(a.n.trim()).toBe(a.n)
+      expect(a.n).not.toBe('')
+    }
+    for (const al of catalog.albums) {
+      expect(al.id).toMatch(/^al\d+$/)
+      expect(ix.artist.has(al.a), `${al.n}: artist`).toBe(true)
+      expect(al.y).toBeGreaterThanOrEqual(1950)
+      expect(al.y).toBeLessThanOrEqual(2026)
+      expect(['easy', 'medium', 'hard']).toContain(al.t)
+      expect(al.g).not.toBe('')
+      expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(5)
+      expect(al.tr.length).toBeLessThanOrEqual(40)
+      for (const i of al.h) expect(al.tr[i], `${al.n}: hit ${i}`).toBeTruthy()
+      // Unique track names (the list is also the autocomplete source).
+      expect(new Set(al.tr.map(matchKey)).size, `${al.n}: dup tracks`).toBe(
+        al.tr.length,
+      )
+    }
+    for (const s of catalog.songs) {
+      expect(s.id).toMatch(/^s\d+$/)
+      const al = ix.album.get(s.al)
+      expect(al, `${s.n}: album`).toBeTruthy()
+      // A song is one of its album's hits, under the same name.
+      expect(al!.h.map((i) => al!.tr[i])).toContain(s.n)
+    }
+  })
+
+  it('only ever points at Apple for artwork and previews, and holds no lyrics', () => {
+    for (const al of catalog.albums)
+      expect(al.art, al.n).toMatch(
+        /^is\d-ssl\.mzstatic\.com\/image\/thumb\/[\w./-]+$/,
+      )
+    for (const s of catalog.songs) {
+      if (s.p !== undefined)
+        expect(s.p, s.n).toMatch(/^AudioPreview[\w./-]+\.m4a$/)
+      if (s.ly !== undefined) {
+        expect(Number.isInteger(s.ly) && s.ly > 0).toBe(true)
+        expect(s.lm).toMatch(/^(f|o|fo)$/)
+      } else expect(s.lm).toBeUndefined()
+      // Nothing but the documented fields: a lyric line can't hide in a row.
+      expect(
+        Object.keys(s).filter(
+          (k) => !['id', 'n', 'al', 'p', 'ly', 'lm'].includes(k),
+        ),
+      ).toEqual([])
+    }
+  })
+
+  it('keeps blocked words out of anything shown as an answer', () => {
+    for (const al of catalog.albums) {
+      expect(isClean(al.n), al.n).toBe(true)
+      for (const i of al.h) expect(isClean(al.tr[i]), al.tr[i]).toBe(true)
+    }
+  })
+
+  it('has a deep enough easy pool for every game', () => {
+    for (const kind of KINDS) {
+      const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
+      expect(easy, kind).toBeGreaterThanOrEqual(80)
+      // At least a week before a game repeats a question.
+      expect(cooldownFor(easy, QUESTIONS_PER_DAY), kind).toBeGreaterThanOrEqual(
+        7,
+      )
+    }
+  })
+
+  it('builds every question in every pool, with four distinct choices', () => {
+    for (const kind of KINDS)
+      for (const item of ix.pools[kind]) {
+        const q = buildQuestion(ix, item.key)
+        expect(q, item.key).not.toBeNull()
+        if (kind === 'finish') continue
+        expect(q!.choices, item.key).toHaveLength(4)
+        expect(new Set(q!.choices.map(matchKey)).size, item.key).toBe(4)
+        expect(q!.choices).toContain(q!.answer)
+      }
+  })
+
+  it('offers every answer in its autocomplete list', () => {
+    const has = (list: string[], name: string) =>
+      list.some((n) => matchKey(n) === matchKey(name))
+    for (const al of catalog.albums)
+      expect(has(ix.albumTitles, al.n), al.n).toBe(true)
+    for (const a of catalog.artists)
+      expect(has(ix.artistNames, a.n), a.n).toBe(true)
+    for (const s of catalog.songs)
+      expect(has(ix.songTitles, s.n), s.n).toBe(true)
+  })
+
+  it('free play reaches the whole catalogue', () => {
+    expect(new Set(freePool(ix, 'tracks').map((i) => i.tier)).size).toBe(3)
+    expect(freePool(ix, 'mix').length).toBeGreaterThan(1500)
+  })
+})
+
+describe('a year of dailies on the real catalogue', () => {
+  const DAYS = 366
+  const days = Array.from({ length: DAYS }, (_, n) =>
+    dayLineups(ix, addDays(EPOCH_DATE_KEY, n)),
+  )
+
+  it('every game gets five easy questions of the right kinds, every day', () => {
+    for (const day of days)
+      for (const mode of MODES) {
+        expect(day[mode]).toHaveLength(QUESTIONS_PER_DAY)
+        expect(day[mode].every((it) => it.tier === 'easy')).toBe(true)
+        if (mode === 'mix')
+          expect(new Set(day.mix.map((it) => it.kind)).size).toBe(5)
+        else expect(day[mode].every((it) => it.kind === mode)).toBe(true)
+      }
+  })
+
+  it('no game repeats a question inside its cooldown window', () => {
+    for (const mode of MODES) {
+      const perDay = mode === 'mix' ? 1 : QUESTIONS_PER_DAY
+      const kinds = mode === 'mix' ? KINDS : [mode]
+      const window = Math.min(
+        ...kinds.map((k) =>
+          cooldownFor(
+            ix.pools[k].filter((it) => it.tier === 'easy').length,
+            perDay,
+          ),
+        ),
+      )
+      const last = new Map<string, number>()
+      days.forEach((day, n) => {
+        for (const it of day[mode]) {
+          const before = last.get(it.key)
+          if (before !== undefined)
+            expect(n - before, `${mode} ${it.key}`).toBeGreaterThan(window)
+          last.set(it.key, n)
+        }
+      })
+    }
+  })
+
+  it('a day almost never asks about the same artist twice across its six games', () => {
+    let clashes = 0
+    for (const day of days) {
+      const artists = MODES.flatMap((m) => day[m].map((it) => it.artist))
+      clashes += artists.length - new Set(artists).size
+    }
+    // 30 questions a day; allow a stray repeat on fewer than 1 day in 10.
+    expect(clashes).toBeLessThan(DAYS / 10)
+  })
+
+  it('within one game, a day never asks about the same artist twice', () => {
+    for (const day of days)
+      for (const mode of MODES) {
+        const artists = day[mode].map((it) => it.artist)
+        expect(new Set(artists).size, mode).toBe(artists.length)
+      }
+  })
+
+  it('uses most of the easy catalogue over the year', () => {
+    for (const kind of KINDS) {
+      const asked = new Set(days.flatMap((d) => d[kind].map((it) => it.key)))
+      const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
+      expect(asked.size / easy, kind).toBeGreaterThan(0.9)
+    }
+  })
+})

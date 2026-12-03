@@ -1,0 +1,120 @@
+# SpicyMusicTrivia — working agreement
+
+A daily music trivia game: name the album from its track list, the artist
+from a pixelated cover, the song from a short clip, and finish the lyric.
+See `docs/PLAN.md` for rules and architecture, `docs/DATA.md` for the
+catalogue, `docs/OPERATIONS.md` for deploy. This file is the contract for how
+changes get made.
+
+## Branch & PR workflow
+
+- **All changes land via a Pull Request — never push directly to `main`.**
+- Every PR runs these CI checks (required, strict, enforced for admins):
+  - **build / typecheck / lint** — `npm ci`, `tsc` (app + worker), `eslint`,
+    `prettier --check`, `vite build`.
+  - **test** — `vitest run` (unit, render, worker SQL, dataset guards).
+  - **secret scan** — gitleaks over the branch history.
+- Squash merge; branches delete on merge. Conversation resolution required.
+  0 required approvals (solo repo — CI is the gate). Re-apply or audit with
+  `bash scripts/protect-main.sh`.
+- Every PR gets an adversarial review before merge (the `adversarial-reviewer`
+  agent) — including dependency bumps. Green CI is necessary, not sufficient.
+
+## How we write code — TDD is mandatory
+
+Every behavior change starts with a failing test (`.claude/skills/tdd-cycle`).
+Keep logic in pure, DOM-free functions under `src/lib/` (`*.test.ts`, Node
+env); React components stay thin (`*.render.test.tsx`, jsdom). Worker logic
+lives in `worker/api-lib.mjs` and is tested against real SQLite with the real
+migrations. Tests use the synthetic catalogue in `src/test/fixture.ts`, never
+real songs. Never mock the unit under test.
+
+## Docs stay current in the same PR
+
+| Change touches…                                                         | Update / verify                                    |
+| ----------------------------------------------------------------------- | -------------------------------------------------- |
+| `src/lib/game.ts` (ladder, points)                                      | PLAN §Game rules, README table, worker MARK_POINTS |
+| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`        | PLAN §Game rules (the stage table)                 |
+| `src/lib/lyrics.ts`, `lyricsApi.ts`                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
+| `src/lib/daily.ts`                                                      | PLAN §Daily selection                              |
+| `src/lib/storage.ts`, `share.ts`, `freeplay.ts`                         | PLAN §Storage                                      |
+| `src/lib/version.ts`, the version-json plugin                           | PLAN §Auto-update                                  |
+| `worker/*`, `src/lib/api.ts`, `sync.ts`, Leaderboard, AccountDialog     | PLAN §API + `worker/README.md` + OPERATIONS        |
+| `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                    | PLAN §Bug reports + OPERATIONS §Bug reports        |
+| `worker/migrations/*`                                                   | OPERATIONS §API worker (run the migration!)        |
+| `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json` | `docs/DATA.md`; album counts in README             |
+| `src/types.ts` (`Mode`, `MODES`, labels)                                | PLAN §The games; worker `BOARDS`                   |
+| `.github/workflows/*`, `scripts/protect-main.sh`                        | OPERATIONS + this file's CI list                   |
+| `vite.config.ts` (`base`), `index.html`, `public/manifest.*`            | OPERATIONS §Custom domain                          |
+| `.github/dependabot.yml`                                                | OPERATIONS §Dependency updates                     |
+| `eslint.config.js`                                                      | A comment in the config saying why                 |
+| `package.json` scripts / engines                                        | README + this file's command list                  |
+
+The footer's last line is **"A Spicy Al Software Solution"** — a hard
+requirement, pinned by `src/App.render.test.tsx`.
+
+## Rules that are easy to break
+
+- **Never commit lyrics, audio or artwork.** The repo holds titles, ids and
+  URLs only. `data/raw/` (the build cache, which contains fetched lyrics) is
+  gitignored and must stay that way; tests use invented lyrics
+  (`FAKE_LYRICS`). This is both a copyright line and what keeps the GitHub
+  account in good standing — for the same reason the README carries no
+  third-party badges or brand logos, and says in so many words that nothing
+  is downloaded.
+- **Never change `hashString`, `dateSeed`, `kindPlan`, `COOLDOWN_DAYS`,
+  `COOLDOWN_SHARE`, the order of `MODES`/`KINDS` or `EPOCH_DATE_KEY`
+  casually** — they decide every day's puzzle; changing them re-rolls
+  today's game under people mid-play. Golden-value tests pin the hash and
+  seed. A change to how days are drawn needs a start date in the future,
+  never an edit to days already played.
+- **Never rename a mode id** (`mix`, `tracks`, `cover`, `clip`, `finish`,
+  `lyric`): it keys every save, streak and leaderboard row.
+- **The lyric-picking rules are part of the puzzle too.** `pickFinish` /
+  `pickOpening` run in every browser; changing them changes which line
+  everyone is asked, and may make songs unaskable — rebuild the catalogue in
+  the same PR so the `lm` flags match.
+- **Rebuilding the catalogue can change upcoming lineups.** Fine for future
+  days; avoid merging a rebuild in the middle of a US evening. A game someone
+  has started keeps its own lineup, but adding an easy album can change the
+  lineup of anyone who has not started yet (and so the days after it);
+  removing an album resets a game in progress that was asking about it.
+- **Points live in two places**: `STAGE_POINTS` (client) and `MARK_POINTS`
+  (worker). The worker rejects a score that doesn't match its marks.
+- Never ship a regex lookbehind — Safari before 16.4 cannot parse the bundle.
+- Never set a lint rule to `off` to make an upgrade land; a downgrade needs a
+  comment and a follow-up.
+
+## Local commands
+
+```bash
+npm install
+npm run dev            # http://localhost:5173/SpicyMusicTrivia/
+npm run typecheck      # tsc --noEmit (app) + tsconfig.worker.json (worker)
+npm run lint
+npm test
+npm run format         # prettier --write (format:check in CI)
+npm run build
+npm run build-catalog                      # data pipeline (docs/DATA.md)
+npm run worker:dev / worker:migrate:local  # API worker on :8787, local D1
+npm run worker:migrate / worker:deploy     # production — by hand, never CI
+```
+
+Run `npm run typecheck && npm run lint && npm run format:check && npm test &&
+npm run build` before opening a PR, and judge each by its exit code. The
+PostToolUse hook formats/lints TS files on edit, but not Markdown, JSON or
+`.mjs` — run `npm run format` after editing those.
+
+## Secrets
+
+None in the repo. `VITE_API_ENDPOINT` and `VITE_CF_BEACON_TOKEN` are public by
+design (repo Variables in CI, `.env.local` locally). The worker's one secret,
+`GH_TOKEN` (fine-grained PAT, Issues read/write, this repo only), lives in
+Cloudflare via `wrangler secret put` — never here, nor in `worker/.dev.vars`
+(gitignored). The music APIs need no key.
+
+## Git identity
+
+Everything Claude does here is attributed to the `wardcrazy01894` account via
+the local Claude Code config (env vars, the `github-wardcrazy` SSH alias, and
+`GH_CONFIG_DIR`). Don't run `git config --global user.*` or `gh auth switch`.

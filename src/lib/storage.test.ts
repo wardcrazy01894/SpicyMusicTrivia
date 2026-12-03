@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
+import { newQuestion } from './game'
+import {
+  bumpStats,
+  liveStreak,
+  loadDaily,
+  loadFreeBest,
+  loadIdentity,
+  loadStats,
+  loadVolume,
+  saveDaily,
+  saveFreeBest,
+  saveStats,
+  saveVolume,
+} from './storage'
+
+beforeEach(() => localStorage.clear())
+
+const EMPTY = { current: 0, best: 0, lastDate: '', played: 0, totalPoints: 0 }
+
+describe('streaks', () => {
+  it('start at 1, grow on consecutive days, restart after a gap', () => {
+    let s = bumpStats(EMPTY, '2026-12-03', 300)
+    expect(s).toMatchObject({
+      current: 1,
+      best: 1,
+      played: 1,
+      totalPoints: 300,
+    })
+    s = bumpStats(s, '2026-12-04', 200)
+    expect(s).toMatchObject({
+      current: 2,
+      best: 2,
+      played: 2,
+      totalPoints: 500,
+    })
+    s = bumpStats(s, '2026-12-06', 100)
+    expect(s).toMatchObject({ current: 1, best: 2, played: 3 })
+  })
+  it('ignore the same day twice', () => {
+    const s = bumpStats(EMPTY, '2026-12-03', 300)
+    expect(bumpStats(s, '2026-12-03', 500)).toBe(s)
+  })
+  it('show only while alive: today or yesterday', () => {
+    const s = { ...EMPTY, current: 4, lastDate: '2026-12-03' }
+    expect(liveStreak(s, '2026-12-03')).toBe(4)
+    expect(liveStreak(s, '2026-12-04')).toBe(4)
+    expect(liveStreak(s, '2026-12-05')).toBe(0)
+  })
+  it('are kept per game', () => {
+    saveStats('mix', { ...EMPTY, current: 3, best: 3, lastDate: '2026-12-03' })
+    expect(loadStats('mix').current).toBe(3)
+    expect(loadStats('clip').current).toBe(0)
+  })
+})
+
+describe('saved dailies', () => {
+  const game = {
+    mode: 'mix' as const,
+    dateKey: '2026-12-03',
+    lineup: ['tracks:al1', 'cover:al2', 'clip:s1', 'finish:s2', 'lyric:s3'],
+    questions: Array.from({ length: 5 }, newQuestion),
+  }
+  it('round-trip, keyed by game and day, under the smt:v1: prefix', () => {
+    saveDaily(game)
+    expect(loadDaily('mix', '2026-12-03')).toEqual(game)
+    expect(loadDaily('mix', '2026-12-04')).toBeUndefined()
+    expect(loadDaily('clip', '2026-12-03')).toBeUndefined()
+    expect(localStorage.getItem('smt:v1:daily:mix:2026-12-03')).not.toBeNull()
+  })
+  it('treat corrupted or mismatched data as absent', () => {
+    localStorage.setItem('smt:v1:daily:mix:2026-12-03', '{not json')
+    expect(loadDaily('mix', '2026-12-03')).toBeUndefined()
+    localStorage.setItem(
+      'smt:v1:daily:mix:2026-12-03',
+      JSON.stringify({ ...game, mode: 'clip' }),
+    )
+    expect(loadDaily('mix', '2026-12-03')).toBeUndefined()
+    localStorage.setItem(
+      'smt:v1:daily:mix:2026-12-03',
+      JSON.stringify({ ...game, lineup: 'nope' }),
+    )
+    expect(loadDaily('mix', '2026-12-03')).toBeUndefined()
+  })
+})
+
+describe('identity and preferences', () => {
+  it('creates a 192-bit token once and keeps it', () => {
+    const a = loadIdentity()
+    expect(a.token).toMatch(/^[0-9a-f]{48}$/)
+    expect(a.name).toBe('')
+    expect(loadIdentity().token).toBe(a.token)
+  })
+  it('replaces a malformed identity', () => {
+    localStorage.setItem('smt:v1:identity', JSON.stringify({ token: 'short' }))
+    expect(loadIdentity().token).toMatch(/^[0-9a-f]{48}$/)
+  })
+  it('keeps the free-play best and the volume, with sane defaults', () => {
+    expect(loadFreeBest('clip').streak).toBe(0)
+    saveFreeBest('clip', { streak: 7 })
+    expect(loadFreeBest('clip').streak).toBe(7)
+    expect(loadVolume()).toBe(0.8)
+    saveVolume(0.25)
+    expect(loadVolume()).toBe(0.25)
+    localStorage.setItem('smt:v1:volume', '9')
+    expect(loadVolume()).toBe(0.8)
+  })
+})

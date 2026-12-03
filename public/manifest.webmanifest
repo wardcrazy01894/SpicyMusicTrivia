@@ -1,0 +1,18 @@
+{
+  "name": "SpicyMusicTrivia",
+  "short_name": "SpicyMusic",
+  "description": "The daily music trivia game: name the album, the artist, the lyric and the song.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#150a1f",
+  "theme_color": "#150a1f",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

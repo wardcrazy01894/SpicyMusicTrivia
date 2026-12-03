@@ -1,0 +1,134 @@
+/**
+ * The catalogue, indexed: lookups by id, the autocomplete lists and the pool
+ * of things each kind of question can ask about. Pure.
+ */
+import type { Album, Artist, Catalog, Kind, Song, Tier } from '../types'
+import { KINDS } from '../types'
+import { matchKey } from './text'
+
+/** Something a question can be about: an album or a song, for one kind. */
+export interface Item {
+  /** `<kind>:<album or song id>` — what a saved lineup stores. */
+  key: string
+  kind: Kind
+  /** Album id (tracks, cover) or song id (clip, finish, lyric). */
+  id: string
+  tier: Tier
+  /** Artist id — a day avoids asking about the same artist twice. */
+  artist: string
+}
+
+export interface Index {
+  catalog: Catalog
+  artist: Map<string, Artist>
+  album: Map<string, Album>
+  song: Map<string, Song>
+  /** Autocomplete lists: unique by matchKey, sorted. */
+  albumTitles: string[]
+  artistNames: string[]
+  songTitles: string[]
+  pools: Record<Kind, Item[]>
+  item: Map<string, Item>
+}
+
+function unique(names: Iterable<string>): string[] {
+  const seen = new Map<string, string>()
+  for (const n of names) {
+    const k = matchKey(n)
+    if (k && !seen.has(k)) seen.set(k, n)
+  }
+  return [...seen.values()].sort((a, b) =>
+    a.localeCompare(b, 'en', { sensitivity: 'base' }),
+  )
+}
+
+const words = (s: string) => ` ${matchKey(s)} `
+
+/** Does this track give the album away (it carries the album's title)? */
+export function isTitleTrack(album: Album, track: string): boolean {
+  const title = matchKey(album.n.replace(/\s*\([^)]*\)\s*$/, '')) || album.n
+  return words(track).includes(` ${title} `)
+}
+
+/** An album whose title names its artist — no good for "name the artist". */
+export function isSelfTitled(album: Album, artist: Artist): boolean {
+  const title = words(album.n)
+  const a = matchKey(artist.n).replace(/^the /, '')
+  // The whole name, or any distinctive word of it ("Whitney" by Whitney
+  // Houston gives the artist away just the same).
+  return (
+    title.includes(` ${a} `) ||
+    a.split(' ').some((w) => w.length >= 4 && title.includes(` ${w} `))
+  )
+}
+
+/** Track indexes hidden at the first stage of the track-list mode. */
+export function hiddenTracks(album: Album): Set<number> {
+  const hidden = new Set(album.h)
+  album.tr.forEach((t, i) => {
+    if (isTitleTrack(album, t)) hidden.add(i)
+  })
+  return hidden
+}
+
+/** Fewest tracks left on show at stage 0 for an album to be askable. */
+export const MIN_VISIBLE_TRACKS = 4
+
+export function buildIndex(catalog: Catalog): Index {
+  const artist = new Map(catalog.artists.map((a) => [a.id, a]))
+  const album = new Map(catalog.albums.map((a) => [a.id, a]))
+  const song = new Map(catalog.songs.map((s) => [s.id, s]))
+  const pools: Record<Kind, Item[]> = {
+    tracks: [],
+    cover: [],
+    clip: [],
+    finish: [],
+    lyric: [],
+  }
+  const add = (kind: Kind, id: string, al: Album) =>
+    pools[kind].push({
+      key: `${kind}:${id}`,
+      kind,
+      id,
+      tier: al.t,
+      artist: al.a,
+    })
+  for (const al of catalog.albums) {
+    const by = artist.get(al.a)
+    if (!by) continue
+    if (al.tr.length - hiddenTracks(al).size >= MIN_VISIBLE_TRACKS)
+      add('tracks', al.id, al)
+    if (al.art && !isSelfTitled(al, by)) add('cover', al.id, al)
+  }
+  for (const s of catalog.songs) {
+    const al = album.get(s.al)
+    if (!al || !artist.has(al.a)) continue
+    if (s.p) add('clip', s.id, al)
+    if (s.ly && s.lm?.includes('f')) add('finish', s.id, al)
+    if (s.ly && s.lm?.includes('o')) add('lyric', s.id, al)
+  }
+  const item = new Map<string, Item>()
+  for (const kind of KINDS) for (const it of pools[kind]) item.set(it.key, it)
+  return {
+    catalog,
+    artist,
+    album,
+    song,
+    albumTitles: unique(catalog.albums.map((a) => a.n)),
+    artistNames: unique(catalog.artists.map((a) => a.n)),
+    songTitles: unique(catalog.albums.flatMap((a) => a.tr)),
+    pools,
+    item,
+  }
+}
+
+/** Artwork at `size` pixels square (Apple serves any size on request). */
+export function artUrl(album: Album, size: number): string {
+  return `https://${album.art}/${size}x${size}bb.jpg`
+}
+
+/** The album (or one song on it) on Apple Music. */
+export function appleUrl(album: Album, song?: Song): string {
+  const base = `https://music.apple.com/us/album/${album.id.slice(2)}`
+  return song ? `${base}?i=${song.id.slice(1)}` : base
+}

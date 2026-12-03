@@ -1,0 +1,204 @@
+# SpicyMusicTrivia — plan and architecture
+
+## The games
+
+Five kinds of question, and a sixth game that mixes them. Internally a kind
+is a `Kind` and a game is a `Mode` (`src/types.ts`); the mode id (`mix`,
+`tracks`, `cover`, `clip`, `finish`, `lyric`) keys every save, streak and
+leaderboard — never rename one.
+
+| Game                | Id       | You see                                  | You answer                       |
+| ------------------- | -------- | ---------------------------------------- | -------------------------------- |
+| 📼 Daily Mixtape    | `mix`    | one question of each kind below          | —                                |
+| 💿 Track List       | `tracks` | the album's track list, hits blacked out | the album (autocomplete)         |
+| 🖼️ Cover Story      | `cover`  | the album title and a pixelated cover    | the artist (autocomplete)        |
+| 🎧 Needle Drop      | `clip`   | two seconds of a song                    | the song title (autocomplete)    |
+| 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
+| ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
+
+Every game has a **daily** (five questions, one shot, the same for everyone)
+and **free play** (endless, the whole catalogue, a running streak).
+
+## Game rules
+
+One ladder for every kind (`src/lib/game.ts`): the earlier you answer, the
+more it is worth.
+
+| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    |
+| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- |
+| 0     | 100    | deep cuts only    | title + 10-pixel cover  | 2 seconds         | the line         | two lines       |
+| 1     | 75     | + the hits        | 22 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      |
+| 2     | 50     | + artist and year | 56 pixels + three songs | 15 s + the artist | + the song       | + song and year |
+| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    |
+
+- **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
+  artist or track title in the catalogue. Picking a suggestion only fills the
+  box; the Guess button (or Enter) submits, so a stray tap can't cost a
+  stage. "Finish the Lyric" has no list: what is typed is the guess.
+- A **wrong typed guess** advances one stage (and leaves the suggestions). A
+  **wrong multiple-choice pick** ends the question with 0.
+- **"I don't know"** is available at every stage: 0 points, answer revealed.
+- The player can also take the next hint without guessing.
+- **The four choices** are computed, not stored (`src/lib/question.ts`): the
+  right answer plus three from albums of the same genre and era, in an order
+  fixed per question. The Track List never offers another album by the same
+  artist. The buttons ignore taps for 400 ms after appearing, because they
+  replace the hint button under the player's finger.
+- **Track List:** tracks that are hits (the seed's list) are blacked out at
+  stage 0, as bars as wide as the title. A track carrying the album's own
+  title stays blacked out until the reveal. An album needs at least four
+  tracks left on show to be asked.
+- **Cover Story:** the cover is requested from Apple at 10, 22 and 56 pixels
+  a side and blown up with `image-rendering: pixelated` — the detail is
+  genuinely not in the page, not hidden by CSS. Self-titled albums are never
+  asked.
+- **Needle Drop:** the 30-second preview is played from its start and
+  stopped at the stage's limit (`CLIP_SECONDS`). If a preview URL has gone
+  stale the player asks iTunes for the track's current one, once.
+- **Lyrics** are fetched from LRCLIB when the question comes up and the
+  lines are picked in the browser by deterministic rules
+  (`src/lib/lyrics.ts`): "Who Sang It?" shows the first four good lines;
+  "Finish the Lyric" takes the most repeated good line (usually the hook) and
+  blanks its last word — two words if the last one is under four letters.
+  Lines with profanity, and endings that the song's title would give away,
+  are never used. A typed ending matches after normalising; one typo is
+  forgiven in an answer of five letters or more, and typing more of the line
+  than was asked is fine. If the lyrics cannot be fetched the card offers
+  "Try again"; "I don't know" still works, so a day can always be finished.
+- A question's difficulty tier is internal: it shapes the lineup but is never
+  shown (pinned by `src/App.render.test.tsx`).
+- The reveal always names the song or album and the artist, with a link to
+  it on Apple Music.
+
+## Daily selection
+
+`src/lib/daily.ts`. Each item (an album or a song, per kind) gets a per-day
+rank `hash("<game>:<date>|<kind>:<id>")`; a slot takes the best-ranked item
+it may use. Ranks are per item, so adding albums does not reshuffle the rest.
+
+- **Easy tier only.** Dailies ask about household names; medium and hard
+  albums are for free play.
+- **The six games of a day are drawn together**, in `MODES` order, sharing a
+  set of the artists already used: a game prefers an artist nobody else has
+  asked about that day, so playing all six does not spoil one with another.
+  It is a preference (step 1 of the fallbacks), not a guarantee.
+- **Cooldown:** an item that appeared in that game's recent lineups is
+  skipped — 30 days, or fewer while the pool is small: the window never
+  locks away more than 60% of the game's easy pool (`cooldownFor`).
+- **Fallbacks**, in order: an easy item by an unused artist → any easy item →
+  any tier → a recent item. A full lineup always comes back.
+- **The Mixtape** has one slot per kind, in an order set by the day.
+- Lineups are computed by walking forward from puzzle #1 (`EPOCH_DATE_KEY`,
+  2026-12-01 — two days before the site opened, so no time zone is ever on a
+  day before it), so the result needs no storage and is identical everywhere. A
+  dataset guard test simulates a year on the real catalogue.
+
+`?date=YYYY-MM-DD` plays another day as practice: nothing is saved or sent.
+Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
+
+## Storage
+
+Everything client-side is in `localStorage` under `smt:v1:`
+(`src/lib/storage.ts`): `daily:<mode>:<date>` (the game, including the lineup
+it was started on, so a catalogue update can't change a game in progress),
+`stats:<mode>` (streak, best, played, points), `free:<mode>`, `identity` (API
+token, display name, username), `volume`.
+
+**Streaks** count consecutive days that daily was finished, per game. The
+shown streak is the larger of the device's and the server's.
+
+**Share card:** `SpicyMusicTrivia #N · 📼 Daily Mixtape`, five squares
+(🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
+the link. No answers.
+
+## Auto-update (no stale tabs)
+
+Every build bakes a build id into the bundle (commit hash + CI run number)
+and publishes it as `version.json` (`vite.config.ts`; the deploy workflow
+fails if the id is ever `dev`). The running app re-reads it on load, when the
+tab becomes visible and every five minutes (`src/lib/version.ts`). A
+different id reloads the tab — only from the bare home screen (never under a
+question or an open dialog), and once per build. `catalog.json` is requested
+with `?v=<build id>`, so a new bundle never reads an older cached catalogue.
+
+## Architecture
+
+```
+GitHub Pages (static)                 Cloudflare (free tier)
+┌──────────────────────────┐          ┌────────────────────────┐
+│ React + Vite SPA         │  POST    │ Worker  smt-api        │
+│ public/catalog.json      │ ───────▶ │  /score /board /me     │
+└──────────────────────────┘  JSON    │  /name /register       │
+   │ artwork + 30 s previews          │  /login /logout /bug   │
+   │   streamed from Apple            │ D1 (SQLite)            │
+   │ lyrics fetched from LRCLIB       └────────────────────────┘
+   ▼
+ the player's browser
+```
+
+The game is fully playable with the API unset or down: the leaderboard and
+account UI simply hide. Nothing copyrighted is stored: no audio, no artwork
+and no lyrics are in the repository or on the site's host (docs/DATA.md).
+
+## API (leaderboard, names, accounts)
+
+Code: `worker/api.mjs` (routes), `worker/api-lib.mjs` (everything else),
+`worker/migrations/`. The same worker design as WhereHePlay's. All routes are
+POST with a JSON body, so a token never appears in a URL.
+
+**Identity.** Each browser generates a random 192-bit token. The server
+stores only its SHA-256 and maps it to a `players` row, created on first
+write. No cookie, no email, no IP stored.
+
+**Display names** (`/name`): 2–20 Latin letters (accents allowed), digits,
+spaces and `_ . - '`, NFKC-normalised, with a short blocklist. Not unique.
+
+**Accounts** (`/register`, `/login`, `/logout`): optional username (3–20 of
+`a-z 0-9 _`, unique) + password — no email, so no password reset.
+Registering upgrades the anonymous player in place (scores and streaks are
+kept). Signing in on another device issues a new token for the same player
+and folds what the device did anonymously into the account. Passwords use a
+split KDF: PBKDF2-SHA256 150,000 iterations in the browser (salted with the
+username), stretched again in the worker with a per-account salt.
+
+**Cross-device sync** (`src/lib/sync.ts`, `/me`): on load, on each return to
+the home screen and when the tab comes back, the client folds the server's
+view into `localStorage` — a daily finished elsewhere is stored as finished
+here (rebuilt from its marks, flagged "Played on another device"); each
+streak takes the newer day's count; and, when signed in, today's dailies
+finished here that the account lacks are submitted. A finished day records
+its `owner` and is never handed to a different account.
+
+**Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`).
+
+**Scores** (`/score`): `{board, date, marks, score}` where `marks` is five
+characters `0`–`4` and `score` must equal what the marks add up to
+(`MARK_POINTS` in the worker mirrors `STAGE_POINTS` in the client). The date
+must be within UTC today −2…+1. The first result stands.
+
+**Abuse controls:** fails closed without the rate-limit binding; 60
+requests/min per IP; 5 login attempts/min; 5 bug reports/min; server-side
+Origin allowlist; 2 KB body cap. **Anti-cheat is a non-goal:** scores are
+computed in the browser and the answers ship in `catalog.json`. It is a game
+among friends.
+
+**Retention:** daily scores older than 400 days are pruned lazily from
+`/score` (no cron); so are anonymous players older than 30 days that never
+finished a daily.
+
+## Bug reports and requests
+
+**Report a bug** is always one tap away: a 🐛 button in the header on every
+screen, plus a link in the footer (`src/components/BugReport.tsx`,
+`src/lib/report.ts`). The worker's `/bug` route turns the report into a
+GitHub issue in this repo with a token only the worker holds
+(`worker/bug-lib.mjs`), labelled `bug` + `from-app`. If that can't happen —
+token not configured, a limit hit, offline, API unset — the dialog keeps
+what was typed and offers a prefilled GitHub "new issue" link. Issues are
+public and the text is untrusted, so mentions, links, HTML and issue
+references are defanged and lengths capped. 100 reports per UTC day across
+everyone, 5 per minute per IP.
+
+## Not built yet
+
+See BACKLOG.md.
