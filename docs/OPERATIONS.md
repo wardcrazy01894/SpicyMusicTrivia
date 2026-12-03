@@ -124,6 +124,29 @@ npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml \
   --command "UPDATE players SET username = NULL, pass_salt = NULL, pass_hash = NULL WHERE username = 'someone'"
 ```
 
+## Install icons
+
+"Add to Home Screen" works on both phones: `public/manifest.webmanifest`
+lists a 192 and a 512 px icon and a maskable 512 (Android crops that one to
+its own shape, so its artwork sits in the middle 72%), and `index.html`
+names `public/apple-touch-icon.png` (180 px, square — iOS rounds it and does
+not read the manifest's). There is no service worker on purpose: the game
+needs the network anyway, and the auto-update (PLAN §Auto-update) relies on
+the page always being fetched fresh.
+
+The PNGs are drawn from the vector sources in `scripts/icons/` (`any.svg`,
+`maskable.svg`, `apple.svg` — plain shapes, no emoji glyph, so no font
+vendor's artwork is baked into them). To redraw one, open the SVG at the
+size wanted in headless Chrome and screenshot it:
+
+```bash
+chrome --headless=new --default-background-color=00000000 \
+  --window-size=512,512 --screenshot=icon-512.png page-with-the-svg.html
+```
+
+`src/lib/manifest.test.ts` checks every icon exists and is the size the
+manifest claims.
+
 ## Custom domain
 
 **spicymusictrivia.com**, cut over on 2026-12-03 (the site's first day).

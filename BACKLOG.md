@@ -16,4 +16,8 @@ Not built yet, roughly in order of how much fun they would add.
 
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
-- **PWA / phone app** — same route as WhereHePlay's docs/APP.md.
+- **Phone app in the stores** — the site is already installable from the
+  browser ("Add to Home Screen": full screen, its own icon). A real App Store
+  / Play Store app is a packaging job (Capacitor, the same route as
+  WhereHePlay's docs/APP.md) but not a free one: $99 a year for Apple, $25
+  once for Google, and the owner's developer accounts.
