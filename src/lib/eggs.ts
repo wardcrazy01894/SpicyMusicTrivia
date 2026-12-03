@@ -76,7 +76,7 @@ export function typedEgg(text: string): string | null {
     return 'The acoustic one. Correct taste. (Just “Here Tonight” here.)'
   if (t === 'alexa' || t === 'downeaster alexa')
     return 'She’s a Downeaster. ⚓ (Billy Joel filed it as The Downeaster “Alexa”.)'
-  if (t === 'mamma mia') return 'Here we go again. 💃'
+  if (t === 'mamma mia') return 'Mamma mia, indeed. 💃'
   if (t === 'spicy al') return 'That’s the guy. 🌶️'
   return null
 }
