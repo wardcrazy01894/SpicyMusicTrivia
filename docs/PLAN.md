@@ -115,7 +115,10 @@ more it is worth.
 | 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
-  artist or track title in the catalogue. Picking a suggestion only fills the
+  artist or track title in the catalogue. Song suggestions leave out tracks
+  that are not songs (`isFiller`: skits, interludes, intros and outros,
+  double-bracketed snippets, titles with no letter or digit) unless one is
+  itself an answer; an album's track list still shows them all. Picking a suggestion only fills the
   box; the Guess button (or Enter) submits, so a stray tap can't cost a
   stage. "Finish the Lyric" has no list: what is typed is the guess.
 - A **wrong typed guess** advances one stage (and leaves the suggestions). A
