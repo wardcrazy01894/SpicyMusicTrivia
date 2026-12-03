@@ -96,7 +96,7 @@ that repeats within days (the owner's rule, 2026-12-03; it was "never
 yesterday's" before). Otherwise that game's daily button is disabled ("Not
 enough music") and the panel says why; free play still works.
 
-On the catalogue of 2026-12-03 (987 albums) that is: all eight games under
+On the catalogue of 2026-12-03 (986 albums) that is: all eight games under
 the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock or Hip-Hop; all but
 Cover Story under the 80s and Country (63 and 66 cover questions); the
 three song games and the three mixed games (Mixtape, Time Machine, Decade

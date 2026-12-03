@@ -4,8 +4,8 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Next up
 
-- **Still more music, where it is thin.** The seed went from 332 to 987
-  albums on 2026-12-03 (504 of them easy). Since the same day a filtered
+- **Still more music, where it is thin.** The seed went from 332 to 986
+  albums on 2026-12-03 (502 of them easy). Since the same day a filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
   10 artists for Track List or Cover Story (67 questions for any single
@@ -14,10 +14,10 @@ Not built yet, roughly in order of how much fun they would add.
   2010s, the 2020s, Pop, Rock and Hip-Hop have a daily for all eight games
   — the 2010s only just (72 albums, 69 covers). What the rest are short of,
   in easy albums (cover questions in brackets): the 80s have 71 (63) and
-  Country 72 (66), and lack only Cover Story; R&B 57 (44), Alternative 54
+  Country 72 (66), and lack only Cover Story; R&B 56 (43), Alternative 54
   (51) and the 70s 50 (44) lack Track List and Cover Story; the 60s (27)
   have only the Mixtape and the two decade games. Of the decade-and-genre
-  mixes only 2020s Pop (36 albums) has the song games too; fourteen more have
+  mixes only 2020s Pop (35 albums) has the song games too; fourteen more have
   the three mixed games (70s, 80s and 90s Rock; 80s, 2000s and 2010s Pop;
   90s, 2000s, 2010s and 2020s Hip-Hop; 2000s and 2010s Alternative; 2000s
   Rock; 2020s Country — 15 to 24 albums each, so Track List there is a
@@ -27,7 +27,9 @@ Not built yet, roughly in order of how much fun they would add.
   albums the build could not find on iTunes under the names tried were left
   out of the 2020s batch: Imagine Dragons' _Mercury – Act 1_, Machine Gun
   Kelly's _Tickets to My Downfall_, Djo's _DECIDE_ and boygenius' _the
-  record_. Easy means a
+  record_. The Weeknd's _Hurry Up Tomorrow_ was found only as a
+  nine-track record (collection 1793657055; the album has about 22), so it
+  was left out too: it needs the full album's pin set by hand. Easy means a
   household name: two dozen albums from the second batch were moved to medium for
   that reason rather than left to pad a daily. Seven albums were looked for by
   hand (album search, song search and the artist's discography) and left
