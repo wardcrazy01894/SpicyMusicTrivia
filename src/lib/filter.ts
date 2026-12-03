@@ -57,6 +57,9 @@ const GENRE_OF: Record<string, Genre> = {
   // no album in the live catalogue carries yet: moving an album that is
   // already there into another group would change that group's dailies.
   'K-Pop': 'Pop',
+  Disco: 'Pop',
+  'Old School Rap': 'Hip-Hop',
+  'Urban Cowboy': 'Country',
   'Folk-Rock': 'Alternative',
   'Contemporary Folk': 'Alternative',
   'West Coast Rap': 'Hip-Hop',

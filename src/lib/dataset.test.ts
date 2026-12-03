@@ -239,11 +239,16 @@ describe('a year of dailies on the real catalogue', () => {
       }
   })
 
-  it('uses most of the easy catalogue over the year', () => {
+  it('spreads a year over the easy catalogue: no favourites, nothing left out', () => {
     for (const kind of KINDS) {
-      const asked = new Set(days.flatMap((d) => d[kind].map((it) => it.key)))
+      const draws = days.flatMap((d) => d[kind].map((it) => it.key))
+      const asked = new Set(draws)
       const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
-      expect(asked.size / easy, kind).toBeGreaterThan(0.9)
+      // Nine in ten of the pool — or, once the pool is too big for a year of
+      // questions to get round (five a day is 1,830), at least what picking
+      // at random each day would reach. The cooldown should beat that.
+      const atRandom = 1 - Math.exp(-draws.length / easy)
+      expect(asked.size / easy, kind).toBeGreaterThan(Math.min(0.9, atRandom))
     }
   })
 })

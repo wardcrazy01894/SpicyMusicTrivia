@@ -575,7 +575,6 @@
 {"id":"bailey-zimmerman","n":"Bailey Zimmerman"},
 {"id":"doechii","n":"Doechii"},
 {"id":"lola-young","n":"Lola Young"},
-{"id":"rose","n":"Rosé"},
 {"id":"alex-warren","n":"Alex Warren"}
 ],
 "albums":[
@@ -1503,7 +1502,6 @@
 {"id":"al1807490612","n":"American Heart","a":"benson-boone","y":2025,"g":"Pop","t":"easy","art":"is1-ssl.mzstatic.com/image/thumb/Music211/v4/cb/35/5d/cb355d50-f32a-6641-db03-a1d08ad87399/093624834960.jpg","tr":["Sorry I'm Here For Someone Else","Mr Electric Blue","Man In Me","Mystical Magical","Reminds Me Of You","Momma Song","I Wanna Be The One You Call","Wanted Man","Take Me Home","Young American Heart"],"h":[0,3]},
 {"id":"al1763934442","n":"Alligator Bites Never Heal","a":"doechii","y":2024,"g":"Hip-Hop/Rap","t":"easy","art":"is1-ssl.mzstatic.com/image/thumb/Music211/v4/b1/78/3c/b1783ce4-71dd-8964-08b1-503209a02f5e/24UMGIM88643.rgb.jpg","tr":["STANKA POOH","BULLFROG","BOILED PEANUTS","DENIAL IS A RIVER","CATFISH","SKIPP","HIDE N SEEK","BLOOM","WAIT","DEATH ROLL","PROFIT","BOOM BAP","NISSAN ALTIMA","GTFO","HUH!","SLIDE","FIREFLIES","BEVERLY HILLS","ALLIGATOR BITES NEVER HEAL"],"h":[3,12]},
 {"id":"al1743250148","n":"This Wasn't Meant for You Anyway","a":"lola-young","y":2024,"g":"Alternative","t":"easy","art":"is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/85/6b/d4856be7-64d4-5c70-5d5d-18552f826426/24UMGIM46883.rgb.jpg","tr":["Good Books","Wish You Were Dead","Big Brown Eyes","Conceited","Messy","Walk On By","You Noticed","Crush","F**k","Intrusive Thoughts","Outro"],"h":[3,4]},
-{"id":"al1726505343","n":"rosie","a":"rose","y":2024,"g":"Downtempo","t":"easy","art":"is1-ssl.mzstatic.com/image/thumb/Music116/v4/77/3c/1c/773c1c19-466d-0edb-4334-946752cf78c5/artwork.jpg","tr":["Rosie","Sarah","Stephen","To Sonoma….or not","In the Trunk","The Casino","The Island on the sound","Richmond"],"h":[]},
 {"id":"al1817735146","n":"You'll Be Alright, Kid","a":"alex-warren","y":2025,"g":"Pop","t":"easy","art":"is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/1e/c9/c71ec9f8-f6fd-5374-0e5c-3419539618f4/075679607942.jpg","tr":["Eternity","The Outside","First Time On Earth","Bloodline","Never Be Far","Ordinary","Everything","Getaway Car","Who I Am","You Can't Stop This","On My Mind","Burning Down","Catch My Breath","Carry You Home","Troubled Waters","Heaven Without You","Before You Leave Me","Save You a Seat","Chasing Shadows","Yard Sale","You’ll Be Alright, Kid"],"h":[5,13]}
 ],
 "songs":[
@@ -2799,7 +2797,7 @@
 {"id":"s1485050194","n":"Ruff Ryders' Anthem","al":"al1485050192","p":"AudioPreview211/v4/f3/66/9a/f3669a29-bd5b-8fd2-d837-6d8a750a4303/mzaf_12901820822696890383.plus.aac.p.m4a","ly":3686740,"lm":"fo"},
 {"id":"s1485050499","n":"Get at Me Dog","al":"al1485050192","p":"AudioPreview211/v4/27/88/cb/2788cb21-75f4-38d6-9951-00444a6aca9c/mzaf_4440004870127759819.plus.aac.p.m4a","ly":30758343,"lm":"fo"},
 {"id":"s1436069198","n":"Party Up","al":"al1436069035","p":"AudioPreview211/v4/3c/df/4d/3cdf4d39-c4c4-4533-3d4e-c3fa8cedddfa/mzaf_9342104187776293227.plus.aac.p.m4a","ly":354926,"lm":"fo"},
-{"id":"s1436069263","n":"What's My Name?","al":"al1436069035","p":"AudioPreview221/v4/ad/85/f0/ad85f06d-7902-aad6-e7e7-57d4d202a9c4/mzaf_5361384976800505778.plus.aac.p.m4a","ly":377079,"lm":"f"},
+{"id":"s1436069263","n":"What's My Name?","al":"al1436069035","p":"AudioPreview221/v4/ad/85/f0/ad85f06d-7902-aad6-e7e7-57d4d202a9c4/mzaf_5361384976800505778.plus.aac.p.m4a","ly":377079,"lm":"fo"},
 {"id":"s20913041","n":"The Boy Is Mine","al":"al20913004","p":"AudioPreview221/v4/ff/c0/66/ffc0668d-c729-d051-2db1-e45d78bbb759/mzaf_16323944837925495080.plus.aac.p.m4a","ly":29661906,"lm":"fo"},
 {"id":"s20913108","n":"Have You Ever","al":"al20913004","p":"AudioPreview221/v4/e5/17/2c/e5172c7d-8e13-2cf7-252f-00c2a91f24ee/mzaf_14697937897539675507.plus.aac.p.m4a","ly":1006537,"lm":"fo"},
 {"id":"s414127602","n":"My Lovin' (You're Never Gonna Get It)","al":"al414127599","p":"AudioPreview211/v4/0b/95/31/0b95313a-70be-77b6-fa57-1281cc86741f/mzaf_6311474214554491225.plus.aac.p.m4a","ly":1009558,"lm":"fo"},
@@ -3649,7 +3647,7 @@
 {"id":"s1534816308","n":"Woah","al":"al1534816297","ly":958488,"lm":"fo"},
 {"id":"s1534816484","n":"Sum 2 Prove","al":"al1534816297","ly":52788,"lm":"fo"},
 {"id":"s1534816505","n":"The Bigger Picture","al":"al1534816297","ly":957242,"lm":"fo"},
-{"id":"s1540031628","n":"Body","al":"al1540031620","p":"AudioPreview211/v4/2e/1c/04/2e1c04c0-c0bf-924c-5f52-45c42222c19d/mzaf_5721781383469817320.plus.aac.p.m4a","ly":1205945,"lm":"o"},
+{"id":"s1540031628","n":"Body","al":"al1540031620","p":"AudioPreview211/v4/2e/1c/04/2e1c04c0-c0bf-924c-5f52-45c42222c19d/mzaf_5721781383469817320.plus.aac.p.m4a","ly":1205945,"lm":"fo"},
 {"id":"s1540031635","n":"Savage Remix","al":"al1540031620","p":"AudioPreview221/v4/f4/2d/79/f42d7994-e6c0-8d2a-3b14-bf7299fdf049/mzaf_10757690447913828885.plus.aac.p.m4a","ly":1951683,"lm":"fo"},
 {"id":"s1618136917","n":"First Class","al":"al1618136433","p":"AudioPreview221/v4/9b/5c/07/9b5c07ec-ca9d-3e40-224d-6c15a91f4d57/mzaf_2853680371201067441.plus.aac.p.m4a","ly":633,"lm":"fo"},
 {"id":"s1618137577","n":"Nail Tech","al":"al1618136433","p":"AudioPreview211/v4/aa/54/4c/aa544c03-4fcb-749e-06d9-c96cb726446d/mzaf_10311448933125493236.plus.aac.p.m4a","ly":954035,"lm":"fo"},
