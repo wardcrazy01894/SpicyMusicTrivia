@@ -313,3 +313,30 @@ describe('the decade games', () => {
     }
   })
 })
+
+describe('bonus track and secrets', () => {
+  it('DJ OAF is on the home screen and opens his game', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask DJ OAF' }))
+    expect(screen.getByText('Could these two mash together?')).toBeTruthy()
+  })
+  it('seven taps on the logo reveal a secret', async () => {
+    render(<App />)
+    await home()
+    const brand = document.querySelector('.brand')!
+    for (let i = 0; i < 6; i++) fireEvent.click(brand)
+    expect(document.querySelector('.secret')).toBeNull()
+    fireEvent.click(brand)
+    expect(document.querySelector('.secret')!.textContent).toMatch(/So Sick/)
+  })
+  it('typing DJ OAF into an answer box gets a reply', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'dj oaf' },
+    })
+    expect(screen.getByText(/DJ OAF is in the building/)).toBeTruthy()
+  })
+})

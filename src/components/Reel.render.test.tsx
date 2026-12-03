@@ -16,7 +16,7 @@ describe('Reel', () => {
     const onDone = vi.fn()
     render(<Reel era="90s" onDone={onDone} />)
     expect(screen.getByText('Spinning…')).toBeTruthy()
-    const lit = () => document.querySelector('.reel-window .on')!.textContent
+    const lit = () => document.querySelector('.wheel-window .on')!.textContent
     const seen = new Set<string | null>()
     for (let i = 0; i < 40 && !onDone.mock.calls.length; i++) {
       seen.add(lit())
@@ -26,7 +26,7 @@ describe('Reel', () => {
     }
     expect(seen.size).toBeGreaterThan(3)
     expect(lit()).toBe('The 90s')
-    expect(document.querySelector('.reel-result')!.textContent).toBe('The 90s')
+    expect(document.querySelector('.wheel-result')!.textContent).toBe('The 90s')
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
@@ -34,7 +34,7 @@ describe('Reel', () => {
     vi.useFakeTimers()
     const onDone = vi.fn()
     render(<Reel era="classic" onDone={onDone} />)
-    expect(document.querySelector('.reel-result')!.textContent).toBe(
+    expect(document.querySelector('.wheel-result')!.textContent).toBe(
       '60s & 70s',
     )
     act(() => {

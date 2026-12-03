@@ -38,6 +38,14 @@ Free · no sign-up · no ads · five questions a day
 | 🎰  | **Decade Roulette** | a wheel spins before every question — wherever it stops is your decade |
 | 📦  | **Decade Crates**   | pick a decade and dig through just that one (free play)                |
 
+<div align="center">
+<img src="docs/screenshots/roulette.png" width="235" alt="Decade Roulette: the wheel spinning through the eras" />
+<img src="docs/screenshots/mash.png" width="235" alt="DJ OAF asks whether two songs could mash together" />
+</div>
+
+And a bonus track: **🎛️ DJ OAF — Do They Mash?** Two songs at random; could
+they mash together? (Take your time.)
+
 Every game has a **daily** — five household names, the same for everyone,
 new at your midnight — and **free play**, which digs through the whole
 crate, deep cuts included.
@@ -100,7 +108,7 @@ and every answer links to the song on Apple Music. Details in
 [docs/DATA.md](docs/DATA.md).
 
 The album list itself is one hand-kept text file,
-[`data/albums.psv`](data/albums.psv) — **320 albums by 251
+[`data/albums.psv`](data/albums.psv) — **329 albums by 257
 artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
 Hit the 🐛 button and say so.
 

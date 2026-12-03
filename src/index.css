@@ -427,7 +427,7 @@ button.link {
   color: var(--ink);
   font-weight: 700;
 }
-.reel {
+.wheel {
   padding: 28px 16px;
   border-radius: 20px;
   background: var(--panel);
@@ -435,18 +435,18 @@ button.link {
   text-align: center;
   box-shadow: 0 14px 40px #00000059;
 }
-.reel-title {
+.wheel-title {
   font-family: var(--display);
   color: var(--muted);
 }
-.reel-window {
+.wheel-window {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   margin: 18px 0;
 }
-.reel-window span {
+.wheel-window span {
   font-family: var(--display);
   padding: 10px 14px;
   border-radius: 12px;
@@ -456,19 +456,19 @@ button.link {
     transform 0.08s,
     background 0.08s;
 }
-.reel-window span.on {
+.wheel-window span.on {
   background: var(--sun);
   border-color: #fff3;
   color: var(--ink);
   transform: scale(1.12);
   box-shadow: 0 0 24px #ffc23380;
 }
-.reel.stopped .reel-window span.on {
+.wheel.stopped .wheel-window span.on {
   background: linear-gradient(180deg, #ff6a3d, var(--hot));
   color: #fff;
   transform: scale(1.2);
 }
-.reel-result {
+.wheel-result {
   font-family: var(--display);
   font-size: 2rem;
   min-height: 1.4em;
@@ -477,6 +477,65 @@ button.link {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+.mode-mash {
+  --tint: #ff3d9a;
+  margin-bottom: 4px;
+}
+.mode.wide .primary {
+  align-self: flex-start;
+}
+.secret {
+  text-align: center;
+  font-family: var(--display);
+  color: var(--sun);
+  animation: pop-in 0.3s ease-out;
+}
+.mash-decks {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.mash-deck {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.mash-deck img {
+  width: min(150px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 8px 22px #000a,
+    0 0 0 6px #0b070e,
+    0 0 0 8px #2b2430;
+}
+.mash-decks.dropping .mash-deck img {
+  animation: spin 1.8s linear infinite;
+}
+.mash-decks.dropping .mash-deck:last-of-type img {
+  animation-direction: reverse;
+}
+.mash-deck figcaption {
+  display: flex;
+  flex-direction: column;
+}
+.mash-x {
+  position: absolute;
+  left: 50%;
+  top: 75px;
+  transform: translate(-50%, -50%);
+  font-family: var(--display);
+  font-size: 2.2rem;
+  color: var(--sun);
+}
+.mash-note {
+  text-align: center;
 }
 .mode-emoji {
   position: absolute;

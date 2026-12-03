@@ -30,12 +30,15 @@ import { Leaderboard } from './components/Leaderboard'
 import { AccountDialog } from './components/AccountDialog'
 import { BugReport } from './components/BugReport'
 import { Logo } from './components/Logo'
+import { Mash } from './components/Mash'
+import { LOGO_TAPS, loadingLine, logoSecret } from './lib/eggs'
 
 type View =
   | { screen: 'home' }
   | { screen: 'daily'; mode: Mode }
   | { screen: 'free'; mode: Mode; decade?: number }
   | { screen: 'board'; mode: Mode }
+  | { screen: 'mash' }
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
@@ -172,6 +175,9 @@ export function App() {
     }
   }, [deployed, onHome, dialogOpen, current])
 
+  // Tap the logo seven times: a secret for people who know the owner.
+  const [taps, setTaps] = useState(0)
+  const [loading] = useState(loadingLine)
   const goHome = () => {
     setDay(resolveDay(window.location.search, new Date()))
     setView({ screen: 'home' })
@@ -194,7 +200,14 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <button type="button" className="brand" onClick={goHome}>
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            setTaps((n) => n + 1)
+            goHome()
+          }}
+        >
           <Logo size={34} />
           <span className="brand-name">
             Spicy<em>Music</em>Trivia
@@ -226,7 +239,12 @@ export function App() {
             Couldn’t load the music. Check your connection and reload.
           </p>
         )}
-        {!ix && !loadError && <p className="muted">Dropping the needle…</p>}
+        {!ix && !loadError && <p className="muted">{loading}</p>}
+        {taps >= LOGO_TAPS && taps % LOGO_TAPS === 0 && onHome && (
+          <p className="secret" role="status">
+            {logoSecret(taps / LOGO_TAPS - 1)}
+          </p>
+        )}
 
         {ix && view.screen === 'home' && (
           <div className="home">
@@ -386,6 +404,24 @@ export function App() {
               </section>
             </div>
 
+            <h3 className="shelf-title">Bonus track</h3>
+            <section className="mode mode-mash wide">
+              <div className="mode-emoji" aria-hidden="true">
+                🎛️
+              </div>
+              <h2>DJ OAF: Do They Mash?</h2>
+              <p className="muted">
+                Two songs at random. Could they mash together? Think hard.
+              </p>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setView({ screen: 'mash' })}
+              >
+                Ask DJ OAF
+              </button>
+            </section>
+
             <details className="how">
               <summary>How it works</summary>
               <ul>
@@ -441,6 +477,7 @@ export function App() {
             decade={view.decade}
           />
         )}
+        {ix && view.screen === 'mash' && <Mash ix={ix} />}
         {view.screen === 'board' && (
           <Leaderboard
             mode={view.mode}
@@ -480,8 +517,8 @@ export function App() {
         <BugReport
           context={{
             screen:
-              view.screen === 'home'
-                ? 'home'
+              view.screen === 'home' || view.screen === 'mash'
+                ? view.screen
                 : `${view.screen} ${view.mode}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}

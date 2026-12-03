@@ -31,9 +31,7 @@ export function favouriteSongs(ix: Index): string[] {
     .filter((s) => {
       const album = ix.album.get(s.al)
       const artist = album && ix.artist.get(album.a)
-      return (
-        !!artist && want.has(`${normalize(s.n)}|${normalize(artist.n)}`)
-      )
+      return !!artist && want.has(`${normalize(s.n)}|${normalize(artist.n)}`)
     })
     .map((s) => s.id)
 }
@@ -48,7 +46,10 @@ export const LOADING_LINES = [
 ]
 export function loadingLine(rand: () => number = Math.random): string {
   return LOADING_LINES[
-    Math.min(LOADING_LINES.length - 1, Math.floor(rand() * LOADING_LINES.length))
+    Math.min(
+      LOADING_LINES.length - 1,
+      Math.floor(rand() * LOADING_LINES.length),
+    )
   ]
 }
 

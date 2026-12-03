@@ -41,7 +41,7 @@ export function shareText(
 
 /** A word for the day's score (share of the maximum). */
 export function verdict(share: number): string {
-  if (share >= 1) return 'Flawless. Certified platinum. 💿'
+  if (share >= 1) return 'Flawless. So sick. Certified platinum. 💿'
   if (share >= 0.8) return 'Chart-topper. 🌶️🌶️🌶️'
   if (share >= 0.6) return 'Solid gold. 🌶️🌶️'
   if (share >= 0.35) return 'A respectable B-side. 🌶️'

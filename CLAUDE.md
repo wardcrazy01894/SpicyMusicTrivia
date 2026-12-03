@@ -43,6 +43,7 @@ real songs. Never mock the unit under test.
 | `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                    | PLAN §Bug reports + OPERATIONS §Bug reports        |
 | `worker/migrations/*`                                                   | OPERATIONS §API worker (run the migration!)        |
 | `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json` | `docs/DATA.md`; album counts in README             |
+| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                | PLAN §Bonus track / §Easter eggs                   |
 | `src/types.ts` (`Mode`, `MODES`, labels)                                | PLAN §The games; worker `BOARDS`                   |
 | `.github/workflows/*`, `scripts/protect-main.sh`                        | OPERATIONS + this file's CI list                   |
 | `vite.config.ts` (`base`), `index.html`, `public/manifest.*`            | OPERATIONS §Custom domain                          |

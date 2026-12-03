@@ -38,6 +38,23 @@ best streak (`free:mix:<decade>`) and have no daily or leaderboard.
 Every game has a **daily** (five questions, one shot, the same for everyone)
 and **free play** (endless, the whole catalogue, a running streak).
 
+### Bonus track: DJ OAF — "Do They Mash?"
+
+A satirical extra (`src/lib/mash.ts`, `src/components/Mash.tsx`): two songs
+at random by two different artists, one question — could these two mash
+together? **The answer is always yes.** "No" is wrong and gets a scolding.
+A button plays both 30-second previews at once. It keeps a best run
+(`free:mash`) and nothing else: no daily, no score, no leaderboard. Four
+times in ten one of the two songs is a house favourite.
+
+### Easter eggs
+
+`src/lib/eggs.ts` holds the owner's own rotation (`HOUSE_FAVOURITES` — the
+same songs are in the seed under "House favourites") and a few hidden nods:
+the loading line, the name field's placeholder, a reply when certain phrases
+are typed into an answer box, and a secret after seven taps on the logo.
+None of it touches a score or a lineup. Add to it freely; keep it subtle.
+
 ## Game rules
 
 One ladder for every kind (`src/lib/game.ts`): the earlier you answer, the

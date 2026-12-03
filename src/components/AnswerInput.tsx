@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { searchNames } from '../lib/search'
 import { matchKey } from '../lib/text'
+import { typedEgg } from '../lib/eggs'
 
 interface Props {
   /** The autocomplete list, or null for a free-text answer (lyrics). */
@@ -125,7 +126,9 @@ export function AnswerInput(props: Props) {
         </ul>
       )}
       {names && text.trim() !== '' && !picked && matches.length === 0 && (
-        <div className="answer-none">Nothing matches “{text.trim()}”.</div>
+        <div className="answer-none">
+          {typedEgg(text) ?? `Nothing matches “${text.trim()}”.`}
+        </div>
       )}
     </div>
   )

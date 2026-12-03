@@ -47,16 +47,16 @@ export function Reel({ era, onDone }: Props) {
   const showing =
     (((target - (TICKS - tick)) % ERAS.length) + ERAS.length) % ERAS.length
   return (
-    <div className={`reel ${stopped ? 'stopped' : ''}`} role="status">
-      <div className="reel-title">{stopped ? 'It’s…' : 'Spinning…'}</div>
-      <div className="reel-window">
+    <div className={`wheel ${stopped ? 'stopped' : ''}`} role="status">
+      <div className="wheel-title">{stopped ? 'It’s…' : 'Spinning…'}</div>
+      <div className="wheel-window">
         {ERAS.map((e, i) => (
           <span key={e} className={i === showing ? 'on' : undefined}>
             {ERA_LABEL[e]}
           </span>
         ))}
       </div>
-      <div className="reel-result" aria-live="polite">
+      <div className="wheel-result" aria-live="polite">
         {stopped ? ERA_LABEL[era] : ' '}
       </div>
     </div>
