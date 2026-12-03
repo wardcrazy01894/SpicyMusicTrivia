@@ -17,9 +17,6 @@ Not built yet, roughly in order of how much fun they would add.
 - **A way to see the main leaderboard while filtered.** The 🏆 screen shows
   the boards for the music that is ticked; to see everybody's you clear it.
 
-- **Request an album from the site** — a search box ("Is it in the game?")
-  with a one-tap request, like WhereHePlay's player search. The worker
-  already accepts `kind: 'request'` and labels it `music-request`.
 - **Deep Cuts daily** — a second daily per game drawn from the medium and
   hard tiers (WhereHePlay's "Sicko Mode"). Needs its own board ids and a
   start date in the future.

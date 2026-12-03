@@ -8,7 +8,7 @@ Leaderboard, display names and optional accounts. Design and trust model:
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
 | `api.mjs`       | Entry: routing, rate limits, origin check. Exports only `default`.                                              |
 | `api-lib.mjs`   | Validation, crypto, all SQL. Unit-tested.                                                                       |
-| `bug-lib.mjs`   | Bug report → GitHub issue: defanging, caps, the GitHub call.                                                    |
+| `bug-lib.mjs`   | Bug report or album request → GitHub issue: defanging, caps, the GitHub call.                                   |
 | `api.test.mjs`  | Tests against real SQLite (`node:sqlite`) with the real migrations.                                             |
 | `bug.test.mjs`  | Tests for `/bug` (GitHub is stubbed).                                                                           |
 | `migrations/`   | D1 schema. Numbered; never edit one that has been applied remotely.                                             |

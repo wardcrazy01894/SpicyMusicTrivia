@@ -235,7 +235,8 @@ and publishes it as `version.json` (`vite.config.ts`; the deploy workflow
 fails if the id is ever `dev`). The running app re-reads it on load, when the
 tab becomes visible and every five minutes (`src/lib/version.ts`). A
 different id reloads the tab — only from the bare home screen (never under a
-question or an open dialog), and once per build. `catalog.json` is requested
+question or an open dialog, nor while the "Is it in the game?" box has text
+in it), and once per build. `catalog.json` is requested
 with `?v=<build id>`, so a new bundle never reads an older cached catalogue.
 
 ## Architecture
@@ -351,6 +352,27 @@ what was typed and offers a prefilled GitHub "new issue" link. Issues are
 public and the text is untrusted, so mentions, links, HTML and issue
 references are defanged and lengths capped. 100 reports per UTC day across
 everyone, 5 per minute per IP.
+
+**Is it in the game?** — a search box near the bottom of the home screen
+(`src/components/AlbumSearch.tsx`, `src/lib/lookup.ts`). It searches the
+catalogue's albums and artists as you type and lists what matches as
+"Album — Artist (year)", eight at a time: a title match first (ranked as the
+answer box ranks it), then every album by a matching artist, then anything
+where each word typed starts a word of the title or the artist ("album
+artist" typed together). It says only that an album is in the catalogue —
+never its tier, nor which game or day it is asked on.
+
+When nothing matches (or the player says the one they meant isn't listed)
+there is one button, **Request it**. It posts what was typed to the same
+`/bug` route as `Please add "…" to the game.` with `kind: 'request'`, which
+the worker files as a `[request]` issue labelled `music-request` +
+`from-app` — no session log, and the same defanging, caps and limits as a
+bug report (requests and bug reports share the daily and per-minute
+allowance). The box takes 100 characters and needs at least two to send. A
+request is sent once: the button is locked while it is in flight, and the
+same text is not offered again in that browser session (remembered in
+`sessionStorage`, so not after a game or a reload either). On failure the text stays and the
+prefilled GitHub issue link is offered, exactly as for a bug report.
 
 ## Not built yet
 

@@ -102,6 +102,27 @@ describe('App', () => {
     expect(screen.getByRole('dialog', { name: 'Report a bug' })).toBeTruthy()
   })
 
+  it('"Is it in the game?" sits on the home screen, just before "How it works"', async () => {
+    render(<App />)
+    await home()
+    const lookup = document.querySelector('.home .lookup')!
+    expect(lookup.nextElementSibling!.className).toBe('how')
+    const album = catalog.albums[0]
+    fireEvent.change(
+      within(lookup as HTMLElement).getByRole('textbox', {
+        name: 'Is it in the game?',
+      }),
+      { target: { value: album.n } },
+    )
+    expect(
+      // The exact title first (another album may share its words).
+      within(lookup as HTMLElement).getAllByRole('listitem')[0].textContent,
+    ).toBe(`${album.n} — ${ix.artist.get(album.a)!.n} (${album.y})`)
+    // Only on the home screen.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[0])
+    expect(document.querySelector('.lookup')).toBeNull()
+  })
+
   it('the footer ends with "A Spicy Al Software Solution"', async () => {
     const { container } = render(<App />)
     await home()
