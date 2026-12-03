@@ -122,11 +122,13 @@ rebuild drops or re-pins the song.
 
 Needle Drop plays the first seconds of Apple's 30-second preview, and that
 preview usually starts mid-song. Playing the song's actual intro instead was
-looked into on 2026-12-03 and is **not possible** with any source this site
-may use. What was checked, so nobody has to check again:
+looked into on 2026-12-03 (the pages below were read that day) and cannot be
+done with the sources this site can use today: free, keyless, called from
+the browser, streamed from the provider. What was checked, so nobody has to
+check again:
 
 - **The preview is one fixed file.** A lookup returns a single `previewUrl`
-  per track, a static `.m4a` of about 1 MB. The Search API documents no
+  per track ("the 30-second preview file"). The Search API documents no
   parameter for the offset and no second asset, and the response says
   nothing about where in the song the snippet sits. Seeking only moves
   around inside those 30 seconds.
@@ -137,25 +139,26 @@ may use. What was checked, so nobody has to check again:
   So only tracks of 75 seconds or less are previewed from 0:00 by default,
   and a label may have set any other start. The catalogue cannot tell which
   is which.
-- **Deezer** (the other free, keyless source) also serves one fixed
-  30-second extract with no offset parameter, and nothing documents where it
-  starts. It would not fit anyway: its API answers without an
-  `Access-Control-Allow-Origin` header, its preview URLs are signed and
-  expire within minutes (so they cannot be kept in `catalog.json`), and its
-  terms forbid using sound recordings "to create games".
-- **Everything else needs a key or breaks a rule.** Spotify and Apple's
-  MusicKit need developer credentials (and MusicKit serves the same
-  preview). A hidden YouTube player started at 0:00 would break YouTube's
-  API policies, which forbid separating the audio from the video or
-  obscuring the player. Hosting or cutting our own clips is ruled out by
-  "no audio in the repo".
+- **Deezer**, the other free, keyless source, is no way round it. Its terms
+  allow sound recordings to be played only through Deezer's own widget, and
+  say they may not be used "to create games or other applications that
+  constitute or support a separate business". As observed that day (not
+  documented by Deezer, so it may change): its API returns one 30-second
+  extract per track with no offset parameter, answered a browser without an
+  `Access-Control-Allow-Origin` header, and signed its preview URLs to
+  expire within minutes, so they could not be kept in `catalog.json`.
+- **The rest were not pursued.** Spotify and Apple's MusicKit need developer
+  credentials, which the site does not use (not looked into further).
+  YouTube's API terms are built around its own visible player; hiding one
+  to use only its sound is not something they provide for, and was not
+  explored. Hosting or cutting our own clips is ruled out by "no audio in
+  the repo".
 
 Sources: Apple's
 [Search API](https://performance-partners.apple.com/search-api) and
 [music specification](https://help.apple.com/itc/musicspec/en.lproj/static.html),
 Deezer's [guidelines](https://developers.deezer.com/guidelines) and
-[terms](https://developers.deezer.com/termsofuse), YouTube's
-[developer policies](https://developers.google.com/youtube/terms/developer-policies).
+[terms](https://developers.deezer.com/termsofuse).
 
 ## Guards
 
