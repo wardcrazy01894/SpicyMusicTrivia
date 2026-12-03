@@ -234,6 +234,25 @@ describe('App', () => {
     expect(screen.getByText(/Needle scratch/)).toBeTruthy()
   })
 
+  it('"Your stats" is one tap away on every screen: in the header and in the profile', async () => {
+    render(<App />)
+    await home()
+    // From inside a game, by the header.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[0])
+    const header = document.querySelector('header')!
+    fireEvent.click(within(header).getByRole('button', { name: 'Your stats' }))
+    expect(screen.getByRole('heading', { name: 'Your stats' })).toBeTruthy()
+    // And from the profile dialog, which closes behind it.
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    fireEvent.click(within(header).getByRole('button', { name: /Set name/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Your profile' })
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: '📊 See your stats' }),
+    )
+    expect(screen.queryByRole('dialog', { name: 'Your profile' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Your stats' })).toBeTruthy()
+  })
+
   it('"Your stats" opens from the home screen, API or not, and comes back', async () => {
     // One Needle Drop finished here yesterday, one only started today.
     const day = (dateKey: string, done: boolean) => ({

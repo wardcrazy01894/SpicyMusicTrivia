@@ -189,6 +189,15 @@ button.link {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Three buttons share the header: on a phone the profile is its icon. */
+@media (max-width: 460px) {
+  .me-name {
+    display: none;
+  }
+  .top-actions {
+    gap: 6px;
+  }
+}
 .row {
   display: flex;
   flex-wrap: wrap;
