@@ -4,7 +4,7 @@
  * dailies. These run in CI, so a bad rebuild cannot merge.
  */
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Catalog } from '../types'
 import { KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
@@ -32,6 +32,11 @@ const catalog = JSON.parse(
   readFileSync(new URL('../../public/catalog.json', import.meta.url), 'utf8'),
 ) as Catalog
 const ix = buildIndex(catalog)
+
+// These walk the whole catalogue, some of them for a simulated year. That is
+// seconds on a slow CI runner, and grows with the catalogue: the default
+// five-second limit is for unit tests, not for these.
+vi.setConfig({ testTimeout: 60_000 })
 
 describe('catalog.json', () => {
   it('is a real catalogue, not a stub', () => {
@@ -141,14 +146,31 @@ describe('catalog.json', () => {
   })
 
   it('offers every answer in its autocomplete list', () => {
-    const has = (list: string[], name: string) =>
-      list.some((n) => matchKey(n) === matchKey(name))
-    for (const al of catalog.albums)
-      expect(has(ix.albumTitles, al.n), al.n).toBe(true)
-    for (const a of catalog.artists)
-      expect(has(ix.artistNames, a.n), a.n).toBe(true)
-    for (const s of catalog.songs)
-      expect(has(ix.songTitles, s.n), s.n).toBe(true)
+    // Each list's keys once: with thousands of titles, comparing every
+    // answer with every title is too slow for a CI runner.
+    const keys = (list: string[]) => new Set(list.map(matchKey))
+    const missing = (list: string[], names: string[]) => {
+      const known = keys(list)
+      return names.filter((n) => !known.has(matchKey(n)))
+    }
+    expect(
+      missing(
+        ix.albumTitles,
+        catalog.albums.map((al) => al.n),
+      ),
+    ).toEqual([])
+    expect(
+      missing(
+        ix.artistNames,
+        catalog.artists.map((a) => a.n),
+      ),
+    ).toEqual([])
+    expect(
+      missing(
+        ix.songTitles,
+        catalog.songs.map((x) => x.n),
+      ),
+    ).toEqual([])
   })
 
   it('free play reaches the whole catalogue', () => {

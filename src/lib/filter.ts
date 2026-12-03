@@ -53,6 +53,16 @@ const GENRE_OF: Record<string, Genre> = {
   'R&B/Soul': 'R&B',
   Soul: 'R&B',
   Country: 'Country',
+  // Finer labels iTunes files a few albums under. Add one only for a label
+  // no album in the live catalogue carries yet: moving an album that is
+  // already there into another group would change that group's dailies.
+  'K-Pop': 'Pop',
+  'Folk-Rock': 'Alternative',
+  'Contemporary Folk': 'Alternative',
+  'West Coast Rap': 'Hip-Hop',
+  Motown: 'R&B',
+  'Neo-Soul': 'R&B',
+  'Contemporary R&B': 'R&B',
 }
 /** The group an iTunes genre belongs to; anything unlisted is "Other". */
 export function genreOf(itunesGenre: string): Genre {
