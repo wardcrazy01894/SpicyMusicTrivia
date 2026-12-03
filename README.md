@@ -92,7 +92,7 @@ and every answer links to the song on Apple Music. Details in
 [docs/DATA.md](docs/DATA.md).
 
 The album list itself is one hand-kept text file,
-[`data/albums.psv`](data/albums.psv) — **{{ALBUMS}} albums by {{ARTISTS}}
+[`data/albums.psv`](data/albums.psv) — **320 albums by 251
 artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
 Hit the 🐛 button and say so.
 
