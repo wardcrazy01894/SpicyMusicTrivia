@@ -5,8 +5,6 @@ import {
   BATCH_MARGIN,
   EASY_MIN_HITS,
   EASY_TOP_RANK,
-  EMPTY_FEW,
-  EMPTY_SHARE,
   LOOKUP_LIMIT,
   cellReport,
   chartPage,
@@ -1636,12 +1634,18 @@ describe('runStatus', () => {
   })
 
   const none = (year, rank) => ({ year, rank, title: 't', artist: 'a' })
-  it('notes the songs iTunes had nothing for, and is still complete when they are few', () => {
+  it('notes the songs iTunes had nothing for and the albums gone from the store — however many — and is still complete', () => {
     const got = runStatus({
       years: [ok(1984), ok(1985)],
       pending: [],
-      nothing: [none(1984, 5), none(1985, 6)],
-      searched: 150,
+      nothing: [
+        none(1985, 6),
+        ...Array.from({ length: 40 }, (_, i) => none(1984, i + 1)),
+      ],
+      gone: [
+        { id: 7, album: 'Harborlight' },
+        { id: 8, album: 'Elsewhere' },
+      ],
       blocked: [],
       ending: 'finished',
     })
@@ -1649,41 +1653,10 @@ describe('runStatus', () => {
       complete: true,
       lines: [],
       notes: [
-        'ITUNES HAD NOTHING: 2 of the 150 songs searched for got an empty answer — 1984: 1, 1985: 1. They are no candidates, and are asked again on every run.',
+        'ITUNES HAD NOTHING: 41 songs got an empty answer to the search while iTunes was answering other questions — 1985: 1, 1984: 40. They are no candidates, and are asked again on every run.',
+        'GONE FROM THE STORE: 2 albums a search named have no record on iTunes any more — Harborlight (itunes 7), Elsewhere (itunes 8). The song went to the next album the search named, if there was one.',
       ],
     })
-  })
-  it('is not complete when implausibly many songs got an empty answer', () => {
-    const many = Array.from({ length: 16 }, (_, i) => none(1984, i + 1))
-    const got = runStatus({
-      years: [ok(1984)],
-      pending: [],
-      nothing: many,
-      searched: 150,
-      blocked: [],
-      ending: 'finished',
-    })
-    expect(EMPTY_SHARE).toBe(0.1)
-    expect(got.complete).toBe(false)
-    expect(got.notes).toEqual([])
-    expect(got.lines).toEqual([
-      'TOO MANY EMPTY ANSWERS: 16 of the 150 songs searched for got an empty answer from iTunes — 1984: 16. That is how it throttles: run it again later, only these are asked.',
-    ])
-    // One more than a tenth is too many; a tenth is not — nor a couple of a few.
-    const of = (n, searched) =>
-      runStatus({
-        years: [ok(1984)],
-        pending: [],
-        nothing: many.slice(0, n),
-        searched,
-        blocked: [],
-        ending: 'finished',
-      }).complete
-    expect([of(15, 150), of(EMPTY_FEW, 3), of(EMPTY_FEW + 1, 3)]).toEqual([
-      true,
-      true,
-      false,
-    ])
   })
 
   it('counts the songs still to look up, by reason and by year', () => {

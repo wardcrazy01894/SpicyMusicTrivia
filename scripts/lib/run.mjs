@@ -4,8 +4,12 @@
  * the two fetchers it is given (fetcher.mjs) and touches nothing else — no
  * network, clock or file system of its own; tested in run.test.mjs.
  *
- * Nothing a song or a year does stops the run: a refusal, an empty answer
- * and a thrown error each leave that one thing pending, with the reason.
+ * Nothing a song or a year does stops the run: a refusal and a thrown error
+ * each leave that one thing pending, with the reason.
+ *
+ * An empty answer is what iTunes gives when it has nothing — and when it
+ * throttles. Which, is not guessed: iTunes is asked for something known to
+ * be there, the canary (`sure`, below).
  */
 import {
   chartPage,
@@ -23,22 +27,41 @@ import {
   trimSearch,
   vetAlbum,
 } from './charts.mjs'
-import { albumLookups, emptyAnswer, notEmpty } from './lookups.mjs'
+import { albumLookups, notEmpty } from './lookups.mjs'
 
 /** How many of a song's possible albums are looked up before giving up. */
 export const MAX_VETTED = 3
 
 /**
- * A song search may rightly come back empty — iTunes does not have every
- * song — so one empty answer is not retried. But iTunes also answers 200
- * and nothing when it throttles, and then every answer is empty: this many
- * in a row (cached answers apart) are taken for that. The fetcher is told
- * (its back-off, and at last its "blocked"), and those songs are asked
- * again, up to EMPTY_REASKS times; still empty, they are left as "iTunes
- * had nothing" — never as a song looked up and found on no album.
+ * The canary: the record of an album every store has had for years (the
+ * seed's own first easy row; the build pins the same id). It answers with
+ * one row, or iTunes is not answering.
  */
-export const EMPTY_RUN = 3
-export const EMPTY_REASKS = 2
+export const CANARY_URL =
+  'https://itunes.apple.com/lookup?id=269572838&country=US'
+
+/**
+ * How long a real answer from iTunes — the canary's, or any other that was
+ * worth keeping — vouches for the empty song searches that follow it. Songs
+ * iTunes does not have come hundreds in a row on a rerun, where the cache
+ * answers everything else: they cost one canary a window, not one each.
+ */
+export const CANARY_WINDOW_MS = 60_000
+
+/** What the canary's failure is called, as a song's reason for pending. */
+const throttling = (data) =>
+  !notEmpty(data) && 'throttling (the canary came back empty)'
+
+/**
+ * The same error from this many songs in a row is the script's fault, not
+ * one odd answer's: the run stops rather than make calls for hours.
+ */
+export const SAME_ERROR_STOP = 5
+
+/** A skip reason: every album the search named has left the store. */
+export const GONE = 'gone from the store'
+/** A row's note when iTunes has no album list for its artist. */
+export const NO_LIST = 'no album list on iTunes: not checked for a reissue'
 
 /** The MediaWiki API the chart pages are read through. */
 export const WIKI_API = 'https://en.wikipedia.org/w/api.php'
@@ -80,16 +103,18 @@ export function createRun({
     skipped: new Map(),
     /** [{ entry, why }] */
     pending: [],
-    /** entries whose search came back empty: "iTunes had nothing" */
+    /** entries whose search came back empty with iTunes well: it had nothing */
     nothing: [],
+    /** [{ id, album, entry }] albums a search named and the store has not */
+    gone: [],
+    /** why the run gave up before the end, or null */
+    stopped: null,
     /** "year#rank" of every song settled: an album, or a reason for none */
     settled: new Set(),
     /** chart entries wanted */
     songs: 0,
-    /** the songs a search was answered for, empty or not */
-    searched: new Set(),
     /** Calls made, by kind, and the songs that needed any (none cached). */
-    asks: { searches: 0, lookups: 0, artists: 0, songs: 0 },
+    asks: { searches: 0, lookups: 0, artists: 0, canaries: 0, songs: 0 },
   }
   const counted = { count: run.asks }
 
@@ -121,46 +146,141 @@ export function createRun({
   }
 
   /**
+   * Songs filed under "iTunes had nothing" on the word of an answer that
+   * came BEFORE their empty one. If the next canary finds iTunes throttling,
+   * that word was worth nothing: they go back to pending. A real answer
+   * AFTER them (the fetcher counts those) confirms them instead.
+   */
+  let trusted = []
+  let trustedAt = 0
+  const unconfirmed = () => {
+    if (itunes.state.answered !== trustedAt) trusted = []
+    trustedAt = itunes.state.answered
+    return trusted
+  }
+
+  /**
+   * An answer came back empty: is iTunes well? `{}` — it is, the answer is
+   * genuine; `{ again: true }` — it was throttling and has stopped: ask
+   * again; `{ pending: why }` — it is throttling still (the fetcher backed
+   * off and tried, as for any refusal, and counts the failures toward
+   * "blocked"), or the canary could not be asked (offline, the call limit).
+   *
+   * With `entry`, a song whose search it was, an answer iTunes gave within
+   * CANARY_WINDOW_MS is taken for the canary's. An album or an artist list
+   * decides a row, and is rare: the canary is always asked afresh.
+   */
+  async function canary(entry) {
+    if (entry && itunes.answeredWithin(CANARY_WINDOW_MS)) {
+      unconfirmed().push(entry)
+      return {}
+    }
+    const doubted = unconfirmed()
+    const failed = itunes.state.failed
+    const got = await itunes.get(null, CANARY_URL, { retry: throttling })
+    const again = itunes.state.failed > failed
+    if (again && doubted.length) {
+      say(
+        `iTunes is throttling: ${doubted.length} songs it seemed to have nothing for are pending instead`,
+      )
+      run.nothing = run.nothing.filter((e) => !doubted.includes(e))
+      for (const e of doubted)
+        run.pending.push({ entry: e, why: 'iTunes began throttling' })
+    }
+    trusted = []
+    if (got.pending) return { pending: got.pending }
+    run.asks.canaries++
+    return { again }
+  }
+
+  /**
+   * `ask()`, and when `isEmpty(answer)`, the canary's word on why: the
+   * answer (an empty one is then genuine), the answer to asking once more
+   * when iTunes had been throttling, or `{ pending: why }`.
+   */
+  async function sure(ask, isEmpty, entry) {
+    const got = await ask()
+    if (got.pending || !isEmpty(got)) return got
+    const well = await canary(entry)
+    if (well.pending) return well
+    // Asked a second time right after the canary answered: believed as it is.
+    return well.again ? ask() : got
+  }
+  const noRows = (got) => !rowsOf(got.data).length
+  const isGone = (id) => run.gone.some((g) => g.id === id)
+
+  /**
+   * `albums`' iTunes records, asked for: Map(id → rows), or `{ pending }`.
+   * An album iTunes — well, says the canary — has no record of is gone from
+   * the store: left out, listed in run.gone, and not asked for again this
+   * run. (Nor written to the cache: the next run asks, as it must.)
+   */
+  async function lookUp(entry, albums) {
+    const want = albums.filter((a) => !isGone(a.collectionId))
+    const ids = want.map((a) => a.collectionId)
+    const got = await sure(
+      () => albumLookups(itunes, ids, counted),
+      (found) => ids.some((id) => !found.has(id)),
+    )
+    if (got.pending) return got
+    for (const { collectionId: id, album } of want) {
+      if (got.has(id)) continue
+      run.gone.push({ id, album, entry })
+      say(`${album} (itunes ${id}): gone from the store`)
+    }
+    return got
+  }
+
+  /**
    * The studio album a charting song is on: `{ album }`, `{ skip: reason }`,
-   * `{ pending: why }`, or `{ nothing: true }` when the search came back
-   * empty. A song search names the albums it could be; each one's own
+   * `{ pending: why }`, or `{ nothing: true }` when iTunes has nothing for
+   * the song. A song search names the albums it could be; each one's own
    * record then says whether it really is a studio album of that time, and
-   * its year; the artist's album list says whether it is a reissue. Those
-   * two are asked by ids the search gave, so an empty answer to either is
-   * a refusal (emptyAnswer), never "not there". `fresh` is set when the
-   * search was answered by iTunes just now, not by the cache.
+   * its year; the artist's album list says whether it is a reissue. An
+   * empty answer to any of the three is put to the canary (`sure`): a song
+   * iTunes does not have, an album gone from the store (the next is tried),
+   * an artist without a list (the row says so) — or throttling, which is
+   * waited out and never read as any of those.
    */
   async function resolve(entry) {
-    const search = await itunes.get(
-      songFile(entry),
-      `https://itunes.apple.com/search?term=${q(songTerm(entry))}&entity=song&limit=50&country=US`,
-      { trim: trimSearch, keep: notEmpty },
+    const search = await sure(
+      () =>
+        itunes.get(
+          songFile(entry),
+          `https://itunes.apple.com/search?term=${q(songTerm(entry))}&entity=song&limit=50&country=US`,
+          { trim: trimSearch, keep: notEmpty },
+        ),
+      noRows,
+      entry,
     )
     if (search.pending) return search
-    const fresh = !search.cached
-    if (fresh) run.asks.searches++
-    run.searched.add(`${placeOf(entry)} ${entry.title}`)
+    if (!search.cached) run.asks.searches++
     const results = rowsOf(search.data)
-    if (!results.length) return { nothing: true, fresh }
+    if (!results.length) return { nothing: true }
     const { albums, skip } = rankAlbums(entry, results, { soundtracks })
-    if (!albums.length) return { skip, fresh }
+    if (!albums.length) return { skip }
     const tops = albums.slice(0, MAX_VETTED)
-    const ids = tops.map((a) => a.collectionId)
     // What the cache has first: when the likeliest album is there and passes,
     // the others are never asked for. Otherwise all that is missing, at once.
-    const lookups = await albumLookups(itunes, ids, { cacheOnly: true })
+    const lookups = await albumLookups(
+      itunes,
+      tops.map((a) => a.collectionId),
+      { cacheOnly: true },
+    )
     let why = null
     for (const album of tops) {
-      if (!lookups.has(album.collectionId)) {
-        const more = await albumLookups(
-          itunes,
-          ids.filter((id) => !lookups.has(id)),
-          counted,
+      const id = album.collectionId
+      if (!lookups.has(id) && !isGone(id)) {
+        const more = await lookUp(
+          entry,
+          tops.filter((a) => !lookups.has(a.collectionId)),
         )
-        if (more.pending) return { pending: more.pending, fresh }
-        for (const [id, rows] of more) lookups.set(id, rows)
+        if (more.pending) return more
+        for (const [got, rows] of more) lookups.set(got, rows)
       }
-      const vet = vetAlbum(entry, lookups.get(album.collectionId) ?? [])
+      const vet = lookups.has(id)
+        ? vetAlbum(entry, lookups.get(id))
+        : { ok: false, reason: GONE }
       if (!vet.ok) {
         why ??= vet.reason
         continue
@@ -168,48 +288,37 @@ export function createRun({
       const chosen = { ...album, year: vet.year }
       // An album the seed has needs no second look; nor one without an artist id.
       if (!vet.artistId || dropKnown([chosen], seed).known.length)
-        return { album: chosen, fresh }
-      const list = await itunes.get(
-        `itunes/artist-${vet.artistId}.json`,
-        `https://itunes.apple.com/lookup?id=${vet.artistId}&entity=album&limit=200&country=US`,
-        { trim: trimAlbums, keep: notEmpty, retry: emptyAnswer },
+        return { album: chosen }
+      const list = await sure(
+        () =>
+          itunes.get(
+            `itunes/artist-${vet.artistId}.json`,
+            `https://itunes.apple.com/lookup?id=${vet.artistId}&entity=album&limit=200&country=US`,
+            { trim: trimAlbums, keep: notEmpty },
+          ),
+        noRows,
       )
-      if (list.pending) return { pending: list.pending, fresh }
+      if (list.pending) return list
       if (!list.cached) run.asks.artists++
       const found = originalsOf(chosen, rowsOf(list.data), vet)
       if (found.originals.length) {
-        const more = await albumLookups(
-          itunes,
-          found.originals.map((o) => o.collectionId),
-          counted,
+        const more = await lookUp(
+          entry,
+          found.originals.map((o) => ({ ...o, album: o.name })),
         )
-        if (more.pending) return { pending: more.pending, fresh }
-        for (const [id, rows] of more) lookups.set(id, rows)
+        if (more.pending) return more
+        for (const [got, rows] of more) lookups.set(got, rows)
       }
-      return {
-        album: settleEdition(entry, chosen, vet, found, (id) =>
-          lookups.get(id),
-        ),
-        fresh,
-      }
-    }
-    return { skip: why, fresh }
-  }
-
-  /** resolve, with a thrown error made that one song's pending answer. */
-  async function attempt(entry) {
-    const before = itunes.state.calls
-    let got
-    try {
-      got = await resolve(entry)
-    } catch (e) {
-      say(
-        `${entry.year} #${entry.rank} ${entry.artist} — ${entry.title}: ERROR, left pending: ${message(e)}`,
+      const settled = settleEdition(entry, chosen, vet, found, (o) =>
+        lookups.get(o),
       )
-      got = { pending: `error: ${message(e)}` }
+      return {
+        album: noRows(list)
+          ? { ...settled, notes: [...(settled.notes ?? []), NO_LIST] }
+          : settled,
+      }
     }
-    if (itunes.state.calls > before) run.asks.songs++
-    return got
+    return { skip: why }
   }
 
   /** Put a song's answer where it belongs. */
@@ -224,60 +333,42 @@ export function createRun({
     }
   }
 
-  /** The songs whose fresh searches came back empty, one after the other. */
-  let streak = []
+  /** The last song's error, and how many songs in a row have had it. */
+  let lastError = null
+  let sameErrors = 0
 
-  /** EMPTY_RUN empties in a row: back off and ask those songs again. */
-  async function askAgain() {
-    for (let round = 1; round <= EMPTY_REASKS; round++) {
-      const blocked = itunes.penalize(`${streak.length} empty answers in a row`)
-      const again = streak
-      streak = []
-      const unfile = (entry) =>
-        run.nothing.splice(run.nothing.indexOf(entry), 1)
-      if (blocked) {
-        // Throttled to the end: these were never really answered.
-        for (const entry of again) {
-          unfile(entry)
-          run.pending.push({ entry, why: blocked })
-        }
-        return
-      }
-      say(
-        `iTunes: ${again.length} songs in a row got an empty answer — taken for throttling; asking them again (${round} of ${EMPTY_REASKS})`,
-      )
-      const still = []
-      for (const entry of again) {
-        const got = await attempt(entry)
-        if (got.nothing) {
-          still.push(entry)
-          continue
-        }
-        unfile(entry)
-        file(entry, got)
-      }
-      // An answer among them: the rest are believed for now.
-      if (still.length < again.length) return
-      streak = still
-    }
-    streak = []
-  }
-
+  /**
+   * One song, start to finish. Whatever throws in here — the seed check and
+   * the filing too — is that one song pending, with the error's message.
+   */
   async function song(entry) {
     run.songs++
-    if (inSeed(entry, seed)) {
-      file(entry, { skip: 'already in the seed' })
-      return
+    const before = itunes.state.calls
+    let error = null
+    try {
+      const got = inSeed(entry, seed)
+        ? { skip: 'already in the seed' }
+        : await resolve(entry)
+      file(entry, got)
+      if (got.pending?.startsWith('error:')) error = got.pending
+    } catch (e) {
+      error = `error: ${message(e)}`
+      say(
+        `${entry.year} #${entry.rank} ${entry.artist} — ${entry.title}: ERROR, left pending: ${message(e)}`,
+      )
+      run.pending.push({ entry, why: error })
     }
-    const got = await attempt(entry)
-    file(entry, got)
-    if (got.nothing && got.fresh) {
-      streak.push(entry)
-      if (streak.length >= EMPTY_RUN) await askAgain()
-    } else if (got.fresh && !got.pending) streak = []
+    if (itunes.state.calls > before) run.asks.songs++
+    sameErrors = error && error === lastError ? sameErrors + 1 : error ? 1 : 0
+    lastError = error
+    if (sameErrors >= SAME_ERROR_STOP)
+      run.stopped = `the same error from ${sameErrors} songs in a row (${error}) is a fault in the script, not in the answers: fix it and run again`
   }
 
-  /** Read `years` in turn; `run` fills as it goes. Never throws. */
+  /**
+   * Read `years` in turn; `run` fills as it goes. Never throws; ends early
+   * only for run.stopped.
+   */
   async function readYears(years) {
     for (const year of years) {
       let record
@@ -294,7 +385,10 @@ export function createRun({
       for (const problem of record.problems)
         say(`${year}: CHART LOOKS WRONG: ${problem}`)
       const wanted = record.entries.filter((e) => e.rank <= top)
-      for (const entry of wanted) await song(entry)
+      for (const entry of wanted) {
+        await song(entry)
+        if (run.stopped) return void say(`STOPPED: ${run.stopped}`)
+      }
       const of = (list) =>
         list.filter((x) => (x.entry ?? x).year === year).length
       const waiting = of(run.pending)
@@ -303,7 +397,7 @@ export function createRun({
         `${year}: ${record.entries.length} chart entries, ${wanted.length} songs wanted, ` +
           `${of(run.picks)} matched to an album` +
           (waiting ? `, ${waiting} PENDING` : '') +
-          (none ? `, ${none} iTunes had nothing for` : '') +
+          (none ? `, ${none} iTunes has nothing for` : '') +
           ` (${itunes.state.calls} iTunes calls so far)`,
       )
       // A checkpoint: a kill that cannot be caught still leaves the file.

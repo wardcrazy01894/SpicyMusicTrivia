@@ -114,12 +114,13 @@ async function readCache(fs, full) {
  * "error: …" when retry, keep, trim or the cache write threw: that is said
  * at once, not retried, and not counted against the host).
  *
- * `penalize(why)` is for a caller that sees throttling the fetcher cannot (a
- * run of answers with nothing in them): one more failure in a row, with its
- * back-off before the next call. → what the host is blocked for, or null.
+ * `answeredWithin(ms)`: did the host give an answer worth keeping (not one
+ * from the cache, not one `keep` turned down) in the last `ms`? For a caller
+ * wondering what to make of an answer with nothing in it.
  *
- * `state` is live: calls (URLs asked), failed (attempts that failed),
- * failures (in a row), blocked (why, once the host is given up).
+ * `state` is live: calls (URLs asked), answered (answers worth keeping),
+ * failed (attempts that failed), failures (in a row), blocked (why, once
+ * the host is given up).
  */
 export function createFetcher({
   fetch,
@@ -134,8 +135,9 @@ export function createFetcher({
   refresh = false,
   log = () => {},
 }) {
-  const state = { calls: 0, failed: 0, failures: 0, blocked: null }
+  const state = { calls: 0, answered: 0, failed: 0, failures: 0, blocked: null }
   let notBefore = 0
+  let answeredAt = -Infinity
   let host = 'the host'
   const fetched = new Set()
 
@@ -156,23 +158,17 @@ export function createFetcher({
   function failed(failure, retryAfter = null) {
     state.failed++
     state.failures++
-    const delay = backoffMs(state.failures, policy, retryAfter)
-    notBefore = Math.max(notBefore, now() + delay)
+    notBefore = Math.max(
+      notBefore,
+      now() + backoffMs(state.failures, policy, retryAfter),
+    )
     if (!state.blocked && state.failures >= policy.blockedAfter) {
       state.blocked = `${host} looks blocked: ${state.failures} failures in a row, the last ${failure}`
       log(state.blocked)
     }
-    return delay
   }
 
-  function penalize(why) {
-    if (!state.blocked) {
-      const delay = failed(why)
-      if (!state.blocked)
-        log(`${host}: ${why}; waiting ${Math.round(delay / 1000)} s`)
-    }
-    return state.blocked
-  }
+  const answeredWithin = (ms) => now() - answeredAt < ms
 
   async function get(file, url, { retry, keep, trim } = {}) {
     // The caller's own code, here and below, may throw on an answer of a
@@ -231,7 +227,11 @@ export function createFetcher({
             const final = !keep || keep(data)
             const out = trim ? trim(data) : data
             if (file !== null && final) await put(file, out)
-            if (final) state.failures = 0
+            if (final) {
+              state.failures = 0
+              state.answered++
+              answeredAt = now()
+            }
             return { data: out, cached: false }
           }
         } catch (e) {
@@ -252,5 +252,5 @@ export function createFetcher({
     }
   }
 
-  return { get, peek, put, penalize, state }
+  return { get, peek, put, answeredWithin, state }
 }

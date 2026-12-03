@@ -126,26 +126,54 @@ describe('albumLookups', () => {
     expect(itunes.store.get(albumFile(9))).toEqual(kept(9, 185))
   })
 
-  it('never takes an empty answer for "no such album": the ids came from a search', async () => {
+  it('leaves out an album that came back empty — for the caller to find out why — and never caches it', async () => {
     const empty = { resultCount: 0, results: [] }
     // Alone, after the batch lacked it.
     const alone = fake(
       {},
       { [lookupUrl([7, 8])]: answer(rows(7)), [lookupUrl([8])]: empty },
     )
-    expect(await albumLookups(alone, [7, 8])).toEqual({
-      pending: 'an empty answer',
-    })
+    expect([...(await albumLookups(alone, [7, 8])).keys()]).toEqual([7])
     expect(alone.store.has(albumFile(8))).toBe(false)
-    // The whole batch empty: throttled, not three albums gone at once.
-    const batch = fake({}, { [lookupUrl([7, 8])]: empty })
-    expect(await albumLookups(batch, [7, 8])).toEqual({
-      pending: 'an empty answer',
-    })
-    expect(batch.asked).toEqual([lookupUrl([7, 8])])
+    // The whole batch empty: each is asked alone before anything is made of it.
+    const batch = fake(
+      {},
+      {
+        [lookupUrl([7, 8])]: empty,
+        [lookupUrl([7])]: empty,
+        [lookupUrl([8])]: answer(rows(8)),
+      },
+    )
+    expect([...(await albumLookups(batch, [7, 8])).keys()]).toEqual([8])
+    expect(batch.asked).toEqual([
+      lookupUrl([7, 8]),
+      lookupUrl([7]),
+      lookupUrl([8]),
+    ])
     // Nor an answer of the wrong shape.
     const odd = fake({}, { [lookupUrl([7])]: { results: { a: 1 } } })
-    expect(await albumLookups(odd, [7])).toEqual({ pending: 'an empty answer' })
+    expect((await albumLookups(odd, [7])).size).toBe(0)
+    expect(odd.store.size).toBe(0)
+  })
+
+  it('takes an album that came back without its tracks for an empty answer, not for an album of none', async () => {
+    // The collection row says eight tracks and none came with it.
+    const bare = answer(rows(8, 0, 8))
+    const itunes = fake(
+      {},
+      {
+        [lookupUrl([7, 8])]: answer(rows(7), rows(8, 0, 8)),
+        [lookupUrl([8])]: bare,
+      },
+    )
+    expect([...(await albumLookups(itunes, [7, 8])).keys()]).toEqual([7])
+    // Not in the cache the build shares — and not believed if it is there.
+    expect(itunes.store.has(albumFile(8))).toBe(false)
+    const cached = fake(
+      { [albumFile(8)]: trimLookup(bare) },
+      { [lookupUrl([8])]: answer(rows(8)) },
+    )
+    expect((await albumLookups(cached, [8])).get(8)).toHaveLength(7)
   })
 
   it('does not believe an empty album in the cache either', async () => {

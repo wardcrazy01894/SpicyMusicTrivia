@@ -71,9 +71,14 @@ both that still stand, best place first. A row written before places were
 recorded still reads: its first hit is at the best place — all that was
 written — and the places of its other hits are unknown; those hits (and
 the old rank, if nothing known is left) stay until a `--replace` run.
-`--replace` writes the file anew, which is what a full run wants. A file
-with a row the script did not write (edited by hand) is refused, untouched,
-unless `--replace` is given.
+`--replace` writes the file anew, which is what a full run wants — but only
+when the run ends (finished, stopped, Ctrl-C, crashed): until then the file
+it replaces, which may hold a whole earlier run, stays as it is, and the
+checkpoints go to `data/candidates.psv.partial` beside it (gitignored,
+removed at the end). So a `kill -9` an hour into a `--replace` run leaves
+the old file whole and the hour's rows in the `.partial`. A file with a row
+the script did not write (edited by hand) is refused, untouched, unless
+`--replace` is given.
 
 **Leaving it running.** The full run is half a day, so the script is built
 to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
@@ -90,46 +95,82 @@ to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
   failures in a row — about three hours of waiting — and iTunes is taken
   for blocked: nothing more is asked of it, the rest is answered from the
   cache or left pending. (Wikipedia: 4 tries a year, 9 in a row.)
-- **An empty iTunes answer proves nothing**: iTunes answers 200 and "no
-  results" when it throttles. It is never cached, never resets the count of
-  failures, and an empty one already in the cache (older runs wrote them)
-  is asked for again.
-  - An album lookup or an artist's album list is asked by an id a search
-    just gave, so it cannot rightly be empty: that is a failed attempt like
-    a 403 — waited out, tried again — and if it stays empty the song is
-    **pending**. It is never read as "the song is not on that album" or
-    "no other albums", which is how a reissue once got a row without its
-    note.
-  - A song search can rightly be empty — iTunes does not have every song —
-    so one empty search is not retried. Three in a row (`EMPTY_RUN`; cached
-    answers do not count) are taken for throttling: the fetcher backs off
-    as for a refusal, and those songs are asked again, up to twice
-    (`EMPTY_REASKS`), the wait doubling. If nothing but empties come, that
-    ends in iTunes being called blocked like any other run of failures, and
-    the songs are pending.
-  - A song whose only answer was an empty one is listed apart — **"iTunes
-    had nothing"** — not among the songs looked up and found on no album;
-    its chart place is not settled, so a merge removes nothing for it, and
-    it is asked again on every run. The summary and the head of the file
-    say how many (`ITUNES HAD NOTHING: 2 of the 4980 songs searched for…`).
-    A couple (`EMPTY_FEW`), or up to a tenth of the songs searched for
-    (`EMPTY_SHARE`), is believed; more is `TOO MANY EMPTY ANSWERS`, and
-    the run is not complete.
-- **One song cannot stop the run.** An error thrown while a song is looked
-  up or a chart is read — an answer of a shape nobody foresaw — leaves that
-  song pending, or that year `CHART NOT READ`, with the error's message,
-  and the run goes on. (An answer whose `results` is not a list of records
-  is read as an empty one.) The same song will fail the same way on a
-  rerun: the message is there to fix the script by.
+- **An empty iTunes answer is not guessed at: the canary is asked.**
+  iTunes answers 200 and "no results" when it has nothing — a song it does
+  not sell, an album that has left the store — and also when it throttles.
+  So when a song search, an album lookup or an artist's album list comes
+  back empty, the script asks iTunes for something known to be there: the
+  record of one album every store has had for years (`CANARY_URL` in
+  `scripts/lib/run.mjs`, one row).
+  - **The canary answers: the empty answer is genuine.** No back-off, no
+    failure counted.
+    - A song search: **"iTunes had nothing"** for the song. It is listed
+      apart — not among the songs looked up and found on no album — its
+      chart place is not settled, so a merge removes nothing for it, and it
+      is asked again on every run (an empty answer is never cached). The
+      summary and the head of the file say how many
+      (`ITUNES HAD NOTHING: 212 songs…`); the 1960s have hundreds, and the
+      run is complete all the same.
+    - An album lookup: the album is **"gone from the store"** — the search
+      index still names it, the store has no record. The next album the
+      search named is tried; if there is none the song is listed under
+      `gone from the store`. The id is not asked for again that run, and
+      nothing is written to the cache the build shares. The summary lists
+      the albums, the file's head counts them (`GONE FROM THE STORE: …`).
+      An album whose record comes back **without its tracks** (the
+      collection row says twelve, and none follow) is the same thing: an
+      empty answer, never an album of no tracks, and never cached.
+    - An artist's album list: the row is written without its reissue
+      check, with the note
+      `no album list on iTunes: not checked for a reissue`.
+  - **The canary comes back empty too, or fails: iTunes is throttling.**
+    The fetcher backs off as for a refusal (`Retry-After`, then 30 s
+    doubling) and asks the canary again; when it answers, the original
+    question is asked again, once, and what comes back then is believed. A
+    canary that stays unanswered through its 4 tries leaves the song
+    **pending**; twelve failures in a row and iTunes is called blocked.
+    Those failures are the canary's own — a song iTunes does not have
+    never counts toward "blocked", however many there are.
+  - **One canary a minute, not one a song** (`CANARY_WINDOW_MS`). An empty
+    song search within 60 seconds of a real answer from iTunes — the
+    canary's, or any answer worth keeping: a search that found the song
+    before, an album — is believed on that answer's word. On a first run
+    most songs are found, so the canary is hardly ever asked; on a rerun,
+    where the cache answers everything except the songs iTunes does not
+    have, those cost one canary a minute between them. That word came
+    _before_ the empty answer, so it is checked: if the next canary finds
+    iTunes throttling, the songs believed since its last real answer are
+    taken back — pending (`iTunes began throttling`), asked on the next
+    run. (What is left is a spell of throttling shorter than the minute and
+    over before the next canary: its songs are reported as "iTunes had
+    nothing" and asked again on every run anyway.) An album lookup and an
+    artist list decide a row and are rarely empty: for those the canary is
+    always asked afresh, after the empty answer.
+  - The canary obeys `--max-calls` and `--offline` like any other call:
+    when it cannot be asked the song is pending, never "nothing".
+  - An empty answer an older run left in the cache is not believed: asked
+    again.
+- **One song cannot stop the run.** An error thrown anywhere in a song's
+  turn — the seed check, the lookups, the filing — or while a chart is
+  read (an answer of a shape nobody foresaw) leaves that song pending, or
+  that year `CHART NOT READ`, with the error's message, and the run goes
+  on. (An answer whose `results` is not a list of records is read as an
+  empty one.) The same song will fail the same way on a rerun: the message
+  is there to fix the script by. **The same error from five songs in a row**
+  (`SAME_ERROR_STOP`) is the script's fault rather than one odd answer's:
+  the run stops there, saying so (`STOPPED ASKING: the same error…`),
+  instead of making calls for hours.
 - **However it ends** — finished, blocked, crashed, Ctrl-C, `kill` — the
   output file holds what was found by then, and its first lines say what
   is missing: `INCOMPLETE`, `STOPPED ASKING`, `CHART NOT READ`,
-  `CHART LOOKS WRONG`, `PENDING`, `TOO MANY EMPTY ANSWERS`. It is also
-  rewritten after every year, so even `kill -9` or a power cut costs one
-  year's rows at most. (Ctrl-C and `kill` are tested on the script itself:
+  `CHART LOOKS WRONG`, `PENDING` — and, without making the run incomplete,
+  `ITUNES HAD NOTHING` and `GONE FROM THE STORE`. It is also rewritten
+  after every year (with `--replace`, its `.partial` is), so even `kill -9`
+  or a power cut costs one year's rows at most. (Ctrl-C and `kill` are tested on the script itself:
   it exits 130 or 143, and the file it leaves parses.)
 - **Exit code 0 means complete**: every chart read whole, every song looked
-  up, no more empty answers than is believable. Anything else is 1 (130
+  up — the songs iTunes has nothing for and the albums gone from the store
+  are answers, listed, not gaps. Anything else is 1 (130
   for Ctrl-C, 143 for `kill`). Run the same command again and only what is
   pending is asked.
 
@@ -171,7 +212,9 @@ at one every three (2026-12-03; `Retry-After` 16–29 s). The script
 therefore asks under ten times a minute and waits out a 429, and all 66
 pages were had that way — but the polite and dependable thing is to say who
 is asking: `SEED_USER_AGENT='seed-from-charts/1.0 (you@example.org)'` in
-the environment, never in a file here. The summary tells a page that does
+the environment, never in a file here. (`SEED_WIKI_API` is a hook for the
+script's own tests: it moves the chart requests to a server on this
+machine, and the script refuses any host but `127.0.0.1` or `localhost`.) The summary tells a page that does
 not exist ("Wikipedia has no such page", e.g. a year not written up yet)
 from a request that was refused ("the request was refused (HTTP 429)").
 
@@ -289,7 +332,9 @@ games). It counts albums only — the build's own numbers decide.
 every 4.2 seconds, one at a time. A song already in the seed costs nothing.
 Any other costs one search, at most one album lookup (the batched one; none
 when the albums are cached or the search names no album), and one album
-list per artist not seen before. Measured on 2026-12-03 from a cold cache:
+list per artist not seen before — and now and then a canary: at most one a
+minute while songs iTunes does not have come in a row, one for each album
+gone from the store. Measured on 2026-12-03 from a cold cache:
 5 songs of 1975 took 12 calls — 5 searches, 4 lookups, 3 artist lists, 2.4
 a song — where the three albums of a song used to be up to three lookups.
 The sample in the repository (the top 25 of 1984 and of 2014) has 23 of

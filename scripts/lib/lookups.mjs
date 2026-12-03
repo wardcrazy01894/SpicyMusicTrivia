@@ -15,23 +15,25 @@ export const albumFile = (id) => `itunes/album-${id}.json`
 export const notEmpty = (data) => rowsOf(data).length > 0
 
 /**
- * For the fetcher's `retry`: an empty answer to a question that cannot have
- * one — the lookup of an album or an artist whose id a search just gave —
- * is a refusal: waited out, asked again, and pending if it stays empty.
+ * An album's answer is one only with tracks in it. Its collection row alone
+ * (`trackCount: 12`, and not a track) is an empty answer like any other —
+ * never an album of no tracks, and never a file in the build's cache.
  */
-export const emptyAnswer = (data) => !notEmpty(data) && 'an empty answer'
+export const hasTracks = (data) =>
+  rowsOf(data).some((r) => r.wrapperType === 'track')
 
 /**
- * Albums' iTunes records: Map(id → rows), or `{ pending: why }`.
+ * Albums' iTunes records: Map(id → rows), or `{ pending: why }`. An album
+ * iTunes gave an empty answer for is not in the Map: gone from the store,
+ * or iTunes throttling — the caller finds out which (run.mjs, the canary).
  *
  * What the cache has is not asked for (`cacheOnly`: and nothing else is
  * either — the Map then holds only what was cached). The rest go in ONE
  * call, and each album is then cached as if it had been asked for alone:
  * the same file name and the same trimmed contents, so the build and later
  * runs find it. An album a batched answer lacks, cuts off or may have cut
- * off (splitLookup) is asked for alone before anything is made of it. An
- * album never comes back empty: that is pending. One request at a time,
- * always.
+ * off (splitLookup) is asked for alone before anything is made of it. One
+ * request at a time, always.
  *
  * `count.lookups` is raised once per call answered (a batch counts one).
  */
@@ -44,12 +46,12 @@ export async function albumLookups(
   let need = []
   for (const id of ids) {
     const have = await itunes.peek(albumFile(id))
-    if (have !== undefined && notEmpty(have)) out.set(id, rowsOf(have))
+    if (have !== undefined && hasTracks(have)) out.set(id, rowsOf(have))
     else need.push(id)
   }
   if (!need.length || cacheOnly) return out
   if (need.length > 1) {
-    const got = await itunes.get(null, lookupUrl(need), { retry: emptyAnswer })
+    const got = await itunes.get(null, lookupUrl(need), { keep: notEmpty })
     if (got.pending) return { pending: got.pending }
     if (count) count.lookups++
     const split = splitLookup(rowsOf(got.data), need)
@@ -65,12 +67,11 @@ export async function albumLookups(
   for (const id of need) {
     const got = await itunes.get(albumFile(id), lookupUrl([id]), {
       trim: trimLookup,
-      keep: notEmpty,
-      retry: emptyAnswer,
+      keep: hasTracks,
     })
     if (got.pending) return { pending: got.pending }
     if (count && !got.cached) count.lookups++
-    out.set(id, rowsOf(got.data))
+    if (hasTracks(got.data)) out.set(id, rowsOf(got.data))
   }
   return out
 }

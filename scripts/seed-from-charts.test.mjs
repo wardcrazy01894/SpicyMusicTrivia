@@ -222,10 +222,12 @@ describe('seed-from-charts, run', () => {
   /**
    * The script with 1984 in the cache and 1985 to fetch from a server of
    * ours that never answers; `signal` is sent once it is waiting there.
+   * `old`, if given, is what the output file holds beforehand.
    */
-  const interrupted = (signal) =>
+  const interrupted = (signal, { args = [], old } = {}) =>
     new Promise((resolve, reject) => {
       const box = sandbox(WHOLE)
+      if (old) writeFileSync(box.out, old)
       let child
       const server = createServer(() => child.kill(signal))
       server.on('error', reject)
@@ -241,6 +243,7 @@ describe('seed-from-charts, run', () => {
             box.out,
             '--max-calls',
             '0',
+            ...args,
           ].concat(['--years', '1984,1985']),
           {
             env: {
@@ -286,4 +289,57 @@ describe('seed-from-charts, run', () => {
     },
     30_000,
   )
+
+  const OLD =
+    '# a whole earlier run\n' +
+    'M|Somebody Else|Seventies Record|1975|A Song|# 1975 #40; itunes 99; genre Rock; at 1975#40\n'
+
+  it('with --replace keeps the old file until the run ends: a kill -9 leaves it whole, the checkpoints beside it', async () => {
+    const got = await interrupted('SIGKILL', { args: ['--replace'], old: OLD })
+    expect(got.killedBy).toBe('SIGKILL')
+    expect(readFileSync(got.box.out, 'utf8')).toBe(OLD)
+    const partial = `${got.box.out}.partial`
+    expect(rowsOf(partial)).toEqual([ROW])
+    expect(readFileSync(partial, 'utf8')).toMatch(
+      /^# INCOMPLETE: written while the run was still going/m,
+    )
+    expect(readdirSync(got.box.dir).sort()).toEqual([
+      'out.psv',
+      'out.psv.partial',
+      'raw',
+    ])
+  }, 30_000)
+
+  it('with --replace writes the file anew when the run ends, however it ends, and leaves no checkpoint file', async () => {
+    const got = await interrupted('SIGINT', { args: ['--replace'], old: OLD })
+    expect(got.code).toBe(130)
+    expect(rowsOf(got.box.out)).toEqual([ROW])
+    expect(readFileSync(got.box.out, 'utf8')).toMatch(/^# INCOMPLETE/m)
+    expect(readdirSync(got.box.dir).sort()).toEqual(['out.psv', 'raw'])
+  }, 30_000)
+
+  it('refuses to take SEED_WIKI_API anywhere but this machine', () => {
+    for (const elsewhere of [
+      'https://example.org/w/api.php',
+      'http://127.0.0.1.example.org/w/api.php',
+      'not a url',
+    ]) {
+      const box = sandbox(WHOLE)
+      const got = spawnSync(
+        process.execPath,
+        [script, '--offline', '--raw', box.raw, '--out', box.out].concat([
+          '--years',
+          '1984',
+        ]),
+        {
+          encoding: 'utf8',
+          timeout: 60_000,
+          env: { ...process.env, SEED_WIKI_API: elsewhere },
+        },
+      )
+      expect(got.status).toBe(2)
+      expect(got.stderr).toMatch(/SEED_WIKI_API is for tests/)
+      expect(readdirSync(box.dir)).toEqual(['raw'])
+    }
+  })
 })

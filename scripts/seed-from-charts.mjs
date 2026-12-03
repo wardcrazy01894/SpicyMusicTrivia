@@ -9,7 +9,9 @@
  *   --top N           only the top N of each year's list (default: all 100)
  *   --soundtracks     also take a soundtrack credited to the artist
  *   --report          print what the candidates would do to filtered dailies
- *   --replace         write the file anew (default: merge into what it holds)
+ *   --replace         write the file anew (default: merge into what it holds);
+ *                     the old one stays until the run ends, FILE.partial
+ *                     holding the checkpoints meanwhile
  *   --max-calls N     stop after N iTunes calls; run again to carry on
  *   --offline         cache only, no network        --refresh  ignore the cache
  *   --out FILE        where to write (default data/candidates.psv)
@@ -25,21 +27,29 @@
  * (gitignored) as they come, so nothing is asked twice. A refusal is waited
  * out and tried again; a song that keeps being refused is left PENDING and
  * the run goes on; so is a song the script itself trips over; a host that
- * refuses everything is given up on. An empty answer — how iTunes throttles
- * without saying so — is never read as "no such album", and too many empty
- * searches are not read as "no such song" either (lib/run.mjs). However
- * the run ends — finished, blocked, crashed, Ctrl-C, or killed outright —
- * the output file holds what was found by then and says at its head what is
- * missing. Exit code 0 only when nothing is: every chart read whole, every
- * song looked up. Run it again and only what is pending is asked.
+ * refuses everything is given up on. An empty answer is what iTunes gives
+ * when it has nothing and also when it throttles: which, is settled by
+ * asking it for something known to be there (the canary, lib/run.mjs) —
+ * so a song it does not have and an album gone from the store are said to
+ * be just that, and throttling is waited out. However the run ends —
+ * finished, blocked, crashed, Ctrl-C, or killed outright — the output file
+ * holds what was found by then and says at its head what is missing. Exit
+ * code 0 only when nothing is: every chart read whole, every song looked
+ * up. Run it again and only what is pending is asked.
  *
- * (SEED_WIKI_API in the environment moves the chart requests to another
- * server: the script's own tests use it, nothing else should.)
+ * (SEED_WIKI_API in the environment moves the chart requests to a server on
+ * this machine: the script's own tests use it, nothing else should.)
  *
  * Only facts are written out: titles, artists, years, ranks, ids.
  */
 import * as fsp from 'node:fs/promises'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './lib/ts-imports.mjs'
@@ -101,6 +111,19 @@ const years = option('years')
 if (!years.length || years.some((y) => !(y >= 1946 && y <= 2100)))
   fail(`Bad years: ${years.join(', ')}`)
 
+// A hook for the script's own tests, and only that: never another host.
+const wikiApi = process.env.SEED_WIKI_API ?? WIKI_API
+if (
+  wikiApi !== WIKI_API &&
+  !(
+    URL.canParse(wikiApi) &&
+    ['127.0.0.1', 'localhost'].includes(new URL(wikiApi).hostname)
+  )
+)
+  fail(
+    `SEED_WIKI_API is for tests and may only name 127.0.0.1 or localhost, not "${wikiApi}"`,
+  )
+
 // What the file holds already is merged into, never silently lost.
 let existing = []
 if (!replace && existsSync(outFile)) {
@@ -150,7 +173,7 @@ const { run, readYears, covered } = createRun({
   soundtracks,
   say,
   onYear: () => void writeOut('running'),
-  wikiApi: process.env.SEED_WIKI_API ?? WIKI_API,
+  wikiApi,
 })
 
 const span =
@@ -167,12 +190,18 @@ function standing(ending) {
     years: run.years,
     pending: run.pending,
     nothing: run.nothing,
-    searched: run.searched.size,
-    blocked: [wiki.state.blocked, itunes.state.blocked].filter(Boolean),
+    gone: run.gone,
+    blocked: [wiki.state.blocked, itunes.state.blocked, run.stopped].filter(
+      Boolean,
+    ),
     ending,
   })
   return { albums, kept: merged.kept, known, status }
 }
+
+/** Where a `--replace` run keeps its checkpoints: the file it replaces holds
+ *  a whole earlier run, and stays until this one has ended. */
+const partial = `${outFile}.partial`
 
 /** Write the output file — synchronously and atomically, so it can be done
  *  from a signal handler and a kill mid-write leaves the old file whole. */
@@ -206,7 +235,7 @@ function writeOut(ending) {
   ])
   const tmp = `${outFile}.${process.pid}.tmp`
   writeFileSync(tmp, text)
-  renameSync(tmp, outFile)
+  renameSync(tmp, replace && ending === 'running' ? partial : outFile)
   return { ...now, easy }
 }
 
@@ -218,6 +247,7 @@ function finish(ending, code) {
   let now
   try {
     now = writeOut(ending)
+    if (replace) rmSync(partial, { force: true })
   } catch (e) {
     console.error(`\nCould not write ${rel}: ${e.message}`)
     process.exit(1)
@@ -242,26 +272,35 @@ function finish(ending, code) {
   }
   if (run.nothing.length) {
     console.log(
-      `\niTunes had nothing — an empty answer to the search, which proves little: ${run.nothing.length} ` +
-        `of ${run.searched.size} songs searched for. No candidates, asked again next run:`,
+      `\niTunes had nothing — an empty answer to the search, while it was answering other questions: ` +
+        `${run.nothing.length} songs. No candidates, asked again next run:`,
     )
     for (const e of run.nothing.slice(0, 200))
       console.log(`    - ${e.year} #${e.rank} ${e.artist} — ${e.title}`)
     if (run.nothing.length > 200)
       console.log(`    … and ${run.nothing.length - 200} more`)
   }
+  if (run.gone.length) {
+    console.log(
+      `\nGone from the store — albums a search named that iTunes has no record of: ${run.gone.length}`,
+    )
+    for (const { id, album, entry: e } of run.gone)
+      console.log(
+        `    - ${album} (itunes ${id}), for ${e.year} #${e.rank} ${e.artist} — ${e.title}`,
+      )
+  }
   const a = run.asks
   if (itunes.state.calls)
     console.log(
       `\niTunes: ${itunes.state.calls} calls (${a.searches} song searches, ${a.lookups} album lookups, ` +
-        `${a.artists} artist lists) for ${a.songs} songs not answered from the cache: ` +
+        `${a.artists} artist lists, ${a.canaries} canaries) for ${a.songs} songs not answered from the cache: ` +
         `${(itunes.state.calls / Math.max(a.songs, 1)).toFixed(2)} a song. ${itunes.state.failed} attempts failed or came back empty and were waited out.`,
     )
   if (status.complete) {
     console.log(
       '\nCOMPLETE: every chart read whole, every song looked up' +
         (run.nothing.length
-          ? ` — ${run.nothing.length} of them with nothing on iTunes.`
+          ? ` — iTunes has nothing for ${run.nothing.length} of them.`
           : '.'),
     )
     process.exit(code ?? 0)

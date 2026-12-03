@@ -1159,29 +1159,22 @@ export function formatReport(rows, need) {
 }
 
 /**
- * An empty answer to a song search is what iTunes gives for a song it does
- * not have — and what it gives when it throttles. Up to EMPTY_FEW such
- * songs, or EMPTY_SHARE of the songs searched for, is believed; more is not.
- */
-export const EMPTY_SHARE = 0.1
-export const EMPTY_FEW = 2
-
-/**
  * Is a run complete, and if not, what is missing — in plain sentences, for
  * the console and for the head of the output file alike:
- * `{ complete, lines }`.
+ * `{ complete, lines, notes }` — `notes` are worth saying and do not make a
+ * run incomplete.
  *
  *   years    [{ year, status, why, problems }] — status 'ok' (problems:
  *            readChart's), 'absent' (no such page), 'refused' (the request
  *            failed), 'uncached' (not asked: offline or the call limit),
  *            'error' (reading it threw)
  *   pending  [{ entry, why }] songs not looked up
- *   nothing  chart entries whose only answer was an empty one, out of
- *            `searched` songs searched for: a few are songs iTunes does not
- *            have, said in `notes` (lines that do not make a run incomplete);
- *            more than EMPTY_FEW and more than EMPTY_SHARE of the songs is
- *            throttling, and not complete
- *   blocked  hosts given up on, as the fetcher words it
+ *   nothing  chart entries iTunes has nothing for: an empty answer to the
+ *            search while it was answering other questions (a note)
+ *   gone     [{ id, album }] albums a search named that the store no longer
+ *            has (a note)
+ *   blocked  hosts given up on, as the fetcher words it — and why the run
+ *            itself gave up, if it did
  *   ending   'finished', 'running' (a checkpoint), 'interrupted (…)' or
  *            'crashed: …'
  */
@@ -1189,7 +1182,7 @@ export function runStatus({
   years,
   pending,
   nothing = [],
-  searched = 0,
+  gone = [],
   blocked,
   ending,
 }) {
@@ -1248,16 +1241,15 @@ export function runStatus({
     const count = new Map()
     for (const e of nothing) count.set(e.year, (count.get(e.year) ?? 0) + 1)
     const byYear = [...count].map(([y, n]) => `${y}: ${n}`).join(', ')
-    const share = `${nothing.length} of the ${searched} songs searched for got an empty answer`
-    if (nothing.length > Math.max(EMPTY_FEW, EMPTY_SHARE * searched))
-      lines.push(
-        `TOO MANY EMPTY ANSWERS: ${share} from iTunes — ${byYear}. That is how it throttles: run it again later, only these are asked.`,
-      )
-    else
-      notes.push(
-        `ITUNES HAD NOTHING: ${share} — ${byYear}. They are no candidates, and are asked again on every run.`,
-      )
+    notes.push(
+      `ITUNES HAD NOTHING: ${nothing.length} song${nothing.length > 1 ? 's' : ''} got an empty answer to the search while iTunes was answering other questions — ${byYear}. They are no candidates, and are asked again on every run.`,
+    )
   }
+  if (gone.length)
+    notes.push(
+      `GONE FROM THE STORE: ${gone.length} album${gone.length > 1 ? 's' : ''} a search named ${gone.length > 1 ? 'have' : 'has'} no record on iTunes any more — ` +
+        `${gone.map((g) => `${g.album} (itunes ${g.id})`).join(', ')}. The song went to the next album the search named, if there was one.`,
+    )
   return {
     complete: ending === 'finished' && lines.length === 0,
     lines,
