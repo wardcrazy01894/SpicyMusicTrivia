@@ -387,7 +387,9 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
  * artists (MIN_FILTERED_ARTISTS) that a day need not lean on one of them.
  *
  * `deep` asks about the game's Deep Cuts daily instead (the filter is
- * ignored): the same test, on the medium and hard questions. It says nothing
+ * ignored): the same test, on the medium and hard questions, with the
+ * cooldown that daily really has (deepCooldownWindow — for a decade game,
+ * every era must be able to rest a question for a day). It says nothing
  * about the date — see deepOpen.
  */
 export function dailyAvailable(
@@ -483,19 +485,20 @@ function deepWalk(ix: Index, mode: Mode): BoardWalk {
         (k) => new Set(pools[k].map((it) => it.artist)).size,
       ),
     )
+    // The official rule (cooldownWindow) on this board's own pools: a
+    // decade game counts each era, because here a slot stays in its era.
+    const window = windowOf(
+      (kind, era) => pools[kind].filter((it) => !era || it.era === era).length,
+      mode,
+    )
     walk = {
       pools,
-      // The official rule (cooldownWindow) on this board's own pools: a
-      // decade game counts each era, because here a slot stays in its era.
-      window: windowOf(
-        (kind, era) =>
-          pools[kind].filter((it) => !era || it.era === era).length,
-        mode,
-      ),
-      // Offered on the same terms as a filtered board: today's five are
-      // never yesterday's, by enough different artists.
-      available:
-        filteredWindow(pools, mode) >= 1 && artists >= MIN_FILTERED_ARTISTS,
+      window,
+      // Offered on the same terms as a filtered board — today's five are
+      // never yesterday's, by enough different artists — judged by the very
+      // window it is drawn with: a decade game with one thin era (no day of
+      // cooldown there) is not offered at all.
+      available: window >= 1 && artists >= MIN_FILTERED_ARTISTS,
       history: [],
     }
     boards.set(mode, walk)

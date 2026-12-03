@@ -642,6 +642,37 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
       expect(dailyAvailable(ix, mode, NO_FILTER, true)).toBe(true)
   })
 
+  it('a decade game is only offered when every era can rest a question for a day (its real cooldown)', () => {
+    // Plenty of medium and hard music, by thirty artists — but only two
+    // albums of it from the 80s: a slot planned for the 80s could not rest
+    // yesterday's question.
+    const catalog = makeCatalog(60, 30)
+    const harder = catalog.albums.filter((al) => al.t !== 'easy')
+    harder.forEach(
+      (al, i) => (al.y = i < 2 ? 1985 : [1975, 1995, 2005, 2015][i % 4]),
+    )
+    const thinEra = buildIndex(catalog)
+    for (const mode of MODES) {
+      const window = deepCooldownWindow(thinEra, mode)
+      const decade = mode === 'eras' || mode === 'spin'
+      expect(window === 0, mode).toBe(decade)
+      // Offered exactly when the window it is drawn with is a day or more.
+      expect(dailyAvailable(thinEra, mode, NO_FILTER, true), mode).toBe(!decade)
+      expect(lineupFor(thinEra, mode, NO_FILTER, day(0), true) === null).toBe(
+        decade,
+      )
+      // The official daily is not affected.
+      expect(dailyAvailable(thinEra, mode, NO_FILTER)).toBe(true)
+    }
+    // Everywhere a deep daily is offered, it has a cooldown.
+    for (const index of [ix, buildIndex(makeCatalog(100, 20)), thinEra])
+      for (const mode of MODES)
+        if (dailyAvailable(index, mode, NO_FILTER, true))
+          expect(deepCooldownWindow(index, mode), mode).toBeGreaterThanOrEqual(
+            1,
+          )
+  })
+
   it('leaves every official and filtered lineup byte-for-byte as it was', () => {
     const ROCK: Filter = { decades: [], genres: ['Rock'] }
     const OLD: Filter = { decades: [1970, 1980], genres: [] }

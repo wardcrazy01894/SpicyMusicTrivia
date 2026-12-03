@@ -115,8 +115,9 @@ music is ticked, and the shelf says so when something is. `mix~deep~d1980`,
 On the home screen it is one shelf after "Through the decades": a line of
 blurb and one compact button per game showing its state (play / continue /
 done · points; "Not enough music" if the catalogue ever had too little
-medium and hard music for that game — `dailyAvailable(…, deep)`, the same
-test as a filtered board's). On the 🏆 screen a game's Deep Cuts board is one
+medium and hard music for that game — `dailyAvailable(…, deep)`: like a
+filtered board's test, enough artists and a cooldown of at least a day, the
+cooldown being the one that daily is really drawn with). On the 🏆 screen a game's Deep Cuts board is one
 of the chips ("Deep Cuts"), there once somebody has finished it that day —
 see the leaderboard screen under API. How a deep lineup is drawn is under
 Daily selection.
@@ -267,7 +268,10 @@ walks its own history lazily from **`DEEP_START_DATE_KEY` (2026-12-10)**,
 not from puzzle #1 — a day before it has no lineup (`null`) and is never
 drawn; its cooldown is the official rule (`cooldownWindow`'s) applied to its
 own pools, eras counted, because a deep decade game keeps each slot in its
-era; and nothing is shared with any other board — only the lineup's own five
+era — and that same window decides whether the daily is offered at all (at
+least one day, and ten artists in each pool it draws from), so a decade game
+with one era too thin to rest a question is "Not enough music" rather than a
+daily with no cooldown; and nothing is shared with any other board — only the lineup's own five
 artists are kept apart. No official or filtered lineup depends on a deep
 one, in either order of asking (pinned by a test over 30 days of every
 official and several filtered boards), and the dataset guard simulates a

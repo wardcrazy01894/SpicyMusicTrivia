@@ -739,6 +739,18 @@ describe('Deep Cuts (TODAY is its first day)', () => {
     within(shelf()).getByRole('button', { name })
 
   it('has a shelf of its own after "Through the decades": a blurb and one button per game', async () => {
+    // Enough medium and hard music in every era for the decade games too
+    // (the usual fixture has ten such artists: too thin an era for a deep
+    // Time Machine or Decade Roulette, which then say "not enough music").
+    const roomy = makeCatalog(60, 30)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).includes('catalog.json')
+          ? { ok: true, json: async () => roomy }
+          : { ok: false, status: 404, json: async () => ({}) },
+      ),
+    )
     render(<App />)
     await home()
     const shelves = [...document.querySelectorAll('.shelf-title')].map(
