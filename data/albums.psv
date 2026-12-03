@@ -149,7 +149,7 @@ E|Phil Collins|No Jacket Required|1985|Sussudio; One More Night
 E|Cyndi Lauper|She's So Unusual|1983|Girls Just Want to Have Fun; Time After Time
 M|Chris Stapleton|Traveller|2015|Tennessee Whiskey; Traveller; Fire Away
 M|Morgan Wallen|Dangerous: The Double Album|2021|Wasted on You; Sand in My Boots; More Than My Hometown
-M|Luke Combs|This One's for You|2017|Hurricane; When It Rains It Pours; One Number Away
+E|Luke Combs|This One's for You|2017|Hurricane; When It Rains It Pours; One Number Away
 M|Carrie Underwood|Some Hearts|2005|Before He Cheats; Jesus, Take the Wheel
 M|Kacey Musgraves|Golden Hour|2018|Slow Burn; Rainbow; High Horse
 M|Zach Bryan|American Heartbreak|2022|Something in the Orange; Oklahoma Smokeshow
@@ -325,3 +325,13 @@ M|The Fray|How to Save a Life|2005|How to Save a Life; Over My Head (Cable Car)
 M|OneRepublic|Dreaming Out Loud|2007|Apologize; Stop and Stare
 M|Train|Drops of Jupiter|2001|Drops of Jupiter
 H|John Legend|Get Lifted|2004|Ordinary People; Used to Love U
+# --- House favourites (the owner's own rotation; see src/lib/eggs.ts) ---
+E|Ne-Yo|In My Own Words|2006|So Sick; Sexy Love; When You're Mad
+M|twenty one pilots|Vessel|2013|Holding on to You; Car Radio; House of Gold
+M|twenty one pilots|Trench|2018|Jumpsuit; Chlorine; My Blood
+M|Luke Combs|What You See Is What You Get|2019|Beer Never Broke My Heart; Even Though I'm Leaving; Does to Me
+M|Brett Young|Ticket to L.A.|2018|Here Tonight; Catch
+M|Demi Lovato|Unbroken|2011|Skyscraper; Give Your Heart a Break
+M|Soulja Boy Tell 'Em|iSouljaBoyTellem|2008|Kiss Me Thru the Phone; Turn My Swag On
+M|Young Money|We Are Young Money|2009|BedRock; Every Girl
+M|Ray J|All I Feel|2008|Sexy Can I
