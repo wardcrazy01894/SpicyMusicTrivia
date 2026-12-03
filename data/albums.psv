@@ -74,7 +74,7 @@ E|Beyoncé|Dangerously in Love|2003|Crazy in Love; Baby Boy
 E|Beyoncé|Lemonade|2016|Formation; Hold Up; Sorry
 E|Beyoncé|I Am...Sasha Fierce|2008|Single Ladies (Put a Ring on It); Halo; If I Were a Boy
 M|Beyoncé|BEYONCÉ|2013|Drunk in Love; XO; Partition
-M|Beyoncé|RENAISSANCE|2022|BREAK MY SOUL; CUFF IT
+E|Beyoncé|RENAISSANCE|2022|BREAK MY SOUL; CUFF IT
 E|Destiny's Child|The Writing's on the Wall|1999|Say My Name; Bills, Bills, Bills; Jumpin', Jumpin'
 E|Alicia Keys|Songs in A Minor|2001|Fallin'; A Woman's Worth
 E|Lauryn Hill|The Miseducation of Lauryn Hill|1998|Doo Wop (That Thing); Ex-Factor; Everything Is Everything
@@ -112,9 +112,9 @@ M|Kendrick Lamar|To Pimp a Butterfly|2015|Alright; King Kunta; i
 E|The Weeknd|After Hours|2020|Blinding Lights; Save Your Tears; Heartless
 E|The Weeknd|Starboy|2016|Starboy; I Feel It Coming; Die for You
 E|Billie Eilish|WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?|2019|bad guy; bury a friend; when the party's over
-M|Billie Eilish|HIT ME HARD AND SOFT|2024|BIRDS OF A FEATHER; LUNCH; CHIHIRO
+E|Billie Eilish|HIT ME HARD AND SOFT|2024|BIRDS OF A FEATHER; LUNCH; CHIHIRO
 E|Olivia Rodrigo|SOUR|2021|drivers license; good 4 u; deja vu
-M|Olivia Rodrigo|GUTS|2023|vampire; bad idea right?; get him back!
+E|Olivia Rodrigo|GUTS|2023|vampire; bad idea right?; get him back!
 E|Dua Lipa|Future Nostalgia|2020|Don't Start Now; Levitating; Physical
 E|Harry Styles|Harry's House|2022|As It Was; Late Night Talking; Music for a Sushi Restaurant
 E|Harry Styles|Fine Line|2019|Watermelon Sugar; Adore You; Lights Up
@@ -148,11 +148,11 @@ E|Dire Straits|Brothers in Arms|1985|Money for Nothing; Walk of Life; So Far Awa
 E|Phil Collins|No Jacket Required|1985|Sussudio; One More Night
 E|Cyndi Lauper|She's So Unusual|1983|Girls Just Want to Have Fun; Time After Time
 M|Chris Stapleton|Traveller|2015|Tennessee Whiskey; Traveller; Fire Away
-M|Morgan Wallen|Dangerous: The Double Album|2021|Wasted on You; Sand in My Boots; More Than My Hometown
+E|Morgan Wallen|Dangerous: The Double Album|2021|Wasted on You; Sand in My Boots; More Than My Hometown
 E|Luke Combs|This One's for You|2017|Hurricane; When It Rains It Pours; One Number Away
 M|Carrie Underwood|Some Hearts|2005|Before He Cheats; Jesus, Take the Wheel
 M|Kacey Musgraves|Golden Hour|2018|Slow Burn; Rainbow; High Horse
-M|Zach Bryan|American Heartbreak|2022|Something in the Orange
+E|Zach Bryan|American Heartbreak|2022|Something in the Orange
 M|The Chicks|Wide Open Spaces|1998|Wide Open Spaces; There's Your Trouble
 E|Post Malone|beerbongs & bentleys|2018|rockstar; Psycho; Better Now
 E|Post Malone|Hollywood's Bleeding|2019|Circles; Sunflower; Wow.
@@ -257,14 +257,14 @@ M|The Black Keys|El Camino|2011|Lonely Boy; Gold on the Ceiling
 M|Kings of Leon|Only by the Night|2008|Use Somebody; Sex on Fire
 E|twenty one pilots|Blurryface|2015|Stressed Out; Ride; Tear in My Heart
 M|Lizzo|Cuz I Love You|2019|Juice; Tempo
-M|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know
-M|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule
+E|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know
+E|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule
 M|Cardi B|Invasion of Privacy|2018|Bodak Yellow; I Like It; Be Careful
 M|Nicki Minaj|Pink Friday|2010|Super Bass; Moment 4 Life; Right Thru Me
 H|Chance the Rapper|Coloring Book|2016|No Problem; Same Drugs
 E|Sabrina Carpenter|Short n' Sweet|2024|Espresso; Please Please Please; Taste
 E|Chappell Roan|The Rise and Fall of a Midwest Princess|2023|HOT TO GO!; Pink Pony Club; Red Wine Supernova
-M|Noah Kahan|Stick Season|2022|Stick Season; Northern Attitude
+E|Noah Kahan|Stick Season|2022|Stick Season; Northern Attitude
 M|Hozier|Hozier|2014|Take Me to Church; Cherry Wine; Someone New
 M|Shakira|Laundry Service|2001|Whenever, Wherever; Underneath Your Clothes
 M|Christina Aguilera|Stripped|2002|Beautiful; Dirrty; Fighter
@@ -314,7 +314,7 @@ H|Johnny Cash|American IV: The Man Comes Around|2002|Hurt; The Man Comes Around
 H|Miles Davis|Kind of Blue|1959|So What; Blue in Green
 M|Sia|1000 Forms of Fear|2014|Chandelier; Elastic Heart
 M|Avicii|True|2013|Wake Me Up; Hey Brother
-M|Lil Nas X|MONTERO|2021|MONTERO (Call Me By Your Name); INDUSTRY BABY; THATS WHAT I WANT
+E|Lil Nas X|MONTERO|2021|MONTERO (Call Me By Your Name); INDUSTRY BABY; THATS WHAT I WANT
 M|Glass Animals|Dreamland|2020|Heat Waves; Tangerine
 M|Jimmy Eat World|Bleed American|2001|The Middle; Sweetness
 M|Sum 41|All Killer No Filler|2001|Fat Lip; In Too Deep
@@ -672,30 +672,30 @@ M|Justin Timberlake|The 20/20 Experience|2013|Mirrors; Suit & Tie
 M|Halsey|Manic|2020|Without Me; Graveyard
 # The 2020s
 E|Adele|30|2021|Easy on Me; Oh My God
-M|Ariana Grande|Positions|2020|positions; 34+35; pov
-M|Ariana Grande|eternal sunshine|2024|we can't be friends (wait for your love); yes, and?
-M|Billie Eilish|Happier Than Ever|2021|Happier Than Ever; Therefore I Am; Your Power
-M|Taylor Swift|evermore|2020|willow; champagne problems
-M|Taylor Swift|THE TORTURED POETS DEPARTMENT|2024|Fortnight; I Can Do It With a Broken Heart
-M|Miley Cyrus|Endless Summer Vacation|2023|Flowers; Jaded
+E|Ariana Grande|Positions|2020|positions; 34+35; pov
+E|Ariana Grande|eternal sunshine|2024|we can't be friends (wait for your love); yes, and?
+E|Billie Eilish|Happier Than Ever|2021|Happier Than Ever; Therefore I Am; Your Power
+E|Taylor Swift|evermore|2020|willow; champagne problems
+E|Taylor Swift|THE TORTURED POETS DEPARTMENT|2024|Fortnight; I Can Do It With a Broken Heart
+E|Miley Cyrus|Endless Summer Vacation|2023|Flowers; Jaded
 M|Miley Cyrus|Plastic Hearts|2020|Midnight Sky; Prisoner
 M|Selena Gomez|Rare|2020|Lose You to Love Me; Rare
-M|Justin Bieber|Justice|2021|Peaches; Holy; Ghost
-M|Silk Sonic|An Evening with Silk Sonic|2021|Leave the Door Open; Smokin Out the Window; Skate
-M|Lizzo|Special|2022|About Damn Time; 2 Be Loved (Am I Ready)
-M|The Weeknd|Dawn FM|2022|Take My Breath; Out of Time; Sacrifice
-M|Doja Cat|Scarlet|2023|Paint the Town Red; Agora Hills
-M|Dua Lipa|Radical Optimism|2024|Houdini; Training Season; Illusion
-M|Lady Gaga|Chromatica|2020|Rain on Me; Stupid Love
-M|Lady Gaga|MAYHEM|2025|Abracadabra; Die with a Smile; Disease
-M|Travis Scott|UTOPIA|2023|FE!N; I KNOW ?
-M|Kendrick Lamar|GNX|2024|luther; tv off; squabble up
-M|Charli xcx|BRAT|2024|360; Apple; Von dutch
-M|Benson Boone|Fireworks & Rollerblades|2024|Beautiful Things; Slow It Down
-M|Teddy Swims|I've Tried Everything but Therapy (Part 1)|2023|Lose Control; The Door
-M|Gracie Abrams|The Secret of Us|2024|I Love You, I'm Sorry; Risk
-M|Tate McRae|THINK LATER|2023|greedy; exes
-M|Sabrina Carpenter|emails i can't send|2022|Nonsense; because i liked a boy
+E|Justin Bieber|Justice|2021|Peaches; Holy; Ghost
+E|Silk Sonic|An Evening with Silk Sonic|2021|Leave the Door Open; Smokin Out the Window; Skate
+E|Lizzo|Special|2022|About Damn Time; 2 Be Loved (Am I Ready)
+E|The Weeknd|Dawn FM|2022|Take My Breath; Out of Time; Sacrifice
+E|Doja Cat|Scarlet|2023|Paint the Town Red; Agora Hills
+E|Dua Lipa|Radical Optimism|2024|Houdini; Training Season; Illusion
+E|Lady Gaga|Chromatica|2020|Rain on Me; Stupid Love
+E|Lady Gaga|MAYHEM|2025|Abracadabra; Die with a Smile; Disease
+E|Travis Scott|UTOPIA|2023|FE!N; I KNOW ?
+E|Kendrick Lamar|GNX|2024|luther; tv off; squabble up
+E|Charli xcx|BRAT|2024|360; Apple; Von dutch
+E|Benson Boone|Fireworks & Rollerblades|2024|Beautiful Things; Slow It Down
+E|Teddy Swims|I've Tried Everything but Therapy (Part 1)|2023|Lose Control; The Door
+E|Gracie Abrams|The Secret of Us|2024|I Love You, I'm Sorry; Risk
+E|Tate McRae|THINK LATER|2023|greedy; exes
+E|Sabrina Carpenter|emails i can't send|2022|Nonsense; because i liked a boy
 M|Bad Bunny|YHLQMDLG|2020|Safaera; Yo Perreo Sola
 M|BTS|Map of the Soul: 7|2020|ON; Boy With Luv
 M|BTS|BE|2020|Dynamite; Life Goes On
@@ -722,8 +722,8 @@ E|Blake Shelton|Red River Blue|2011|Honey Bee; God Gave Me You
 M|Miranda Lambert|Revolution|2009|The House That Built Me; White Liar
 E|Zac Brown Band|The Foundation|2008|Chicken Fried; Toes; Whatever It Is
 E|Morgan Wallen|One Thing at a Time|2023|Last Night; Thinkin' Bout Me; You Proof
-M|Luke Combs|Gettin' Old|2023|Fast Car; Love You Anyway
-M|Zach Bryan|Zach Bryan|2023|I Remember Everything; Hey Driver
+E|Luke Combs|Gettin' Old|2023|Fast Car; Love You Anyway
+E|Zach Bryan|Zach Bryan|2023|I Remember Everything; Hey Driver
 M|Sam Hunt|Montevallo|2014|Take Your Time; House Party; Leave the Night On
 M|Thomas Rhett|Tangled Up|2015|Die a Happy Man; T-Shirt
 M|Alan Jackson|Drive|2002|Drive (For Daddy Gene); Where Were You (When the World Stopped Turning)
@@ -732,10 +732,10 @@ E|Brooks & Dunn|Brand New Man|1991|Boot Scootin' Boogie; Brand New Man; Neon Moo
 E|Billy Ray Cyrus|Some Gave All|1992|Achy Breaky Heart; Could've Been Me
 M|LeAnn Rimes|Blue|1996|Blue; One Way Ticket (Because I Can)
 E|Beyoncé|COWBOY CARTER|2024|TEXAS HOLD 'EM; II MOST WANTED; BODYGUARD
-M|Post Malone|F-1 Trillion|2024|I Had Some Help; Pour Me a Drink
-M|Shaboozey|Where I've Been, Isn't Where I'm Going|2024|A Bar Song (Tipsy)
-M|Jelly Roll|Whitsitt Chapel|2023|Need a Favor; Save Me
-M|Lainey Wilson|Bell Bottom Country|2022|Heart Like a Truck; Watermelon Moonshine
+E|Post Malone|F-1 Trillion|2024|I Had Some Help; Pour Me a Drink
+E|Shaboozey|Where I've Been, Isn't Where I'm Going|2024|A Bar Song (Tipsy)
+E|Jelly Roll|Whitsitt Chapel|2023|Need a Favor; Save Me
+E|Lainey Wilson|Bell Bottom Country|2022|Heart Like a Truck; Watermelon Moonshine
 # --- Second pass (2026-12): depth where a decade and a genre together were thin ---
 # 60s and 70s
 E|The Rolling Stones|Aftermath|1966|Paint It, Black; Under My Thumb
@@ -949,3 +949,63 @@ E|ABBA|The Album|1977|Take a Chance on Me; The Name of the Game
 E|John Mellencamp|American Fool|1982|Jack & Diane; Hurts So Good
 E|ROSÉ|rosie|2024|APT.; toxic till the end; number one girl
 E|JAY-Z|Vol. 2... Hard Knock Life|1998|Hard Knock Life (Ghetto Anthem); Can I Get A...
+# --- The 2020s (2026-12): current music should never be the thin decade ---
+E|The Weeknd|Hurry Up Tomorrow|2025|Timeless; São Paulo; Cry for Me
+E|Bad Bunny|DeBÍ TiRAR MáS FOToS|2025|DtMF; BAILE INoLVIDABLE; NUEVAYoL
+E|Bad Bunny|nadie sabe lo que va a pasar mañana|2023|MONACO; PERRO NEGRO
+E|Drake|Certified Lover Boy|2021|Way 2 Sexy; Knife Talk; Girls Want Girls
+E|Drake|Honestly, Nevermind|2022|Jimmy Cooks; Sticky; Massive
+E|Drake|For All the Dogs|2023|First Person Shooter; IDGAF; Slime You Out
+E|Drake & 21 Savage|Her Loss|2022|Rich Flex; Spin Bout U
+E|Kanye West|Donda|2021|Hurricane; Moon; Off the Grid
+E|Kendrick Lamar|Mr. Morale & The Big Steppers|2022|N95; Die Hard; Silent Hill
+E|J. Cole|The Off-Season|2021|m y . l i f e; a m a r i; p r i d e . i s . t h e . d e v i l
+E|Tyler, The Creator|CALL ME IF YOU GET LOST|2021|WUSYANAME; LUMBERJACK
+E|Tyler, The Creator|CHROMAKOPIA|2024|Sticky; NOID; St. Chroma
+E|Future|I NEVER LIKED YOU|2022|WAIT FOR U; PUFFIN ON ZOOTIEZ
+E|Future & Metro Boomin|WE DON'T TRUST YOU|2024|Like That; Type Shit
+E|Metro Boomin|HEROES & VILLAINS|2022|Creepin'; Superhero (Heroes & Villains); Trance
+E|Lil Uzi Vert|Eternal Atake|2020|Futsal Shuffle 2020; That Way
+E|Juice WRLD|Legends Never Die|2020|Wishing Well; Come & Go; Righteous
+M|Lil Durk|7220|2022|AHHH HA; What Happened to Virgil
+M|Polo G|Hall of Fame|2021|RAPSTAR; GNF (OKOKOK)
+M|GloRilla|GLORIOUS|2024|TGIF; WHATCHU KNO ABOUT ME
+M|Latto|777|2022|Big Energy; Wheelie
+E|Zach Bryan|The Great American Bar Scene|2024|Pink Skies; 28
+E|Chris Stapleton|Starting Over|2020|Starting Over; You Should Probably Leave
+E|Chris Stapleton|Higher|2023|White Horse; Think I'm in Love with You
+E|Kacey Musgraves|Deeper Well|2024|Deeper Well; The Architect
+E|Lainey Wilson|Whirlwind|2024|Hang Tight Honey; 4x4xU
+E|Ella Langley|hungover|2024|you look like you love me
+E|Megan Moroney|Lucky|2023|Tennessee Orange; I'm Not Pretty
+E|Megan Moroney|Am I Okay?|2024|Am I Okay?; No Caller ID
+M|Parker McCollum|Gold Chain Cowboy|2021|Pretty Heart; To Be Loved by You
+M|Carly Pearce|29: Written in Stone|2021|What He Didn't Do; Never Wanted to Be That Girl
+M|HARDY|the mockingbird & THE CROW|2023|wait in the truck; TRUCK BED
+E|Taylor Swift|The Life of a Showgirl|2025|The Fate of Ophelia; Opalite
+E|Justin Bieber|Changes|2020|Yummy; Intentions; Forever
+M|Justin Bieber|SWAG|2025|DAISIES; YUKON
+E|Ed Sheeran|= (Equals)|2021|Bad Habits; Shivers; Overpass Graffiti
+M|Ed Sheeran|- (Subtract)|2023|Eyes Closed; Boat
+E|Coldplay|Music of the Spheres|2021|My Universe; Higher Power
+M|Måneskin|Teatro d'ira - Vol. I|2021|ZITTI E BUONI; I WANNA BE YOUR SLAVE
+E|The Kid LAROI|F*CK LOVE 3: OVER YOU|2021|STAY; WITHOUT YOU
+E|Steve Lacy|Gemini Rights|2022|Bad Habit; Static
+M|Tyla|TYLA|2024|Water; Truth or Dare
+M|Victoria Monét|JAGUAR II|2023|On My Mama; Alright
+M|Summer Walker|Still Over It|2021|No Love; Ex for a Reason
+M|Brent Faiyaz|WASTELAND|2022|ALL MINE; GRAVITY
+M|PinkPantheress|Heaven knows|2023|Boy's a liar Pt. 2; Mosquito
+M|Lorde|Solar Power|2021|Solar Power; Mood Ring
+M|Paramore|This Is Why|2023|This Is Why; The News
+M|Foo Fighters|But Here We Are|2023|Rescued; Under You
+M|twenty one pilots|Scaled and Icy|2021|Shy Away; Saturday
+M|twenty one pilots|Clancy|2024|Overcompensate; Next Semester
+M|Olivia Dean|The Art of Loving|2025|Man I Need; Nice to Each Other
+M|sombr|I Barely Know Her|2025|back to friends; undressed
+M|Tate McRae|i used to think i could fly|2022|she's all i wanna be; chaotic
+M|Hozier|Unreal Unearth|2023|Eat Your Young; Francesca
+M|Laufey|Bewitched|2023|From the Start; Bewitched
+M|KAROL G|MAÑANA SERÁ BONITO|2023|TQG; PROVENZA
+M|Peso Pluma|GÉNESIS|2023|LADY GAGA; LUNA
+H|Wet Leg|Wet Leg|2022|Chaise Longue; Wet Dream
