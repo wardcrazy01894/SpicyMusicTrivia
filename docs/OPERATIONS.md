@@ -79,8 +79,9 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
 
 ### Bug reports (the `GH_TOKEN` secret)
 
-In-app bug reports become GitHub issues through the worker's `/bug` route.
-It needs one secret; until it is set the route answers 503 and the site
+In-app bug reports — and album requests from the home screen's "Is it in
+the game?" box — become GitHub issues through the worker's `/bug` route. It
+needs one secret; until it is set the route answers 503 and the site
 offers a prefilled issue link instead.
 
 1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate:
@@ -90,7 +91,8 @@ offers a prefilled issue link instead.
 2. `npx wrangler secret put GH_TOKEN -c worker/wrangler.toml` and paste it.
    No redeploy needed.
 3. Send a test report from the site; it should appear under Issues with the
-   labels `bug` and `from-app`.
+   labels `bug` and `from-app`. A request from the search box appears with
+   `music-request` and `from-app`.
 
 By-hand admin (there is no admin UI):
 
