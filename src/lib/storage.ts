@@ -7,7 +7,7 @@ import type { Mode } from '../types'
 import { type BoardId, isBoardId } from './board'
 import { type Filter, sanitize } from './filter'
 import type { QuestionState } from './game'
-import { addDays } from './daily'
+import { addDays, isValidDateKey } from './daily'
 
 const PREFIX = 'smt:v1:'
 
@@ -99,6 +99,33 @@ export function dailyBoards(dateKey: string): BoardId[] {
     // Storage blocked: nothing is saved, so nothing to list.
   }
   return out
+}
+
+/**
+ * Every daily saved on this device — any board, any day, finished or not —
+ * oldest first (then by board id). For the stats page (src/lib/stats.ts).
+ * A key that is not a board and a day, or a save `loadDaily` would not
+ * return, is left out.
+ */
+export function allDailies(): DailyGame[] {
+  const out: DailyGame[] = []
+  try {
+    const head = `${PREFIX}daily:`
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) ?? ''
+      if (!key.startsWith(head)) continue
+      // `<board>:<date>` — neither half holds a colon.
+      const [board, dateKey, ...more] = key.slice(head.length).split(':')
+      if (more.length || !isBoardId(board) || !isValidDateKey(dateKey ?? ''))
+        continue
+      const g = loadDaily(board, dateKey)
+      if (g) out.push(g)
+    }
+  } catch {
+    // Storage blocked: nothing is saved, so nothing to list.
+  }
+  const order = (g: DailyGame) => `${g.dateKey}:${boardOf(g)}`
+  return out.sort((a, b) => (order(a) < order(b) ? -1 : 1))
 }
 
 // ---- Streaks + history --------------------------------------------------------

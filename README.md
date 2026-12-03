@@ -13,7 +13,7 @@ Free · no sign-up · no ads · five questions a day
 
 <br />
 
-<img src="docs/screenshots/home.png" width="760" alt="The home screen: the Daily Mixtape cassette and the five games" />
+<img src="docs/screenshots/home.png" width="760" alt="The home screen: your music, Needle Drop headlining, then the Daily Mixtape and the other games" />
 
 </div>
 
@@ -57,7 +57,7 @@ crate, deep cuts included.
 </div>
 
 <div align="center">
-<img src="docs/screenshots/filters.png" width="260" alt="Free play filtered to 80s and 90s rock" />
+<img src="docs/screenshots/music.png" width="260" alt="The Your music panel on the home screen with the 80s, the 90s and Rock ticked" />
 </div>
 
 **Your music, everywhere.** Tick the decades and genres you want — 80s and
@@ -88,6 +88,7 @@ loses points to spelling _Lynyrd Skynyrd_.
 
 <div align="center">
 <img src="docs/screenshots/results.png" width="260" alt="A finished Daily Mixtape: the score, the squares and a 12-day streak" />
+<img src="docs/screenshots/leaderboard.png" width="260" alt="The leaderboard screen: a tab for each game, and a chip for each mix of music somebody played it with that day" />
 </div>
 
 Then share the squares (no spoilers), keep your streak alive, and see where
@@ -103,15 +104,23 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 - **Streaks** per game, and a **daily leaderboard** per game (and per mix of
   music, if you filter) — and you can browse them all: pick a game and see
   every mix of music somebody played it with that day.
+- **📊 Your stats**: averages, bests, streaks and your last 30 days, per game.
 - **Pick a name, or don't.** You're anonymous by default; an optional
   username + password (no email, ever) carries your streaks and your music
   preferences across devices.
 - **🐛 Report a bug** from any screen — it lands in this repo's issues.
 - **🔎 Is it in the game?** Search the albums and artists from the home
   screen; if yours is missing, one tap asks for it.
+- **A lyric that won't load costs you nothing**: swap the question for a
+  spare and play on.
 - **Stays fresh by itself**: an open tab notices a new version and reloads
   when you're between games.
-- Works on a phone, keyboard-friendly, respects reduced motion.
+- Works on a phone — add it to your home screen and it opens full screen
+  with its own icon — keyboard-friendly, respects reduced motion.
+
+<div align="center">
+<img src="docs/screenshots/search.png" width="260" alt="Is it in the game? A search for one artist lists their albums, with a button to request another" />
+</div>
 
 ## 🎼 Where the music comes from
 
@@ -130,7 +139,7 @@ and every answer links to the song on Apple Music. Details in
 The album list itself is one hand-kept text file,
 [`data/albums.psv`](data/albums.psv) — **721 albums by 437
 artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
-Hit the 🐛 button and say so.
+Look it up on the home screen and ask for it in one tap.
 
 ## 🛠️ Under the hood
 
@@ -147,7 +156,7 @@ GitHub Pages (static)                 Cloudflare (free tier)
 
 - **$0 a month.** Static hosting, a free-tier worker, keyless public APIs.
 - **The daily is deterministic** — a pure function of the catalogue and the
-  date, computed in the browser. No question repeats for weeks, and the six
+  date, computed in the browser. No question repeats for weeks, and the
   games of a day avoid asking about the same artist twice.
 - **Playable without the backend.** If the API is down, the leaderboard and
   accounts hide and the game carries on.

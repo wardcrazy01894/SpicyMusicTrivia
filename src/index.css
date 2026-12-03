@@ -1301,6 +1301,143 @@ textarea {
   color: var(--sun);
 }
 
+/* ---- stats ----------------------------------------------------------------- */
+.stats {
+  margin-top: 22px;
+  text-align: left;
+}
+.stats h2 {
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+.stat-card {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.stat-card.all {
+  border-top: 4px solid var(--sun);
+}
+.stat-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.stat-card h4 {
+  margin: 14px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stat-card p {
+  margin: 0 0 8px;
+}
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.stat-tiles div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.stat-tiles dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.stat-tiles dd {
+  margin: 2px 0 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.stat-marks li {
+  display: grid;
+  grid-template-columns: 1.4rem 8.5rem 1fr 2.4rem;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.stat-marks .bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.stat-marks .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sun);
+}
+.stat-marks .n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* One bar a day, oldest on the left; a dash is a day not played. */
+.stat-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 56px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--line);
+}
+.stat-strip i {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--good);
+}
+.stat-strip i.gap {
+  height: 2px;
+  border-radius: 0;
+  background: var(--line);
+}
+.stat-others {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-others caption {
+  margin-bottom: 4px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stat-others th,
+.stat-others td {
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+}
+.stat-others thead th {
+  border-top: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.stat-others th:first-child {
+  text-align: left;
+}
+@media (max-width: 460px) {
+  .stat-marks li {
+    grid-template-columns: 1.4rem 7rem 1fr 2rem;
+  }
+}
+
 /* ---- leaderboard ----------------------------------------------------------- */
 .board {
   margin-top: 22px;
