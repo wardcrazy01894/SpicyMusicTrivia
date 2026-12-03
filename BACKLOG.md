@@ -11,13 +11,6 @@ Not built yet, roughly in order of how much fun they would add.
   Hip-Hop) are too thin for Track List and Cover Story, and Country, the 60s
   and the 2020s have no filtered daily at all (`dailyAvailable`: 17 easy
   albums by 10 artists for a single-kind game).
-- **Preferences saved on the account**, with a plug where the music is set
-  (the "Your music" panel on the home screen, `prefs` in storage):
-  "Want to keep your music preferences everywhere? Create an account."
-  Needs a migration (`ALTER TABLE players ADD COLUMN prefs TEXT`), a `/prefs`
-  route for signed-in players, `prefs` in `/me`, and a rule for which side
-  wins on sign-in (suggested: the account's, if it has any; otherwise the
-  device's are uploaded).
 
 ## Later
 

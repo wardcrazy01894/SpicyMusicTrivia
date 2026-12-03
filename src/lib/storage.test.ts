@@ -8,10 +8,14 @@ import {
   loadDaily,
   loadFreeBest,
   loadIdentity,
+  loadPrefsOwner,
+  loadPrefsUnsent,
   loadStats,
   loadVolume,
   saveDaily,
   saveFreeBest,
+  savePrefsOwner,
+  savePrefsUnsent,
   saveStats,
   saveVolume,
 } from './storage'
@@ -144,6 +148,28 @@ describe('filtered dailies are saved apart from the game’s own', () => {
 })
 
 describe('identity and preferences', () => {
+  it('remembers which account a change to the music is still unsent for', () => {
+    expect(loadPrefsUnsent()).toBeUndefined()
+    savePrefsUnsent('spicyal')
+    expect(loadPrefsUnsent()).toBe('spicyal')
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBe('"spicyal"')
+    savePrefsUnsent(undefined)
+    expect(loadPrefsUnsent()).toBeUndefined()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    localStorage.setItem('smt:v1:prefs:unsent', '{"not":"a name"}')
+    expect(loadPrefsUnsent()).toBeUndefined()
+  })
+  it('remembers which account the device’s music belongs to', () => {
+    expect(loadPrefsOwner()).toBeUndefined()
+    savePrefsOwner('spicyal')
+    expect(loadPrefsOwner()).toBe('spicyal')
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBe('"spicyal"')
+    savePrefsOwner(undefined)
+    expect(loadPrefsOwner()).toBeUndefined()
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBeNull()
+    localStorage.setItem('smt:v1:prefs:owner', '["not a name"]')
+    expect(loadPrefsOwner()).toBeUndefined()
+  })
   it('creates a 192-bit token once and keeps it', () => {
     const a = loadIdentity()
     expect(a.token).toMatch(/^[0-9a-f]{48}$/)

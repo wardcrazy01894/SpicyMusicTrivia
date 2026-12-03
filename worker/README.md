@@ -23,16 +23,17 @@ npm run worker:dev        # http://localhost:8787
 
 All routes are `POST` with JSON:
 
-| Route       | Body                               | Returns                               |
-| ----------- | ---------------------------------- | ------------------------------------- |
-| `/score`    | `token, board, date, score, marks` | `rank, total, score, streak`          |
-| `/board`    | `board, date, token?`              | `total, entries[]`                    |
-| `/me`       | `token`                            | `name, username, streaks[], scores[]` |
-| `/name`     | `token, name`                      | `name, username`                      |
-| `/register` | `token, username, pass`            | `name, username`                      |
-| `/login`    | `username, pass, token?`           | `token, name, username`               |
-| `/logout`   | `token`                            | —                                     |
-| `/bug`      | `message, context, logs`           | `url` of the GitHub issue             |
+| Route       | Body                               | Returns                                      |
+| ----------- | ---------------------------------- | -------------------------------------------- |
+| `/score`    | `token, board, date, score, marks` | `rank, total, score, streak`                 |
+| `/board`    | `board, date, token?`              | `total, entries[]`                           |
+| `/me`       | `token`                            | `name, username, prefs, streaks[], scores[]` |
+| `/prefs`    | `token, prefs`                     | `prefs` (as stored)                          |
+| `/name`     | `token, name`                      | `name, username`                             |
+| `/register` | `token, username, pass`            | `name, username`                             |
+| `/login`    | `username, pass, token?`           | `token, name, username`                      |
+| `/logout`   | `token`                            | —                                            |
+| `/bug`      | `message, context, logs`           | `url` of the GitHub issue                    |
 
 `board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`,
 `spin`
@@ -42,6 +43,15 @@ e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own
 board. The filter must be in its one canonical spelling (decades ascending,
 genres in `GENRE_SLUGS` order, never all seven; `isBoard` in `api-lib.mjs`,
 mirroring `src/lib/board.ts`). Anything else is a 400.
+
+`prefs` is the player's music preferences, `{ decades: number[], genres:
+string[] }` — decades 1900–2100 in tens, genres from `GENRE_NAMES` (the
+client's `GENRES`). `/prefs` saves them for an **account** only (a token that
+is anonymous or unknown gets a 403), stored canonically (decades ascending,
+genres in `GENRE_NAMES` order, no repeats, all seven written as none) in
+`players.prefs` (migration `0002_prefs.sql`). Anything that is not exactly
+such a filter is a 400. `/me` returns them, or `null` when the account has
+never saved any (always `null` for an anonymous player).
 
 `pass` is the client-derived key (64 hex chars), never the password.
 
