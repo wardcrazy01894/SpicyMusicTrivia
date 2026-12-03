@@ -38,6 +38,115 @@ it under: one that `GENRE_OF` (`src/lib/filter.ts`) does not know lands in
 already in the live catalogue carries that label (PLAN §Free-play filters). To request one without
 touching the repo, use the 🐛 button on the site.
 
+## Candidates from the charts: `npm run seed-from-charts`
+
+Writing seed rows by hand is what limits the catalogue, not the music.
+`scripts/seed-from-charts.mjs` (pure helpers, tested, in
+`scripts/lib/charts.mjs`) reads public year-end chart lists and proposes
+rows. It writes **`data/candidates.psv`, never the seed**: nothing in that
+file is in the game until a person moves a row across.
+
+```bash
+npm run seed-from-charts -- --from 1980 --to 1989 --report
+npm run seed-from-charts -- --years 1984,2014 --top 25   # a sample
+```
+
+`--top N` reads only the top N of each year, `--soundtracks` also takes a
+soundtrack credited to the artist, `--max-calls N` stops after N iTunes
+calls, `--offline` and `--refresh` are as in the build. The file is written
+anew each run and holds the years asked for, so widen the range rather than
+run decade after decade: what was fetched before comes from the cache.
+
+**Sources — free, no key, no account.**
+
+- **Wikipedia**, through the MediaWiki API: the article
+  "Billboard Year-End Hot 100 singles of _year_", one call a year. Only the
+  table is read, and only its facts are kept — rank, title, artist. No
+  article text is stored in the repository (the raw response stays in
+  `data/raw/`, gitignored).
+- **The iTunes Search API**: which album a charting song is on.
+
+Looked into on 2026-12-03, so nobody has to again: Wikimedia sets no rate
+for reading but asks for one request at a time, `maxlag` on unattended runs
+and a descriptive `User-Agent` — preferably with a contact address, which
+this script leaves out by default (set `SEED_USER_AGENT` to send your own
+on a long run). ListenBrainz does publish listen counts without a token
+(`/1/popularity/…`, answered that day with a limit of 30 requests per
+window), but they are keyed by MusicBrainz ids, and matching songs to those
+means the MusicBrainz API: one request a second, a contact address in the
+`User-Agent` expected, and a plain client name was turned away as "busy"
+that day. A year-end rank is already a popularity measure, so the script
+does without. Last.fm needs a paid plan and Spotify an account: ruled out.
+
+**How a song becomes a row.**
+
+1. A song that is already a hit of that artist in the seed is skipped,
+   without a call.
+2. One iTunes song search lists the records the song is on. Compilations,
+   various-artists sets, live sets, tributes, karaoke, re-recordings,
+   remixes, singles and EPs are dropped by name; soundtracks too, unless
+   asked for. What is left is ranked: the plain edition before a deluxe one,
+   the original before a bleeped copy or a later release, then the shorter
+   record.
+3. Names do not give every compilation away, so the best three are checked
+   on their own iTunes record (the album lookup the build uses, same cache
+   file): released after the song charted — a reissue; fewer than three
+   quarters of its tracks from within a year of each other
+   (`STUDIO_SHARE`) — a compilation. The first that passes is the album,
+   and its release year the row's.
+4. Songs are grouped into albums (two editions are one album); the album's
+   hits are its charting songs, best rank first. Albums the seed already
+   has are dropped.
+
+**The tier rule.** `E` when one of the album's songs finished a year in the
+year-end top 10 (`EASY_TOP_RANK`) or at least two of its songs made a
+year-end chart (`EASY_MIN_HITS`); otherwise `M`. Never `H`. It is a first
+guess: "easy" means a household name, and a chart cannot see that an act is
+forgotten, or that a famous album had one modest single.
+
+**The file.** Seed rows with one more field, which the seed parser ignores:
+
+```
+E|Some Artist|Some Album|1984|Big Hit; Other Hit|# 1984 #3, 2 charting songs; itunes 123456789
+```
+
+— the best year-end rank and its year, how many songs charted, and the
+iTunes collection the row was matched to.
+
+**From candidate to seed row** — by hand, in a reviewed PR:
+
+1. Read the row. Is it the album you would name for that song? Is the tier
+   right? The run's summary lists every song that gave no candidate and
+   why: a soundtrack hit or a song that first came out on a greatest-hits
+   record is worth a hand-written row.
+2. Move the row into `data/albums.psv` (the last field may stay or go).
+3. To hold the build to the same edition, put the `itunes` number in
+   `data/pins.json` under the row's key (§Pins) — otherwise the build
+   searches by name, and usually lands on the same record.
+4. `npm run build-catalog`, and read its list of things to look at.
+
+`--report` prints, for every decade-and-genre mix (and each whole decade
+and genre) that gets a candidate, the easy albums it has in the live
+catalogue, what the candidates would add, and whether that newly reaches
+the depth a filtered daily needs (`MIN_FILTERED_WINDOW`,
+`MIN_FILTERED_ARTISTS`: 67 easy albums by 10 artists, or 14 for the mixed
+games). It counts albums only — the build's own numbers decide.
+
+**Cost.** iTunes allows about 20 calls a minute; the script makes one
+every 4.2 seconds. The sample in the repository (the top 25 of 1984 and of 2014) took 54 calls: 23 of the 50 songs were in the seed already, the
+other 27 cost a search and, on average, one lookup each. All of 1960–2025
+is 6,600 songs: some 10,000 calls, about twelve hours, in as many sittings
+as you like — everything fetched is cached, and a stopped run carries on
+where it was.
+
+**What to look at in review.** The album's year is the one iTunes gives
+that edition, and can be a year off. A song first released on an expanded
+reissue is credited to it (the sample's _Global Warming: Meltdown_). A
+compilation whose tracks all carry one date and whose name gives nothing
+away would pass. An artist is matched by whole words, so a tribute act
+whose name contains the artist's could slip through if its record is not
+called a tribute. Double A-sides give two songs with one rank.
+
 ## The build: `npm run build-catalog`
 
 `scripts/build-catalog.mjs` (pure helpers, tested, in

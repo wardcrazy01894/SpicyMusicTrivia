@@ -4,7 +4,16 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Next up
 
-- **Still more music, where it is thin.** The seed went from 332 to 924
+- **Still more music, where it is thin.** There is a tool for it now:
+  `npm run seed-from-charts` reads year-end chart lists and writes candidate
+  rows to `data/candidates.psv`, with a report of what they would do to
+  each decade-and-genre mix (docs/DATA.md §Candidates from the charts). What
+  is left is the run and the review: all of 1960–2025 is about twelve hours
+  of polite iTunes calls (resumable), then rows are moved into the seed by
+  hand and the catalogue rebuilt. The file holds only a sample today (the
+  top 25 of 1984 and 2014: 20 albums). Soundtrack hits and songs that first
+  came out on a greatest-hits record are skipped and listed, for a
+  hand-written row. The seed went from 332 to 924
   albums on 2026-12-03 (432 of them easy). Since the same day a filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
