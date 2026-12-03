@@ -732,6 +732,10 @@ button.link {
   margin-top: 10px;
   overflow-wrap: anywhere;
 }
+/* The status region is always in the page; empty, it takes no room. */
+.lookup-request:empty {
+  margin: 0;
+}
 .lookup-request p {
   margin: 0 0 8px;
 }

@@ -15,6 +15,7 @@ const { AlbumSearch } = await import('./AlbumSearch')
 
 afterEach(() => {
   cleanup()
+  sessionStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -195,6 +196,47 @@ describe('AlbumSearch', () => {
     expect(
       await screen.findByRole('link', { name: /prefilled GitHub issue/ }),
     ).toBeTruthy()
+  })
+
+  it('remembers what was requested when the home screen is left and come back to', async () => {
+    const f = filed()
+    vi.stubGlobal('fetch', f)
+    const view = render(<AlbumSearch ix={ix} context={ctx} />)
+    type('Kurt Warner')
+    fireEvent.click(requestButton())
+    await screen.findByText(/Thanks — we’ll look at/)
+    view.unmount()
+    render(<AlbumSearch ix={ix} context={ctx} />)
+    // Typed a little differently: it is still the same request.
+    type('  kurt warner ')
+    expect(screen.getByText(/Thanks — we’ll look at/)).toBeTruthy()
+    expect(requestButton()).toBeNull()
+    expect(f).toHaveBeenCalledTimes(1)
+  })
+
+  it('announces the outcome in a status region that is there from the start', async () => {
+    vi.stubGlobal('fetch', filed())
+    render(<AlbumSearch ix={ix} context={ctx} />)
+    const status = screen.getByRole('status')
+    expect(status.textContent).toBe('')
+    type('Kurt Warner')
+    // The button's name is what it shows, also while sending.
+    expect(requestButton().getAttribute('aria-label')).toBeNull()
+    fireEvent.click(requestButton())
+    await screen.findByText(/Thanks — we’ll look at/)
+    expect(screen.getByRole('status')).toBe(status)
+    expect(status.textContent).toContain('Thanks')
+  })
+
+  it('stops holding the page once the request has been sent', async () => {
+    vi.stubGlobal('fetch', filed())
+    const busy = vi.fn()
+    render(<AlbumSearch ix={ix} context={ctx} onBusy={busy} />)
+    type('Kurt Warner')
+    await waitFor(() => expect(busy).toHaveBeenLastCalledWith(true))
+    fireEvent.click(requestButton())
+    await screen.findByText(/Thanks — we’ll look at/)
+    await waitFor(() => expect(busy).toHaveBeenLastCalledWith(false))
   })
 
   it('tells the page while it holds typed text or a send in flight', async () => {

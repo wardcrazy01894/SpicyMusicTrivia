@@ -13,6 +13,32 @@ import {
   submitBugReport,
 } from '../lib/report'
 
+/**
+ * Requests already filed from this tab (request key → issue URL, '' if
+ * unknown). Kept for the browser session, so going into a game and back — or
+ * a reload — does not offer to file the same public issue again.
+ */
+const SENT_KEY = 'smt:v1:requested'
+function loadSent(): Map<string, string> {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(SENT_KEY) ?? '{}')
+    return new Map(
+      Object.entries(raw as Record<string, unknown>).filter(
+        (e): e is [string, string] => typeof e[1] === 'string',
+      ),
+    )
+  } catch {
+    return new Map()
+  }
+}
+function saveSent(sent: ReadonlyMap<string, string>): void {
+  try {
+    sessionStorage.setItem(SENT_KEY, JSON.stringify(Object.fromEntries(sent)))
+  } catch {
+    // Storage blocked: remembered for this visit to the home screen only.
+  }
+}
+
 /** Most albums listed at once; the rest are counted. */
 const SHOWN = 8
 
@@ -35,8 +61,8 @@ interface Props {
 export function AlbumSearch({ ix, context, onBusy }: Props) {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
-  // Requests filed this visit: request key → the issue's URL ('' if unknown).
-  const [sent, setSent] = useState<ReadonlyMap<string, string>>(new Map())
+  // Requests filed this session: request key → the issue's URL ('' if unknown).
+  const [sent, setSent] = useState<ReadonlyMap<string, string>>(loadSent)
   // The prefilled link for the text that just failed to send.
   const [fallback, setFallback] = useState<string | null>(null)
   // State lags a render behind; this stops a second tap in the same tick.
@@ -47,7 +73,8 @@ export function AlbumSearch({ ix, context, onBusy }: Props) {
   const key = requestKey(text)
   const done = typed && sent.has(key)
 
-  const busy = sending || typed
+  // Once a request is sent there is nothing left to lose to a reload.
+  const busy = sending || (typed && !done)
   useEffect(() => {
     onBusy?.(busy)
   }, [busy, onBusy])
@@ -66,8 +93,11 @@ export function AlbumSearch({ ix, context, onBusy }: Props) {
       fetch,
       'request',
     )
-    if (result.ok) setSent((m) => new Map(m).set(key, result.url))
-    else setFallback(result.fallbackUrl)
+    if (result.ok) {
+      const next = new Map(sent).set(key, result.url)
+      setSent(next)
+      saveSent(next)
+    } else setFallback(result.fallbackUrl)
     inFlight.current = false
     setSending(false)
   }
@@ -111,54 +141,55 @@ export function AlbumSearch({ ix, context, onBusy }: Props) {
         </>
       )}
 
-      {typed && (
+      {typed && !done && (
         <div className="lookup-request">
-          {done ? (
-            <p role="status">
-              Thanks — we’ll look at “{text.trim()}”.{' '}
-              {sent.get(key) && (
-                <a href={sent.get(key)} target="_blank" rel="noreferrer">
-                  View it on GitHub
-                </a>
-              )}
+          <p className="muted">
+            {!canRequest(text)
+              ? 'Type a little more to ask for it.'
+              : hits.length > 0
+                ? 'Not the one you meant?'
+                : 'Not in the game yet.'}
+          </p>
+          <button
+            type="button"
+            className={hits.length > 0 ? undefined : 'primary'}
+            disabled={sending || !canRequest(text)}
+            aria-busy={sending}
+            onClick={request}
+          >
+            {sending ? 'Sending…' : 'Request it'}
+          </button>
+          {canRequest(text) && (
+            <p className="muted lookup-note">
+              Requests are posted publicly on GitHub, with what you typed and
+              your browser type.
             </p>
-          ) : (
-            <>
-              <p className="muted">
-                {!canRequest(text)
-                  ? 'Type a little more to ask for it.'
-                  : hits.length > 0
-                    ? 'Not the one you meant?'
-                    : 'Not in the game yet.'}
-              </p>
-              <button
-                type="button"
-                className={hits.length > 0 ? undefined : 'primary'}
-                disabled={sending || !canRequest(text)}
-                aria-label="Request it"
-                onClick={request}
-              >
-                {sending ? 'Sending…' : 'Request it'}
-              </button>
-              {canRequest(text) && (
-                <p className="muted lookup-note">
-                  Requests are posted publicly on GitHub, with what you typed
-                  and your browser type.
-                </p>
-              )}
-              {fallback && (
-                <p className="dialog-message" role="status">
-                  Couldn’t send it automatically.{' '}
-                  <a href={fallback} target="_blank" rel="noreferrer">
-                    Open a prefilled GitHub issue instead
-                  </a>
-                  .
-                </p>
-              )}
-            </>
           )}
         </div>
       )}
+
+      {/* Always in the page, so a screen reader announces what lands in it. */}
+      <div className="lookup-request" role="status">
+        {done && (
+          <p>
+            Thanks — we’ll look at “{text.trim()}”.{' '}
+            {sent.get(key) && (
+              <a href={sent.get(key)} target="_blank" rel="noreferrer">
+                View it on GitHub
+              </a>
+            )}
+          </p>
+        )}
+        {!done && fallback && (
+          <p className="dialog-message">
+            Couldn’t send it automatically.{' '}
+            <a href={fallback} target="_blank" rel="noreferrer">
+              Open a prefilled GitHub issue instead
+            </a>
+            .
+          </p>
+        )}
+      </div>
     </section>
   )
 }

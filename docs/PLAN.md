@@ -334,7 +334,8 @@ the worker files as a `[request]` issue labelled `music-request` +
 bug report (requests and bug reports share the daily and per-minute
 allowance). The box takes 100 characters and needs at least two to send. A
 request is sent once: the button is locked while it is in flight, and the
-same text is not sent again in that visit. On failure the text stays and the
+same text is not offered again in that browser session (remembered in
+`sessionStorage`, so not after a game or a reload either). On failure the text stays and the
 prefilled GitHub issue link is offered, exactly as for a bug report.
 
 ## Not built yet
