@@ -40,6 +40,12 @@ describe('isGoodLine', () => {
   })
   it('still keeps slurs out of the game, whole words only', () => {
     expect(isClean('Some line that throws a faggot in')).toBe(false)
+    // The spellings lyrics actually use.
+    for (const w of ['niggaz', 'niggah', 'nigguh', 'tranny', 'gook', 'coon'])
+      expect(isClean(`Rolling through the city with my ${w} tonight`), w).toBe(
+        false,
+      )
+    expect(isClean('A raccoon in the cocoon by the lagoon')).toBe(true)
     expect(isGoodLine('Some line that throws a faggot in')).toBe(false)
     expect(isClean('He ran the spice rack like a chinked armor joke')).toBe(
       true,

@@ -246,7 +246,9 @@ describe('a year of dailies on the real catalogue', () => {
       const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
       // Nine in ten of the pool — or, once the pool is too big for a year of
       // questions to get round (five a day is 1,830), at least what picking
-      // at random each day would reach. The cooldown should beat that.
+      // at random each day would reach. The cooldown should beat that. (For
+      // a big pool this only catches a draw that is worse than random —
+      // part of the pool starved, or favourites — not one short of ideal.)
       const atRandom = 1 - Math.exp(-draws.length / easy)
       expect(asked.size / easy, kind).toBeGreaterThan(Math.min(0.9, atRandom))
     }

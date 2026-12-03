@@ -28,8 +28,9 @@ const FILLER = new Set(
  */
 const BLOCKED = new Set(
   (
-    'nigga niggas nigger niggers faggot faggots fag fags retard retarded ' +
-    'dyke kike spic chink'
+    'nigga niggas niggaz niggah niggahs nigguh nigger niggers faggot ' +
+    'faggots fag fags retard retarded dyke dykes kike spic chink gook ' +
+    'coon coons tranny trannies'
   ).split(' '),
 )
 
