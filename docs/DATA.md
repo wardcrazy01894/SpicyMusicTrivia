@@ -118,6 +118,45 @@ longer yields a usable line, the card says the lyrics won't load (and offers
 to swap the question for a spare — PLAN §Game rules); the next catalogue
 rebuild drops or re-pins the song.
 
+## Why the clip is not the intro
+
+Needle Drop plays the first seconds of Apple's 30-second preview, and that
+preview usually starts mid-song. Playing the song's actual intro instead was
+looked into on 2026-12-03 and is **not possible** with any source this site
+may use. What was checked, so nobody has to check again:
+
+- **The preview is one fixed file.** A lookup returns a single `previewUrl`
+  per track, a static `.m4a` of about 1 MB. The Search API documents no
+  parameter for the offset and no second asset, and the response says
+  nothing about where in the song the snippet sits. Seeking only moves
+  around inside those 30 seconds.
+- **Where it starts is chosen when the music is delivered to Apple**, not by
+  whoever plays it. Apple's music delivery specification has a per-track
+  `preview_start_index`: "If not specified, the default is 45 seconds for
+  content over 75 seconds in length and 0 seconds for shorter content."
+  So only tracks of 75 seconds or less are previewed from 0:00 by default,
+  and a label may have set any other start. The catalogue cannot tell which
+  is which.
+- **Deezer** (the other free, keyless source) also serves one fixed
+  30-second extract with no offset parameter, and nothing documents where it
+  starts. It would not fit anyway: its API answers without an
+  `Access-Control-Allow-Origin` header, its preview URLs are signed and
+  expire within minutes (so they cannot be kept in `catalog.json`), and its
+  terms forbid using sound recordings "to create games".
+- **Everything else needs a key or breaks a rule.** Spotify and Apple's
+  MusicKit need developer credentials (and MusicKit serves the same
+  preview). A hidden YouTube player started at 0:00 would break YouTube's
+  API policies, which forbid separating the audio from the video or
+  obscuring the player. Hosting or cutting our own clips is ruled out by
+  "no audio in the repo".
+
+Sources: Apple's
+[Search API](https://performance-partners.apple.com/search-api) and
+[music specification](https://help.apple.com/itc/musicspec/en.lproj/static.html),
+Deezer's [guidelines](https://developers.deezer.com/guidelines) and
+[terms](https://developers.deezer.com/termsofuse), YouTube's
+[developer policies](https://developers.google.com/youtube/terms/developer-policies).
+
 ## Guards
 
 `src/lib/dataset.test.ts` runs against the real `catalog.json` in CI: schema
