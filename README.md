@@ -111,8 +111,11 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 - **🐛 Report a bug** from any screen — it lands in this repo's issues.
 - **🔎 Is it in the game?** Search the albums and artists from the home
   screen; if yours is missing, one tap asks for it.
-- **A lyric that won't load costs you nothing**: swap the question for a
-  spare and play on.
+- **A lyric that won't load needn't cost you**: you're offered a spare
+  question to swap in and play on.
+- **For adults.** Nothing is bleeped: titles, lyrics and covers are shown as
+  released, and a swear word can be the answer. (Slurs are kept out of the
+  lyric questions, and leaderboard names stay clean.)
 - **Stays fresh by itself**: an open tab notices a new version and reloads
   when you're between games.
 - Works on a phone — add it to your home screen and it opens full screen
@@ -137,9 +140,10 @@ and every answer links to the song on Apple Music. Details in
 [docs/DATA.md](docs/DATA.md).
 
 The album list itself is one hand-kept text file,
-[`data/albums.psv`](data/albums.psv) — **721 albums by 437
+[`data/albums.psv`](data/albums.psv) — **924 albums by 575
 artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
-Look it up on the home screen and ask for it in one tap.
+Look it up on the home screen and ask for it in one tap (a request is
+posted as a public GitHub issue).
 
 ## 🛠️ Under the hood
 
