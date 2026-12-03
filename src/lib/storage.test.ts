@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { newQuestion } from './game'
 import {
   bumpStats,
+  dailyBoards,
   liveStreak,
   loadDaily,
   loadFreeBest,
@@ -82,6 +83,53 @@ describe('saved dailies', () => {
       JSON.stringify({ ...game, lineup: 'nope' }),
     )
     expect(loadDaily('mix', '2026-12-03')).toBeUndefined()
+  })
+})
+
+describe('filtered dailies are saved apart from the game’s own', () => {
+  const plain = {
+    mode: 'clip' as const,
+    dateKey: '2026-12-03',
+    lineup: ['clip:s1', 'clip:s2', 'clip:s3', 'clip:s4', 'clip:s5'],
+    questions: Array.from({ length: 5 }, newQuestion),
+  }
+  const rock = { ...plain, board: 'clip~grock' as const, lineup: ['clip:s9'] }
+  it('a filtered board has its own save and its own streak', () => {
+    saveDaily(plain)
+    saveDaily(rock)
+    expect(loadDaily('clip', '2026-12-03')).toEqual(plain)
+    expect(loadDaily('clip~grock', '2026-12-03')).toEqual(rock)
+    expect(loadDaily('clip~gpop', '2026-12-03')).toBeUndefined()
+    expect(
+      localStorage.getItem('smt:v1:daily:clip~grock:2026-12-03'),
+    ).not.toBeNull()
+    saveStats('clip~grock', { ...EMPTY, current: 2, best: 2 })
+    expect(loadStats('clip~grock').current).toBe(2)
+    expect(loadStats('clip').current).toBe(0)
+  })
+  it('a save filed under the wrong board is treated as absent', () => {
+    localStorage.setItem(
+      'smt:v1:daily:clip~gpop:2026-12-03',
+      JSON.stringify(rock),
+    )
+    expect(loadDaily('clip~gpop', '2026-12-03')).toBeUndefined()
+    // A plain save under a filtered key, and the other way round.
+    localStorage.setItem(
+      'smt:v1:daily:clip~grock:2026-12-03',
+      JSON.stringify(plain),
+    )
+    expect(loadDaily('clip~grock', '2026-12-03')).toBeUndefined()
+    localStorage.setItem('smt:v1:daily:clip:2026-12-03', JSON.stringify(rock))
+    expect(loadDaily('clip', '2026-12-03')).toBeUndefined()
+  })
+  it('lists the boards with a save on a day, ignoring junk keys', () => {
+    saveDaily(plain)
+    saveDaily(rock)
+    saveDaily({ ...plain, dateKey: '2026-12-04', mode: 'mix' })
+    localStorage.setItem('smt:v1:daily:nfl:2026-12-03', '{}')
+    localStorage.setItem('smt:v1:daily:mix~grock.pop:2026-12-03', '{}')
+    localStorage.setItem('other:daily:mix:2026-12-03', '{}')
+    expect(dailyBoards('2026-12-03').sort()).toEqual(['clip', 'clip~grock'])
   })
 })
 

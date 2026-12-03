@@ -36,8 +36,12 @@ All routes are `POST` with JSON:
 
 `board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`,
 `spin`
-(`BOARDS` in `api-lib.mjs`, the same ids as `MODES` in `src/types.ts`);
-anything else is a 400.
+(`BOARDS` in `api-lib.mjs`, the same ids as `MODES` in `src/types.ts`),
+optionally followed by a music filter — `~d` and decades, `~g` and genres,
+e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own
+board. The filter must be in its one canonical spelling (decades ascending,
+genres in `GENRE_SLUGS` order, never all seven; `isBoard` in `api-lib.mjs`,
+mirroring `src/lib/board.ts`). Anything else is a 400.
 
 `pass` is the client-derived key (64 hex chars), never the password.
 

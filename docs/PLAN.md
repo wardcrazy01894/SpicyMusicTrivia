@@ -44,22 +44,44 @@ and **free play** (endless, the whole catalogue, a running streak).
 
 ### Free-play filters
 
-Every game's free play has a filter panel (`src/lib/filter.ts`, in
-`FreePlay.tsx`): tick any decades and any genres and only matching
-questions are dealt. Inside a list it is "any of" (80s or 90s); across the
-two it is "and" (80s or 90s, and Rock). Nothing ticked means everything.
-Genres are seven groups (`GENRES`) folded from the ~25 iTunes uses; anything
-unlisted is "Other". The filter is remembered (`filter` in storage), a
-filtered run keeps its own best (`free:<mode>:filtered`) so it cannot pad
-the game's real one, and changing the filter restarts the run and swaps a
-question nobody has touched yet. If a combination matches nothing the panel
-says so and deals from everything. A Decade Crate is just free play opened
-with one decade ticked; what is ticked inside a crate is not remembered
-over the player's own filter. In the decade games the slot's era and the filter
-both apply; where they cannot, the filter wins.
+The player has one set of **music preferences** (`src/lib/filter.ts`): any
+decades and any genres, ticked in the "Your music" panel on the home screen
+or in any game's free play (`FilterPanel.tsx` — the same panel, the same
+preference). Inside a list it is "any of" (80s or 90s); across the two it is
+"and" (80s or 90s, and Rock). Nothing ticked means everything. Genres are
+seven groups (`GENRES`) folded from the ~25 iTunes uses; anything unlisted
+is "Other". The preference is remembered (`prefs` in storage — not the
+`filter` key free play used before dailies could be filtered, so nobody was
+moved onto a filtered daily by a filter they once ticked for free play).
 
-**Dailies are never filtered.** A daily is the same five questions for
-everyone; that is what makes its leaderboard and streak mean something.
+In free play only matching questions are dealt; a filtered run keeps its own
+best (`free:<mode>:filtered`) so it cannot pad the game's real one, and
+changing the filter restarts the run and swaps a question nobody has touched
+yet. If a combination matches nothing the panel says so and deals from
+everything. A Decade Crate is just free play opened with one decade ticked;
+what is ticked inside a crate is a visit, not a preference — it is not
+remembered and does not touch the dailies. In the decade games the slot's
+era and the filter both apply; where they cannot, the filter wins.
+
+### Filtered dailies
+
+With nothing ticked a daily is the one everybody plays. With something
+ticked, each game's daily is **that filter's own board** (`src/lib/board.ts`):
+still the same five questions for everyone who ticked the same thing, with
+its own save, streak and leaderboard. The board id is the game id plus the
+filter in its one canonical spelling — `mix~d1980.1990~gpop.rock`: decades
+ascending, genres in `GENRES` order by `GENRE_SLUG`, and all seven genres
+written as none. An unfiltered daily keeps the plain game id, so nothing
+played before filters existed moved. Switching the music back and forth
+loses nothing: each board keeps its own day.
+
+A filtered daily is only offered when the filter leaves enough to make a
+daily worth having (`dailyAvailable`): enough easy questions that today's
+five are never yesterday's (a cooldown of at least a day — 17 for a
+single-kind game, 4 of each kind for a mixed one) by at least ten different
+artists (`MIN_FILTERED_ARTISTS`). Otherwise that game's daily button is
+disabled ("Not enough music") and the panel says why; free play still works.
+How a filtered lineup is drawn is under Daily selection.
 
 ### Bonus track: DJ OAF — "Do They Mash?"
 
@@ -159,21 +181,38 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   day before it), so the result needs no storage and is identical everywhere. A
   dataset guard test simulates a year on the real catalogue.
 
+**Filtered boards** (`lineupFor`) are drawn by the same `selectBoard`, with
+these differences: the pools are the **easy** questions the filter lets
+through (there is no harder tier to fall back on — a board that could run
+out is not offered at all); the seed is `<board id>:<date>`; each board
+walks its own history from puzzle #1, lazily, the first time it is asked
+for; its cooldown is what its thinnest pool sustains, eras not counted; and
+nothing is shared with the day's other boards — only the lineup's own five
+artists are kept apart. In a filtered decade game an artist not yet asked
+about that day matters more than the slot's era (`spreadArtists`), since the
+filter often shuts an era out; the strip shows the era the question is
+really from. The official draw is untouched by any of this: no official
+lineup depends on a filtered one.
+
 `?date=YYYY-MM-DD` plays another day as practice: nothing is saved or sent.
 Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
 ## Storage
 
 Everything client-side is in `localStorage` under `smt:v1:`
-(`src/lib/storage.ts`): `daily:<mode>:<date>` (the game, including the lineup
+(`src/lib/storage.ts`): `daily:<board>:<date>` (the game, including the lineup
 it was started on, so a catalogue update can't change a game in progress),
-`stats:<mode>` (streak, best, played, points), `free:<mode>`, `identity` (API
-token, display name, username), `volume`.
+`stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
+token, display name, username), `volume`, `prefs` (the music preferences).
+`<board>` is the game id for the game's own daily and the full board id for
+a filtered one (`daily:clip~grock:<date>`); a filtered save also carries its
+`board`.
 
-**Streaks** count consecutive days that daily was finished, per game. The
+**Streaks** count consecutive days that daily was finished, per board. The
 shown streak is the larger of the device's and the server's.
 
-**Share card:** `SpicyMusicTrivia #N · 📼 Daily Mixtape`, five squares
+**Share card:** `SpicyMusicTrivia #N · 📼 Daily Mixtape` (a filtered daily
+adds its music: `· 🎧 Needle Drop · 80s · Rock`), five squares
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
 the link. No answers.
 
@@ -233,10 +272,19 @@ view into `localStorage` — a daily finished elsewhere is stored as finished
 here (rebuilt from its marks, flagged "Played on another device"); each
 streak takes the newer day's count; and, when signed in, today's dailies
 finished here that the account lacks are submitted. A finished day records
-its `owner` and is never handed to a different account.
+its `owner` and is never handed to a different account. Filtered dailies
+sync like any other board: the device lists the boards it has a save for
+today (`dailyBoards`) so one finished before signing in is handed over too,
+and a result for a filter this build's catalogue cannot make a daily of is
+skipped.
 
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
-of them).
+of them), plus one per game and music filter: a game id followed by a
+canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
+writes — order, range, no repeats, at most 160 characters — so one filter
+can never be split across two leaderboards). `worker/api.test.mjs` holds the
+two implementations to each other. Any combination gets a board the first
+time someone finishes it; most will be sparse, and that is accepted.
 
 **Scores** (`/score`): `{board, date, marks, score}` where `marks` is five
 characters `0`–`4` and `score` must equal what the marks add up to

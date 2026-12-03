@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   GENRES,
   NO_FILTER,
+  canonical,
   describe as label,
   genreOf,
   isActive,
@@ -75,11 +76,29 @@ describe('sanitize and storage', () => {
     ).toEqual({ decades: [1980], genres: ['Rock'] })
     expect(GENRES).toContain('Other')
   })
-  it('remembers the last filter', () => {
+  it('remembers the music preferences', () => {
     expect(loadFilter()).toEqual(NO_FILTER)
     saveFilter({ decades: [1990], genres: ['Hip-Hop'] })
     expect(loadFilter()).toEqual({ decades: [1990], genres: ['Hip-Hop'] })
-    localStorage.setItem('smt:v1:filter', '{broken')
+    localStorage.setItem('smt:v1:prefs', '{broken')
     expect(loadFilter()).toEqual(NO_FILTER)
+  })
+  it('does not turn an old free-play filter into a filter on the dailies', () => {
+    // Before filtered dailies the free-play filter lived under `filter`.
+    localStorage.setItem(
+      'smt:v1:filter',
+      JSON.stringify({ decades: [1980], genres: [] }),
+    )
+    expect(loadFilter()).toEqual(NO_FILTER)
+  })
+  it('canonical: one spelling per filter', () => {
+    expect(
+      canonical({ decades: [1990, 1980, 1990], genres: ['Rock', 'Pop'] }),
+    ).toEqual({
+      decades: [1980, 1990],
+      genres: ['Pop', 'Rock'],
+    })
+    // Every genre ticked is no genre filter at all.
+    expect(canonical({ decades: [], genres: [...GENRES] })).toEqual(NO_FILTER)
   })
 })

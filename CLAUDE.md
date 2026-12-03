@@ -37,7 +37,8 @@ real songs. Never mock the unit under test.
 | `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`        | PLAN §Game rules (the stage table)                 |
 | `src/lib/lyrics.ts`, `lyricsApi.ts`                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
 | `src/lib/daily.ts`                                                      | PLAN §Daily selection                              |
-| `src/lib/filter.ts`, the filter panel in `FreePlay.tsx`                 | PLAN §Free-play filters                            |
+| `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`   | PLAN §Free-play filters                            |
+| `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`      | PLAN §Filtered dailies + §Daily selection + §API   |
 | `src/lib/storage.ts`, `share.ts`, `freeplay.ts`                         | PLAN §Storage                                      |
 | `src/lib/version.ts`, the version-json plugin                           | PLAN §Auto-update                                  |
 | `worker/*`, `src/lib/api.ts`, `sync.ts`, Leaderboard, AccountDialog     | PLAN §API + `worker/README.md` + OPERATIONS        |
@@ -74,6 +75,14 @@ requirement, pinned by `src/App.render.test.tsx`.
   `lyric`, `eras`, `spin`): it keys every save, streak and leaderboard row.
   A new game goes at the END of `MODES` (a day's games are drawn in that
   order) and needs the worker redeployed for its board.
+- **Filtered dailies are puzzles too, with saves of their own.** A board id
+  (`src/lib/board.ts`: `mix~d1980~grock`) keys a filtered daily's save,
+  streak and leaderboard, so never change its spelling, a `GENRE_SLUG`, or
+  the order of `GENRES`; and `GENRE_OF`, `matches`, `MIN_FILTERED_ARTISTS`
+  and the `spreadArtists` pick order decide those boards' lineups the way
+  `kindPlan` decides the official ones. The worker's `isBoard` /
+  `GENRE_SLUGS` must accept exactly what the client writes (a test in
+  `worker/api.test.mjs` compares them) — redeploy the worker with any change.
 - **The lyric-picking rules are part of the puzzle too.** `pickFinish` /
   `pickOpening` run in every browser; changing them changes which line
   everyone is asked, and may make songs unaskable — rebuild the catalogue in

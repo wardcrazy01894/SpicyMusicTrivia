@@ -4,28 +4,15 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Next up (asked for by the owner on 2026-12-03, not started)
 
-- **Filtered dailies.** Let the decade/genre filter apply to the dailies too,
-  not only free play ("people only want 5 questions a day; free play can be
-  bonus"). He accepts that every combination gets its own, sparser,
-  leaderboard. A design that fits the code as it stands:
-  - one global "music preferences" filter, set on the home screen, used by
-    every daily and by free play (today it lives in the free-play panel:
-    `src/lib/filter.ts`, `loadFilter`/`saveFilter`);
-  - a filtered daily is its own board: id `<mode>~d1980.1990~grock.pop`
-    (canonical: decades ascending, genres in `GENRES` order), keying its own
-    save, streak and leaderboard — the unfiltered ids stay exactly as they
-    are, so nothing already played moves;
-  - its lineup: `selectBoard` over the pools narrowed by `matches(filter)`,
-    seeded by the board id and the date, with its own lazily computed walk
-    for the cooldown (`cooldownFor` on the narrowed easy pool). If a kind
-    has too few questions for the filter, that daily is unavailable and the
-    card says so;
-  - storage and sync are typed by `Mode` today (`daily:<mode>:<date>`,
-    `stats:<mode>`, `gameFromScore`) and need to take a board id instead;
-  - the worker's `BOARDS.has(board)` check becomes "a known mode, optionally
-    followed by a canonical filter" (re-serialise and compare; cap the
-    length), then **redeploy the worker**.
-- **Preferences saved on the account**, with a plug where the filter is set:
+- **Way more music** (asked for again on 2026-12-03: "more albums, more
+  songs, all those things"). The seed is ~330 albums, only ~150 of them easy —
+  and filtered dailies need depth: today a single decade or a big genre has a
+  daily for every game, but most decade-and-genre mixes (80s Rock, 90s
+  Hip-Hop) are too thin for Track List and Cover Story, and Country, the 60s
+  and the 2020s have no filtered daily at all (`dailyAvailable`: 17 easy
+  albums by 10 artists for a single-kind game).
+- **Preferences saved on the account**, with a plug where the music is set
+  (the "Your music" panel on the home screen, `prefs` in storage):
   "Want to keep your music preferences everywhere? Create an account."
   Needs a migration (`ALTER TABLE players ADD COLUMN prefs TEXT`), a `/prefs`
   route for signed-in players, `prefs` in `/me`, and a rule for which side
@@ -33,6 +20,9 @@ Not built yet, roughly in order of how much fun they would add.
   device's are uploaded).
 
 ## Later
+
+- **A way to see the main leaderboard while filtered.** The 🏆 screen shows
+  the boards for the music that is ticked; to see everybody's you clear it.
 
 - **Request an album from the site** — a search box ("Is it in the game?")
   with a one-tap request, like WhereHePlay's player search. The worker
@@ -45,7 +35,6 @@ Not built yet, roughly in order of how much fun they would add.
 - **Hide the volume slider on iOS** — Safari on iPhone ignores
   `audio.volume` (the hardware buttons are the only volume), so the slider
   does nothing there.
-- **More albums.** The seed is ~320; the dailies' cooldowns grow with it.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
 - **PWA / phone app** — same route as WhereHePlay's docs/APP.md.

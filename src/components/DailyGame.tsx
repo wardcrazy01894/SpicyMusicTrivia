@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Mode } from '../types'
 import { MODE_EMOJI, MODE_LABEL } from '../types'
 import type { Index } from '../lib/catalog'
-import { QUESTIONS_PER_DAY, dailyLineup, puzzleNumber } from '../lib/daily'
+import { type BoardId, boardId, boardLabel } from '../lib/board'
+import { QUESTIONS_PER_DAY, lineupFor, puzzleNumber } from '../lib/daily'
+import type { Filter } from '../lib/filter'
 import {
   type QuestionState,
   MAX_QUESTION_POINTS,
@@ -29,6 +31,10 @@ import { Leaderboard } from './Leaderboard'
 interface Props {
   ix: Index
   mode: Mode
+  /** The player's music. Anything ticked makes this that filter's own daily:
+   *  its own lineup, save, streak and leaderboard (src/lib/board.ts). The
+   *  caller only opens a daily that exists (dailyAvailable) or is finished. */
+  filter: Filter
   dateKey: string
   /** False for ?date= playtest days: nothing is recorded or submitted. */
   official: boolean
@@ -37,8 +43,14 @@ interface Props {
 }
 
 /** Resolve a saved game against the catalogue, or start today's fresh. */
-function startGame(ix: Index, mode: Mode, dateKey: string): Saved {
-  const saved = loadDaily(mode, dateKey)
+function startGame(
+  ix: Index,
+  mode: Mode,
+  filter: Filter,
+  dateKey: string,
+): Saved {
+  const board: BoardId = boardId(mode, filter)
+  const saved = loadDaily(board, dateKey)
   // A catalogue update may have changed today's lineup after this player
   // started: keep THEIR lineup as long as every question in it still exists.
   // A FINISHED day is kept whatever happened to the catalogue: its result
@@ -53,16 +65,21 @@ function startGame(ix: Index, mode: Mode, dateKey: string): Saved {
     return saved
   return {
     mode,
+    // The game's own daily carries no board: its saves read as they always did.
+    ...(board === mode ? {} : { board }),
     dateKey,
-    lineup: dailyLineup(ix, mode, dateKey).map((it) => it.key),
+    lineup: (lineupFor(ix, mode, filter, dateKey) ?? []).map((it) => it.key),
     questions: Array.from({ length: QUESTIONS_PER_DAY }, newQuestion),
   }
 }
 
 export function DailyGame(props: Props) {
-  const { ix, mode, dateKey, official, identity } = props
-  const label = MODE_LABEL[mode]
-  const [game, setGame] = useState<Saved>(() => startGame(ix, mode, dateKey))
+  const { ix, mode, filter, dateKey, official, identity } = props
+  const board = boardId(mode, filter)
+  const label = boardLabel(board)
+  const [game, setGame] = useState<Saved>(() =>
+    startGame(ix, mode, filter, dateKey),
+  )
   // Which question is on screen. Starts at the first unanswered one.
   const [index, setIndex] = useState(() => {
     const i = game.questions.findIndex((q) => !q.done)
@@ -88,7 +105,7 @@ export function DailyGame(props: Props) {
     // Another tab may have synced this day in as finished on another device
     // while this one sat on a question. That result is the one the server
     // keeps, so show it rather than overwrite it with answers typed here.
-    const stored = official ? loadDaily(mode, dateKey) : undefined
+    const stored = official ? loadDaily(board, dateKey) : undefined
     if (stored?.synced && stored.questions.every((x) => x.done)) {
       setGame(stored)
       setIndex(QUESTIONS_PER_DAY)
@@ -108,8 +125,8 @@ export function DailyGame(props: Props) {
     if (official && next.questions.every((x) => x.done)) {
       // Finishing records the day once (bumpStats ignores a repeat).
       saveStats(
-        mode,
-        bumpStats(loadStats(mode), dateKey, totalPoints(next.questions)),
+        board,
+        bumpStats(loadStats(board), dateKey, totalPoints(next.questions)),
       )
     }
   }
@@ -126,7 +143,7 @@ export function DailyGame(props: Props) {
     let live = true
     submitScore({
       token: identity.token,
-      board: mode,
+      board,
       date: dateKey,
       score: total,
       marks: marks(game.questions),
@@ -151,7 +168,7 @@ export function DailyGame(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, identity.token, identity.username])
 
-  const stats = loadStats(mode)
+  const stats = loadStats(board)
   const streak = Math.max(
     liveStreak(stats, dateKey),
     standing?.streak?.current ?? 0,
@@ -159,7 +176,7 @@ export function DailyGame(props: Props) {
 
   const share = async () => {
     const url = window.location.origin + import.meta.env.BASE_URL
-    const text = shareText(mode, dateKey, game.questions, url)
+    const text = shareText(board, dateKey, game.questions, url)
     try {
       if (navigator.share && /Mobi|Android/i.test(navigator.userAgent))
         await navigator.share({ text })
@@ -251,6 +268,7 @@ export function DailyGame(props: Props) {
         {apiEnabled && official && (
           <Leaderboard
             mode={mode}
+            filter={filter}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={boardKey + (identity.name ? 1000 : 0)}

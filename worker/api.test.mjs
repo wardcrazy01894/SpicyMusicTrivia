@@ -20,7 +20,12 @@ import {
   pruneOrphanPlayers,
   registerAccount,
   MAX_TOKENS_PER_ACCOUNT,
+  isBoard,
 } from './api-lib.mjs'
+// The client builds the board ids the worker checks: they must never disagree.
+import { boardId, parseBoard } from '../src/lib/board.ts'
+import { GENRES } from '../src/lib/filter.ts'
+import { MODES } from '../src/types.ts'
 
 /** Minimal D1-shaped adapter over node:sqlite running the REAL migrations. */
 function d1(db) {
@@ -137,6 +142,66 @@ describe('validation', () => {
     }
     expect(validateScore({ ...good, board: 'albums' }, now).ok).toBe(false)
     expect(validateScore({ ...good, board: 'mix-x' }, now).ok).toBe(false)
+  })
+  it('accepts a filtered daily: a game id followed by a canonical filter', () => {
+    for (const board of [
+      'mix~d1980',
+      'clip~d1980.1990~gpop.rock',
+      'spin~ghiphop.rnb',
+    ]) {
+      expect(validateScore({ ...good, board }, now).ok).toBe(true)
+      expect(validateBoardQuery({ board, date: good.date }, now).ok).toBe(true)
+    }
+    for (const board of ['mix~d1990.1980', 'mix~grock.pop', 'nfl~d1980']) {
+      expect(validateScore({ ...good, board }, now).error).toBe('unknown board')
+      expect(validateBoardQuery({ board, date: good.date }, now).ok).toBe(false)
+    }
+  })
+  it('agrees with the client on every board id, good or bad', () => {
+    const decades = Array.from({ length: 21 }, (_, i) => 1900 + i * 10)
+    const ids = [
+      boardId('finish', { decades, genres: GENRES.filter((g) => g !== 'Pop') }),
+      'mix',
+      'mix~d1980',
+      'mix~d1980.1990~gpop.rock',
+      'spin~ghiphop.rnb',
+      'mix~d2100',
+      'mix~d1890',
+      'mix~d2110',
+      'mix~d1985',
+      'mix~d1990.1980',
+      'mix~d1980.1980',
+      'mix~grock.pop',
+      'mix~gpop.pop',
+      'mix~gpolka',
+      'mix~gRock',
+      'mix~gpop.rock.alternative.hiphop.rnb.country.other',
+      'mix~',
+      'mix~d',
+      'mix~g',
+      'mix~d1980~',
+      'mix~d1980.',
+      'mix~d1980.x',
+      'mix~d1980. 1990',
+      'mix~d+1980',
+      'mix~d1980.0',
+      'mix~d0x7BC',
+      'mix~d1980~d1990',
+      'mix~grock~d1980',
+      'mix~x1980',
+      'nfl~d1980',
+      ' mix',
+      'mix~d' + Array(60).fill('1980').join('.'),
+      '',
+      7,
+      null,
+    ]
+    for (const mode of MODES)
+      for (const g of GENRES)
+        ids.push(boardId(mode, { decades: [1970, 2010], genres: [g] }))
+    for (const id of ids)
+      expect(isBoard(id), String(id)).toBe(parseBoard(id) !== null)
+    expect(ids.filter(isBoard).length).toBeGreaterThan(MODES.length * 7)
   })
   it('rejects a score that does not match the marks', () => {
     expect(validateScore({ ...good, score: 500 }, now).error).toBe(

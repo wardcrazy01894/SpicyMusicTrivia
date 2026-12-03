@@ -4,10 +4,12 @@ import { buildIndex } from './catalog'
 import {
   COOLDOWN_DAYS,
   EPOCH_DATE_KEY,
+  MIN_FILTERED_ARTISTS,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
   cooldownWindow,
+  dailyAvailable,
   dailyLineup,
   dateSeed,
   dayLineups,
@@ -16,8 +18,10 @@ import {
   hashString,
   isValidDateKey,
   kindPlan,
+  lineupFor,
   puzzleNumber,
 } from './daily'
+import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { makeCatalog } from '../test/fixture'
 
 describe('the things that decide every day’s puzzle (do not change casually)', () => {
@@ -216,5 +220,144 @@ describe('the decade games', () => {
     for (const al of c.albums) al.y = 1995
     const flat = buildIndex(c)
     expect(dailyLineup(flat, 'eras', day(0))).toHaveLength(5)
+  })
+})
+
+describe('filtered dailies', () => {
+  const ix = buildIndex(makeCatalog(60, 45))
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+  const keys = (mode: Parameters<typeof lineupFor>[1], f: Filter, n: number) =>
+    lineupFor(ix, mode, f, day(n))!.map((it) => it.key)
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const OLD: Filter = { decades: [1970, 1980], genres: [] }
+
+  it('no filter (or every genre ticked) is the official daily, untouched', () => {
+    for (const mode of MODES)
+      for (const n of [0, 7, 20]) {
+        expect(lineupFor(ix, mode, NO_FILTER, day(n))).toBe(
+          dailyLineup(ix, mode, day(n)),
+        )
+        expect(
+          lineupFor(ix, mode, { decades: [], genres: [...GENRES] }, day(n)),
+        ).toBe(dailyLineup(ix, mode, day(n)))
+      }
+  })
+
+  it('asks five easy questions that all pass the filter, of the right kinds', () => {
+    for (const f of [ROCK, OLD])
+      for (const mode of MODES)
+        for (let n = 0; n < 30; n++) {
+          const lineup = lineupFor(ix, mode, f, day(n))!
+          expect(lineup).toHaveLength(QUESTIONS_PER_DAY)
+          expect(new Set(lineup.map((it) => it.key)).size).toBe(5)
+          expect(lineup.every((it) => matches(f, it))).toBe(true)
+          expect(lineup.every((it) => it.tier === 'easy')).toBe(true)
+          if (isMixed(mode))
+            expect(lineup.map((it) => it.kind).sort()).toEqual(
+              [...KINDS].sort(),
+            )
+          else expect(lineup.every((it) => it.kind === mode)).toBe(true)
+        }
+  })
+
+  it('is a pure function of the catalogue, the filter and the date', () => {
+    const other = buildIndex(makeCatalog(60, 45))
+    const late = lineupFor(other, 'clip', ROCK, day(25))!.map((it) => it.key)
+    expect(keys('clip', ROCK, 25)).toEqual(late)
+    expect(lineupFor(other, 'clip', ROCK, day(3))!.map((it) => it.key)).toEqual(
+      keys('clip', ROCK, 3),
+    )
+    // However the filter was ticked, it is the same board.
+    expect(
+      lineupFor(ix, 'mix', { decades: [1980, 1970, 1970], genres: [] }, day(4)),
+    ).toBe(lineupFor(ix, 'mix', OLD, day(4)))
+  })
+
+  it('is its own draw: different day to day, and from one filter to the next', () => {
+    expect(keys('clip', ROCK, 0)).not.toEqual(keys('clip', ROCK, 1))
+    expect(keys('clip', ROCK, 0)).not.toEqual(
+      keys('clip', { decades: [], genres: ['Rock', 'Pop'] }, 0),
+    )
+  })
+
+  it('does not repeat a question from the day before (or inside its window)', () => {
+    for (const f of [ROCK, OLD])
+      for (const mode of MODES)
+        for (let n = 1; n < 40; n++) {
+          const before = new Set(keys(mode, f, n - 1))
+          expect(keys(mode, f, n).filter((k) => before.has(k))).toEqual([])
+        }
+  })
+
+  it('never asks about the same artist twice in a day', () => {
+    for (let n = 0; n < 30; n++) {
+      const artists = lineupFor(ix, 'mix', ROCK, day(n))!.map((it) => it.artist)
+      expect(new Set(artists).size).toBe(5)
+    }
+  })
+
+  it('in a decade game the filter wins over the slot’s era', () => {
+    const eighties: Filter = { decades: [1980], genres: [] }
+    expect(dailyAvailable(ix, 'eras', eighties)).toBe(true)
+    for (let n = 0; n < 10; n++)
+      expect(
+        lineupFor(ix, 'eras', eighties, day(n))!.every(
+          (it) => it.era === '80s',
+        ),
+      ).toBe(true)
+    // With only a genre ticked the Time Machine still rides the eras.
+    expect(lineupFor(ix, 'eras', ROCK, day(0))!.map((it) => it.era)).toEqual(
+      ERAS,
+    )
+  })
+
+  it('is unavailable when the filter leaves too little to vary from day to day', () => {
+    // The fixture has no Country at all.
+    const country: Filter = { decades: [], genres: ['Country'] }
+    // One year of one genre: a handful of albums.
+    const thin: Filter = { decades: [1970], genres: ['Rock'] }
+    for (const mode of MODES) {
+      expect(dailyAvailable(ix, mode, NO_FILTER)).toBe(true)
+      expect(dailyAvailable(ix, mode, ROCK)).toBe(true)
+      expect(dailyAvailable(ix, mode, country)).toBe(false)
+      expect(lineupFor(ix, mode, country, day(0))).toBeNull()
+    }
+    const easy = ix.pools.tracks.filter(
+      (it) => it.tier === 'easy' && matches(thin, it),
+    )
+    // Five a day from one pool needs more than one a day from each.
+    expect(easy.length).toBeLessThan(17)
+    expect(easy.length).toBeGreaterThanOrEqual(4)
+    expect(dailyAvailable(ix, 'tracks', thin)).toBe(false)
+    // And any daily needs enough different artists to go round.
+    expect(new Set(easy.map((it) => it.artist)).size).toBeLessThan(
+      MIN_FILTERED_ARTISTS,
+    )
+    expect(dailyAvailable(ix, 'mix', thin)).toBe(false)
+  })
+
+  it('needs ten artists: one prolific artist cannot carry a daily alone', () => {
+    const c = makeCatalog(12, 12)
+    // Twenty-four easy Rock albums, but by only eight artists.
+    c.albums.forEach((al, i) => {
+      al.g = 'Rock'
+      al.a = `artist-${i % 8}`
+    })
+    const few = buildIndex(c)
+    expect(dailyAvailable(few, 'tracks', ROCK)).toBe(false)
+    expect(dailyAvailable(few, 'mix', ROCK)).toBe(false)
+    c.albums.forEach((al, i) => (al.a = `artist-${i % 10}`))
+    const enough = buildIndex(c)
+    expect(dailyAvailable(enough, 'tracks', ROCK)).toBe(true)
+    expect(dailyAvailable(enough, 'mix', ROCK)).toBe(true)
+  })
+
+  it('gives a day before the epoch a plain draw', () => {
+    expect(lineupFor(ix, 'mix', ROCK, '2026-11-01')).toHaveLength(5)
+  })
+
+  it('pins a filtered board’s seed (do not change casually)', () => {
+    // `<board id>:<date>|<kind>:<id>` — the board id stands where the game's did.
+    expect(hashString('clip~grock:2026-12-03|clip:s5000')).toBe(1766225522)
   })
 })

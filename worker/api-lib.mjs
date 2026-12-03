@@ -23,6 +23,49 @@ export const BOARDS = new Set([
   'eras',
   'spin',
 ])
+/**
+ * A filtered daily is a board of its own (src/lib/board.ts): a game id, then
+ * optionally `~d<decades>` and `~g<genres>`, dot-separated — decades
+ * ascending, genres in this order — e.g. `mix~d1980.1990~gpop.rock`. These
+ * slugs mirror GENRE_SLUG in src/lib/filter.ts; never rename one.
+ */
+export const GENRE_SLUGS = [
+  'pop',
+  'rock',
+  'alternative',
+  'hiphop',
+  'rnb',
+  'country',
+  'other',
+]
+export const MAX_BOARD_ID = 160
+
+/** True for a strictly increasing list of numbers. */
+const ascending = (list) => list.every((n, i) => i === 0 || n > list[i - 1])
+
+/**
+ * Is this a board the client could have built? A known game, optionally
+ * followed by a filter in its ONE canonical spelling — so a filter can never
+ * be split across two leaderboards by ticking it in a different order.
+ */
+export function isBoard(id) {
+  if (typeof id !== 'string' || id.length > MAX_BOARD_ID) return false
+  const m = /^([a-z]+)(?:~d([0-9.]+))?(?:~g([a-z.]+))?$/.exec(id)
+  if (!m || !BOARDS.has(m[1])) return false
+  if (m[2] !== undefined) {
+    const parts = m[2].split('.')
+    if (!parts.every((p) => /^(19|20)[0-9]0$|^2100$/.test(p))) return false
+    if (!ascending(parts.map(Number))) return false
+  }
+  if (m[3] !== undefined) {
+    const at = m[3].split('.').map((g) => GENRE_SLUGS.indexOf(g))
+    if (at.includes(-1) || !ascending(at)) return false
+    // Every genre is no filter: the client writes that as none at all.
+    if (at.length === GENRE_SLUGS.length) return false
+  }
+  return true
+}
+
 export const QUESTIONS = 5
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */
 export const MARK_POINTS = { 4: 100, 3: 75, 2: 50, 1: 25, 0: 0 }
@@ -105,7 +148,7 @@ export function scoreForMarks(marks) {
 export function validateScore(body, now = new Date()) {
   if (!isValidToken(body?.token)) return fail(400, 'invalid token')
   const board = String(body?.board ?? '')
-  if (!BOARDS.has(board)) return fail(400, 'unknown board')
+  if (!isBoard(board)) return fail(400, 'unknown board')
   const date = String(body?.date ?? '')
   if (!isValidDateKey(date) || !validDateKeys(now).has(date))
     return fail(400, 'date out of range')
@@ -125,7 +168,7 @@ export function validateScore(body, now = new Date()) {
 
 export function validateBoardQuery(body) {
   const board = String(body?.board ?? '')
-  if (!BOARDS.has(board)) return fail(400, 'unknown board')
+  if (!isBoard(board)) return fail(400, 'unknown board')
   const date = String(body?.date ?? '')
   if (!isValidDateKey(date)) return fail(400, 'invalid date')
   const token = isValidToken(body?.token) ? body.token : null

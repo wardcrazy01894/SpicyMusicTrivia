@@ -8,17 +8,13 @@
  * What does NOT sync: a daily still in progress (only finished results reach
  * the server) and free play.
  */
-import type { Mode } from '../types'
-import { MODES, isMode } from '../types'
+import { MODES } from '../types'
+import { type BoardId, boardId, parseBoard } from './board'
 import type { Index } from './catalog'
 import type { Me, ServerScore, ServerStreak } from './api'
 import { submitScore } from './api'
-import {
-  QUESTIONS_PER_DAY,
-  addDays,
-  dailyLineup,
-  isValidDateKey,
-} from './daily'
+import { QUESTIONS_PER_DAY, addDays, isValidDateKey, lineupFor } from './daily'
+import { isActive } from './filter'
 import {
   type QuestionState,
   type Stage,
@@ -30,6 +26,8 @@ import { marks } from './share'
 import {
   type DailyGame,
   type Stats,
+  boardOf,
+  dailyBoards,
   loadDaily,
   loadStats,
   saveDaily,
@@ -110,8 +108,9 @@ export function gameFromScore(
   score: ServerScore,
   today: string,
 ): DailyGame | null {
-  const mode = score.board
-  if (!isMode(mode)) return null
+  const board = parseBoard(score.board)
+  if (!board) return null
+  const { mode, filter } = board
   const { date } = score
   if (!isValidDateKey(date)) return null
   if (date < addDays(today, -3) || date > addDays(today, 1)) return null
@@ -122,10 +121,14 @@ export function gameFromScore(
     return null
   const questions = [...score.marks].map(questionFromMark)
   if (totalPoints(questions) !== score.score) return null
+  // Null: a filter this catalogue cannot make a daily of.
+  const lineup = lineupFor(ix, mode, filter, date)
+  if (!lineup) return null
   return {
     mode,
+    ...(isActive(filter) ? { board: boardId(mode, filter) } : {}),
     dateKey: date,
-    lineup: dailyLineup(ix, mode, date).map((it) => it.key),
+    lineup: lineup.map((it) => it.key),
     questions,
     submitted: true,
     synced: true,
@@ -136,7 +139,7 @@ export interface SyncPlan {
   /** Days finished on another device, to store as finished here. */
   games: DailyGame[]
   /** Streaks that change on this device. */
-  stats: { board: Mode; stats: Stats }[]
+  stats: { board: BoardId; stats: Stats }[]
   /** Today's dailies finished here that the account has no result for. */
   unsent: DailyGame[]
   /** Today's dailies finished here, with no owner yet, that the account
@@ -152,8 +155,11 @@ export function planSync(input: {
   me: Progress & { username: string | null }
   /** The device's local day. */
   today: string
-  localGame: (mode: Mode, dateKey: string) => DailyGame | undefined
-  localStats: (board: Mode) => Stats
+  localGame: (board: BoardId, dateKey: string) => DailyGame | undefined
+  localStats: (board: BoardId) => Stats
+  /** The boards that may hold a finished daily for today on this device:
+   *  the games' own, plus any filtered ones it has a save for. */
+  boards?: BoardId[]
 }): SyncPlan {
   const { ix, me, today, localGame, localStats } = input
   const plan: SyncPlan = { games: [], stats: [], unsent: [], claimed: [] }
@@ -167,13 +173,13 @@ export function planSync(input: {
     known.add(`${score.board}|${score.date}`)
     // The server keeps the FIRST result, so it also wins over a game that is
     // only in progress here.
-    if (!isFinished(localGame(game.mode, game.dateKey)))
+    if (!isFinished(localGame(boardOf(game), game.dateKey)))
       plan.games.push({ ...game, ...owner })
   }
 
   for (const streak of Array.isArray(me.streaks) ? me.streaks : []) {
-    const id = streak?.board
-    if (!isMode(id)) continue
+    const id = streak?.board as BoardId
+    if (!parseBoard(id)) continue
     const local = localStats(id)
     const next = mergeStats(local, streak)
     if (next !== local) plan.stats.push({ board: id, stats: next })
@@ -185,11 +191,11 @@ export function planSync(input: {
   // us what it has, and never a day that already belongs to another account
   // (sign out, sign in as someone else: their board must not get this day).
   if (me.username && scores)
-    for (const mode of MODES) {
-      const local = localGame(mode, today)
+    for (const board of new Set<BoardId>(input.boards ?? MODES)) {
+      const local = localGame(board, today)
       if (!local || !isFinished(local)) continue
       if (local.owner && local.owner !== me.username) continue
-      if (!known.has(`${mode}|${today}`)) plan.unsent.push(local)
+      if (!known.has(`${board}|${today}`)) plan.unsent.push(local)
       else if (!local.owner) plan.claimed.push(local)
     }
   return plan
@@ -216,6 +222,7 @@ export async function syncProgress(
     today,
     localGame: loadDaily,
     localStats: loadStats,
+    boards: [...MODES, ...dailyBoards(today)],
   })
   const owner = me.username ? { owner: me.username } : {}
   for (const game of plan.games) saveDaily(game)
@@ -223,7 +230,7 @@ export async function syncProgress(
   for (const { board, stats } of plan.stats) saveStats(board, stats)
   let changed = plan.games.length > 0 || plan.stats.length > 0
   for (const game of plan.unsent) {
-    const board = game.mode
+    const board = boardOf(game)
     const attempt = `${token}|${board}|${game.dateKey}`
     if (refused.has(attempt)) continue
     const r = await submitScore({

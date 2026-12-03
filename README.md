@@ -60,10 +60,11 @@ crate, deep cuts included.
 <img src="docs/screenshots/filters.png" width="260" alt="Free play filtered to 80s and 90s rock" />
 </div>
 
-**Free play, your way.** In any game's free play, tick the decades and
-genres you want — 80s and 90s rock, 2000s hip-hop, whatever — and that's all
-you'll get. (The dailies stay the same for everyone, so the leaderboard is
-fair.)
+**Your music, everywhere.** Tick the decades and genres you want — 80s and
+90s rock, 2000s hip-hop, whatever — and that's all you'll get, in free play
+and in the dailies. A filtered daily is still the same five questions for
+everyone who ticked the same thing, with its own streak and leaderboard; tick
+nothing and you play the one everybody plays.
 
 ## 🌶️ Fewer hints, more points
 
@@ -94,7 +95,8 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 
 ## 🎚️ Also in the box
 
-- **Streaks** per game, and a **daily leaderboard** per game.
+- **Streaks** per game, and a **daily leaderboard** per game (and per mix of
+  music, if you filter).
 - **Pick a name, or don't.** You're anonymous by default; an optional
   username + password (no email, ever) carries your streaks across devices.
 - **🐛 Report a bug** from any screen — it lands in this repo's issues.

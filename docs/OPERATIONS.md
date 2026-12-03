@@ -64,6 +64,11 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
 - A new game's board is a worker code change (`BOARDS`): until the worker is
   redeployed that daily plays normally but shows "The leaderboard is
   unavailable right now." No migration is involved (`board` is free text).
+  The same goes for a change to which boards exist — filtered dailies
+  (`mix~d1980~grock`, `isBoard`) need a worker deployed since they were
+  added, and a new genre needs its slug in `GENRE_SLUGS`. Deploy the worker
+  **before** (or right after) merging such a change: a result the worker
+  refuses is only re-sent while its day is still inside the −2…+1 window.
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other

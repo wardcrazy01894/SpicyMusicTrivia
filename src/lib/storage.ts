@@ -4,6 +4,7 @@
  * treated as absent, never thrown.
  */
 import type { Mode } from '../types'
+import { type BoardId, isBoardId } from './board'
 import { type Filter, sanitize } from './filter'
 import type { QuestionState } from './game'
 import { addDays } from './daily'
@@ -30,6 +31,9 @@ function write(key: string, value: unknown): void {
 
 export interface DailyGame {
   mode: Mode
+  /** The board, when the daily was a filtered one (src/lib/board.ts). Absent
+   *  for the game's own daily, whose board is just `mode`. */
+  board?: BoardId
   dateKey: string
   /** Question keys (`<kind>:<id>`) of the lineup this game was started on. */
   lineup: string[]
@@ -46,14 +50,40 @@ export interface DailyGame {
   synced?: boolean
 }
 
-export function loadDaily(mode: Mode, dateKey: string): DailyGame | undefined {
-  const g = read<DailyGame>(`daily:${mode}:${dateKey}`)
-  if (!g || g.mode !== mode || g.dateKey !== dateKey) return undefined
+/** The board a saved game belongs to. */
+export const boardOf = (g: Pick<DailyGame, 'mode' | 'board'>): BoardId =>
+  g.board ?? g.mode
+
+export function loadDaily(
+  board: BoardId,
+  dateKey: string,
+): DailyGame | undefined {
+  const g = read<DailyGame>(`daily:${board}:${dateKey}`)
+  if (!g || boardOf(g) !== board || g.dateKey !== dateKey) return undefined
+  if (!board.startsWith(g.mode)) return undefined
   if (!Array.isArray(g.lineup) || !Array.isArray(g.questions)) return undefined
   return g
 }
 export function saveDaily(g: DailyGame): void {
-  write(`daily:${g.mode}:${g.dateKey}`, g)
+  write(`daily:${boardOf(g)}:${g.dateKey}`, g)
+}
+
+/** Every board with a save for that day on this device (filtered ones too). */
+export function dailyBoards(dateKey: string): BoardId[] {
+  const out: BoardId[] = []
+  try {
+    const head = `${PREFIX}daily:`
+    const tail = `:${dateKey}`
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) ?? ''
+      if (!key.startsWith(head) || !key.endsWith(tail)) continue
+      const board = key.slice(head.length, key.length - tail.length)
+      if (isBoardId(board) && loadDaily(board, dateKey)) out.push(board)
+    }
+  } catch {
+    // Storage blocked: nothing is saved, so nothing to list.
+  }
+  return out
 }
 
 // ---- Streaks + history --------------------------------------------------------
@@ -76,8 +106,8 @@ const EMPTY: Stats = {
   totalPoints: 0,
 }
 
-/** Streaks are per daily game. */
-export function loadStats(board: Mode): Stats {
+/** Streaks are per board: a game's own daily, or one filtered daily. */
+export function loadStats(board: BoardId): Stats {
   const s = read<Stats>(`stats:${board}`)
   if (!s || typeof s.current !== 'number' || typeof s.best !== 'number')
     return { ...EMPTY }
@@ -107,7 +137,7 @@ export function liveStreak(s: Stats, todayKey: string): number {
     : 0
 }
 
-export function saveStats(board: Mode, s: Stats): void {
+export function saveStats(board: BoardId, s: Stats): void {
   write(`stats:${board}`, s)
 }
 
@@ -167,10 +197,15 @@ export function saveVolume(v: number): void {
   write('volume', v)
 }
 
-/** The free-play filter last used (decades and genres). */
+/**
+ * The player's music preferences (decades and genres): what the dailies and
+ * free play are narrowed to. Under `prefs`, not the `filter` key free play
+ * used before the dailies could be filtered — a filter someone ticked for
+ * free play back then must not quietly move them onto a different daily.
+ */
 export function loadFilter(): Filter {
-  return sanitize(read<unknown>('filter'))
+  return sanitize(read<unknown>('prefs'))
 }
 export function saveFilter(f: Filter): void {
-  write('filter', f)
+  write('prefs', f)
 }

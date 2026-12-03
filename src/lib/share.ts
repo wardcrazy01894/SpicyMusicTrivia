@@ -1,6 +1,6 @@
 /** Wordle-style share text — pure. */
-import type { Mode } from '../types'
-import { MODE_EMOJI, MODE_LABEL } from '../types'
+import { MODE_EMOJI } from '../types'
+import { type BoardId, boardLabel, parseBoard } from './board'
 import {
   type QuestionState,
   MAX_QUESTION_POINTS,
@@ -26,14 +26,15 @@ export function squares(markString: string): string {
 }
 
 export function shareText(
-  mode: Mode,
+  board: BoardId,
   dateKey: string,
   qs: QuestionState[],
   url: string,
 ): string {
   const max = QUESTIONS_PER_DAY * MAX_QUESTION_POINTS
+  const mode = parseBoard(board)?.mode ?? 'mix'
   return [
-    `SpicyMusicTrivia #${puzzleNumber(dateKey)} · ${MODE_EMOJI[mode]} ${MODE_LABEL[mode]}`,
+    `SpicyMusicTrivia #${puzzleNumber(dateKey)} · ${MODE_EMOJI[mode]} ${boardLabel(board)}`,
     `${squares(marks(qs))} ${totalPoints(qs)}/${max}`,
     url,
   ].join('\n')
