@@ -19,15 +19,17 @@
  * browser.
  *
  * Dailies are drawn from the EASY tier only (household names). Medium and
- * hard albums are played in free play.
+ * hard albums are played in free play — and, from DEEP_START_DATE_KEY, in
+ * each game's Deep Cuts daily: a second daily, a board of its own, drawn
+ * apart from everything else (see "Deep Cuts" below).
  *
  * The day rolls over at the PLAYER'S local midnight (Wordle-style).
  */
-import type { Era, Kind, Mode } from '../types'
+import type { Era, Kind, Mode, Tier } from '../types'
 import { ERAS, KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 import { boardId } from './board'
-import { type Filter, canonical, isActive, matches } from './filter'
+import { type Filter, NO_FILTER, canonical, isActive, matches } from './filter'
 
 export const QUESTIONS_PER_DAY = 5
 /**
@@ -63,12 +65,24 @@ export function isValidDateKey(key: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === key
 }
 
+/** Whole days from one date key to another. */
+function daysBetween(from: string, to: string): number {
+  const ms = Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')
+  return Math.round(ms / 86_400_000)
+}
+
 /** Wordle-style puzzle number: days since the epoch, 1-based. */
 export function puzzleNumber(dateKey: string): number {
-  const ms =
-    Date.parse(dateKey + 'T00:00:00Z') -
-    Date.parse(EPOCH_DATE_KEY + 'T00:00:00Z')
-  return Math.round(ms / 86_400_000) + 1
+  return daysBetween(EPOCH_DATE_KEY, dateKey) + 1
+}
+
+/** "December 10": a date key for people (no year, no time zone games). */
+export function longDate(dateKey: string): string {
+  return new Date(dateKey + 'T00:00:00Z').toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 /** cyrb53 string hash → unsigned 32-bit. https://stackoverflow.com/a/52171480 */
@@ -121,6 +135,9 @@ export function eraPlan(mode: Mode, seed: string): (Era | null)[] {
   return Array.from({ length: QUESTIONS_PER_DAY }, () => null)
 }
 
+/** The tier every official and filtered daily is drawn from. */
+const EASY_TIERS: readonly Tier[] = ['easy']
+
 /** The share of a game's easy pool the cooldown may lock away at most. */
 export const COOLDOWN_SHARE = 0.6
 
@@ -150,6 +167,10 @@ export function cooldownFor(easyCount: number, perDay: number): number {
  * one the filter has shut out or left thin: an artist not yet asked about
  * today is preferred over staying in the era. Off for the official dailies,
  * whose draw must not change.
+ *
+ * `preferred` is the tiers the draw wants (every other tier is a fallback).
+ * It defaults to the easy tier — every official and filtered daily — and
+ * that default must never change; Deep Cuts passes DEEP_TIERS.
  */
 export function selectBoard(
   pools: Record<Kind, Item[]>,
@@ -158,6 +179,7 @@ export function selectBoard(
   recent: ReadonlySet<string>,
   usedArtists: Set<string>,
   spreadArtists = false,
+  preferred: readonly Tier[] = EASY_TIERS,
 ): Item[] {
   const chosen: Item[] = []
   const used = new Set<string>()
@@ -188,7 +210,8 @@ export function selectBoard(
     }
     const free = (it: Item) => !used.has(it.key)
     const fresh = (it: Item) => free(it) && !recent.has(it.key)
-    const easy = (it: Item) => fresh(it) && it.tier === 'easy'
+    // Named for the official dailies, where the preferred tier is the easy one.
+    const easy = (it: Item) => fresh(it) && preferred.includes(it.tier)
     const there = (it: Item) => era === null || it.era === era
     const pick =
       best((it) => easy(it) && there(it) && !usedArtists.has(it.artist)) ??
@@ -216,15 +239,25 @@ export function selectBoard(
  * a decade game one a day from each kind's share of an era.
  */
 export function cooldownWindow(ix: Index, mode: Mode): number {
-  const easy = (kind: Kind, era?: Era) =>
-    ix.pools[kind].filter(
-      (it) => it.tier === 'easy' && (!era || it.era === era),
-    ).length
-  if (!isMixed(mode)) return cooldownFor(easy(mode), QUESTIONS_PER_DAY)
+  return windowOf(
+    (kind, era) =>
+      ix.pools[kind].filter(
+        (it) => it.tier === 'easy' && (!era || it.era === era),
+      ).length,
+    mode,
+  )
+}
+
+/** The same rule for any pool: `count` says how many a kind (and era) has. */
+function windowOf(
+  count: (kind: Kind, era?: Era) => number,
+  mode: Mode,
+): number {
+  if (!isMixed(mode)) return cooldownFor(count(mode), QUESTIONS_PER_DAY)
   if (mode === 'mix')
-    return Math.min(...KINDS.map((k) => cooldownFor(easy(k), 1)))
+    return Math.min(...KINDS.map((k) => cooldownFor(count(k), 1)))
   return Math.min(
-    ...KINDS.flatMap((k) => ERAS.map((e) => cooldownFor(easy(k, e), 1))),
+    ...KINDS.flatMap((k) => ERAS.map((e) => cooldownFor(count(k, e), 1))),
   )
 }
 
@@ -284,14 +317,17 @@ export function dailyLineup(ix: Index, mode: Mode, dateKey: string): Item[] {
 // lineup never depends on a filtered one, and a filtered board has its own
 // cooldown history, walked from the epoch the first time it is asked for.
 
-interface FilteredWalk {
-  /** Per kind: the EASY questions that pass the filter. */
+/** A board drawn on its own: its pools, its cooldown, its days so far. */
+interface BoardWalk {
+  /** Per kind: the questions the board draws from (a filtered board: the
+   *  EASY ones that pass the filter; Deep Cuts: the medium and hard ones). */
   pools: Record<Kind, Item[]>
   window: number
   /** Enough questions and artists for a daily (dailyAvailable). */
   available: boolean
   history: Item[][]
 }
+type FilteredWalk = BoardWalk
 const filteredWalks = new WeakMap<Index, Map<string, FilteredWalk>>()
 
 /**
@@ -349,8 +385,18 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
  * With one: only if the filter leaves enough easy questions that today's are
  * never yesterday's (a cooldown of at least a day), by enough different
  * artists (MIN_FILTERED_ARTISTS) that a day need not lean on one of them.
+ *
+ * `deep` asks about the game's Deep Cuts daily instead (the filter is
+ * ignored): the same test, on the medium and hard questions. It says nothing
+ * about the date — see deepOpen.
  */
-export function dailyAvailable(ix: Index, mode: Mode, filter: Filter): boolean {
+export function dailyAvailable(
+  ix: Index,
+  mode: Mode,
+  filter: Filter,
+  deep = false,
+): boolean {
+  if (deep) return deepWalk(ix, mode).available
   const f = canonical(filter)
   return !isActive(f) || filteredWalk(ix, mode, f).available
 }
@@ -359,13 +405,19 @@ export function dailyAvailable(ix: Index, mode: Mode, filter: Filter): boolean {
  * A game's lineup for a day under the player's filter: the official daily
  * when nothing is filtered, that filter's own board otherwise — or null when
  * the filter leaves too little for a daily (dailyAvailable).
+ *
+ * `deep` asks for the game's Deep Cuts lineup instead (the filter is
+ * ignored): null before DEEP_START_DATE_KEY, or when the catalogue has too
+ * little medium and hard music.
  */
 export function lineupFor(
   ix: Index,
   mode: Mode,
   filter: Filter,
   dateKey: string,
+  deep = false,
 ): Item[] | null {
+  if (deep) return deepLineup(ix, mode, dateKey)
   const f = canonical(filter)
   if (!isActive(f)) return dailyLineup(ix, mode, dateKey)
   const walk = filteredWalk(ix, mode, f)
@@ -393,6 +445,95 @@ export function lineupFor(
   return walk.history[index]
 }
 
+// ---- Deep Cuts ----------------------------------------------------------------
+//
+// A second daily per game, drawn from the MEDIUM and HARD tiers: the same
+// games, without the household names. Its board is `<game>~deep`
+// (src/lib/board.ts) and it is drawn like a filtered board — seeded by
+// `<board id>:<date>`, with its own cooldown history and nothing shared with
+// any other board — except that its history starts at DEEP_START_DATE_KEY,
+// not the epoch: no deep day exists before that, and none is ever drawn. It
+// is never filtered.
+//
+// Everything here decides those days' puzzles, like the rules at the top.
+
+/** The first Deep Cuts day. Never move it back: days are not drawn
+ *  retroactively (and the worker holds the same date). */
+export const DEEP_START_DATE_KEY = '2026-12-10'
+/** The tiers a Deep Cuts daily is drawn from. */
+export const DEEP_TIERS: readonly Tier[] = ['medium', 'hard']
+
+/** Has Deep Cuts begun on this day? */
+export function deepOpen(dateKey: string): boolean {
+  return dateKey >= DEEP_START_DATE_KEY
+}
+
+const deepWalks = new WeakMap<Index, Map<Mode, BoardWalk>>()
+
+function deepWalk(ix: Index, mode: Mode): BoardWalk {
+  let boards = deepWalks.get(ix)
+  if (!boards) deepWalks.set(ix, (boards = new Map()))
+  let walk = boards.get(mode)
+  if (!walk) {
+    const pools = {} as Record<Kind, Item[]>
+    for (const kind of KINDS)
+      pools[kind] = ix.pools[kind].filter((it) => DEEP_TIERS.includes(it.tier))
+    const artists = Math.min(
+      ...(isMixed(mode) ? KINDS : [mode]).map(
+        (k) => new Set(pools[k].map((it) => it.artist)).size,
+      ),
+    )
+    walk = {
+      pools,
+      // The official rule (cooldownWindow) on this board's own pools: a
+      // decade game counts each era, because here a slot stays in its era.
+      window: windowOf(
+        (kind, era) =>
+          pools[kind].filter((it) => !era || it.era === era).length,
+        mode,
+      ),
+      // Offered on the same terms as a filtered board: today's five are
+      // never yesterday's, by enough different artists.
+      available:
+        filteredWindow(pools, mode) >= 1 && artists >= MIN_FILTERED_ARTISTS,
+      history: [],
+    }
+    boards.set(mode, walk)
+  }
+  return walk
+}
+
+/** How many past lineups a game's Deep Cuts daily keeps out. */
+export function deepCooldownWindow(ix: Index, mode: Mode): number {
+  return deepWalk(ix, mode).window
+}
+
+function deepLineup(ix: Index, mode: Mode, dateKey: string): Item[] | null {
+  if (!deepOpen(dateKey)) return null
+  const walk = deepWalk(ix, mode)
+  if (!walk.available) return null
+  const board = boardId(mode, NO_FILTER, true)
+  const index = daysBetween(DEEP_START_DATE_KEY, dateKey)
+  while (walk.history.length <= index)
+    walk.history.push(
+      selectBoard(
+        walk.pools,
+        mode,
+        `${board}:${addDays(DEEP_START_DATE_KEY, walk.history.length)}`,
+        new Set(
+          (walk.window > 0 ? walk.history.slice(-walk.window) : []).flatMap(
+            (d) => d.map((it) => it.key),
+          ),
+        ),
+        // Only this lineup's own artists are kept apart.
+        new Set(),
+        false,
+        DEEP_TIERS,
+      ),
+    )
+  return walk.history[index]
+}
+
 // ---- Spares ------------------------------------------------------------------
 //
 // A question that cannot be asked (a lyric question whose lyrics will not
@@ -408,6 +549,8 @@ export function lineupFor(
  * slot's era and an artist not asked about today are preferred, the way the
  * draw prefers them. The same for everyone who swaps the same question; null
  * when nothing is fit to swap in (a spare is never a harder or a recent one).
+ * For a Deep Cuts daily (`deep`) it is a medium or hard one, by that board's
+ * own ranks and cooldown.
  */
 export function spareFor(
   ix: Index,
@@ -416,22 +559,30 @@ export function spareFor(
   dateKey: string,
   lineup: readonly string[],
   slot: number,
+  deep = false,
 ): Item | null {
-  const f = canonical(filter)
-  const drawn = lineupFor(ix, mode, f, dateKey)
+  const f = deep ? NO_FILTER : canonical(filter)
+  const drawn = lineupFor(ix, mode, f, dateKey, deep)
   if (!drawn) return null
-  const filtered = isActive(f)
-  const seed = filtered
-    ? `${boardId(mode, f)}:${dateKey}`
+  // A board drawn on its own (filtered, or Deep Cuts) — or the official one.
+  const walk = deep
+    ? deepWalk(ix, mode)
+    : isActive(f)
+      ? filteredWalk(ix, mode, f)
+      : null
+  const seed = walk
+    ? `${boardId(mode, f, deep)}:${dateKey}`
     : dateSeed(mode, dateKey)
   const kind: Kind | undefined = kindPlan(mode, seed)[slot]
   if (!kind) return null
   const era = eraPlan(mode, seed)[slot]
 
   // What the draw had to rest that day: the lineups in its cooldown window.
-  const walk = filtered ? filteredWalk(ix, mode, f) : null
   const window = walk ? walk.window : cooldownWindow(ix, mode)
-  const index = puzzleNumber(dateKey) - 1
+  const index = daysBetween(
+    deep ? DEEP_START_DATE_KEY : EPOCH_DATE_KEY,
+    dateKey,
+  )
   const before =
     index > 0 && window > 0
       ? walk
@@ -454,12 +605,13 @@ export function spareFor(
     if (it && i !== slot) mine.add(it.artist)
   })
   const today = new Set(mine)
-  if (!filtered)
+  if (!walk)
     for (const m of MODES)
       for (const it of dayLineups(ix, dateKey)[m]) today.add(it.artist)
 
+  const tiers = deep ? DEEP_TIERS : EASY_TIERS
   const pool = (walk ? walk.pools : ix.pools)[kind].filter(
-    (it) => it.tier === 'easy' && !out.has(it.key),
+    (it) => tiers.includes(it.tier) && !out.has(it.key),
   )
   const best = (ok: (it: Item) => boolean): Item | undefined => {
     let pick: Item | undefined

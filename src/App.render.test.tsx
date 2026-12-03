@@ -692,3 +692,137 @@ describe('filters in the decade games and crates', () => {
     ).toContain('Everything')
   })
 })
+
+describe('Deep Cuts (TODAY is its first day)', () => {
+  const shelf = () => document.querySelector<HTMLElement>('.deep-cuts')!
+  const deepButton = (name: RegExp) =>
+    within(shelf()).getByRole('button', { name })
+
+  it('has a shelf of its own after "Through the decades": a blurb and one button per game', async () => {
+    render(<App />)
+    await home()
+    const shelves = [...document.querySelectorAll('.shelf-title')].map(
+      (el) => el.textContent,
+    )
+    expect(shelves).toEqual([
+      'Or pick your game',
+      'Through the decades',
+      'Deep Cuts',
+      'Bonus track',
+    ])
+    expect(shelf().textContent).toContain(
+      'The same games, without the household names.',
+    )
+    const buttons = within(shelf()).getAllByRole('button')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Deep Cuts Daily Mixtape: play',
+      'Deep Cuts Track List: play',
+      'Deep Cuts Cover Story: play',
+      'Deep Cuts Needle Drop: play',
+      'Deep Cuts Finish the Lyric: play',
+      'Deep Cuts Who Sang It?: play',
+      'Deep Cuts Time Machine: play',
+      'Deep Cuts Decade Roulette: play',
+    ])
+    // Nothing ticked: nothing to say about the music filter.
+    expect(shelf().textContent).not.toMatch(/ignores/)
+    // It does not give the tiers away either.
+    expect(shelf().textContent).not.toMatch(/\b(easy|medium|hard)\b/i)
+  })
+
+  it('plays the game’s deep board on the normal daily screen: its own lineup, save and streak', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(deepButton(/Track List: play/))
+    expect(screen.getByText('Track List · Deep Cuts · 1 of 5')).toBeTruthy()
+    const lineup = lineupFor(
+      ix,
+      'tracks',
+      { decades: [], genres: [] },
+      TODAY,
+      true,
+    )!
+    expect(lineup.every((it) => it.tier !== 'easy')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    expect(screen.getByRole('status').textContent).toContain(
+      ix.album.get(lineup[0].id)!.n,
+    )
+
+    // Started, not finished: the shelf says so.
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(deepButton(/Track List: continue/)).toBeTruthy()
+    fireEvent.click(deepButton(/Track List: continue/))
+    for (let i = 1; i < 5; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i === 4 ? 'See results' : 'Next question',
+        }),
+      )
+    }
+    expect(
+      screen.getByRole('heading', { name: /Track List · Deep Cuts #10/ }),
+    ).toBeTruthy()
+
+    const saved = JSON.parse(
+      localStorage.getItem(`smt:v1:daily:tracks~deep:${TODAY}`)!,
+    )
+    expect(saved).toMatchObject({ mode: 'tracks', board: 'tracks~deep' })
+    expect(saved.lineup).toEqual(lineup.map((it) => it.key))
+    expect(localStorage.getItem('smt:v1:stats:tracks~deep')).not.toBeNull()
+    // The game's own daily has not been touched.
+    expect(localStorage.getItem(`smt:v1:daily:tracks:${TODAY}`)).toBeNull()
+    expect(localStorage.getItem('smt:v1:stats:tracks')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(deepButton(/Track List: done · 0 points/)).toBeTruthy()
+    expect(deepButton(/Cover Story: play/)).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Play daily' })).toHaveLength(
+      6,
+    )
+  })
+
+  it('ignores the music filter, and says so when one is ticked', async () => {
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Rock'] }),
+    )
+    render(<App />)
+    await home()
+    expect(shelf().textContent).toMatch(/Deep Cuts ignores your music/)
+    fireEvent.click(deepButton(/Track List: play/))
+    expect(screen.getByText('Track List · Deep Cuts · 1 of 5')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    expect(
+      Object.keys(localStorage).filter((k) => k.includes('daily:')),
+    ).toEqual([`smt:v1:daily:tracks~deep:${TODAY}`])
+  })
+
+  it('is not there before its start date: the shelf says when it starts', async () => {
+    vi.setSystemTime(new Date('2026-12-09T17:00:00Z'))
+    render(<App />)
+    await home()
+    expect(shelf().textContent).toContain('Starts December 10.')
+    expect(within(shelf()).queryAllByRole('button')).toEqual([])
+  })
+
+  it('says so when the catalogue has too little medium and hard music', async () => {
+    const thin = makeCatalog(33, 30)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).includes('catalog.json')
+          ? { ok: true, json: async () => thin }
+          : { ok: false, status: 404, json: async () => ({}) },
+      ),
+    )
+    render(<App />)
+    await home()
+    const buttons = within(shelf()).getAllByRole<HTMLButtonElement>('button')
+    expect(buttons).toHaveLength(8)
+    expect(buttons.every((b) => b.disabled)).toBe(true)
+    expect(buttons[0].getAttribute('aria-label')).toBe(
+      'Deep Cuts Daily Mixtape: not enough music',
+    )
+  })
+})

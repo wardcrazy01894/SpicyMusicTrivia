@@ -27,7 +27,8 @@ preview and artwork files, and the numeric id of each song's LRCLIB record.
 One album per line: `tier | artist | album | year | hits (;-separated)`.
 
 - **tier** — `E` easy (a household name; dailies draw only from these), `M`
-  medium, `H` hard. Never shown to players.
+  medium, `H` hard (free play, and the Deep Cuts dailies, which draw only
+  from these two). Never shown to players.
 - **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
   It?, and the tracks blacked out at the first stage of Track List.
 
@@ -119,7 +120,9 @@ rebuild drops or re-pins the song.
 `src/lib/dataset.test.ts` runs against the real `catalog.json` in CI: schema
 and id formats, every reference resolves, every game has a deep enough easy
 pool, every question builds with four distinct choices, and a simulated year
-of dailies never repeats a question inside its cooldown.
+of dailies never repeats a question inside its cooldown. The same for a year
+of Deep Cuts dailies from their start date: every game gets five medium or
+hard questions by five artists, and rests each for at least a week.
 
 ## Rebuilding safely
 

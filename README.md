@@ -66,6 +66,11 @@ and in the dailies. A filtered daily is still the same five questions for
 everyone who ticked the same thing, with its own streak and leaderboard; tick
 nothing and you play the one everybody plays.
 
+**Deep Cuts.** From December 10, 2026 every game has a second daily: the
+same games, without the household names. One a day each, the same five for
+everyone (your music filter doesn't apply), with its own streak and
+leaderboard.
+
 ## 🌶️ Fewer hints, more points
 
 Every question climbs the same ladder. Answer early and it's worth more.

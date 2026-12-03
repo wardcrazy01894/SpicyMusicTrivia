@@ -4,12 +4,15 @@ import { KINDS, MODES, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
 import { buildIndex } from './lib/catalog'
 import { boardId } from './lib/board'
 import {
+  DEEP_START_DATE_KEY,
   QUESTIONS_PER_DAY,
   dailyAvailable,
+  deepOpen,
   getDateKey,
+  longDate,
   puzzleNumber,
 } from './lib/daily'
-import { type Filter, describe } from './lib/filter'
+import { type Filter, describe, isActive } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
 import { buildQuestion } from './lib/question'
@@ -47,9 +50,10 @@ import { LOGO_TAPS, loadingLine, logoSecret, tapRun } from './lib/eggs'
 
 type View =
   | { screen: 'home' }
-  | { screen: 'daily'; mode: Mode }
+  // `deep`: the game's Deep Cuts board (medium and hard albums) instead.
+  | { screen: 'daily'; mode: Mode; deep?: boolean }
   | { screen: 'free'; mode: Mode; decade?: number }
-  | { screen: 'board'; mode: Mode }
+  | { screen: 'board'; mode: Mode; deep?: boolean }
   | { screen: 'mash' }
 
 export function App() {
@@ -210,10 +214,10 @@ export function App() {
   /**
    * What a game's daily button says, from the save on this device — for the
    * board the player's music picks (the game's own daily when nothing is
-   * ticked).
+   * ticked), or for the game's Deep Cuts board, which ignores the music.
    */
-  const dailyState = (mode: Mode) => {
-    const board = boardId(mode, prefs)
+  const dailyState = (mode: Mode, deep = false) => {
+    const board = boardId(mode, prefs, deep)
     const saved = official ? loadDaily(board, dateKey) : undefined
     const done = !!saved?.questions.every((q) => q.done)
     const started = !!saved?.questions.some((q) => q.done || q.stage > 0)
@@ -226,7 +230,7 @@ export function App() {
       blocked:
         !!ix &&
         !done &&
-        !dailyAvailable(ix, mode, prefs) &&
+        !dailyAvailable(ix, mode, prefs, deep) &&
         !(
           started &&
           saved?.lineup.length === QUESTIONS_PER_DAY &&
@@ -519,6 +523,63 @@ export function App() {
               </section>
             </div>
 
+            <h3 className="shelf-title">Deep Cuts</h3>
+            <section className="mode deep-cuts wide">
+              <p className="muted">
+                The same games, without the household names.
+              </p>
+              {deepOpen(dateKey) ? (
+                <>
+                  <div className="deep-games">
+                    {MODES.map((game) => {
+                      const d = dailyState(game, true)
+                      const state = d.blocked
+                        ? 'not enough music'
+                        : d.done
+                          ? `done · ${d.points} points`
+                          : d.started
+                            ? 'continue'
+                            : 'play'
+                      return (
+                        <button
+                          key={game}
+                          type="button"
+                          className={d.done ? 'deep-game done' : 'deep-game'}
+                          disabled={d.blocked}
+                          aria-label={`Deep Cuts ${MODE_LABEL[game]}: ${state}`}
+                          onClick={() =>
+                            setView({ screen: 'daily', mode: game, deep: true })
+                          }
+                        >
+                          <span aria-hidden="true">{MODE_EMOJI[game]}</span>
+                          <strong>{MODE_LABEL[game]}</strong>
+                          <small>
+                            {d.blocked
+                              ? 'Not enough music'
+                              : d.done
+                                ? `Done · ${d.points}`
+                                : d.started
+                                  ? 'Continue'
+                                  : 'Play'}
+                          </small>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="muted small">
+                    One a day for each game, with its own streak and
+                    leaderboard.
+                    {isActive(prefs) &&
+                      ' Deep Cuts ignores your music: it is the same five for everyone.'}
+                  </p>
+                </>
+              ) : (
+                <p className="muted small">
+                  Starts {longDate(DEEP_START_DATE_KEY)}.
+                </p>
+              )}
+            </section>
+
             <h3 className="shelf-title">Bonus track</h3>
             <section className="mode mode-mash wide">
               <div className="mode-emoji" aria-hidden="true">
@@ -561,6 +622,11 @@ export function App() {
                   Free play digs into the deep cuts.
                 </li>
                 <li>
+                  Deep Cuts is a second daily for every game, without the
+                  household names — the same five for everyone, whatever music
+                  you have ticked.
+                </li>
+                <li>
                   Only want the 80s, or only hip-hop? Tick it under “Your music”
                   and your dailies and free play stick to it. Each mix has its
                   own daily, streak and leaderboard.
@@ -587,10 +653,11 @@ export function App() {
 
         {ix && view.screen === 'daily' && (
           <DailyGame
-            key={`${boardId(view.mode, prefs)}:${dateKey}`}
+            key={`${boardId(view.mode, prefs, view.deep)}:${dateKey}`}
             ix={ix}
             mode={view.mode}
             filter={prefs}
+            deep={view.deep}
             dateKey={dateKey}
             official={official}
             identity={identity}
@@ -612,10 +679,19 @@ export function App() {
           <Leaderboard
             mode={view.mode}
             filter={prefs}
+            deep={view.deep}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={identity.name.length}
-            onModeChange={(mode) => setView({ screen: 'board', mode })}
+            onModeChange={(mode) =>
+              setView({ screen: 'board', mode, deep: view.deep })
+            }
+            // Deep Cuts' boards: reachable once it has started.
+            onDeepChange={
+              deepOpen(dateKey)
+                ? (deep) => setView({ screen: 'board', mode: view.mode, deep })
+                : undefined
+            }
           />
         )}
 
@@ -655,7 +731,7 @@ export function App() {
             screen:
               view.screen === 'home' || view.screen === 'mash'
                 ? view.screen
-                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
+                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs, view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}
           onClose={() => setBugOpen(false)}

@@ -24,9 +24,6 @@ Not built yet, roughly in order of how much fun they would add.
 - **A way to see the main leaderboard while filtered.** The 🏆 screen shows
   the boards for the music that is ticked; to see everybody's you clear it.
 
-- **Deep Cuts daily** — a second daily per game drawn from the medium and
-  hard tiers (WhereHePlay's "Sicko Mode"). Needs its own board ids and a
-  start date in the future.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
 - **PWA / phone app** — same route as WhereHePlay's docs/APP.md.

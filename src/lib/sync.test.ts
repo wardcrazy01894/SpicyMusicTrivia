@@ -3,6 +3,7 @@ import type { Mode } from '../types'
 import { buildIndex } from './catalog'
 import type { BoardId } from './board'
 import { dailyLineup, lineupFor } from './daily'
+import { NO_FILTER } from './filter'
 import { type DailyGame, type Stats } from './storage'
 import { gameFromScore, mergeStats, planSync, questionFromMark } from './sync'
 import { makeCatalog } from '../test/fixture'
@@ -115,6 +116,26 @@ describe('gameFromScore', () => {
     ).toBeNull()
     expect(
       gameFromScore(ix, { ...score, board: 'clip~grock.pop' }, TODAY),
+    ).toBeNull()
+  })
+  it('rebuilds a Deep Cuts daily with that board’s own lineup — never one before its start', () => {
+    // TODAY is the first Deep Cuts day.
+    const deep = { ...score, board: 'clip~deep' }
+    const g = gameFromScore(ix, deep, TODAY)!
+    expect(g).toMatchObject({ mode: 'clip', board: 'clip~deep', synced: true })
+    expect(g.lineup).toEqual(
+      lineupFor(ix, 'clip', NO_FILTER, TODAY, true)!.map((it) => it.key),
+    )
+    expect(g.lineup).not.toEqual(
+      dailyLineup(ix, 'clip', TODAY).map((it) => it.key),
+    )
+    // The day before the start is inside the sync window, but no deep day.
+    expect(
+      gameFromScore(ix, { ...score, board: 'clip', date: '2026-12-09' }, TODAY),
+    ).not.toBeNull()
+    expect(gameFromScore(ix, { ...deep, date: '2026-12-09' }, TODAY)).toBeNull()
+    expect(
+      gameFromScore(ix, { ...deep, board: 'clip~deep~d1980' }, TODAY),
     ).toBeNull()
   })
   it('refuses rows this build cannot show', () => {
@@ -258,6 +279,27 @@ describe('planSync', () => {
       ['clip~grock'],
     )
     expect(plan.unsent).toHaveLength(1)
+  })
+  it('syncs a Deep Cuts daily like any other board, both ways', () => {
+    const plan = run({
+      username: 'al',
+      scores: [{ board: 'clip~deep', date: TODAY, score: 250, marks: '43210' }],
+      streaks: [{ board: 'clip~deep', current: 3, best: 4, last: TODAY }],
+    })
+    expect(plan.games).toHaveLength(1)
+    expect(plan.games[0]).toMatchObject({ mode: 'clip', board: 'clip~deep' })
+    expect(plan.stats).toEqual([
+      {
+        board: 'clip~deep',
+        stats: { ...EMPTY, current: 3, best: 4, lastDate: TODAY },
+      },
+    ])
+    const here: DailyGame = { ...finished('clip'), board: 'clip~deep' }
+    expect(
+      run({ username: 'al', scores: [] }, { 'clip~deep': here }, {}, [
+        'clip~deep',
+      ]).unsent.map((g) => g.board),
+    ).toEqual(['clip~deep'])
   })
   it('ignores boards it does not know', () => {
     const plan = run({

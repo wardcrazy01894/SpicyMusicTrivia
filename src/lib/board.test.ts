@@ -81,5 +81,48 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
   it('labels a board for people', () => {
     expect(boardLabel('clip')).toBe('Needle Drop')
     expect(boardLabel('clip~d1980~grock')).toBe('Needle Drop · 80s · Rock')
+    expect(boardLabel('clip~deep')).toBe('Needle Drop · Deep Cuts')
+  })
+
+  describe('Deep Cuts boards', () => {
+    it('pins the id: the game, then ~deep', () => {
+      for (const mode of MODES)
+        expect(boardId(mode, NO_FILTER, true)).toBe(`${mode}~deep`)
+    })
+
+    it('never carries a filter: Deep Cuts is one board for everyone', () => {
+      expect(boardId('clip', { decades: [1980], genres: ['Rock'] }, true)).toBe(
+        'clip~deep',
+      )
+    })
+
+    it('reads its own ids back, and only marks a deep board as deep', () => {
+      expect(parseBoard('clip~deep')).toEqual({
+        mode: 'clip',
+        filter: NO_FILTER,
+        deep: true,
+      })
+      expect(parseBoard('clip')?.deep).toBeUndefined()
+      expect(parseBoard('clip~d1980')?.deep).toBeUndefined()
+    })
+
+    it('refuses a deep id with anything else on it', () => {
+      for (const bad of [
+        'mix~deep~d1980',
+        'mix~d1980~deep',
+        'mix~deep~deep',
+        'mix~deep~grock',
+        'mix~grock~deep',
+        'mix~deep~',
+        'mix~deep.',
+        'mix~Deep',
+        'mix~dee',
+        'mix~deeper',
+        'nfl~deep',
+        '~deep',
+        'deep',
+      ])
+        expect(parseBoard(bad), bad).toBeNull()
+    })
   })
 })

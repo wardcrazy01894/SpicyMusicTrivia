@@ -10,24 +10,31 @@ interface Props {
   mode: Mode
   /** The player's music: a filtered daily has a leaderboard of its own. */
   filter?: Filter
+  /** The game's Deep Cuts board instead (it has no filtered boards). */
+  deep?: boolean
   dateKey: string
   token: string
   /** Bumped by the parent when a score or name changed, to refetch. */
   refreshKey?: number
   /** Given on the standalone screen: shows the game tabs. */
   onModeChange?: (m: Mode) => void
+  /** Given where Deep Cuts can be reached (the standalone screen, once it
+   *  has started): shows the Dailies / Deep Cuts switch. */
+  onDeepChange?: (deep: boolean) => void
 }
 
 /** The day's board for a game: rank, name, squares, score, streak. */
 export function Leaderboard({
   mode,
   filter = NO_FILTER,
+  deep = false,
   dateKey,
   token,
   refreshKey,
   onModeChange,
+  onDeepChange,
 }: Props) {
-  const id = boardId(mode, filter)
+  const id = boardId(mode, filter, deep)
   const [board, setBoard] = useState<Board | null>(null)
   const [error, setError] = useState('')
 
@@ -54,6 +61,21 @@ export function Leaderboard({
 
   return (
     <section className="board">
+      {onDeepChange && (
+        <div className="tabs scope" role="group" aria-label="Which dailies">
+          {[false, true].map((d) => (
+            <button
+              key={String(d)}
+              type="button"
+              aria-pressed={d === deep}
+              className={d === deep ? 'tab on' : 'tab'}
+              onClick={() => onDeepChange(d)}
+            >
+              {d ? 'Deep Cuts' : 'Dailies'}
+            </button>
+          ))}
+        </div>
+      )}
       {onModeChange && (
         <div className="tabs" role="tablist">
           {MODES.map((m) => (

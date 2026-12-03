@@ -453,6 +453,31 @@ button.link {
   border-radius: 8px;
 }
 
+/* Deep Cuts: one compact button per game */
+.deep-cuts {
+  --tint: #7a5cff;
+}
+.deep-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.deep-game {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 12px;
+}
+.deep-game small {
+  color: var(--muted);
+}
+.deep-game.done small {
+  color: var(--good, #3ee6a5);
+}
+
 /* free-play filters */
 .filters {
   margin-bottom: 10px;

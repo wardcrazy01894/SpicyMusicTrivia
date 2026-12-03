@@ -32,6 +32,11 @@ describe('share card', () => {
       shareText('clip~d1980~grock', '2026-12-03', qs, 'u').split('\n')[0],
     ).toBe('SpicyMusicTrivia #3 · 🎧 Needle Drop · 80s · Rock')
   })
+  it('says when it was the Deep Cuts daily (same puzzle number as the day)', () => {
+    expect(shareText('clip~deep', '2026-12-10', qs, 'u').split('\n')[0]).toBe(
+      'SpicyMusicTrivia #10 · 🎧 Needle Drop · Deep Cuts',
+    )
+  })
 })
 
 describe('verdict', () => {

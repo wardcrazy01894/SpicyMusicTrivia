@@ -21,9 +21,11 @@ import {
   registerAccount,
   MAX_TOKENS_PER_ACCOUNT,
   isBoard,
+  DEEP_START_DATE_KEY,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
 import { boardId, parseBoard } from '../src/lib/board.ts'
+import { DEEP_START_DATE_KEY as CLIENT_DEEP_START } from '../src/lib/daily.ts'
 import { GENRES } from '../src/lib/filter.ts'
 import { MODES } from '../src/types.ts'
 
@@ -157,6 +159,35 @@ describe('validation', () => {
       expect(validateBoardQuery({ board, date: good.date }, now).ok).toBe(false)
     }
   })
+  it('accepts a Deep Cuts result from its start date, never for a day before', () => {
+    // The client decides the start date: the worker must hold the same one.
+    expect(DEEP_START_DATE_KEY).toBe(CLIENT_DEEP_START)
+    const first = new Date(`${DEEP_START_DATE_KEY}T12:00:00Z`)
+    const day = (n) =>
+      new Date(first.getTime() + n * 86_400_000).toISOString().slice(0, 10)
+    for (const board of ['clip~deep', 'mix~deep', 'spin~deep']) {
+      for (const date of [day(0), day(1)])
+        expect(validateScore({ ...good, board, date }, first).ok).toBe(true)
+      // Inside the submission window, but before Deep Cuts began.
+      for (const date of [day(-1), day(-2)])
+        expect(validateScore({ ...good, board, date }, first).error).toBe(
+          'date out of range',
+        )
+      expect(validateBoardQuery({ board, date: day(0) }).ok).toBe(true)
+    }
+    // The same days are fine for every other board.
+    for (const board of ['clip', 'clip~d1980'])
+      expect(validateScore({ ...good, board, date: day(-1) }, first).ok).toBe(
+        true,
+      )
+    expect(validateScore({ ...good, board: 'clip~deep' }, now).error).toBe(
+      'date out of range',
+    )
+    expect(
+      validateScore({ ...good, board: 'clip~deep~d1980', date: day(0) }, first)
+        .error,
+    ).toBe('unknown board')
+  })
   it('agrees with the client on every board id, good or bad', () => {
     const decades = Array.from({ length: 21 }, (_, i) => 1900 + i * 10)
     const ids = [
@@ -195,7 +226,27 @@ describe('validation', () => {
       '',
       7,
       null,
+      // Deep Cuts: the game, then ~deep, and never a filter.
+      'mix~deep~d1980',
+      'mix~d1980~deep',
+      'mix~deep~deep',
+      'mix~deep~grock',
+      'mix~grock~deep',
+      'mix~deep~',
+      'mix~deep.',
+      'mix~Deep',
+      'mix~dee',
+      'mix~deeper',
+      'nfl~deep',
+      '~deep',
+      'deep',
     ]
+    for (const mode of MODES) {
+      ids.push(boardId(mode, { decades: [], genres: [] }, true))
+      expect(isBoard(`${mode}~deep`)).toBe(true)
+    }
+    for (const bad of ['mix~deep~d1980', 'mix~d1980~deep', 'mix~deep~deep'])
+      expect(isBoard(bad), bad).toBe(false)
     for (const mode of MODES)
       for (const g of GENRES)
         ids.push(boardId(mode, { decades: [1970, 2010], genres: [g] }))

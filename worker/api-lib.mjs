@@ -39,6 +39,19 @@ export const GENRE_SLUGS = [
   'other',
 ]
 export const MAX_BOARD_ID = 160
+/**
+ * A game's Deep Cuts daily is `<game>~deep` — the second daily, drawn from the
+ * medium and hard albums. It is never filtered (`mix~deep~d1980` is no
+ * board). Its first day mirrors DEEP_START_DATE_KEY in src/lib/daily.ts
+ * (worker/api.test.mjs holds the two to each other): there is no deep daily
+ * before it, so no result for one is taken.
+ */
+export const DEEP_SUFFIX = '~deep'
+export const DEEP_START_DATE_KEY = '2026-12-10'
+export const isDeepBoard = (id) =>
+  typeof id === 'string' &&
+  id.endsWith(DEEP_SUFFIX) &&
+  BOARDS.has(id.slice(0, -DEEP_SUFFIX.length))
 
 /** True for a strictly increasing list of numbers. */
 const ascending = (list) => list.every((n, i) => i === 0 || n > list[i - 1])
@@ -46,10 +59,12 @@ const ascending = (list) => list.every((n, i) => i === 0 || n > list[i - 1])
 /**
  * Is this a board the client could have built? A known game, optionally
  * followed by a filter in its ONE canonical spelling — so a filter can never
- * be split across two leaderboards by ticking it in a different order.
+ * be split across two leaderboards by ticking it in a different order — or
+ * a game's Deep Cuts board.
  */
 export function isBoard(id) {
   if (typeof id !== 'string' || id.length > MAX_BOARD_ID) return false
+  if (isDeepBoard(id)) return true
   const m = /^([a-z]+)(?:~d([0-9.]+))?(?:~g([a-z.]+))?$/.exec(id)
   if (!m || !BOARDS.has(m[1])) return false
   if (m[2] !== undefined) {
@@ -151,6 +166,9 @@ export function validateScore(body, now = new Date()) {
   if (!isBoard(board)) return fail(400, 'unknown board')
   const date = String(body?.date ?? '')
   if (!isValidDateKey(date) || !validDateKeys(now).has(date))
+    return fail(400, 'date out of range')
+  // Deep Cuts has a first day: nothing was drawn before it.
+  if (isDeepBoard(board) && date < DEEP_START_DATE_KEY)
     return fail(400, 'date out of range')
   const marks = body?.marks
   if (
