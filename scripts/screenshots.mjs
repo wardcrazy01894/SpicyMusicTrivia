@@ -7,6 +7,20 @@
  *   node scripts/screenshots.mjs [baseUrl] [outDir]   # default http://localhost:4173/
  *
  * CHROME=/path/to/chrome overrides the browser (default: macOS Chrome).
+ *
+ * leaderboard.png needs an API, so it is only taken when the site was built
+ * with one (VITE_API_ENDPOINT) — never against production. A local worker
+ * with a throwaway database does it (the worker has to allow the preview's
+ * origin):
+ *
+ *   wrangler d1 migrations apply smt-api --local -c worker/wrangler.toml --persist-to <dir>
+ *   wrangler dev -c worker/wrangler.toml --persist-to <dir>      # :8787
+ *   VITE_API_ENDPOINT=http://localhost:8787 npm run build
+ *
+ * The board it shows is whatever that database holds for today's Needle Drop
+ * (results POSTed to the local worker's /name and /score); with none it is
+ * the empty board. `ONLY=leaderboard` takes that one shot and leaves the
+ * rest, which are taken without an API, alone.
  */
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -21,6 +35,10 @@ const CHROME =
   process.env.CHROME ??
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PORT = 9333
+/** leaderboard: take only that shot (see above). */
+const ONLY = process.env.ONLY ?? ''
+/** What is typed into "Is it in the game?". */
+const SEARCH = 'fleetwood mac'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const profile = await mkdtemp(path.join(tmpdir(), 'smt-shots-'))
@@ -128,58 +146,103 @@ try {
   await send('Page.enable')
   await send('Runtime.enable')
 
-  await size(1180, 860)
-  await open()
-  await shot('home.png')
+  /** Tick 80s, 90s and Rock in the home screen's "Your music" panel. */
+  const tickMusic = () =>
+    evaluate(`(() => {
+      const panel = document.querySelector('.home .filters')
+      panel.open = true
+      for (const name of ['80s', '90s', 'Rock'])
+        [...panel.querySelectorAll('.tick')]
+          .find((l) => l.textContent === name)
+          .querySelector('input')
+          .click()
+    })()`)
+  const clearMusic = () => evaluate(`localStorage.removeItem('smt:v1:prefs')`)
 
-  await size(430, 820)
+  if (ONLY !== 'leaderboard') {
+    await size(1180, 860)
+    await open()
+    await shot('home.png')
 
-  await play('tracks')
-  await shot('tracks.png')
+    await size(430, 820)
 
-  await play('cover')
-  await click('Sharpen it + year')
-  await shot('cover.png')
+    await play('tracks')
+    await shot('tracks.png')
 
-  await play('clip')
-  await click('Play 6 seconds')
-  await shot('clip.png')
+    await play('cover')
+    await click('Sharpen it + year')
+    await shot('cover.png')
 
-  await open()
-  await click('Play daily', `document.querySelector('.mode-spin')`)
-  await shot('roulette.png')
+    await play('clip')
+    await click('Play 6 seconds')
+    await shot('clip.png')
 
-  await open()
-  await click('Ask DJ OAF')
-  await sleep(1200)
-  await shot('mash.png')
+    await open()
+    await click('Play daily', `document.querySelector('.mode-spin')`)
+    await shot('roulette.png')
 
-  await open()
-  await click('Free play', `document.querySelector('.mode-tracks')`)
-  await evaluate(`(() => {
-    document.querySelector('.filters').open = true
-    for (const name of ['80s', '90s', 'Rock'])
-      [...document.querySelectorAll('.tick')]
-        .find((l) => l.textContent === name)
-        .querySelector('input')
-        .click()
+    await open()
+    await click('Ask DJ OAF')
+    await sleep(1200)
+    await shot('mash.png')
+
+    // "Your music": the home screen's panel with something ticked.
+    await open()
+    await tickMusic()
+    await sleep(500)
+    await shot('music.png')
+    await clearMusic()
+
+    // "Is it in the game?": what the catalogue has by one artist.
+    await open()
+    await evaluate(`(() => {
+    const box = document.querySelector('.lookup input')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+      .set.call(box, ${JSON.stringify(SEARCH)})
+    box.dispatchEvent(new Event('input', { bubbles: true }))
   })()`)
-  await sleep(500)
-  await shot('filters.png')
-  await evaluate(`localStorage.removeItem('smt:v1:filter')`)
-
-  // No screenshots of the two lyric games: an image of a lyric question is
-  // lyric text, and none of that is kept in this repository (docs/DATA.md).
-
-  // A finished day. Play the Mixtape through, then give the saved game a
-  // believable spread of results and show it again.
-  await open()
-  await click('Mixtape')
-  for (let i = 0; i < 5; i++) {
-    await click('I don’t know')
-    await click(i === 4 ? 'See results' : 'Next question')
+    await waitFor(`!!document.querySelector('.lookup-hits li')`)
+    await evaluate(
+      `document.querySelector('.lookup').scrollIntoView({ block: 'center' })`,
+    )
+    await sleep(400)
+    await shot('search.png')
   }
-  await evaluate(`(() => {
+
+  // The leaderboard screen: today's Needle Drop boards as chips. Only with
+  // an API (see the header); nothing here is drawn by this script.
+  await size(430, 820)
+  await open()
+  if (await evaluate(`document.body.textContent.includes('🏆 Leaderboards')`)) {
+    await tickMusic()
+    await sleep(300)
+    await click('🏆 Leaderboards')
+    await click('Needle Drop', `document.querySelector('.tabs')`)
+    await waitFor(
+      `!!document.querySelector('.board-rows, .board > p.muted') &&
+        document.querySelectorAll('.tabs.scope .tab').length > 0`,
+    )
+    // The list of boards has four seconds to arrive (Leaderboard.tsx).
+    await waitFor(`!!document.querySelector('.tabs.scope .count')`, 5000).catch(
+      () => {},
+    )
+    await sleep(400)
+    await shot('leaderboard.png')
+    await clearMusic()
+  } else console.log('no API in this build: skipped leaderboard.png')
+  if (ONLY !== 'leaderboard') {
+    // No screenshots of the two lyric games: an image of a lyric question is
+    // lyric text, and none of that is kept in this repository (docs/DATA.md).
+
+    // A finished day. Play the Mixtape through, then give the saved game a
+    // believable spread of results and show it again.
+    await open()
+    await click('Mixtape')
+    for (let i = 0; i < 5; i++) {
+      await click('I don’t know')
+      await click(i === 4 ? 'See results' : 'Next question')
+    }
+    await evaluate(`(() => {
     const key = Object.keys(localStorage).find((k) => k.includes('daily:mix:'))
     const game = JSON.parse(localStorage.getItem(key))
     const stage = [0, 1, 0, 2, 3]
@@ -191,9 +254,10 @@ try {
     const stats = JSON.parse(localStorage.getItem('smt:v1:stats:mix'))
     localStorage.setItem('smt:v1:stats:mix', JSON.stringify({ ...stats, current: 12, best: 12 }))
   })()`)
-  await open()
-  await click('Done ·')
-  await shot('results.png')
+    await open()
+    await click('Done ·')
+    await shot('results.png')
+  }
 } finally {
   ws.close()
   chrome.kill()
