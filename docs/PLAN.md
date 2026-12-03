@@ -321,10 +321,30 @@ today (`dailyBoards`) so one finished before signing in is handed over too,
 and a result for a filter this build's catalogue cannot make a daily of is
 skipped.
 
-**The leaderboard screen** (🏆 on the home screen) shows the board for the
-music that is ticked, with a switch to **Everyone** — the game's own board —
-and back. With nothing ticked there is only the one. Under a finished daily
-the board shown is always that daily's own.
+**The leaderboard screen** (🏆 on the home screen) lets anyone browse every
+board of a game that day, whether or not they have music ticked. Under the
+game tabs is a row of chips (`boardChoices` in `src/lib/board.ts`):
+**Everyone** — the game's own board — first; the player's own music second
+when they have some ticked, even with nobody on it yet; then every other
+board with a result that day, most players first. Each chip says the filter
+in words ("80s · Rock") and how many players it has. The screen opens on the
+player's music, or on Everyone with nothing ticked. A pick is remembered as
+its music, so changing game keeps it when that game has such a board that
+day and shows Everyone when it does not (`chooseBoard`). Under a finished
+daily the board shown is always that daily's own, with no chips.
+
+**Listing boards** (`/boards`): `{mode, date}` → `{boards: [{board, total}]}`
+— every board of that game with at least one result that day and its player
+count, most players first (ties by id), at most 100 (`BOARDS_LIMIT`). `mode`
+must be a game id (`BOARDS`), never a filtered board; the date only has to be
+a real date, as for `/board`. It is one query over two slices of the
+`(board, date, …)` index — the game's own board, and the ids that start
+`<game>~` — and returns counts only: no names, ids or tokens. Ids that are
+not boards (`isBoard`) are dropped, and the client skips any it cannot read
+itself (`parseBoard` — a kind of board added by a later build). The route is
+optional to the client: a worker deployed before it answers 404, and on that
+or any failure the screen offers Everyone and the player's own music,
+without counts, never an error.
 
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a

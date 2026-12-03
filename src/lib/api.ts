@@ -3,6 +3,7 @@
  * call resolves to `{ ok: true, … }` or `{ ok: false, error }` — never throws,
  * so the game is fully playable when the API is unset, down or blocked.
  */
+import type { Mode } from '../types'
 import type { BoardId } from './board'
 
 export const API_BASE = (import.meta.env.VITE_API_ENDPOINT ?? '').replace(
@@ -68,6 +69,16 @@ export interface Board {
 export function fetchBoard(board: BoardId, date: string, token?: string) {
   // The token rides in a POST body, never a URL (URLs end up in logs).
   return post<Board>('/board', { board, date, token })
+}
+
+/**
+ * Every board of a game with a result that day, and how many players each
+ * has. A worker deployed before this route existed answers 404 (`ok: false`):
+ * the leaderboard screen then offers what it always did. The ids are the
+ * worker's word, not ours — `boardChoices` (src/lib/board.ts) reads them.
+ */
+export function fetchBoards(mode: Mode, date: string) {
+  return post<{ boards: unknown }>('/boards', { mode, date })
 }
 
 /** A streak as the server keeps it (one per board, per player). */

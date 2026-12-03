@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { MODES } from '../types'
 import { GENRES, NO_FILTER } from './filter'
-import { MAX_BOARD_ID, boardId, boardLabel, parseBoard } from './board'
+import {
+  MAX_BOARD_ID,
+  boardChoices,
+  boardId,
+  boardLabel,
+  boardSuffix,
+  chooseBoard,
+  parseBoard,
+} from './board'
 
 describe('board ids (they key every save, streak and leaderboard row)', () => {
   it('an unfiltered daily keeps the plain game id', () => {
@@ -81,5 +89,147 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
   it('labels a board for people', () => {
     expect(boardLabel('clip')).toBe('Needle Drop')
     expect(boardLabel('clip~d1980~grock')).toBe('Needle Drop · 80s · Rock')
+  })
+})
+
+describe('boardChoices (the chips on the leaderboard screen)', () => {
+  const ROCK = { decades: [1980], genres: ['Rock' as const] }
+  const ids = (list: { id: string }[]) => list.map((c) => c.id)
+
+  it('Everyone first, then the rest by player count (ties by id)', () => {
+    expect(
+      boardChoices('clip', NO_FILTER, [
+        { board: 'clip~ghiphop', total: 2 },
+        { board: 'clip~d1990', total: 7 },
+        { board: 'clip', total: 5 },
+        { board: 'clip~d1980~grock', total: 2 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 5 },
+      { id: 'clip~d1990', label: '90s', total: 7 },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: 2 },
+      { id: 'clip~ghiphop', label: 'Hip-Hop', total: 2 },
+    ])
+  })
+
+  it('the player’s own music is second, even with nobody on it yet', () => {
+    expect(
+      boardChoices('clip', ROCK, [
+        { board: 'clip~d1990', total: 7 },
+        { board: 'clip', total: 5 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 5 },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: 0 },
+      { id: 'clip~d1990', label: '90s', total: 7 },
+    ])
+    // … and is not listed twice when it has players.
+    expect(
+      boardChoices('clip', { decades: [1980, 1980], genres: ['Rock'] }, [
+        { board: 'clip~d1990', total: 7 },
+        { board: 'clip~d1980~grock', total: 3 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 0 },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: 3 },
+      { id: 'clip~d1990', label: '90s', total: 7 },
+    ])
+  })
+
+  it('without a list (an older worker, or it failed): what there was before, no counts', () => {
+    expect(boardChoices('clip', NO_FILTER, null)).toEqual([
+      { id: 'clip', label: 'Everyone', total: null },
+    ])
+    expect(boardChoices('clip', ROCK, null)).toEqual([
+      { id: 'clip', label: 'Everyone', total: null },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: null },
+    ])
+    // Every genre ticked is no filter at all.
+    expect(
+      boardChoices('clip', { decades: [], genres: [...GENRES] }, null),
+    ).toEqual([{ id: 'clip', label: 'Everyone', total: null }])
+  })
+
+  it('skips what it cannot read: unknown kinds of board, other games, junk', () => {
+    expect(
+      ids(
+        boardChoices('clip', NO_FILTER, [
+          { board: 'clip~deep', total: 9 },
+          { board: 'mix~d1980', total: 9 },
+          { board: 'clip~d1990.1980', total: 9 },
+          { board: 'clip~d1980', total: 4 },
+          { board: 'clip~d1980', total: 4 },
+          { board: 'clip~d1990', total: -1 },
+          { board: 'clip~d2000', total: 1.5 },
+          { board: 'clip~d2010', total: '3' },
+          { board: 'clip~d2020' },
+          { board: 42, total: 1 },
+          null,
+          'clip~grock',
+        ]),
+      ),
+    ).toEqual(['clip', 'clip~d1980'])
+    expect(boardChoices('clip', NO_FILTER, 'nope')).toEqual([
+      { id: 'clip', label: 'Everyone', total: null },
+    ])
+  })
+})
+
+describe('chooseBoard (which chip is on)', () => {
+  const ROCK = { decades: [1980], genres: ['Rock' as const] }
+  const listed = [
+    { board: 'clip', total: 5 },
+    { board: 'clip~d1990', total: 7 },
+  ]
+
+  it('opens on the player’s music when ticked, else Everyone', () => {
+    expect(
+      chooseBoard(boardChoices('clip', ROCK, listed), 'clip', ROCK, null),
+    ).toBe('clip~d1980~grock')
+    expect(
+      chooseBoard(
+        boardChoices('clip', NO_FILTER, listed),
+        'clip',
+        NO_FILTER,
+        null,
+      ),
+    ).toBe('clip')
+  })
+
+  it('keeps the same music across games when that game has it, else Everyone', () => {
+    const pick = boardSuffix('clip~d1990')
+    expect(pick).toBe('~d1990')
+    expect(boardSuffix('clip')).toBe('')
+    expect(
+      chooseBoard(boardChoices('clip', ROCK, listed), 'clip', ROCK, pick),
+    ).toBe('clip~d1990')
+    expect(
+      chooseBoard(
+        boardChoices('tracks', ROCK, [{ board: 'tracks~d1990', total: 1 }]),
+        'tracks',
+        ROCK,
+        pick,
+      ),
+    ).toBe('tracks~d1990')
+    expect(
+      chooseBoard(
+        boardChoices('tracks', ROCK, [{ board: 'tracks', total: 1 }]),
+        'tracks',
+        ROCK,
+        pick,
+      ),
+    ).toBe('tracks')
+    // Everyone stays Everyone, the player's own music stays theirs.
+    expect(
+      chooseBoard(boardChoices('tracks', ROCK, []), 'tracks', ROCK, ''),
+    ).toBe('tracks')
+    expect(
+      chooseBoard(
+        boardChoices('tracks', ROCK, []),
+        'tracks',
+        ROCK,
+        '~d1980~grock',
+      ),
+    ).toBe('tracks~d1980~grock')
   })
 })

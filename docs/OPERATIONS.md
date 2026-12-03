@@ -69,6 +69,11 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   added, and a new genre needs its slug in `GENRE_SLUGS`. Deploy the worker
   **before** (or right after) merging such a change: a result the worker
   refuses is only re-sent while its day is still inside the −2…+1 window.
+- Browsing every board of a game (`/boards`, the chips on the leaderboard
+  screen) needs a worker deployed since that route was added: run
+  `npm run worker:deploy`; there is no migration. Order does not matter —
+  until then the route answers 404 and the screen shows only Everyone and
+  the player's own music, without player counts.
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other

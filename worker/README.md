@@ -27,6 +27,7 @@ All routes are `POST` with JSON:
 | ----------- | ---------------------------------- | ------------------------------------- |
 | `/score`    | `token, board, date, score, marks` | `rank, total, score, streak`          |
 | `/board`    | `board, date, token?`              | `total, entries[]`                    |
+| `/boards`   | `mode, date`                       | `boards[]` of `board, total`          |
 | `/me`       | `token`                            | `name, username, streaks[], scores[]` |
 | `/name`     | `token, name`                      | `name, username`                      |
 | `/register` | `token, username, pass`            | `name, username`                      |
@@ -42,6 +43,10 @@ e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own
 board. The filter must be in its one canonical spelling (decades ascending,
 genres in `GENRE_SLUGS` order, never all seven; `isBoard` in `api-lib.mjs`,
 mirroring `src/lib/board.ts`). Anything else is a 400.
+
+`/boards` takes a `mode` — a bare game id, never a filtered board — and lists
+every board of that game with at least one result that day and how many
+players it has: most players first, ties by id, at most 100. Counts only.
 
 `pass` is the client-derived key (64 hex chars), never the password.
 
