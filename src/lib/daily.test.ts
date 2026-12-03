@@ -6,6 +6,7 @@ import {
   DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
   MIN_FILTERED_ARTISTS,
+  MIN_FILTERED_WINDOW,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
@@ -341,6 +342,44 @@ describe('filtered dailies', () => {
       MIN_FILTERED_ARTISTS,
     )
     expect(dailyAvailable(ix, 'mix', thin)).toBe(false)
+  })
+
+  it('is only offered when nothing can come back within a week', () => {
+    // One genre, every album easy, two albums an artist: the pool is the
+    // only thing that varies.
+    const rock = (artists: number) => {
+      const c = makeCatalog(artists, artists)
+      for (const al of c.albums) al.g = 'Rock'
+      return buildIndex(c)
+    }
+    expect(MIN_FILTERED_WINDOW).toBe(7)
+    // Five a day from one pool: 67 questions rest one for seven days.
+    // 33 artists are 66 albums (one short), 34 are 68.
+    expect(cooldownFor(66, 5)).toBe(6)
+    expect(cooldownFor(67, 5)).toBe(7)
+    expect(dailyAvailable(rock(33), 'tracks', ROCK)).toBe(false)
+    expect(dailyAvailable(rock(34), 'tracks', ROCK)).toBe(true)
+    // Three songs an album: the song games get there with fewer albums.
+    expect(dailyAvailable(rock(12), 'clip', ROCK)).toBe(true)
+    expect(dailyAvailable(rock(11), 'clip', ROCK)).toBe(false)
+    // One of each kind a day: 14 of each rest one for seven days.
+    expect(cooldownFor(13, 1)).toBe(6)
+    expect(cooldownFor(14, 1)).toBe(7)
+    expect(dailyAvailable(rock(10), 'mix', ROCK)).toBe(true)
+    // And it holds: nothing asked in the last seven days is asked again.
+    const ix34 = rock(34)
+    for (const mode of ['tracks', 'clip', 'mix'] as const) {
+      const seen: string[][] = []
+      for (let n = 0; n < 40; n++) {
+        const today = lineupFor(ix34, mode, ROCK, day(n))!.map((it) => it.key)
+        const recent = new Set(seen.slice(-MIN_FILTERED_WINDOW).flat())
+        expect(
+          today.filter((k) => recent.has(k)),
+          `${mode} day ${n}`,
+        ).toEqual([])
+        seen.push(today)
+      }
+    }
   })
 
   it('needs ten artists: one prolific artist cannot carry a daily alone', () => {
