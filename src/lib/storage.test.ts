@@ -88,6 +88,16 @@ describe('saved dailies', () => {
     )
     expect(loadDaily('mix', '2026-12-03')).toBeUndefined()
   })
+  it('keep which questions were swapped for a spare, and drop a corrupted list', () => {
+    saveDaily({ ...game, swapped: [3] })
+    expect(loadDaily('mix', '2026-12-03')!.swapped).toEqual([3])
+    localStorage.setItem(
+      'smt:v1:daily:mix:2026-12-03',
+      JSON.stringify({ ...game, swapped: 'all of them' }),
+    )
+    // The game itself is fine: only the bad list goes.
+    expect(loadDaily('mix', '2026-12-03')).toEqual(game)
+  })
 })
 
 describe('filtered dailies are saved apart from the game’s own', () => {

@@ -147,7 +147,12 @@ more it is worth.
   asked.
 - **Needle Drop:** the 30-second preview is played from its start and
   stopped at the stage's limit (`CLIP_SECONDS`). If a preview URL has gone
-  stale the player asks iTunes for the track's current one, once.
+  stale the player asks iTunes for the track's current one, once. The volume
+  slider is only shown where the page can set the volume: Safari on iPhone
+  and iPad ignores `audio.volume` (the hardware buttons are the volume
+  there), which `canSetVolume` in `src/lib/audio.ts` finds out by setting a
+  volume on a throwaway element and reading it back — never from the user
+  agent.
 - **Lyrics** are fetched from LRCLIB when the question comes up and the
   lines are picked in the browser by deterministic rules
   (`src/lib/lyrics.ts`): "Who Sang It?" shows the first four good lines;
@@ -158,6 +163,23 @@ more it is worth.
   forgiven in an answer of five letters or more, and typing more of the line
   than was asked is fine. If the lyrics cannot be fetched the card offers
   "Try again"; "I don't know" still works, so a day can always be finished.
+- **Swap this question.** A lyric question whose lyrics will not load (the
+  fetch failed, or the record no longer holds a usable line) can also be
+  swapped for a spare, so an LRCLIB hiccup does not cost a player 100 points.
+  It is offered next to "Try again", only after the fetch has failed, and
+  only on a question nobody has touched (no guess, no hint) — never while
+  its lyrics are on screen, and never for the other kinds. (Someone who has
+  read the line and then reloads with LRCLIB unreachable is offered the swap
+  too; like the rest of the game, this is not built to stop a cheat.) In **free play** another
+  question is simply dealt (nothing is counted as played, the run goes on).
+  In a **daily** the spare is the day's own (`spareFor`, see Daily
+  selection): one per question, of the same kind, and the same for everyone
+  who swaps that question on the same lineup — a player who has already
+  swapped an earlier question, or who started the day on an older catalogue,
+  can be dealt a different one. If the spare's lyrics will not load either the card
+  says so and offers no second swap — "Try again" and "I don't know" remain.
+  The spare is asked for the same points on the same ladder; the score is
+  still five marks, so nothing changes on the leaderboard or in the worker.
 - A question's difficulty tier is internal: it shapes the lineup but is never
   shown (pinned by `src/App.render.test.tsx`).
 - The reveal always names the song or album and the artist, with a link to
@@ -204,6 +226,21 @@ filter often shuts an era out; the strip shows the era the question is
 really from. The official draw is untouched by any of this: no official
 lineup depends on a filtered one.
 
+**Spares** (`spareFor`) are worked out _from_ a day's lineup, after the
+fact, and feed nothing back: no draw, rank or cooldown knows who swapped
+what, so every lineup is exactly what it would have been (pinned by a test).
+The spare for a slot is the best-ranked question, by the day's own ranks
+(the same seed), of the slot's kind that the draw could have used and did
+not: easy, outside the game's cooldown window, and in neither the day's
+lineup nor the player's own (which may already hold another question's
+spare). In order of preference: the slot's era and an artist no game has
+asked about that day (a filtered board: no question of this lineup) → the
+era and an artist this game has not asked about → the era → such an artist
+→ anything left. A spare is never a harder or a recent question: when
+nothing is left there is no swap. Because a spare is not part of any
+lineup's history, it is not rested afterwards — it can come up as a real
+question on a later day.
+
 `?date=YYYY-MM-DD` plays another day as practice: nothing is saved or sent.
 Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
@@ -211,7 +248,10 @@ Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
 Everything client-side is in `localStorage` under `smt:v1:`
 (`src/lib/storage.ts`): `daily:<board>:<date>` (the game, including the lineup
-it was started on, so a catalogue update can't change a game in progress),
+it was started on, so a catalogue update can't change a game in progress —
+a question swapped for a spare is replaced in that lineup, and its slot is
+listed in `swapped`; a day synced in from another device shows the day's
+own lineup, since the server only knows the marks),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
 token, display name, username), `volume`, `prefs` (the music preferences),
 `prefs:unsent` (the account a change to them was made under, until the
@@ -344,6 +384,11 @@ in `/me`, `/prefs` a 404) simply reads as "no account preferences" and the
 device carries on locally; `/me` itself keeps answering (with `prefs: null`)
 on a database that has not had the migration.
 
+**The leaderboard screen** (🏆 on the home screen) shows the board for the
+music that is ticked, with a switch to **Everyone** — the game's own board —
+and back. With nothing ticked there is only the one. Under a finished daily
+the board shown is always that daily's own.
+
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a
 canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
@@ -398,7 +443,8 @@ bug report (requests and bug reports share the daily and per-minute
 allowance). The box takes 100 characters and needs at least two to send. A
 request is sent once: the button is locked while it is in flight, and the
 same text is not offered again in that browser session (remembered in
-`sessionStorage`, so not after a game or a reload either). On failure the text stays and the
+`sessionStorage`, so not after a game or a reload either; what is read back
+is not trusted — only a github.com link is ever shown). On failure the text stays and the
 prefilled GitHub issue link is offered, exactly as for a bug report.
 
 ## Not built yet

@@ -63,6 +63,14 @@ export function giveUp(q: QuestionState): QuestionState {
   return { ...q, done: true, gaveUp: true }
 }
 
+/**
+ * Nobody has guessed at it, taken a hint on it or ended it — the only state
+ * in which a question may still be swapped for another.
+ */
+export function untouched(q: QuestionState): boolean {
+  return !q.done && q.stage === 0 && q.wrong.length === 0
+}
+
 export function totalPoints(qs: QuestionState[]): number {
   return qs.reduce((sum, q) => sum + q.points, 0)
 }

@@ -44,6 +44,9 @@ export interface DailyGame {
   dateKey: string
   /** Question keys (`<kind>:<id>`) of the lineup this game was started on. */
   lineup: string[]
+  /** The slots (0–4) whose question was swapped for a spare because it could
+   *  not be asked (src/lib/daily.ts `spareFor`). `lineup` holds the spare. */
+  swapped?: number[]
   questions: QuestionState[]
   /** True once the result was accepted by the leaderboard. */
   submitted?: boolean
@@ -69,6 +72,11 @@ export function loadDaily(
   if (!g || boardOf(g) !== board || g.dateKey !== dateKey) return undefined
   if (!board.startsWith(g.mode)) return undefined
   if (!Array.isArray(g.lineup) || !Array.isArray(g.questions)) return undefined
+  if (
+    g.swapped !== undefined &&
+    !(Array.isArray(g.swapped) && g.swapped.every((n) => Number.isInteger(n)))
+  )
+    delete g.swapped
   return g
 }
 export function saveDaily(g: DailyGame): void {

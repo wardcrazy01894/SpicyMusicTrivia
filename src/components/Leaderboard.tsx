@@ -3,7 +3,13 @@ import type { Mode } from '../types'
 import { MODES, MODE_EMOJI, MODE_LABEL } from '../types'
 import { type Board, fetchBoard } from '../lib/api'
 import { boardId, boardLabel } from '../lib/board'
-import { type Filter, NO_FILTER } from '../lib/filter'
+import {
+  type Filter,
+  NO_FILTER,
+  canonical,
+  describe,
+  isActive,
+} from '../lib/filter'
 import { squares } from '../lib/share'
 
 interface Props {
@@ -27,26 +33,43 @@ export function Leaderboard({
   refreshKey,
   onModeChange,
 }: Props) {
-  const id = boardId(mode, filter)
-  const [board, setBoard] = useState<Board | null>(null)
-  const [error, setError] = useState('')
+  // On the standalone screen a player with music ticked can look at either
+  // board: their filter's, or the one everybody plays. Under a finished daily
+  // it is always that daily's own board.
+  const filtered = isActive(canonical(filter))
+  const canSwitch = !!onModeChange && filtered
+  const [everyone, setEveryone] = useState(false)
+  const id = boardId(mode, canSwitch && everyone ? NO_FILTER : filter)
+  // What was fetched, and for which board and day: rows (or an error) are
+  // only ever shown under the heading they belong to, never the previous
+  // board's while the next one loads.
+  const [loaded, setLoaded] = useState<{
+    key: string
+    board: Board | null
+    error: string
+  }>()
+  const key = `${id}|${dateKey}`
+  const board = loaded?.key === key ? loaded.board : null
+  const error = loaded?.key === key ? loaded.error : ''
 
   useEffect(() => {
     let live = true
     fetchBoard(id, dateKey, token).then((r) => {
       if (!live) return
-      if (r.ok) {
-        setBoard({ total: r.total, entries: r.entries })
-        setError('')
-      } else {
-        setBoard(null)
-        setError('The leaderboard is unavailable right now.')
-      }
+      setLoaded(
+        r.ok
+          ? { key, board: { total: r.total, entries: r.entries }, error: '' }
+          : {
+              key,
+              board: null,
+              error: 'The leaderboard is unavailable right now.',
+            },
+      )
     })
     return () => {
       live = false
     }
-  }, [id, dateKey, token, refreshKey])
+  }, [id, dateKey, key, token, refreshKey])
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>
@@ -67,6 +90,26 @@ export function Leaderboard({
               {MODE_EMOJI[m]} {MODE_LABEL[m]}
             </button>
           ))}
+        </div>
+      )}
+      {canSwitch && (
+        <div className="tabs scope" role="group" aria-label="Whose leaderboard">
+          <button
+            type="button"
+            aria-pressed={!everyone}
+            className={everyone ? 'tab' : 'tab on'}
+            onClick={() => setEveryone(false)}
+          >
+            {describe(filter)}
+          </button>
+          <button
+            type="button"
+            aria-pressed={everyone}
+            className={everyone ? 'tab on' : 'tab'}
+            onClick={() => setEveryone(true)}
+          >
+            Everyone
+          </button>
         </div>
       )}
       <h2>
