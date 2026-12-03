@@ -181,6 +181,23 @@ seed row and the LRCLIB record chosen for each track. A pinned id is used as
 is, so a rebuild cannot silently swap an album for another edition. To
 re-pick one, delete its pin (or set it by hand to the id you want).
 
+The search prefers the original edition but cannot always tell: when it
+lands on a deluxe or anniversary one, Track List shows bonus tracks the album
+never had. Find the original's collection id (an iTunes song search for one
+of the hits lists every edition that has it), set the pin to it by hand and
+rebuild — the lyric pins of the old edition's tracks can go, the build pins
+the new ones. A pin set by hand skips the title and artist checks, so it is
+also the way in for an album the search cannot match ("ABBA: The Album",
+"Seal II", _American Fool_ by "John Cougar"). Where the store has no
+original edition, the album stays as it is and BACKLOG.md says so.
+
+**Re-pinning changes ids.** An album's id is its collection id and a song's
+its track id, so a re-pinned album is, to every save, a different album: a
+daily someone has started but not finished that asks about it starts afresh
+on the new lineup (a finished one keeps its result; its recap leaves that
+question out), and because past lineups are replayed to work out what is
+resting, upcoming lineups can shift as well. Say which ids change in the PR.
+
 The build ends with a list of things to look at: albums not found, hits not
 on their album, tracks without a preview.
 
@@ -288,5 +305,7 @@ from one of them fails CI.
 
 Do it in a PR. Adding albums only adds candidates; removing or re-tiering an
 album can change upcoming lineups (never a game in progress — a started
-daily keeps its own lineup). Avoid merging a rebuild in the middle of a US
+daily keeps its own lineup, as long as everything in it is still in the
+catalogue: removing or re-pinning an album resets a game in progress that
+was asking about it). Avoid merging a rebuild in the middle of a US
 evening.

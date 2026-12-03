@@ -16,6 +16,8 @@ interface Props {
   identity: Identity
   onChange: (next: Identity) => void
   onClose: () => void
+  /** Open the stats page (the dialog's owner closes it). */
+  onStats?: () => void
 }
 
 /**
@@ -23,7 +25,7 @@ interface Props {
  * account (username + password, no email) reserves it and carries scores and
  * streaks to other devices.
  */
-export function AccountDialog({ identity, onChange, onClose }: Props) {
+export function AccountDialog({ identity, onChange, onClose, onStats }: Props) {
   const [name, setName] = useState(identity.name)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -211,6 +213,11 @@ export function AccountDialog({ identity, onChange, onClose }: Props) {
           <p className="dialog-message" role="status">
             {message}
           </p>
+        )}
+        {onStats && (
+          <button type="button" onClick={onStats}>
+            📊 See your stats
+          </button>
         )}
         <button type="button" className="quiet close" onClick={onClose}>
           Close

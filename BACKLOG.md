@@ -13,8 +13,8 @@ Not built yet, roughly in order of how much fun they would add.
   hand and the catalogue rebuilt. The file holds only a sample today (the
   top 25 of 1984 and 2014: 20 albums). Soundtrack hits and songs that first
   came out on a greatest-hits record are skipped and listed, for a
-  hand-written row. The seed went from 332 to 924
-  albums on 2026-12-03 (432 of them easy). Since the same day a filtered
+  hand-written row. The seed went from 332 to 928
+  albums on 2026-12-03 (436 of them easy). Since the same day a filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
   10 artists for Track List or Cover Story (67 questions for any single
@@ -22,38 +22,44 @@ Not built yet, roughly in order of how much fun they would add.
   Mixtape and the decade games. Under that rule the 90s, the 2000s, the
   2010s, Pop and Rock have a daily for all eight games — the 2010s only
   just (72 albums, 69 covers). What the rest are short of, in easy albums
-  (cover questions in brackets, where fewer): the 80s have 70 (62) and lack
-  only Cover Story; Hip-Hop 60 (56), Country 56 (51), R&B 52 (41),
-  Alternative 50 (47) and the 70s 49 (43) lack Track List and Cover Story;
-  the 60s (27) and the 2020s (23) have only the Mixtape and the two decade
-  games, a couple of albums short of the song games too (56 to 64 songs).
+  (cover questions in brackets, where fewer): the 80s have 71 (63) and lack
+  only Cover Story; Hip-Hop 61 (57), Country 56 (51), R&B 53 (41),
+  Alternative 50 (47) and the 70s 50 (44) lack Track List and Cover Story;
+  the 60s (27) and the 2020s (24) have only the Mixtape and the two decade
+  games, a couple of albums short of the song games too (60 to 64 songs).
   No decade-and-genre mix has more than those three games (twelve do: 70s,
   80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s and 2010s
   Hip-Hop; 2000s and 2010s Alternative — 15 to 24 albums each, so Track
   List there is a long way off); the other mixes have none — closest are
-  90s Pop (17 albums, 11 covers) and 90s and 2000s Country (14 albums, 12
+  90s Pop (16 albums, 11 covers) and 90s and 2000s Country (14 albums, 12
   and 13 covers), which want 14 cover questions for the mixed games. Easy means a
   household name: two dozen albums from the second batch were moved to medium for
-  that reason rather than left to pad a daily. Eleven albums were left out
-  and may need the pin set by hand (docs/DATA.md §Pins) — not found on
-  iTunes: ABBA's _The Album_, John Mellencamp's _American Fool_,
-  Salt-N-Pepa's _Hot, Cool & Vicious_ and _Very Necessary_, LL Cool J's
-  _Mama Said Knock You Out_, JAY-Z's _Vol. 2... Hard Knock Life_, Ray
-  Charles' _Modern Sounds in Country and Western Music_, Waylon Jennings'
-  _Ol' Waylon_, Roxette's _Look Sharp!_; matched to the wrong record:
-  Rosé's _rosie_ (none of its hits) and The Four Seasons' _Sherry & 11
-  Others_ (another album's track list).
-- **Expanded editions in the track lists.** iTunes matched a few albums to an
-  anniversary or deluxe edition, so Track List shows bonus tracks the
-  original never had: Bryan Adams' _Reckless_ (25 tracks, 10 on the
-  original), _Layla and Other Assorted Love Songs_ (23/14), _Exile on Main
-  St._ (26/18), _The Fame Monster_ (23/8), _J.Lo_ (23), _The Better Life_
-  (19), Hoobastank's _The Reason_ (17), Olivia Newton-John's _Physical_ (21
-  tracks, 10 on the original), Lil Baby's _My Turn_ (27/20), Blackstreet's
-  _Another Level_ (21), Brad Paisley's _Time Well Wasted_ (21), and with a
-  few bonus tracks Seal's _Seal_, _From Elvis in Memphis_, _Surrealistic
-  Pillow_ and The Byrds' _Mr. Tambourine Man_. Re-pin each to the original edition
-  (delete its pin, or set the collection id by hand) and rebuild.
+  that reason rather than left to pad a daily. Seven albums were looked for by
+  hand (album search, song search and the artist's discography) and left
+  out, because the US iTunes store does not carry them as they were
+  released — not there at all: Salt-N-Pepa's _Hot, Cool & Vicious_ and
+  _Very Necessary_, LL Cool J's _Mama Said Knock You Out_, Waylon Jennings'
+  _Ol' Waylon_; listed, but with no tracks to read (collection 1792434804;
+  the only other edition is the 52-track 30th Anniversary one): Roxette's
+  _Look Sharp!_; only as a two-album set (_Vols 1 & 2_, 24 tracks): Ray
+  Charles' _Modern Sounds in Country and Western Music_; and The Four
+  Seasons' _Sherry & 11 Others_, whose only record (870436116) is not the
+  LP's track list — it opens with Big Girls Don't Cry and ends with Sherry.
+  Worth another look when Apple's catalogue changes.
+- **Expanded editions in the track lists.** Where iTunes has the original
+  edition the album is pinned to it (docs/DATA.md §Pins). For these the US
+  store carries no original, so Track List still shows tracks the first
+  release never had: _J.Lo_ (23 tracks; only the 25th Anniversary Edition),
+  Hoobastank's _The Reason_ (17; only the 20th Anniversary), Olivia
+  Newton-John's _Physical_ (21, 10 on the original; only the Deluxe
+  Edition), Blackstreet's _Another Level_ (21; the 19-track original is
+  there only bleeped, collection 1440908643), and with a few bonus tracks
+  _From Elvis in Memphis_ (16/12 — Suspicious Minds, one of its two hits
+  here, is among the bonus tracks), _Surrealistic Pillow_ (16/11), The
+  Byrds' _Mr. Tambourine Man_ (16/12) and John Mellencamp's _American Fool_
+  (10/9). JAY-Z's _Vol. 2... Hard Knock Life_ is the right track list but
+  the bleeped edition, the only one there. Look again now and then: when an
+  original appears, set the pin by hand and rebuild.
 
 ## Later
 

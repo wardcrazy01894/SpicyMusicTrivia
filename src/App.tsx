@@ -345,6 +345,15 @@ export function App() {
           <button
             type="button"
             className="icon-button"
+            aria-label="Your stats"
+            title="Your stats"
+            onClick={() => setView({ screen: 'stats' })}
+          >
+            📊
+          </button>
+          <button
+            type="button"
+            className="icon-button"
             aria-label="Report a bug"
             title="Report a bug"
             onClick={() => setBugOpen(true)}
@@ -354,9 +363,12 @@ export function App() {
           <button
             type="button"
             className="me"
+            // The name is hidden on a narrow screen (three buttons share the
+            // header); the label keeps it for everyone who cannot see it.
+            aria-label={`Profile: ${identity.name || 'Set name'}`}
             onClick={() => setAccountOpen(true)}
           >
-            👤 {identity.name || 'Set name'}
+            👤<span className="me-name"> {identity.name || 'Set name'}</span>
           </button>
         </div>
       </header>
@@ -785,7 +797,13 @@ export function App() {
         )}
         {/* The real local day, never a ?date= practice day. */}
         {view.screen === 'stats' && (
-          <Stats today={getDateKey()} username={identity.username} />
+          // Keyed by the account: signing in or out while the page is open
+          // (the profile button is in the header) shows that account's view.
+          <Stats
+            key={identity.username ?? ''}
+            today={getDateKey()}
+            username={identity.username}
+          />
         )}
 
         {view.screen !== 'home' && (
@@ -813,6 +831,10 @@ export function App() {
       {accountOpen && (
         <AccountDialog
           identity={identity}
+          onStats={() => {
+            setAccountOpen(false)
+            setView({ screen: 'stats' })
+          }}
           onChange={(next) => {
             changeIdentity(next)
             // Signed in, registered or signed out: ask the server again now
