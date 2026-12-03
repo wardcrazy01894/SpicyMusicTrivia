@@ -93,7 +93,7 @@ requirement, pinned by `src/App.render.test.tsx`.
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173/SpicyMusicTrivia/
+npm run dev            # http://localhost:5173/
 npm run typecheck      # tsc --noEmit (app) + tsconfig.worker.json (worker)
 npm run lint
 npm test

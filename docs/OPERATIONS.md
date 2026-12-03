@@ -18,8 +18,9 @@ quota for the site to exhaust.
 
 ## Live site
 
-**https://wardcrazy01894.github.io/SpicyMusicTrivia/** —
-`.github/workflows/deploy.yml` builds and publishes on every push to `main`.
+**https://spicymusictrivia.com/** — `.github/workflows/deploy.yml` builds and
+publishes on every push to `main`. The first-day address,
+https://wardcrazy01894.github.io/SpicyMusicTrivia/, redirects there.
 Pages was enabled once with:
 
 ```bash
@@ -37,7 +38,7 @@ workflow).
 
 Open tabs pick up a new deploy by themselves within about five minutes, or
 the next time the tab is focused (docs/PLAN.md §Auto-update). To confirm what
-is live: `curl https://wardcrazy01894.github.io/SpicyMusicTrivia/version.json`
+is live: `curl https://spicymusictrivia.com/version.json`
 should print the short hash of `main`.
 
 ## API worker
@@ -99,20 +100,23 @@ npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml \
 
 ## Custom domain
 
-None yet; the site is a GitHub Pages project page. To move to, say,
-spicymusictrivia.com:
+**spicymusictrivia.com**, cut over on 2026-12-03 (the site's first day).
 
-1. Buy the domain (Cloudflare Registrar is at cost). DNS records, all **DNS
-   only** (grey cloud — GitHub must terminate TLS to issue its certificate):
-   four apex `A` records to GitHub Pages (`185.199.108.153`, `.109.153`,
-   `.110.153`, `.111.153`) and `CNAME www → wardcrazy01894.github.io`.
-2. Make sure the deployed worker's `ALLOWED_ORIGIN` lists the new origin
-   (it is already in `worker/wrangler.toml`) **before** the site moves.
-3. In one PR: `vite.config.ts` `base` → `'/'`; add `public/CNAME` with the
-   domain; update the canonical and `og:url` in `index.html`, and the links
-   in README.md and this file.
-4. `gh api -X PUT repos/wardcrazy01894/SpicyMusicTrivia/pages -f cname=<domain>`,
-   then enforce HTTPS once the certificate is issued.
+- **Registrar + DNS:** Cloudflare (the same account as the worker). Records,
+  all **DNS only** (grey cloud — GitHub must terminate TLS to issue its
+  certificate): four apex `A` records to GitHub Pages
+  (`185.199.108.153`, `.109.153`, `.110.153`, `.111.153`) and
+  `CNAME www → wardcrazy01894.github.io`.
+- **GitHub Pages:** custom domain set on the repo
+  (`gh api -X PUT repos/wardcrazy01894/SpicyMusicTrivia/pages -f cname=spicymusictrivia.com`),
+  HTTPS enforced once the certificate is issued
+  (`… -F https_enforced=true`). `public/CNAME` carries the domain in every
+  build. `www` redirects to the apex.
+- **Site:** `vite.config.ts` `base` is `'/'`; the canonical and `og:url` tags
+  in `index.html` name the domain.
+- **Worker:** `ALLOWED_ORIGIN` lists `https://spicymusictrivia.com` and
+  `https://www.spicymusictrivia.com` (plus the old github.io origin, for tabs
+  still open there). It was deployed with them before the site moved.
 
 Side effect of any domain move: browser storage is per address, so streaks,
 the saved name and the sign-in on the old address do not carry over. People
