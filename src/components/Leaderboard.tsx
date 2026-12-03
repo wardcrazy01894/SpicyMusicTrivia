@@ -40,25 +40,36 @@ export function Leaderboard({
   const canSwitch = !!onModeChange && filtered
   const [everyone, setEveryone] = useState(false)
   const id = boardId(mode, canSwitch && everyone ? NO_FILTER : filter)
-  const [board, setBoard] = useState<Board | null>(null)
-  const [error, setError] = useState('')
+  // What was fetched, and for which board and day: rows (or an error) are
+  // only ever shown under the heading they belong to, never the previous
+  // board's while the next one loads.
+  const [loaded, setLoaded] = useState<{
+    key: string
+    board: Board | null
+    error: string
+  }>()
+  const key = `${id}|${dateKey}`
+  const board = loaded?.key === key ? loaded.board : null
+  const error = loaded?.key === key ? loaded.error : ''
 
   useEffect(() => {
     let live = true
     fetchBoard(id, dateKey, token).then((r) => {
       if (!live) return
-      if (r.ok) {
-        setBoard({ total: r.total, entries: r.entries })
-        setError('')
-      } else {
-        setBoard(null)
-        setError('The leaderboard is unavailable right now.')
-      }
+      setLoaded(
+        r.ok
+          ? { key, board: { total: r.total, entries: r.entries }, error: '' }
+          : {
+              key,
+              board: null,
+              error: 'The leaderboard is unavailable right now.',
+            },
+      )
     })
     return () => {
       live = false
     }
-  }, [id, dateKey, token, refreshKey])
+  }, [id, dateKey, key, token, refreshKey])
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>

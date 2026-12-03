@@ -80,6 +80,28 @@ describe('Leaderboard', () => {
     expect(asked(f)).toEqual(['clip~d1980~grock', 'clip', 'clip~d1980~grock'])
   })
 
+  it('never shows one board’s rows under another’s heading while the next loads', async () => {
+    const f = boards()
+    vi.stubGlobal('fetch', f)
+    render(
+      <Leaderboard
+        mode="clip"
+        filter={ROCK}
+        dateKey="2026-12-10"
+        token={TOKEN}
+        onModeChange={() => {}}
+      />,
+    )
+    await screen.findByText('on clip~d1980~grock')
+    // The next answer never arrives.
+    f.mockImplementation(() => new Promise(() => {}))
+    fireEvent.click(screen.getByRole('button', { name: 'Everyone' }))
+    expect(
+      screen.getByRole('heading', { name: /^Needle Drop leaderboard/ }),
+    ).toBeTruthy()
+    expect(screen.queryByText('on clip~d1980~grock')).toBeNull()
+  })
+
   it('under a finished daily there is no switch: it is that daily’s board', async () => {
     vi.stubGlobal('fetch', boards())
     render(
