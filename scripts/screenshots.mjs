@@ -130,8 +130,6 @@ try {
   await shot('home.png')
 
   await size(430, 820)
-  await open()
-  await shot('home-phone.png')
 
   await play('tracks')
   await shot('tracks.png')

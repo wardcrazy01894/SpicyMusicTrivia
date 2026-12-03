@@ -147,6 +147,14 @@ async function findAlbum(seed, pinned) {
 async function findLyrics(seed, track, pinned) {
   const seconds = Math.round((track.trackTimeMillis ?? 0) / 1000)
   if (pinned) {
+    // The pinned record is usually in the search already downloaded.
+    const searchFile = path.join(RAW, `lrclib/search-${track.trackId}.json`)
+    if (!refresh && existsSync(searchFile)) {
+      const hit = JSON.parse(await readFile(searchFile))?.find?.(
+        (r) => r.id === pinned,
+      )
+      if (hit?.plainLyrics) return hit
+    }
     const one = await cached(
       `lrclib/id-${pinned}.json`,
       `https://lrclib.net/api/get/${pinned}`,
