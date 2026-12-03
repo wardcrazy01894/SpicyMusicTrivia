@@ -7,7 +7,7 @@
  * pool, so a catalogue rebuild that adds albums leaves everything else's rank
  * untouched.
  *
- * A day's six games are drawn together, in MODES order, so that they can stay
+ * A day's games are drawn together, in MODES order, so that they can stay
  * out of each other's way: a game prefers an artist no other game has used
  * that day (playing all six never asks about the same artist twice while the
  * catalogue allows it).
@@ -23,8 +23,8 @@
  *
  * The day rolls over at the PLAYER'S local midnight (Wordle-style).
  */
-import type { Kind, Mode } from '../types'
-import { KINDS, MODES } from '../types'
+import type { Era, Kind, Mode } from '../types'
+import { ERAS, KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 
 export const QUESTIONS_PER_DAY = 5
@@ -91,16 +91,32 @@ export function dateSeed(mode: Mode, dateKey: string): string {
 
 /**
  * The kind of question in each slot. A single-kind game: that kind, five
- * times. The Mixtape: one of each, in an order decided by the day.
+ * times. The Mixtape and the decade games: one of each, in an order decided
+ * by the day (and the game: the seed carries its id).
  */
 export function kindPlan(mode: Mode, seed: string): Kind[] {
-  if (mode !== 'mix')
+  if (!isMixed(mode))
     return Array.from({ length: QUESTIONS_PER_DAY }, () => mode)
   return [...KINDS].sort(
     (a, b) =>
       hashString(`${seed}|${a}`) - hashString(`${seed}|${b}`) ||
       (a < b ? -1 : 1),
   )
+}
+
+/**
+ * The era each slot must come from, or null for "any". The Time Machine
+ * walks the eras oldest to newest; Decade Roulette spins for each slot (the
+ * same spins for everyone that day; an era may come up more than once).
+ */
+export function eraPlan(mode: Mode, seed: string): (Era | null)[] {
+  if (mode === 'eras') return [...ERAS]
+  if (mode === 'spin')
+    return Array.from(
+      { length: QUESTIONS_PER_DAY },
+      (_, i) => ERAS[hashString(`${seed}|spin|${i}`) % ERAS.length],
+    )
+  return Array.from({ length: QUESTIONS_PER_DAY }, () => null)
 }
 
 /** The share of a game's easy pool the cooldown may lock away at most. */
@@ -138,7 +154,9 @@ export function selectBoard(
   const chosen: Item[] = []
   const used = new Set<string>()
   const ranks = new Map<Kind, number[]>()
-  for (const kind of kindPlan(mode, seed)) {
+  const eras = eraPlan(mode, seed)
+  kindPlan(mode, seed).forEach((kind, slot) => {
+    const era = eras[slot]
     const pool = pools[kind]
     let rank = ranks.get(kind)
     if (!rank)
@@ -146,14 +164,15 @@ export function selectBoard(
         kind,
         (rank = pool.map((it) => hashString(`${seed}|${it.key}`))),
       )
+    const ranked = rank
     const best = (ok: (it: Item) => boolean): Item | undefined => {
       let at = -1
       for (let i = 0; i < pool.length; i++) {
         if (!ok(pool[i])) continue
         if (
           at === -1 ||
-          rank[i] < rank[at] ||
-          (rank[i] === rank[at] && pool[i].key < pool[at].key)
+          ranked[i] < ranked[at] ||
+          (ranked[i] === ranked[at] && pool[i].key < pool[at].key)
         )
           at = i
       }
@@ -162,8 +181,12 @@ export function selectBoard(
     const free = (it: Item) => !used.has(it.key)
     const fresh = (it: Item) => free(it) && !recent.has(it.key)
     const easy = (it: Item) => fresh(it) && it.tier === 'easy'
+    const there = (it: Item) => era === null || it.era === era
     const pick =
-      best((it) => easy(it) && !usedArtists.has(it.artist)) ??
+      best((it) => easy(it) && there(it) && !usedArtists.has(it.artist)) ??
+      best((it) => easy(it) && there(it)) ??
+      best((it) => fresh(it) && there(it)) ??
+      // The era has run dry (a tiny catalogue): any era will do.
       best(easy) ??
       best(fresh) ??
       best(free)
@@ -171,8 +194,26 @@ export function selectBoard(
     used.add(pick.key)
     usedArtists.add(pick.artist)
     chosen.push(pick)
-  }
+  })
   return chosen
+}
+
+/**
+ * A game's cooldown: what its thinnest pool can sustain. A single-kind game
+ * takes five a day from one pool; a mixed game one a day from each kind's;
+ * a decade game one a day from each kind's share of an era.
+ */
+export function cooldownWindow(ix: Index, mode: Mode): number {
+  const easy = (kind: Kind, era?: Era) =>
+    ix.pools[kind].filter(
+      (it) => it.tier === 'easy' && (!era || it.era === era),
+    ).length
+  if (!isMixed(mode)) return cooldownFor(easy(mode), QUESTIONS_PER_DAY)
+  if (mode === 'mix')
+    return Math.min(...KINDS.map((k) => cooldownFor(easy(k), 1)))
+  return Math.min(
+    ...KINDS.flatMap((k) => ERAS.map((e) => cooldownFor(easy(k, e), 1))),
+  )
 }
 
 export type DayLineups = Record<Mode, Item[]>
@@ -185,16 +226,7 @@ function drawDay(
   const usedArtists = new Set<string>()
   const day = {} as DayLineups
   for (const mode of MODES) {
-    const perDay = mode === 'mix' ? 1 : QUESTIONS_PER_DAY
-    const kinds = mode === 'mix' ? KINDS : [mode]
-    const window = Math.min(
-      ...kinds.map((k) =>
-        cooldownFor(
-          ix.pools[k].filter((it) => it.tier === 'easy').length,
-          perDay,
-        ),
-      ),
-    )
+    const window = cooldownWindow(ix, mode)
     const recent = new Set(
       (window > 0 ? history.slice(-window) : []).flatMap((d) =>
         d[mode].map((it) => it.key),

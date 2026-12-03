@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { KINDS, MODES } from '../types'
+import { ERAS, KINDS, MODES, eraOf, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
   COOLDOWN_DAYS,
@@ -7,9 +7,11 @@ import {
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
+  cooldownWindow,
   dailyLineup,
   dateSeed,
   dayLineups,
+  eraPlan,
   getDateKey,
   hashString,
   isValidDateKey,
@@ -79,10 +81,10 @@ describe('dayLineups', () => {
     for (const mode of MODES) {
       expect(d[mode]).toHaveLength(QUESTIONS_PER_DAY)
       expect(new Set(d[mode].map((it) => it.key)).size).toBe(5)
-      if (mode !== 'mix')
-        expect(d[mode].every((it) => it.kind === mode)).toBe(true)
+      if (isMixed(mode))
+        expect(d[mode].map((it) => it.kind).sort()).toEqual([...KINDS].sort())
+      else expect(d[mode].every((it) => it.kind === mode)).toBe(true)
     }
-    expect(d.mix.map((it) => it.kind).sort()).toEqual([...KINDS].sort())
   })
 
   it('draws dailies from the easy tier only', () => {
@@ -111,16 +113,7 @@ describe('dayLineups', () => {
 
   it('does not repeat a question inside a game’s cooldown window', () => {
     for (const mode of MODES) {
-      const perDay = mode === 'mix' ? 1 : QUESTIONS_PER_DAY
-      const kinds = mode === 'mix' ? KINDS : [mode]
-      const window = Math.min(
-        ...kinds.map((k) =>
-          cooldownFor(
-            ix.pools[k].filter((it) => it.tier === 'easy').length,
-            perDay,
-          ),
-        ),
-      )
+      const window = cooldownWindow(ix, mode)
       expect(window).toBeGreaterThan(5)
       for (let n = 0; n < 60; n++) {
         const today = dailyLineup(ix, mode, day(n)).map((it) => it.key)
@@ -134,11 +127,14 @@ describe('dayLineups', () => {
     }
   })
 
-  it('never asks about the same artist twice in a day, across all six games, while the pool allows', () => {
-    // 45 easy artists, 30 questions a day.
+  it('never asks about the same artist twice in a day across the Mixtape and the five single games, while the pool allows', () => {
+    // 45 easy artists, 30 questions a day. (The decade games come last and
+    // are tied to an era, so they take what is left.)
     for (let n = 0; n < 30; n++) {
       const d = dayLineups(ix, day(n))
-      const artists = MODES.flatMap((m) => d[m].map((it) => it.artist))
+      const artists = MODES.slice(0, 6).flatMap((m) =>
+        d[m].map((it) => it.artist),
+      )
       expect(new Set(artists).size).toBe(artists.length)
     }
   })
@@ -161,5 +157,64 @@ describe('dayLineups', () => {
 
   it('gives a day before the epoch a plain draw', () => {
     expect(dailyLineup(ix, 'mix', '2026-11-01')).toHaveLength(5)
+  })
+})
+
+describe('the decade games', () => {
+  const ix = buildIndex(makeCatalog(60, 45))
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+
+  it('eraOf sorts years into the five eras', () => {
+    expect(
+      [1959, 1979, 1980, 1989, 1990, 1999, 2000, 2009, 2010, 2026].map(eraOf),
+    ).toEqual([
+      'classic',
+      'classic',
+      '80s',
+      '80s',
+      '90s',
+      '90s',
+      '00s',
+      '00s',
+      'now',
+      'now',
+    ])
+  })
+
+  it('the Time Machine plans the eras oldest first; the others plan none', () => {
+    expect(eraPlan('eras', 'x')).toEqual(ERAS)
+    expect(eraPlan('mix', 'x')).toEqual([null, null, null, null, null])
+    expect(eraPlan('clip', 'x')).toEqual([null, null, null, null, null])
+  })
+
+  it('Decade Roulette spins the same eras for everyone, different from day to day', () => {
+    const spins = new Set<string>()
+    for (let n = 0; n < 30; n++) {
+      const plan = eraPlan('spin', dateSeed('spin', day(n)))
+      expect(plan).toHaveLength(5)
+      expect(plan.every((e) => e !== null && ERAS.includes(e))).toBe(true)
+      expect(eraPlan('spin', dateSeed('spin', day(n)))).toEqual(plan)
+      spins.add(plan.join())
+    }
+    expect(spins.size).toBeGreaterThan(20)
+  })
+
+  it('every question comes from the era its slot asked for, one of each kind', () => {
+    for (let n = 0; n < 40; n++)
+      for (const mode of ['eras', 'spin'] as const) {
+        const lineup = dailyLineup(ix, mode, day(n))
+        expect(lineup.map((it) => it.era)).toEqual(
+          eraPlan(mode, dateSeed(mode, day(n))),
+        )
+        expect(new Set(lineup.map((it) => it.kind)).size).toBe(5)
+        expect(lineup.every((it) => it.tier === 'easy')).toBe(true)
+      }
+  })
+
+  it('falls back to any era when one is empty', () => {
+    const c = makeCatalog(12, 12)
+    for (const al of c.albums) al.y = 1995
+    const flat = buildIndex(c)
+    expect(dailyLineup(flat, 'eras', day(0))).toHaveLength(5)
   })
 })

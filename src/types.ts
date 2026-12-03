@@ -61,12 +61,40 @@ export type Kind = 'tracks' | 'cover' | 'clip' | 'finish' | 'lyric'
 export const KINDS: Kind[] = ['tracks', 'cover', 'clip', 'finish', 'lyric']
 
 /**
- * A game: the Mixtape (one question of each kind) or five of one kind. The
- * id keys everything a daily owns — its save, streak and leaderboard (the
- * worker's BOARDS) — so NEVER rename one.
+ * An era: the five stretches of time the decade games are played over. The
+ * 60s share a bucket with the 70s, and the 2020s with the 2010s, so that
+ * every era has enough household-name albums to draw a daily from.
  */
-export type Mode = 'mix' | Kind
-export const MODES: Mode[] = ['mix', ...KINDS]
+export type Era = 'classic' | '80s' | '90s' | '00s' | 'now'
+export const ERAS: Era[] = ['classic', '80s', '90s', '00s', 'now']
+export const ERA_LABEL: Record<Era, string> = {
+  classic: '60s & 70s',
+  '80s': 'The 80s',
+  '90s': 'The 90s',
+  '00s': 'The 2000s',
+  now: '2010s & 20s',
+}
+export function eraOf(year: number): Era {
+  if (year < 1980) return 'classic'
+  if (year < 1990) return '80s'
+  if (year < 2000) return '90s'
+  if (year < 2010) return '00s'
+  return 'now'
+}
+
+/**
+ * A game: the Mixtape (one question of each kind), five of one kind, or one
+ * of the two decade games — the Time Machine (one question per era, oldest
+ * first) and Decade Roulette (five spins of the wheel). The id keys
+ * everything a daily owns — its save, streak and leaderboard (the worker's
+ * BOARDS) — so NEVER rename one. New games go at the END of MODES: a day's
+ * games are drawn in this order, so appending never changes the others.
+ */
+export type Mode = 'mix' | Kind | 'eras' | 'spin'
+export const MODES: Mode[] = ['mix', ...KINDS, 'eras', 'spin']
+/** The games whose five questions are of five different kinds. */
+export const isMixed = (mode: Mode): mode is 'mix' | 'eras' | 'spin' =>
+  mode === 'mix' || mode === 'eras' || mode === 'spin'
 
 export function isMode(s: unknown): s is Mode {
   return typeof s === 'string' && (MODES as string[]).includes(s)
@@ -79,6 +107,8 @@ export const MODE_LABEL: Record<Mode, string> = {
   clip: 'Needle Drop',
   finish: 'Finish the Lyric',
   lyric: 'Who Sang It?',
+  eras: 'Time Machine',
+  spin: 'Decade Roulette',
 }
 export const MODE_EMOJI: Record<Mode, string> = {
   mix: '📼',
@@ -87,6 +117,8 @@ export const MODE_EMOJI: Record<Mode, string> = {
   clip: '🎧',
   finish: '🎤',
   lyric: '✍️',
+  eras: '⏳',
+  spin: '🎰',
 }
 export const MODE_BLURB: Record<Mode, string> = {
   mix: 'One of everything: an album, a cover, a clip and two lyrics.',
@@ -95,6 +127,8 @@ export const MODE_BLURB: Record<Mode, string> = {
   clip: 'A couple of seconds of a song. Name that tune.',
   finish: 'The line stops short. Type how it ends.',
   lyric: 'The opening lines. Who’s singing?',
+  eras: 'Five questions, five eras: start in the 60s and ride to today.',
+  spin: 'Spin the wheel. Wherever it stops, that’s your decade.',
 }
 
 /** Where a hotlinked iTunes preview lives (Song.p is the rest). */

@@ -23,6 +23,7 @@ import {
 import { type Standing, apiEnabled, submitScore } from '../lib/api'
 import { marks, shareText, squares, verdict } from '../lib/share'
 import { QuestionCard } from './QuestionCard'
+import { EraStrip, Reel } from './Reel'
 import { Leaderboard } from './Leaderboard'
 
 interface Props {
@@ -70,6 +71,8 @@ export function DailyGame(props: Props) {
   const [standing, setStanding] = useState<Standing | null>(null)
   const [copied, setCopied] = useState(false)
   const [boardKey, setBoardKey] = useState(0)
+  // Decade Roulette: the questions whose wheel has already been spun.
+  const [spun, setSpun] = useState<number[]>([])
 
   const lineup = useMemo(
     () => game.lineup.map((key) => buildQuestion(ix, key)),
@@ -259,6 +262,16 @@ export function DailyGame(props: Props) {
 
   const q = game.questions[index]
   const current = lineup[index] as Question
+  const era = ix.item.get(current.key)?.era
+  const decadeGame = mode === 'eras' || mode === 'spin'
+  // The wheel spins once per question, and never over one already begun.
+  const spinning =
+    mode === 'spin' &&
+    !!era &&
+    !spun.includes(index) &&
+    !q.done &&
+    q.stage === 0 &&
+    q.wrong.length === 0
   return (
     <div className="daily">
       <div className="progress">
@@ -277,13 +290,22 @@ export function DailyGame(props: Props) {
         </span>
         <span>{total} pts</span>
       </div>
-      <QuestionCard
-        key={current.key}
-        ix={ix}
-        question={current}
-        state={q}
-        onChange={(next) => update(index, next)}
-      />
+      {decadeGame && era && !spinning && <EraStrip era={era} />}
+      {spinning ? (
+        <Reel
+          key={index}
+          era={era}
+          onDone={() => setSpun((s) => [...s, index])}
+        />
+      ) : (
+        <QuestionCard
+          key={current.key}
+          ix={ix}
+          question={current}
+          state={q}
+          onChange={(next) => update(index, next)}
+        />
+      )}
       {q.done && (
         <button
           type="button"

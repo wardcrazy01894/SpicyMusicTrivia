@@ -116,12 +116,13 @@ export interface FreePlayBest {
   /** Longest run of consecutive correct answers. */
   streak: number
 }
-export function loadFreeBest(mode: Mode): FreePlayBest {
-  const b = read<FreePlayBest>(`free:${mode}`)
+/** `key` is the game, or game + crate ("mix:1980"). */
+export function loadFreeBest(key: string): FreePlayBest {
+  const b = read<FreePlayBest>(`free:${key}`)
   return { streak: typeof b?.streak === 'number' ? b.streak : 0 }
 }
-export function saveFreeBest(mode: Mode, b: FreePlayBest): void {
-  write(`free:${mode}`, b)
+export function saveFreeBest(key: string, b: FreePlayBest): void {
+  write(`free:${key}`, b)
 }
 
 // ---- Identity + preferences ----------------------------------------------------

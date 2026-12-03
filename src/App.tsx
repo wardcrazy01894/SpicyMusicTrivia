@@ -5,6 +5,7 @@ import { buildIndex } from './lib/catalog'
 import { getDateKey, puzzleNumber } from './lib/daily'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
+import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
   type Identity,
@@ -33,7 +34,7 @@ import { Logo } from './components/Logo'
 type View =
   | { screen: 'home' }
   | { screen: 'daily'; mode: Mode }
-  | { screen: 'free'; mode: Mode }
+  | { screen: 'free'; mode: Mode; decade?: number }
   | { screen: 'board'; mode: Mode }
 
 export function App() {
@@ -325,6 +326,66 @@ export function App() {
               })}
             </div>
 
+            <h3 className="shelf-title">Through the decades</h3>
+            <div className="modes">
+              {(['eras', 'spin'] as const).map((game) => {
+                const d = dailyState(game)
+                return (
+                  <section key={game} className={`mode mode-${game}`}>
+                    <div className="mode-emoji" aria-hidden="true">
+                      {MODE_EMOJI[game]}
+                    </div>
+                    <h2>{MODE_LABEL[game]}</h2>
+                    <p className="muted">{MODE_BLURB[game]}</p>
+                    <p className="mode-streak">
+                      {d.streak > 0 ? `🔥 ${d.streak}-day streak` : ' '}
+                    </p>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => setView({ screen: 'daily', mode: game })}
+                    >
+                      {d.done
+                        ? `Daily done · ${d.points}`
+                        : d.started
+                          ? 'Continue daily'
+                          : 'Play daily'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setView({ screen: 'free', mode: game })}
+                    >
+                      Free play
+                    </button>
+                  </section>
+                )
+              })}
+              <section className="mode mode-crates">
+                <div className="mode-emoji" aria-hidden="true">
+                  📦
+                </div>
+                <h2>Decade Crates</h2>
+                <p className="muted">
+                  Pick a decade and dig. Free play, every kind of question.
+                </p>
+                <div className="crates">
+                  {decades(ix).map((decade) => (
+                    <button
+                      key={decade}
+                      type="button"
+                      className="crate"
+                      aria-label={`Play the ${decadeLabel(decade)}`}
+                      onClick={() =>
+                        setView({ screen: 'free', mode: 'mix', decade })
+                      }
+                    >
+                      {decadeLabel(decade)}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+
             <details className="how">
               <summary>How it works</summary>
               <ul>
@@ -373,7 +434,12 @@ export function App() {
           />
         )}
         {ix && view.screen === 'free' && (
-          <FreePlay key={view.mode} ix={ix} mode={view.mode} />
+          <FreePlay
+            key={`${view.mode}:${view.decade ?? ''}`}
+            ix={ix}
+            mode={view.mode}
+            decade={view.decade}
+          />
         )}
         {view.screen === 'board' && (
           <Leaderboard
@@ -414,7 +480,9 @@ export function App() {
         <BugReport
           context={{
             screen:
-              view.screen === 'home' ? 'home' : `${view.screen} ${view.mode}`,
+              view.screen === 'home'
+                ? 'home'
+                : `${view.screen} ${view.mode}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}
           onClose={() => setBugOpen(false)}

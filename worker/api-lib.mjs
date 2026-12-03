@@ -20,6 +20,8 @@ export const BOARDS = new Set([
   'clip',
   'finish',
   'lyric',
+  'eras',
+  'spin',
 ])
 export const QUESTIONS = 5
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */

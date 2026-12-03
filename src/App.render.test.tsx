@@ -45,7 +45,7 @@ afterEach(() => {
 const home = () => screen.findByRole('heading', { name: /Daily Mixtape/ })
 
 describe('App', () => {
-  it('home offers the Mixtape and a daily + free play for each of the five games', async () => {
+  it('home offers the Mixtape, the five games and the two decade games, each with a daily and free play', async () => {
     render(<App />)
     await home()
     for (const name of [
@@ -54,15 +54,18 @@ describe('App', () => {
       'Needle Drop',
       'Finish the Lyric',
       'Who Sang It?',
+      'Time Machine',
+      'Decade Roulette',
+      'Decade Crates',
     ])
       expect(screen.getByRole('heading', { name })).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'Play today’s Mixtape' }),
     ).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Play daily' })).toHaveLength(
-      5,
+      7,
     )
-    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(6)
+    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(8)
   })
 
   it('never shows a difficulty tier', async () => {
@@ -231,5 +234,82 @@ describe('a finished day survives a catalogue change', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Daily done · 500' }))
     expect(screen.getByText('500')).toBeTruthy()
     expect(screen.getByText('No longer in the catalogue')).toBeTruthy()
+  })
+})
+
+describe('the decade games', () => {
+  const playThrough = () => {
+    const eras: string[] = []
+    for (let i = 0; i < 5; i++) {
+      eras.push(document.querySelector('.era-strip li.on')!.textContent!)
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i === 4 ? 'See results' : 'Next question',
+        }),
+      )
+    }
+    return eras
+  }
+  const card = (name: string) =>
+    screen.getByRole('heading', { name }).closest('section')!
+
+  it('the Time Machine asks one question per era, oldest first', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Time Machine')).getByRole('button', { name: 'Play daily' }),
+    )
+    expect(playThrough()).toEqual([
+      '60s & 70s',
+      'The 80s',
+      'The 90s',
+      'The 2000s',
+      '2010s & 20s',
+    ])
+  })
+
+  it('Decade Roulette spins before each question and asks from where it stopped', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Decade Roulette')).getByRole('button', {
+        name: 'Play daily',
+      }),
+    )
+    // jsdom has no matchMedia: the wheel shows its result at once.
+    await screen.findByRole('button', { name: 'I don’t know' })
+    const want = dailyLineup(ix, 'spin', TODAY).map((it) => it.era)
+    const labels: Record<string, string> = {
+      classic: '60s & 70s',
+      '80s': 'The 80s',
+      '90s': 'The 90s',
+      '00s': 'The 2000s',
+      now: '2010s & 20s',
+    }
+    const seen: string[] = []
+    for (let i = 0; i < 5; i++) {
+      await screen.findByRole('button', { name: 'I don’t know' })
+      seen.push(document.querySelector('.era-strip li.on')!.textContent!)
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i === 4 ? 'See results' : 'Next question',
+        }),
+      )
+    }
+    expect(seen).toEqual(want.map((e) => labels[e]))
+  })
+
+  it('a decade crate deals only that decade, in free play', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getByRole('button', { name: 'Play the 80s' }))
+    expect(screen.getByText(/The 80s crate · free play/)).toBeTruthy()
+    for (let i = 0; i < 6; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      expect(screen.getByRole('status').textContent).toMatch(/198\d · /)
+      fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    }
   })
 })
