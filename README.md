@@ -100,6 +100,8 @@ SpicyMusicTrivia #12 · 📼 Daily Mixtape
 - **Pick a name, or don't.** You're anonymous by default; an optional
   username + password (no email, ever) carries your streaks across devices.
 - **🐛 Report a bug** from any screen — it lands in this repo's issues.
+- **🔎 Is it in the game?** Search the albums and artists from the home
+  screen; if yours is missing, one tap asks for it.
 - **Stays fresh by itself**: an open tab notices a new version and reloads
   when you're between games.
 - Works on a phone, keyboard-friendly, respects reduced motion.

@@ -39,6 +39,7 @@ import { FilterPanel } from './components/FilterPanel'
 import { FreePlay } from './components/FreePlay'
 import { Leaderboard } from './components/Leaderboard'
 import { AccountDialog } from './components/AccountDialog'
+import { AlbumSearch } from './components/AlbumSearch'
 import { BugReport } from './components/BugReport'
 import { Logo } from './components/Logo'
 import { Mash } from './components/Mash'
@@ -60,6 +61,8 @@ export function App() {
   const [bugOpen, setBugOpen] = useState(false)
   // Any dialog over the page (they may hold half-typed text).
   const dialogOpen = accountOpen || bugOpen
+  // The "Is it in the game?" box holds typed text, or is sending a request.
+  const [lookupBusy, setLookupBusy] = useState(false)
   const [{ dateKey, official }, setDay] = useState(() =>
     resolveDay(window.location.search, new Date()),
   )
@@ -178,8 +181,9 @@ export function App() {
         deployed,
         attempted: readAttempt(),
         // The bare home screen only. The profile and bug-report dialogs open
-        // over it and may hold half-typed text, so they count as busy.
-        safe: onHome && !dialogOpen,
+        // over it and may hold half-typed text, so they count as busy — and
+        // so does the album search while it has text in it.
+        safe: onHome && !dialogOpen && !lookupBusy,
       })
     )
       return
@@ -192,7 +196,7 @@ export function App() {
       })
       window.location.reload()
     }
-  }, [deployed, onHome, dialogOpen, current])
+  }, [deployed, onHome, dialogOpen, lookupBusy, current])
 
   // Tap the logo seven times: a secret for people who know the owner.
   const [taps, setTaps] = useState({ count: 0, at: 0 })
@@ -534,6 +538,12 @@ export function App() {
               </button>
             </section>
 
+            <AlbumSearch
+              ix={ix}
+              context={{ screen: 'home', date: dateKey }}
+              onBusy={setLookupBusy}
+            />
+
             <details className="how">
               <summary>How it works</summary>
               <ul>
@@ -622,6 +632,11 @@ export function App() {
         {stale && onHome && dialogOpen && (
           <p className="update-note" role="status">
             A new version is ready — it loads when you close this dialog.
+          </p>
+        )}
+        {stale && onHome && !dialogOpen && lookupBusy && (
+          <p className="update-note" role="status">
+            A new version is ready — it loads when you clear the search box.
           </p>
         )}
       </main>

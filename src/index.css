@@ -695,6 +695,55 @@ button.link {
   margin-top: 18px;
 }
 
+/* "Is it in the game?" — album search and one-tap request */
+.lookup {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.lookup h3 {
+  margin: 0 0 4px;
+}
+.lookup > .muted {
+  margin: 0 0 10px;
+}
+.lookup-hits {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.lookup-hits li {
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.lookup-hits li + li {
+  border-top: 1px solid var(--line);
+}
+.lookup-more {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+.lookup-request {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+/* The status region is always in the page; empty, it takes no room. */
+.lookup-request:empty {
+  margin: 0;
+}
+.lookup-request p {
+  margin: 0 0 8px;
+}
+.lookup-note {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
 /* ---- a question ------------------------------------------------------------ */
 .progress {
   display: flex;
