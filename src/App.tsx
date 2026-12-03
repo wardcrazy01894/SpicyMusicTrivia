@@ -784,7 +784,9 @@ export function App() {
           />
         )}
         {/* The real local day, never a ?date= practice day. */}
-        {view.screen === 'stats' && <Stats today={getDateKey()} />}
+        {view.screen === 'stats' && (
+          <Stats today={getDateKey()} username={identity.username} />
+        )}
 
         {view.screen !== 'home' && (
           <button type="button" className="quiet back" onClick={goHome}>

@@ -155,6 +155,10 @@ describe('Needle Drop', () => {
   it('lets you hear more with each hint and names the artist at hint 2', () => {
     render(<Harness k="clip:s5000" />)
     expect(screen.getByRole('button', { name: 'Play 2 seconds' })).toBeTruthy()
+    // Apple asks for this wherever one of its song previews is played.
+    expect(
+      screen.getByText('Song previews provided courtesy of iTunes.'),
+    ).toBeTruthy()
     const audio = document.querySelector('audio')!
     expect(audio.getAttribute('src')).toBe(
       'https://audio-ssl.itunes.apple.com/itunes-assets/preview/al1000-0.m4a',

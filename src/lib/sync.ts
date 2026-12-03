@@ -98,19 +98,14 @@ export function questionFromMark(m: string): QuestionState {
 }
 
 /**
- * The finished game behind one of the player's server results, or null when
- * the row is not one this build can show. `today` bounds the date: a lineup is
- * computed by walking forward from the epoch, so a far-future date must never
- * reach dailyLineup.
+ * One of the player's server results, read and checked: a board this build
+ * knows, a real date near today, five marks that add up to the score. Null
+ * for anything else. `today` bounds the date: a lineup is computed by walking
+ * forward from the epoch, so a far-future date must never reach dailyLineup.
  */
-export function gameFromScore(
-  ix: Index,
-  score: ServerScore,
-  today: string,
-): DailyGame | null {
-  const board = parseBoard(score.board)
+function resultOf(score: ServerScore, today: string) {
+  const board = parseBoard(score?.board)
   if (!board) return null
-  const { mode, filter, deep } = board
   const { date } = score
   if (!isValidDateKey(date)) return null
   if (date < addDays(today, -3) || date > addDays(today, 1)) return null
@@ -121,6 +116,21 @@ export function gameFromScore(
     return null
   const questions = [...score.marks].map(questionFromMark)
   if (totalPoints(questions) !== score.score) return null
+  return { ...board, date, questions }
+}
+
+/**
+ * The finished game behind one of the player's server results, or null when
+ * the row is not one this build can show.
+ */
+export function gameFromScore(
+  ix: Index,
+  score: ServerScore,
+  today: string,
+): DailyGame | null {
+  const result = resultOf(score, today)
+  if (!result) return null
+  const { mode, filter, deep, date, questions } = result
   // Null: a filter this catalogue cannot make a daily of — or a Deep Cuts
   // day before Deep Cuts began (there was no such daily to finish).
   const lineup = lineupFor(ix, mode, filter, date, deep)
@@ -169,9 +179,13 @@ export function planSync(input: {
   const scores = Array.isArray(me.scores) ? me.scores : null
   const known = new Set<string>()
   for (const score of scores ?? []) {
+    // The account has this day, whether or not it can be shown here (a
+    // board this catalogue no longer makes a daily of has no lineup to
+    // rebuild): either way it must not be sent again.
+    if (!resultOf(score, today)) continue
+    known.add(`${score.board}|${score.date}`)
     const game = gameFromScore(ix, score, today)
     if (!game) continue
-    known.add(`${score.board}|${score.date}`)
     // The server keeps the FIRST result, so it also wins over a game that is
     // only in progress here.
     if (!isFinished(localGame(boardOf(game), game.dateKey)))

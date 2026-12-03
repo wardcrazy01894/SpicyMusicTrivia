@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PREVIEW_PREFIX } from '../types'
+import { PREVIEW_COURTESY, PREVIEW_PREFIX } from '../types'
 import type { Index } from '../lib/catalog'
 import { appleUrl, artUrl } from '../lib/catalog'
 import {
@@ -121,6 +121,7 @@ export function Mash({ ix }: { ix: Index }) {
           </div>
         </div>
 
+        <p className="muted small courtesy">{PREVIEW_COURTESY}</p>
         <div className="worth">Could DJ OAF mash these two together?</div>
         {verdict ? (
           <div
