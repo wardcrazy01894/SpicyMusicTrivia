@@ -1,18 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Catalog, Kind, Mode } from './types'
-import { KINDS, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
+import { KINDS, MODES, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
 import { buildIndex } from './lib/catalog'
-import { getDateKey, puzzleNumber } from './lib/daily'
+import { boardId } from './lib/board'
+import {
+  QUESTIONS_PER_DAY,
+  dailyAvailable,
+  getDateKey,
+  puzzleNumber,
+} from './lib/daily'
+import { type Filter, describe } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
+import { buildQuestion } from './lib/question'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
   type Identity,
   liveStreak,
   loadDaily,
+  loadFilter,
   loadIdentity,
   loadStats,
+  saveFilter,
   saveIdentity,
 } from './lib/storage'
 import { log } from './lib/log'
@@ -25,6 +35,7 @@ import {
   shouldReload,
 } from './lib/version'
 import { DailyGame } from './components/DailyGame'
+import { FilterPanel } from './components/FilterPanel'
 import { FreePlay } from './components/FreePlay'
 import { Leaderboard } from './components/Leaderboard'
 import { AccountDialog } from './components/AccountDialog'
@@ -52,6 +63,14 @@ export function App() {
   const [{ dateKey, official }, setDay] = useState(() =>
     resolveDay(window.location.search, new Date()),
   )
+
+  // The player's music (decades, genres): narrows free play AND picks which
+  // daily each game offers — a filtered daily is a board of its own.
+  const [prefs, setPrefs] = useState<Filter>(loadFilter)
+  const changePrefs = (next: Filter) => {
+    setPrefs(next)
+    saveFilter(next)
+  }
 
   const changeIdentity = (next: Identity) => {
     setIdentity(next)
@@ -184,20 +203,38 @@ export function App() {
     setView({ screen: 'home' })
   }
 
-  /** What a game's daily button says, from the save on this device. */
+  /**
+   * What a game's daily button says, from the save on this device — for the
+   * board the player's music picks (the game's own daily when nothing is
+   * ticked).
+   */
   const dailyState = (mode: Mode) => {
-    const saved = official ? loadDaily(mode, dateKey) : undefined
+    const board = boardId(mode, prefs)
+    const saved = official ? loadDaily(board, dateKey) : undefined
     const done = !!saved?.questions.every((q) => q.done)
     const started = !!saved?.questions.some((q) => q.done || q.stage > 0)
     return {
       done,
       started,
+      // Too little of that music for a daily. A day already finished can
+      // still be looked at, and one already started can be finished (it
+      // keeps its own lineup), whatever has happened to the catalogue since.
+      blocked:
+        !!ix &&
+        !done &&
+        !dailyAvailable(ix, mode, prefs) &&
+        !(
+          started &&
+          saved?.lineup.length === QUESTIONS_PER_DAY &&
+          saved.lineup.every((key) => buildQuestion(ix, key))
+        ),
       points: saved ? totalPoints(saved.questions) : 0,
-      streak: liveStreak(loadStats(mode), dateKey),
+      streak: liveStreak(loadStats(board), dateKey),
     }
   }
   const mix = dailyState('mix')
   const drop = dailyState('clip')
+  const anyBlocked = MODES.some((m) => dailyState(m).blocked)
 
   return (
     <div className="app">
@@ -270,6 +307,25 @@ export function App() {
               )}
             </div>
 
+            <FilterPanel
+              filter={prefs}
+              decades={decades(ix, 5)}
+              onChange={changePrefs}
+              summary={
+                <>
+                  🎚️ Your music: <strong>{describe(prefs)}</strong>
+                </>
+              }
+              note="Nothing ticked means everything. Tick what you like and your dailies and free play stick to it — each mix of music has its own daily, streak and leaderboard."
+            >
+              {anyBlocked && (
+                <p className="dialog-message" role="status">
+                  We don’t have enough {describe(prefs)} for every daily yet.
+                  Tick a little more to bring the rest back.
+                </p>
+              )}
+            </FilterPanel>
+
             {/* The headliner: Needle Drop. The Mixtape plays support. */}
             <section className="headliner">
               <div className="headliner-vinyl" aria-hidden="true">
@@ -290,13 +346,16 @@ export function App() {
                   <button
                     type="button"
                     className="primary big"
+                    disabled={drop.blocked}
                     onClick={() => setView({ screen: 'daily', mode: 'clip' })}
                   >
-                    {drop.done
-                      ? `Done · ${drop.points} pts`
-                      : drop.started
-                        ? 'Continue Needle Drop'
-                        : 'Play today’s Needle Drop'}
+                    {drop.blocked
+                      ? 'Not enough music'
+                      : drop.done
+                        ? `Done · ${drop.points} pts`
+                        : drop.started
+                          ? 'Continue Needle Drop'
+                          : 'Play today’s Needle Drop'}
                   </button>
                   <button
                     type="button"
@@ -332,13 +391,16 @@ export function App() {
                   <button
                     type="button"
                     className="primary big"
+                    disabled={mix.blocked}
                     onClick={() => setView({ screen: 'daily', mode: 'mix' })}
                   >
-                    {mix.done
-                      ? `Done · ${mix.points} pts`
-                      : mix.started
-                        ? 'Continue the Mixtape'
-                        : 'Play today’s Mixtape'}
+                    {mix.blocked
+                      ? 'Not enough music'
+                      : mix.done
+                        ? `Done · ${mix.points} pts`
+                        : mix.started
+                          ? 'Continue the Mixtape'
+                          : 'Play today’s Mixtape'}
                   </button>
                   <button
                     type="button"
@@ -368,13 +430,16 @@ export function App() {
                     <button
                       type="button"
                       className="primary"
+                      disabled={d.blocked}
                       onClick={() => setView({ screen: 'daily', mode: kind })}
                     >
-                      {d.done
-                        ? `Daily done · ${d.points}`
-                        : d.started
-                          ? 'Continue daily'
-                          : 'Play daily'}
+                      {d.blocked
+                        ? 'Not enough music'
+                        : d.done
+                          ? `Daily done · ${d.points}`
+                          : d.started
+                            ? 'Continue daily'
+                            : 'Play daily'}
                     </button>
                     <button
                       type="button"
@@ -404,13 +469,16 @@ export function App() {
                     <button
                       type="button"
                       className="primary"
+                      disabled={d.blocked}
                       onClick={() => setView({ screen: 'daily', mode: game })}
                     >
-                      {d.done
-                        ? `Daily done · ${d.points}`
-                        : d.started
-                          ? 'Continue daily'
-                          : 'Play daily'}
+                      {d.blocked
+                        ? 'Not enough music'
+                        : d.done
+                          ? `Daily done · ${d.points}`
+                          : d.started
+                            ? 'Continue daily'
+                            : 'Play daily'}
                     </button>
                     <button
                       type="button"
@@ -483,6 +551,11 @@ export function App() {
                   Free play digs into the deep cuts.
                 </li>
                 <li>
+                  Only want the 80s, or only hip-hop? Tick it under “Your music”
+                  and your dailies and free play stick to it. Each mix has its
+                  own daily, streak and leaderboard.
+                </li>
+                <li>
                   Clips and covers come straight from Apple’s previews; lyrics
                   are fetched from LRCLIB as you play.
                 </li>
@@ -504,9 +577,10 @@ export function App() {
 
         {ix && view.screen === 'daily' && (
           <DailyGame
-            key={`${view.mode}:${dateKey}`}
+            key={`${boardId(view.mode, prefs)}:${dateKey}`}
             ix={ix}
             mode={view.mode}
+            filter={prefs}
             dateKey={dateKey}
             official={official}
             identity={identity}
@@ -519,12 +593,15 @@ export function App() {
             ix={ix}
             mode={view.mode}
             decade={view.decade}
+            prefs={prefs}
+            onPrefsChange={changePrefs}
           />
         )}
         {ix && view.screen === 'mash' && <Mash ix={ix} />}
         {view.screen === 'board' && (
           <Leaderboard
             mode={view.mode}
+            filter={prefs}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={identity.name.length}
@@ -563,7 +640,7 @@ export function App() {
             screen:
               view.screen === 'home' || view.screen === 'mash'
                 ? view.screen
-                : `${view.screen} ${view.mode}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
+                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}
           onClose={() => setBugOpen(false)}

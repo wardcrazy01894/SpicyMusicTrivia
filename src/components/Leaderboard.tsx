@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react'
 import type { Mode } from '../types'
 import { MODES, MODE_EMOJI, MODE_LABEL } from '../types'
 import { type Board, fetchBoard } from '../lib/api'
+import { boardId, boardLabel } from '../lib/board'
+import { type Filter, NO_FILTER } from '../lib/filter'
 import { squares } from '../lib/share'
 
 interface Props {
   mode: Mode
+  /** The player's music: a filtered daily has a leaderboard of its own. */
+  filter?: Filter
   dateKey: string
   token: string
   /** Bumped by the parent when a score or name changed, to refetch. */
@@ -17,17 +21,19 @@ interface Props {
 /** The day's board for a game: rank, name, squares, score, streak. */
 export function Leaderboard({
   mode,
+  filter = NO_FILTER,
   dateKey,
   token,
   refreshKey,
   onModeChange,
 }: Props) {
+  const id = boardId(mode, filter)
   const [board, setBoard] = useState<Board | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let live = true
-    fetchBoard(mode, dateKey, token).then((r) => {
+    fetchBoard(id, dateKey, token).then((r) => {
       if (!live) return
       if (r.ok) {
         setBoard({ total: r.total, entries: r.entries })
@@ -40,7 +46,7 @@ export function Leaderboard({
     return () => {
       live = false
     }
-  }, [mode, dateKey, token, refreshKey])
+  }, [id, dateKey, token, refreshKey])
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>
@@ -64,7 +70,7 @@ export function Leaderboard({
         </div>
       )}
       <h2>
-        {MODE_LABEL[mode]} leaderboard <span className="muted">{dateKey}</span>
+        {boardLabel(id)} leaderboard <span className="muted">{dateKey}</span>
       </h2>
       {error && <p className="muted">{error}</p>}
       {board && board.entries.length === 0 && (

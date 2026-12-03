@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { App } from './App'
 import { buildIndex } from './lib/catalog'
-import { dailyLineup } from './lib/daily'
+import { dailyLineup, lineupFor } from './lib/daily'
 import { buildQuestion } from './lib/question'
 import { FAKE_LYRICS, makeCatalog } from './test/fixture'
 import { clearLyricsCache } from './lib/lyricsApi'
@@ -381,7 +381,7 @@ describe('free-play filters', () => {
       expect(reveal()).toMatch(/19[89]\d · Rock/)
       fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     }
-    expect(JSON.parse(localStorage.getItem('smt:v1:filter')!)).toEqual({
+    expect(JSON.parse(localStorage.getItem('smt:v1:prefs')!)).toEqual({
       decades: [1980, 1990],
       genres: ['Rock'],
     })
@@ -415,7 +415,7 @@ describe('free-play filters', () => {
     expect(localStorage.getItem('smt:v1:free:tracks')).toBeNull()
   })
 
-  it('says so when nothing fits, clears in one tap, and never touches a daily', async () => {
+  it('says so when nothing fits, and clears in one tap — back to the official daily', async () => {
     await openFree()
     // The fixture has no Country albums.
     fireEvent.click(screen.getByRole('checkbox', { name: 'Country' }))
@@ -423,7 +423,6 @@ describe('free-play filters', () => {
     expect(document.querySelector('.question')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.queryByText(/Nothing fits/)).toBeNull()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Country' }))
     fireEvent.click(screen.getByRole('button', { name: '← All games' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
     expect(document.querySelector('.filters')).toBeNull()
@@ -432,10 +431,220 @@ describe('free-play filters', () => {
   })
 })
 
+describe('filtered dailies', () => {
+  const ROCK = { decades: [], genres: ['Rock' as const] }
+  const card = (name: string | RegExp) =>
+    screen.getByRole('heading', { name }).closest('section')!
+  const finishAll = () => {
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i === 4 ? 'See results' : 'Next question',
+        }),
+      )
+    }
+  }
+
+  it('the music ticked on the home screen picks a daily of its own', async () => {
+    render(<App />)
+    await home()
+    const panel = document.querySelector('.home .filters')!
+    expect(panel.querySelector('summary')!.textContent).toContain('Everything')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    expect(panel.querySelector('summary')!.textContent).toContain('Rock')
+    expect(JSON.parse(localStorage.getItem('smt:v1:prefs')!)).toEqual(ROCK)
+
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+    )
+    expect(screen.getByText('Track List · Rock · 1 of 5')).toBeTruthy()
+    const lineup = lineupFor(ix, 'tracks', ROCK, TODAY)!
+    expect(lineup.map((it) => it.key)).not.toEqual(
+      dailyLineup(ix, 'tracks', TODAY).map((it) => it.key),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    expect(screen.getByRole('status').textContent).toContain(
+      ix.album.get(lineup[0].id)!.n,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    for (let i = 1; i < 5; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i === 4 ? 'See results' : 'Next question',
+        }),
+      )
+    }
+    expect(
+      screen.getByRole('heading', { name: /Track List · Rock #10/ }),
+    ).toBeTruthy()
+
+    // Its own save and streak; the game's own daily has not been touched.
+    const saved = JSON.parse(
+      localStorage.getItem(`smt:v1:daily:tracks~grock:${TODAY}`)!,
+    )
+    expect(saved).toMatchObject({ mode: 'tracks', board: 'tracks~grock' })
+    expect(saved.lineup).toEqual(lineup.map((it) => it.key))
+    expect(localStorage.getItem('smt:v1:stats:tracks~grock')).not.toBeNull()
+    expect(localStorage.getItem(`smt:v1:daily:tracks:${TODAY}`)).toBeNull()
+    expect(localStorage.getItem('smt:v1:stats:tracks')).toBeNull()
+
+    // Home shows that board's state; clearing the music shows the other's.
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(
+      within(card('Track List')).getByRole('button', {
+        name: 'Daily done · 0',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(
+      within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+    ).toBeTruthy()
+  })
+
+  it('a game with too little of that music has no daily, and says so; free play still works', async () => {
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Country'] }),
+    )
+    render(<App />)
+    await home()
+    const blocked = screen.getAllByRole('button', {
+      name: 'Not enough music',
+    }) as HTMLButtonElement[]
+    expect(blocked).toHaveLength(8)
+    expect(blocked.every((b) => b.disabled)).toBe(true)
+    expect(screen.getByText(/don’t have enough Country/)).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(8)
+  })
+
+  it('a filtered daily already started can be finished even if the catalogue no longer has enough for one', async () => {
+    // Country has no daily in the fixture; this one was started when it did.
+    const lineup = dailyLineup(ix, 'tracks', TODAY).map((it) => it.key)
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Country'] }),
+    )
+    localStorage.setItem(
+      `smt:v1:daily:tracks~gcountry:${TODAY}`,
+      JSON.stringify({
+        mode: 'tracks',
+        board: 'tracks~gcountry',
+        dateKey: TODAY,
+        lineup,
+        questions: lineup.map((_, i) => ({
+          stage: 0,
+          wrong: [],
+          done: i === 0,
+          correct: i === 0,
+          gaveUp: false,
+          points: i === 0 ? 100 : 0,
+        })),
+      }),
+    )
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', {
+        name: 'Continue daily',
+      }),
+    )
+    expect(screen.getByText('Track List · Country · 2 of 5')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(
+      screen.getAllByRole('button', { name: 'Not enough music' }),
+    ).toHaveLength(7)
+  })
+
+  it('a ticked decade the panel would not offer can still be unticked', async () => {
+    // The fixture has nothing from the 1950s.
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [1950], genres: [] }),
+    )
+    render(<App />)
+    await home()
+    const box = screen.getByRole('checkbox', {
+      name: '50s',
+    }) as HTMLInputElement
+    expect(box.checked).toBe(true)
+    fireEvent.click(box)
+    expect(JSON.parse(localStorage.getItem('smt:v1:prefs')!)).toEqual({
+      decades: [],
+      genres: [],
+    })
+  })
+
+  it('a daily finished without a filter is still there when the music is cleared', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+    )
+    finishAll()
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    expect(
+      within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    expect(
+      within(card('Track List')).getByRole('button', {
+        name: 'Daily done · 0',
+      }),
+    ).toBeTruthy()
+  })
+
+  it('free play uses the same music, and ticking there changes the dailies too', async () => {
+    localStorage.setItem('smt:v1:prefs', JSON.stringify(ROCK))
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', { name: 'Free play' }),
+    )
+    expect(
+      (screen.getByRole('checkbox', { name: 'Rock' }) as HTMLInputElement)
+        .checked,
+    ).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(
+      document.querySelector('.home .filters summary')!.textContent,
+    ).toContain('Pop, Rock')
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+    )
+    expect(screen.getByText('Track List · Pop, Rock · 1 of 5')).toBeTruthy()
+  })
+
+  it('a practice day can be filtered too, and still records nothing', async () => {
+    window.history.replaceState(null, '', '?date=2026-12-05')
+    try {
+      localStorage.setItem('smt:v1:prefs', JSON.stringify(ROCK))
+      render(<App />)
+      await home()
+      fireEvent.click(
+        within(card('Track List')).getByRole('button', { name: 'Play daily' }),
+      )
+      const first = lineupFor(ix, 'tracks', ROCK, '2026-12-05')![0]
+      fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+      expect(screen.getByRole('status').textContent).toContain(
+        ix.album.get(first.id)!.n,
+      )
+      expect(
+        Object.keys(localStorage).filter((k) => k.includes('daily:')),
+      ).toEqual([])
+    } finally {
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+  })
+})
+
 describe('filters in the decade games and crates', () => {
   it('the era strip shows where the question is really from when the filter wins', async () => {
     localStorage.setItem(
-      'smt:v1:filter',
+      'smt:v1:prefs',
       JSON.stringify({ decades: [1980], genres: [] }),
     )
     render(<App />)
@@ -454,6 +663,11 @@ describe('filters in the decade games and crates', () => {
     await home()
     fireEvent.click(screen.getByRole('button', { name: 'Play the 80s' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
-    expect(localStorage.getItem('smt:v1:filter')).toBeNull()
+    expect(localStorage.getItem('smt:v1:prefs')).toBeNull()
+    // Nor does it follow the player home.
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(
+      document.querySelector('.home .filters summary')!.textContent,
+    ).toContain('Everything')
   })
 })

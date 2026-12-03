@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Mode } from '../types'
 import { buildIndex } from './catalog'
-import { dailyLineup } from './daily'
+import type { BoardId } from './board'
+import { dailyLineup, lineupFor } from './daily'
 import { type DailyGame, type Stats } from './storage'
 import { gameFromScore, mergeStats, planSync, questionFromMark } from './sync'
 import { makeCatalog } from '../test/fixture'
@@ -97,6 +98,25 @@ describe('gameFromScore', () => {
     expect(g.lineup).toEqual(dailyLineup(ix, 'mix', TODAY).map((it) => it.key))
     expect(g.questions.map((q) => q.points)).toEqual([100, 75, 50, 25, 0])
   })
+  it('rebuilds a filtered daily with that board’s own lineup', () => {
+    const rock = { ...score, board: 'clip~grock' }
+    const g = gameFromScore(ix, rock, TODAY)!
+    expect(g).toMatchObject({ mode: 'clip', board: 'clip~grock', synced: true })
+    expect(g.lineup).toEqual(
+      lineupFor(ix, 'clip', { decades: [], genres: ['Rock'] }, TODAY)!.map(
+        (it) => it.key,
+      ),
+    )
+    // An unfiltered game carries no board of its own.
+    expect('board' in gameFromScore(ix, score, TODAY)!).toBe(false)
+    // A filter this catalogue cannot make a daily of, or a sloppy id.
+    expect(
+      gameFromScore(ix, { ...score, board: 'clip~gcountry' }, TODAY),
+    ).toBeNull()
+    expect(
+      gameFromScore(ix, { ...score, board: 'clip~grock.pop' }, TODAY),
+    ).toBeNull()
+  })
   it('refuses rows this build cannot show', () => {
     expect(gameFromScore(ix, { ...score, board: 'nfl' }, TODAY)).toBeNull()
     expect(gameFromScore(ix, { ...score, marks: '4321' }, TODAY)).toBeNull()
@@ -127,15 +147,17 @@ describe('planSync', () => {
   })
   const run = (
     me: Parameters<typeof planSync>[0]['me'],
-    local: Partial<Record<Mode, DailyGame>> = {},
-    stats: Partial<Record<Mode, Stats>> = {},
+    local: Partial<Record<BoardId, DailyGame>> = {},
+    stats: Partial<Record<BoardId, Stats>> = {},
+    boards?: BoardId[],
   ) =>
     planSync({
       ix,
       me,
       today: TODAY,
-      localGame: (mode, date) => (date === TODAY ? local[mode] : undefined),
+      localGame: (board, date) => (date === TODAY ? local[board] : undefined),
       localStats: (board) => stats[board] ?? EMPTY,
+      ...(boards ? { boards } : {}),
     })
 
   it('stores a day finished elsewhere, and merges streaks', () => {
@@ -188,6 +210,54 @@ describe('planSync', () => {
     )
     expect(plan.unsent).toEqual([])
     expect(plan.claimed).toHaveLength(1)
+  })
+  it('syncs a filtered daily like any other board', () => {
+    const plan = run({
+      username: 'al',
+      scores: [
+        { board: 'clip~grock', date: TODAY, score: 250, marks: '43210' },
+      ],
+      streaks: [{ board: 'clip~grock', current: 2, best: 2, last: TODAY }],
+    })
+    expect(plan.games).toHaveLength(1)
+    expect(plan.games[0]).toMatchObject({ mode: 'clip', board: 'clip~grock' })
+    expect(plan.stats).toEqual([
+      {
+        board: 'clip~grock',
+        stats: { ...EMPTY, current: 2, best: 2, lastDate: TODAY },
+      },
+    ])
+  })
+  it('hands over a filtered daily finished here, when told the device has one', () => {
+    const rock: DailyGame = {
+      ...finished('clip'),
+      board: 'clip~grock',
+    }
+    const local = { 'clip~grock': rock, mix: finished('mix') }
+    // Only the games' own boards are looked at unless more are named.
+    expect(
+      run({ username: 'al', scores: [] }, local).unsent.map(
+        (g) => g.board ?? g.mode,
+      ),
+    ).toEqual(['mix'])
+    expect(
+      run({ username: 'al', scores: [] }, local, {}, [
+        'mix',
+        'clip~grock',
+        'clip~grock',
+      ]).unsent.map((g) => g.board ?? g.mode),
+    ).toEqual(['mix', 'clip~grock'])
+    // The plain Needle Drop the account has is not this board's result.
+    const plan = run(
+      {
+        username: 'al',
+        scores: [{ board: 'clip', date: TODAY, score: 500, marks: '44444' }],
+      },
+      { 'clip~grock': rock },
+      {},
+      ['clip~grock'],
+    )
+    expect(plan.unsent).toHaveLength(1)
   })
   it('ignores boards it does not know', () => {
     const plan = run({

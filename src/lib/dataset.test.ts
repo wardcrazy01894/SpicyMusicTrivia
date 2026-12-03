@@ -15,10 +15,13 @@ import {
   cooldownFor,
   cooldownWindow,
   dateSeed,
+  dailyAvailable,
   eraPlan,
   dayLineups,
+  lineupFor,
 } from './daily'
-import { freePool } from './freeplay'
+import { type Filter, GENRES, matches } from './filter'
+import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
 import { buildQuestion } from './question'
 import { matchKey } from './text'
@@ -218,5 +221,71 @@ describe('a year of dailies on the real catalogue', () => {
       const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
       expect(asked.size / easy, kind).toBeGreaterThan(0.9)
     }
+  })
+})
+
+describe('filtered dailies on the real catalogue', () => {
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+  // Everything one tick can ask for, and a few two-tick mixes.
+  const filters: Filter[] = [
+    ...decades(ix, 5).map((d) => ({ decades: [d], genres: [] })),
+    ...GENRES.map((g) => ({ decades: [], genres: [g] })),
+    { decades: [1980, 1990], genres: [] },
+    { decades: [2000, 2010], genres: ['Pop'] },
+    { decades: [1970, 1980], genres: ['Rock'] },
+  ]
+
+  it('every daily on offer is five easy questions that fit, never yesterday’s, for 120 days', () => {
+    let offered = 0
+    let days = 0
+    let fiveArtists = 0
+    const asked = new Set<string>()
+    // Collected, then checked once: tens of thousands of questions.
+    const wrong: string[] = []
+    for (const f of filters)
+      for (const mode of MODES) {
+        if (!dailyAvailable(ix, mode, f)) {
+          expect(lineupFor(ix, mode, f, day(0))).toBeNull()
+          continue
+        }
+        offered++
+        let before = new Set<string>()
+        for (let n = 0; n < 120; n++) {
+          const lineup = lineupFor(ix, mode, f, day(n))!
+          const at = `${JSON.stringify(f)} ${mode} day ${n}`
+          if (new Set(lineup.map((it) => it.key)).size !== QUESTIONS_PER_DAY)
+            wrong.push(`${at}: not five different questions`)
+          // Different artists are a preference, not a promise: nearly always
+          // five, never fewer than four.
+          const artists = new Set(lineup.map((it) => it.artist)).size
+          if (artists < 4) wrong.push(`${at}: ${artists} artists`)
+          days++
+          if (artists === 5) fiveArtists++
+          for (const it of lineup) {
+            if (!matches(f, it)) wrong.push(`${at}: ${it.key} does not fit`)
+            if (it.tier !== 'easy') wrong.push(`${at}: ${it.key} is not easy`)
+            if (before.has(it.key)) wrong.push(`${at}: ${it.key} again`)
+            asked.add(it.key)
+          }
+          before = new Set(lineup.map((it) => it.key))
+        }
+      }
+    expect(wrong).toEqual([])
+    for (const key of asked) expect(buildQuestion(ix, key), key).toBeTruthy()
+    expect(offered).toBeGreaterThan(40)
+    expect(fiveArtists / days).toBeGreaterThan(0.97)
+  })
+
+  it('the big decades and genres have a daily for every game', () => {
+    for (const f of [
+      { decades: [1980], genres: [] },
+      { decades: [1990], genres: [] },
+      { decades: [2000], genres: [] },
+      { decades: [2010], genres: [] },
+      { decades: [], genres: ['Pop'] },
+      { decades: [], genres: ['Rock'] },
+    ] as Filter[])
+      for (const mode of MODES)
+        expect(dailyAvailable(ix, mode, f), JSON.stringify(f) + mode).toBe(true)
   })
 })

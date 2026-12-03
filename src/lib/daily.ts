@@ -26,6 +26,8 @@
 import type { Era, Kind, Mode } from '../types'
 import { ERAS, KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
+import { boardId } from './board'
+import { type Filter, canonical, isActive, matches } from './filter'
 
 export const QUESTIONS_PER_DAY = 5
 /**
@@ -143,6 +145,11 @@ export function cooldownFor(easyCount: number, perDay: number): number {
  * not in `usedArtists` (which it adds to). Falls back step by step — a used
  * artist, then a harder tier, then a recent item — so a full lineup comes
  * back for any pool that has enough items of each kind.
+ *
+ * `spreadArtists` is for filtered boards only, where a slot's era is often
+ * one the filter has shut out or left thin: an artist not yet asked about
+ * today is preferred over staying in the era. Off for the official dailies,
+ * whose draw must not change.
  */
 export function selectBoard(
   pools: Record<Kind, Item[]>,
@@ -150,6 +157,7 @@ export function selectBoard(
   seed: string,
   recent: ReadonlySet<string>,
   usedArtists: Set<string>,
+  spreadArtists = false,
 ): Item[] {
   const chosen: Item[] = []
   const used = new Set<string>()
@@ -184,6 +192,10 @@ export function selectBoard(
     const there = (it: Item) => era === null || it.era === era
     const pick =
       best((it) => easy(it) && there(it) && !usedArtists.has(it.artist)) ??
+      // Filtered boards: a different artist matters more than the era.
+      (spreadArtists
+        ? best((it) => easy(it) && !usedArtists.has(it.artist))
+        : undefined) ??
       best((it) => easy(it) && there(it)) ??
       best((it) => fresh(it) && there(it)) ??
       // The era has run dry (a tiny catalogue): any era will do.
@@ -261,4 +273,122 @@ export function dayLineups(ix: Index, dateKey: string): DayLineups {
 /** The official lineup of one game on one day. */
 export function dailyLineup(ix: Index, mode: Mode, dateKey: string): Item[] {
   return dayLineups(ix, dateKey)[mode]
+}
+
+// ---- Filtered dailies ---------------------------------------------------------
+//
+// A daily narrowed by the player's music preferences is a board of its own
+// (src/lib/board.ts): everyone with the same filter gets the same five. It
+// is drawn like an official daily, from the pools the filter leaves, seeded
+// by `<board id>:<date>` — and apart from everything above: an official
+// lineup never depends on a filtered one, and a filtered board has its own
+// cooldown history, walked from the epoch the first time it is asked for.
+
+interface FilteredWalk {
+  /** Per kind: the EASY questions that pass the filter. */
+  pools: Record<Kind, Item[]>
+  window: number
+  /** Enough questions and artists for a daily (dailyAvailable). */
+  available: boolean
+  history: Item[][]
+}
+const filteredWalks = new WeakMap<Index, Map<string, FilteredWalk>>()
+
+/**
+ * A filtered board's cooldown: what the thinnest pool it draws from can
+ * sustain — five a day from one kind's questions, or one a day from each
+ * kind's. (The decade games' eras are not counted: under a filter an era
+ * that has run dry just hands its slot to another.)
+ */
+function filteredWindow(pools: Record<Kind, Item[]>, mode: Mode): number {
+  return isMixed(mode)
+    ? Math.min(...KINDS.map((k) => cooldownFor(pools[k].length, 1)))
+    : cooldownFor(pools[mode].length, QUESTIONS_PER_DAY)
+}
+
+/**
+ * The fewest different artists a filtered board needs in each pool it draws
+ * from: two days' worth, so a day can be five different artists even with
+ * yesterday's questions resting.
+ */
+export const MIN_FILTERED_ARTISTS = 2 * QUESTIONS_PER_DAY
+
+function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
+  let boards = filteredWalks.get(ix)
+  if (!boards) filteredWalks.set(ix, (boards = new Map()))
+  const board = boardId(mode, filter)
+  let walk = boards.get(board)
+  if (!walk) {
+    // Easy tier only, like every daily — and with no harder tier to fall
+    // back on: a board that could run out of easy questions is simply not
+    // offered (dailyAvailable).
+    const pools = {} as Record<Kind, Item[]>
+    for (const kind of KINDS)
+      pools[kind] = ix.pools[kind].filter(
+        (it) => it.tier === 'easy' && matches(filter, it),
+      )
+    const window = filteredWindow(pools, mode)
+    const artists = Math.min(
+      ...(isMixed(mode) ? KINDS : [mode]).map(
+        (k) => new Set(pools[k].map((it) => it.artist)).size,
+      ),
+    )
+    walk = {
+      pools,
+      window,
+      available: window >= 1 && artists >= MIN_FILTERED_ARTISTS,
+      history: [],
+    }
+    boards.set(board, walk)
+  }
+  return walk
+}
+
+/**
+ * Is there a daily for this game under this filter? Always, with no filter.
+ * With one: only if the filter leaves enough easy questions that today's are
+ * never yesterday's (a cooldown of at least a day), by enough different
+ * artists (MIN_FILTERED_ARTISTS) that a day need not lean on one of them.
+ */
+export function dailyAvailable(ix: Index, mode: Mode, filter: Filter): boolean {
+  const f = canonical(filter)
+  return !isActive(f) || filteredWalk(ix, mode, f).available
+}
+
+/**
+ * A game's lineup for a day under the player's filter: the official daily
+ * when nothing is filtered, that filter's own board otherwise — or null when
+ * the filter leaves too little for a daily (dailyAvailable).
+ */
+export function lineupFor(
+  ix: Index,
+  mode: Mode,
+  filter: Filter,
+  dateKey: string,
+): Item[] | null {
+  const f = canonical(filter)
+  if (!isActive(f)) return dailyLineup(ix, mode, dateKey)
+  const walk = filteredWalk(ix, mode, f)
+  if (!walk.available) return null
+  const board = boardId(mode, f)
+  const draw = (date: string, history: Item[][]) =>
+    selectBoard(
+      walk.pools,
+      mode,
+      `${board}:${date}`,
+      new Set(
+        history.slice(-walk.window).flatMap((d) => d.map((it) => it.key)),
+      ),
+      // Nothing is shared with the day's other boards: only this lineup's
+      // own artists are kept apart.
+      new Set(),
+      true,
+    )
+  if (dateKey < EPOCH_DATE_KEY) return draw(dateKey, [])
+  const index = puzzleNumber(dateKey) - 1
+  while (walk.history.length <= index)
+    walk.history.push(
+      draw(addDays(EPOCH_DATE_KEY, walk.history.length), walk.history),
+    )
+  return walk.history[index]
 }

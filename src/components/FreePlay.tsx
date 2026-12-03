@@ -2,23 +2,12 @@ import { useMemo, useState } from 'react'
 import type { Era, Mode } from '../types'
 import { ERAS, MODE_LABEL } from '../types'
 import type { Index, Item } from '../lib/catalog'
-import {
-  type Filter,
-  GENRES,
-  describe,
-  isActive,
-  matches,
-  toggle,
-} from '../lib/filter'
+import { type Filter, describe, isActive, matches } from '../lib/filter'
 import { type QuestionState, newQuestion } from '../lib/game'
-import { decadeLabel, decades, freePool, nextFreeItem } from '../lib/freeplay'
+import { decades, freePool, nextFreeItem } from '../lib/freeplay'
 import { type Question, buildQuestion } from '../lib/question'
-import {
-  loadFilter,
-  loadFreeBest,
-  saveFilter,
-  saveFreeBest,
-} from '../lib/storage'
+import { loadFreeBest, saveFreeBest } from '../lib/storage'
+import { FilterPanel } from './FilterPanel'
 import { QuestionCard } from './QuestionCard'
 import { EraStrip, Reel } from './Reel'
 
@@ -27,6 +16,9 @@ interface Props {
   mode: Mode
   /** Opened from a decade crate: start filtered to that decade. */
   decade?: number
+  /** The player's music preferences, shared with the dailies. */
+  prefs: Filter
+  onPrefsChange: (next: Filter) => void
 }
 
 /** The era the n-th question of a decade game comes from. */
@@ -59,9 +51,9 @@ function deal(
 }
 
 /** Endless practice from the whole catalogue: no clock, no leaderboard, just a running streak. */
-export function FreePlay({ ix, mode, decade }: Props) {
+export function FreePlay({ ix, mode, decade, prefs, onPrefsChange }: Props) {
   const [filter, setFilter] = useState<Filter>(() =>
-    decade === undefined ? loadFilter() : { decades: [decade], genres: [] },
+    decade === undefined ? prefs : { decades: [decade], genres: [] },
   )
   // A filtered run is its own record: it must not pad the game's real best.
   const bestKey = isActive(filter) ? `${mode}:filtered` : mode
@@ -107,8 +99,8 @@ export function FreePlay({ ix, mode, decade }: Props) {
   const changeFilter = (to: Filter) => {
     setFilter(to)
     // A crate is a visit, not a preference: what is ticked inside one is not
-    // remembered over the player's own filter.
-    if (decade === undefined) saveFilter(to)
+    // remembered over the player's own music (which the dailies use too).
+    if (decade === undefined) onPrefsChange(to)
     // A run is counted under one filter: changing it starts a new run.
     setRun(0)
     // A question nobody has touched yet is swapped for one that fits.
@@ -132,67 +124,30 @@ export function FreePlay({ ix, mode, decade }: Props) {
         </span>
       </div>
 
-      <details className="filters">
-        <summary>
-          🎚️ Playing: <strong>{describe(filter)}</strong>{' '}
-          <span className="muted">
-            · {available} question{available === 1 ? '' : 's'}
-          </span>
-        </summary>
-        <fieldset>
-          <legend>Decades</legend>
-          {allDecades.map((d) => (
-            <label key={d} className="tick">
-              <input
-                type="checkbox"
-                checked={filter.decades.includes(d)}
-                onChange={() =>
-                  changeFilter({
-                    ...filter,
-                    decades: toggle(filter.decades, d),
-                  })
-                }
-              />
-              <span>{decadeLabel(d)}</span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Genres</legend>
-          {GENRES.map((g) => (
-            <label key={g} className="tick">
-              <input
-                type="checkbox"
-                checked={filter.genres.includes(g)}
-                onChange={() =>
-                  changeFilter({ ...filter, genres: toggle(filter.genres, g) })
-                }
-              />
-              <span>{g}</span>
-            </label>
-          ))}
-        </fieldset>
+      <FilterPanel
+        filter={filter}
+        decades={allDecades}
+        onChange={changeFilter}
+        summary={
+          <>
+            🎚️ Playing: <strong>{describe(filter)}</strong>{' '}
+            <span className="muted">
+              · {available} question{available === 1 ? '' : 's'}
+            </span>
+          </>
+        }
+        note={
+          decade === undefined
+            ? 'Nothing ticked means everything. This is your music everywhere: the dailies use it too.'
+            : 'Nothing ticked means everything. What you tick in a crate is only for this visit.'
+        }
+      >
         {available === 0 && (
           <p className="dialog-message" role="status">
             Nothing fits that combination, so you’re getting everything.
           </p>
         )}
-        <div className="row">
-          {isActive(filter) && (
-            <button
-              type="button"
-              className="quiet"
-              onClick={() => changeFilter({ decades: [], genres: [] })}
-            >
-              Clear filters
-            </button>
-          )}
-          <span className="muted small">
-            Nothing ticked means everything. Filters are for free play; the
-            dailies stay the same for everyone.
-          </span>
-        </div>
-      </details>
+      </FilterPanel>
 
       {/* The era the question is really from: when the filter and the slot's
           era cannot both be met the filter wins, and the strip must not lie. */}

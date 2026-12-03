@@ -27,6 +27,11 @@ describe('share card', () => {
       '#3 · 🎧 Needle Drop',
     )
   })
+  it('says which filtered daily it was', () => {
+    expect(
+      shareText('clip~d1980~grock', '2026-12-03', qs, 'u').split('\n')[0],
+    ).toBe('SpicyMusicTrivia #3 · 🎧 Needle Drop · 80s · Rock')
+  })
 })
 
 describe('verdict', () => {

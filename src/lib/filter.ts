@@ -1,9 +1,11 @@
 /**
- * Free-play filters: "only these decades", "only these genres". Pure.
+ * Music preferences: "only these decades", "only these genres". Pure.
  *
- * Filters are for free play only. A daily is the same five questions for
- * everyone — that is what makes its leaderboard fair — so it is never
- * filtered.
+ * One filter, set on the home screen, narrows free play and the dailies. A
+ * filtered daily is a board of its own (src/lib/board.ts): the same five
+ * questions for everyone with that filter, with its own streak and
+ * leaderboard. So GENRES, GENRE_SLUG, GENRE_OF and `matches` decide those
+ * days' puzzles — change them as carefully as the daily selection itself.
  */
 import type { Item } from './catalog'
 import { decadeLabel } from './freeplay'
@@ -19,6 +21,17 @@ export const GENRES = [
   'Other',
 ] as const
 export type Genre = (typeof GENRES)[number]
+
+/** How a genre is spelled in a board id. Never rename one (it keys saves). */
+export const GENRE_SLUG: Record<Genre, string> = {
+  Pop: 'pop',
+  Rock: 'rock',
+  Alternative: 'alternative',
+  'Hip-Hop': 'hiphop',
+  'R&B': 'rnb',
+  Country: 'country',
+  Other: 'other',
+}
 
 const GENRE_OF: Record<string, Genre> = {
   Pop: 'Pop',
@@ -56,6 +69,18 @@ export const NO_FILTER: Filter = { decades: [], genres: [] }
 
 export function isActive(f: Filter): boolean {
   return f.decades.length > 0 || f.genres.length > 0
+}
+
+/**
+ * The one spelling of a filter: decades ascending, genres in GENRES order,
+ * no repeats — and every genre ticked is the same as none.
+ */
+export function canonical(f: Filter): Filter {
+  const genres = GENRES.filter((g) => f.genres.includes(g))
+  return {
+    decades: [...new Set(f.decades)].sort((a, b) => a - b),
+    genres: genres.length === GENRES.length ? [] : genres,
+  }
 }
 
 /** Does a question pass? Within a list it is "any of"; across lists, "and". */
