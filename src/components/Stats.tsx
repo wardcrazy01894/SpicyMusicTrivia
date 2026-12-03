@@ -15,6 +15,8 @@ import { allDailies, loadStats } from '../lib/storage'
 interface Props {
   /** The player's real local day (never a `?date=` practice day). */
   today: string
+  /** The account signed in, if any: its days and unowned ones are counted. */
+  username?: string
 }
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -158,9 +160,17 @@ function GameCard({ game }: { game: GameStats }) {
  * The player's own scores and streaks, per game — built from this device's
  * saves (src/lib/stats.ts); nothing is fetched.
  */
-export function Stats({ today }: Props) {
+export function Stats({ today, username }: Props) {
   // Read once, on opening: nothing is played while this screen is up.
-  const [stats] = useState(() => buildStats(allDailies(), loadStats, today))
+  const [stats] = useState(() =>
+    buildStats(
+      // Signed in: a day that belongs to another account on this device is
+      // not this player's. Signed out there is no telling, so all count.
+      allDailies().filter((g) => !username || !g.owner || g.owner === username),
+      loadStats,
+      today,
+    ),
+  )
   const cards = stats.games.filter(known)
   const unplayed = stats.games.filter((g) => !known(g))
   const { summary } = stats
@@ -169,7 +179,8 @@ export function Stats({ today }: Props) {
       <h2>Your stats</h2>
       <p className="muted small">
         Counted from the dailies finished on this device: history is per device;
-        streaks follow your account.
+        streaks follow your account. Signed in, another account’s days are left
+        out.
       </p>
       {cards.length === 0 ? (
         <p className="muted">

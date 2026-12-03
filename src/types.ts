@@ -131,6 +131,12 @@ export const MODE_BLURB: Record<Mode, string> = {
   spin: 'Spin the wheel. Wherever it stops, that’s your decade.',
 }
 
+/**
+ * The attribution Apple's Search API terms ask for wherever a song preview
+ * is played ("provided courtesy of iTunes").
+ */
+export const PREVIEW_COURTESY = 'Song previews provided courtesy of iTunes.'
+
 /** Where a hotlinked iTunes preview lives (Song.p is the rest). */
 export const PREVIEW_PREFIX =
   'https://audio-ssl.itunes.apple.com/itunes-assets/'

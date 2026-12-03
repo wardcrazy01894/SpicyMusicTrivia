@@ -32,6 +32,12 @@ describe('DJ OAF: Do They Mash?', () => {
     expect(screen.getByText('(best 1)')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'No' })).toBeNull()
   })
+  it('credits the previews it plays', () => {
+    render(<Mash ix={ix} />)
+    expect(
+      screen.getByText('Song previews provided courtesy of iTunes.'),
+    ).toBeTruthy()
+  })
   it('offers to drop both clips at once, and admits it is satire', () => {
     render(<Mash ix={ix} />)
     expect(document.querySelectorAll('audio')).toHaveLength(2)

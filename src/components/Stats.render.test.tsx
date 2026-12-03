@@ -51,6 +51,21 @@ describe('Stats', () => {
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
   })
 
+  it('signed in, leaves out days that belong to another account on this device', () => {
+    saveDaily({ ...game('clip', '2026-12-18', '44444'), owner: 'someone' })
+    saveDaily({ ...game('clip', '2026-12-19', '44440'), owner: 'spicyal' })
+    // Played before signing in: nobody's yet, so it counts.
+    saveDaily(game('clip', TODAY, '44400'))
+    const view = render(<Stats today={TODAY} username="spicyal" />)
+    expect(value(card(/Needle Drop/), 'Days played')).toBe('2')
+    expect(value(card(/Needle Drop/), 'Best')).toBe('400')
+    view.unmount()
+    // Signed out there is no telling whose is whose: all of it is shown.
+    render(<Stats today={TODAY} />)
+    expect(value(card(/Needle Drop/), 'Days played')).toBe('3')
+    expect(value(card(/Needle Drop/), 'Best')).toBe('500')
+  })
+
   it('an unfinished daily is not a day played', () => {
     const half = game('clip', TODAY, '44444')
     half.questions[4] = newQuestion()

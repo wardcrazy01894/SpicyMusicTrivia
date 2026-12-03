@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Song } from '../types'
-import { PREVIEW_PREFIX } from '../types'
+import { PREVIEW_COURTESY, PREVIEW_PREFIX } from '../types'
 import { CLIP_SECONDS } from '../lib/question'
 import { canSetVolume } from '../lib/audio'
 import { loadVolume, saveVolume } from '../lib/storage'
@@ -187,6 +187,8 @@ export function ClipPlayer({ song, seconds }: Props) {
           </label>
         )}
       </div>
+      {/* Apple's terms for its previews ask for this line where one plays. */}
+      <p className="muted small courtesy">{PREVIEW_COURTESY}</p>
     </div>
   )
 }

@@ -199,7 +199,10 @@ more it is worth.
   asked.
 - **Needle Drop:** the 30-second preview is played from its start and
   stopped at the stage's limit (`CLIP_SECONDS`). If a preview URL has gone
-  stale the player asks iTunes for the track's current one, once. The volume
+  stale the player asks iTunes for the track's current one, once. Wherever
+  a preview plays (here and in "Do They Mash?") the card carries the line
+  Apple's terms ask for: "Song previews provided courtesy of iTunes."
+  The volume
   slider is only shown where the page can set the volume: Safari on iPhone
   and iPad ignores `audio.volume` (the hardware buttons are the volume
   there), which `canSetVolume` in `src/lib/audio.ts` finds out by setting a

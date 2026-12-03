@@ -332,6 +332,40 @@ describe('planSync', () => {
       ).unsent.map((g) => g.board),
     ).toEqual(['clip~deep'])
   })
+  it('does not keep re-sending a day the account already has, even on a board this build can no longer draw', () => {
+    // Country has no daily on this catalogue (too little music), so the
+    // result cannot be rebuilt as a game — but the account HAS it.
+    const country: DailyGame = { ...finished('clip'), board: 'clip~gcountry' }
+    const plan = run(
+      {
+        username: 'al',
+        scores: [
+          { board: 'clip~gcountry', date: TODAY, score: 500, marks: '44444' },
+        ],
+      },
+      { 'clip~gcountry': country },
+      {},
+      ['clip~gcountry'],
+    )
+    expect(plan.unsent).toEqual([])
+    // Known to be the account's: marked as such, like any other.
+    expect(plan.claimed).toHaveLength(1)
+    expect(plan.games).toEqual([])
+    // A row that is not a result at all is still not taken as one.
+    const junk = run(
+      {
+        username: 'al',
+        scores: [
+          { board: 'clip~gcountry', date: TODAY, score: 999, marks: '44444' },
+          { board: 'clip~gcountry', date: 'soon', score: 500, marks: '44444' },
+        ],
+      },
+      { 'clip~gcountry': country },
+      {},
+      ['clip~gcountry'],
+    )
+    expect(junk.unsent).toHaveLength(1)
+  })
   it('ignores boards it does not know', () => {
     const plan = run({
       username: 'al',
