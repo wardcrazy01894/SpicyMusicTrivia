@@ -453,31 +453,35 @@ describe('filtered dailies on the real catalogue', () => {
       decade(1990),
       decade(2000),
       decade(2010),
+      // The current decade must never be the thin one.
+      decade(2020),
       genre('Pop'),
       genre('Rock'),
+      genre('Hip-Hop'),
     ])
       has(f, MODES)
   })
 
-  it('the 80s have every daily but Cover Story; the 70s and the other genres have the song games and the mixed ones', () => {
-    has(
-      decade(1980),
-      MODES.filter((m) => m !== 'cover'),
-    )
+  it('the 80s and Country have every daily but Cover Story; the 70s and the other genres have the song games and the mixed ones', () => {
+    for (const f of [decade(1980), genre('Country')])
+      has(
+        f,
+        MODES.filter((m) => m !== 'cover'),
+      )
     for (const f of [
       decade(1970),
       genre('Alternative'),
-      genre('Hip-Hop'),
       genre('R&B'),
-      genre('Country'),
+      { decades: [2020], genres: ['Pop'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])
   })
 
-  it('the 60s, the 2020s and the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
+  it('the 60s and the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
     has(decade(1960), MIXED_GAMES)
-    has(decade(2020), MIXED_GAMES)
     for (const [d, g] of [
+      [2020, 'Hip-Hop'],
+      [2020, 'Country'],
       [1970, 'Rock'],
       [1980, 'Pop'],
       [1980, 'Rock'],

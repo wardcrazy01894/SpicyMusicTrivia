@@ -4,26 +4,32 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Next up
 
-- **Still more music, where it is thin.** The seed went from 332 to 928
-  albums on 2026-12-03 (436 of them easy). Since the same day a filtered
+- **Still more music, where it is thin.** The seed went from 332 to 986
+  albums on 2026-12-03 (502 of them easy). Since the same day a filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
   10 artists for Track List or Cover Story (67 questions for any single
   game — some 23 albums for the song games), 14 of each kind for the
   Mixtape and the decade games. Under that rule the 90s, the 2000s, the
-  2010s, Pop and Rock have a daily for all eight games — the 2010s only
-  just (72 albums, 69 covers). What the rest are short of, in easy albums
-  (cover questions in brackets, where fewer): the 80s have 71 (63) and lack
-  only Cover Story; Hip-Hop 61 (57), Country 56 (51), R&B 53 (41),
-  Alternative 50 (47) and the 70s 50 (44) lack Track List and Cover Story;
-  the 60s (27) and the 2020s (24) have only the Mixtape and the two decade
-  games, a couple of albums short of the song games too (60 to 64 songs).
-  No decade-and-genre mix has more than those three games (twelve do: 70s,
-  80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s and 2010s
-  Hip-Hop; 2000s and 2010s Alternative — 15 to 24 albums each, so Track
-  List there is a long way off); the other mixes have none — closest are
-  90s Pop (16 albums, 11 covers) and 90s and 2000s Country (14 albums, 12
-  and 13 covers), which want 14 cover questions for the mixed games. Easy means a
+  2010s, the 2020s, Pop, Rock and Hip-Hop have a daily for all eight games
+  — the 2010s only just (72 albums, 69 covers). What the rest are short of,
+  in easy albums (cover questions in brackets): the 80s have 71 (63) and
+  Country 72 (66), and lack only Cover Story; R&B 56 (43), Alternative 54
+  (51) and the 70s 50 (44) lack Track List and Cover Story; the 60s (27)
+  have only the Mixtape and the two decade games. Of the decade-and-genre
+  mixes only 2020s Pop (35 albums) has the song games too; fourteen more have
+  the three mixed games (70s, 80s and 90s Rock; 80s, 2000s and 2010s Pop;
+  90s, 2000s, 2010s and 2020s Hip-Hop; 2000s and 2010s Alternative; 2000s
+  Rock; 2020s Country — 15 to 24 albums each, so Track List there is a
+  long way off); the other mixes have none — closest are 90s Pop (16
+  albums, 11 covers) and 90s and 2000s Country (14 albums, 12 and 13
+  covers), which want 14 cover questions for the mixed games. Four recent
+  albums the build could not find on iTunes under the names tried were left
+  out of the 2020s batch: Imagine Dragons' _Mercury – Act 1_, Machine Gun
+  Kelly's _Tickets to My Downfall_, Djo's _DECIDE_ and boygenius' _the
+  record_. The Weeknd's _Hurry Up Tomorrow_ was found only as a
+  nine-track record (collection 1793657055; the album has about 22), so it
+  was left out too: it needs the full album's pin set by hand. Easy means a
   household name: two dozen albums from the second batch were moved to medium for
   that reason rather than left to pad a daily. Seven albums were looked for by
   hand (album search, song search and the artist's discography) and left
@@ -51,6 +57,10 @@ Not built yet, roughly in order of how much fun they would add.
   (10/9). JAY-Z's _Vol. 2... Hard Knock Life_ is the right track list but
   the bleeped edition, the only one there. Look again now and then: when an
   original appears, set the pin by hand and rebuild.
+  Not checked against a source: Brad Paisley's _Time Well Wasted_ is pinned
+  to the only record iTunes has (21 tracks, 2005), taken to be the original;
+  and The Kid LAROI's _F\*CK LOVE 3: OVER YOU_ (35 tracks) is itself an
+  expanded mixtape.
 
 ## Later
 
