@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Mode } from '../types'
 import { MODES, MODE_EMOJI, MODE_LABEL } from '../types'
-import { type Board, fetchBoard } from '../lib/api'
-import { boardId, boardLabel } from '../lib/board'
+import { type Board, fetchBoard, fetchBoards } from '../lib/api'
 import {
-  type Filter,
-  NO_FILTER,
-  canonical,
-  describe,
-  isActive,
-} from '../lib/filter'
+  boardChoices,
+  boardId,
+  boardLabel,
+  boardSuffix,
+  chooseBoard,
+} from '../lib/board'
+import { type Filter, NO_FILTER } from '../lib/filter'
 import { squares } from '../lib/share'
 
 interface Props {
@@ -20,9 +20,16 @@ interface Props {
   token: string
   /** Bumped by the parent when a score or name changed, to refetch. */
   refreshKey?: number
-  /** Given on the standalone screen: shows the game tabs. */
+  /** Given on the standalone screen: shows the game tabs and the boards. */
   onModeChange?: (m: Mode) => void
+  /** How long to wait for the list of boards before going on without it. */
+  listWaitMs?: number
 }
+
+/** A list of boards that has not come by now is treated as not coming. */
+const LIST_WAIT_MS = 4000
+
+const players = (n: number) => `${n} player${n === 1 ? '' : 's'}`
 
 /** The day's board for a game: rank, name, squares, score, streak. */
 export function Leaderboard({
@@ -32,14 +39,52 @@ export function Leaderboard({
   token,
   refreshKey,
   onModeChange,
+  listWaitMs = LIST_WAIT_MS,
 }: Props) {
-  // On the standalone screen a player with music ticked can look at either
-  // board: their filter's, or the one everybody plays. Under a finished daily
-  // it is always that daily's own board.
-  const filtered = isActive(canonical(filter))
-  const canSwitch = !!onModeChange && filtered
-  const [everyone, setEveryone] = useState(false)
-  const id = boardId(mode, canSwitch && everyone ? NO_FILTER : filter)
+  // On the standalone screen anyone can look at any board of the game that
+  // has a result today: everyone's, their own music's, other people's music.
+  // Under a finished daily it is always that daily's own board.
+  const standalone = !!onModeChange
+  // What the worker listed, and for which game and day. Not a list (an older
+  // worker, a failure): Everyone and the player's own music, as before.
+  const [listing, setListing] = useState<{ key: string; boards: unknown }>()
+  const listKey = `${mode}|${dateKey}`
+  const listed = listing?.key === listKey
+  const choices = boardChoices(mode, filter, listed ? listing.boards : null)
+  // The music of the board the player picked (null: not picked, so theirs).
+  const [picked, setPicked] = useState<string | null>(null)
+  // A pick of someone else's music, on a game whose boards are not in yet:
+  // show nothing until we know whether this game has that board.
+  const waiting =
+    standalone &&
+    !listed &&
+    picked !== null &&
+    !choices.some((c) => c.id === mode + picked)
+  const id = standalone
+    ? chooseBoard(choices, mode, filter, picked)
+    : boardId(mode, filter)
+
+  useEffect(() => {
+    if (!standalone) return
+    let live = true
+    fetchBoards(mode, dateKey).then((r) => {
+      if (live) setListing({ key: listKey, boards: r.ok ? r.boards : null })
+    })
+    // A request that never settles must not leave the screen waiting on it
+    // (see `waiting`): after a while it counts as a list that did not come.
+    // If it does arrive later, it is still used.
+    const giveUp = setTimeout(() => {
+      if (live)
+        setListing((now) =>
+          now?.key === listKey ? now : { key: listKey, boards: null },
+        )
+    }, listWaitMs)
+    return () => {
+      live = false
+      clearTimeout(giveUp)
+    }
+  }, [standalone, mode, dateKey, listKey, refreshKey, listWaitMs])
+
   // What was fetched, and for which board and day: rows (or an error) are
   // only ever shown under the heading they belong to, never the previous
   // board's while the next one loads.
@@ -49,10 +94,12 @@ export function Leaderboard({
     error: string
   }>()
   const key = `${id}|${dateKey}`
-  const board = loaded?.key === key ? loaded.board : null
-  const error = loaded?.key === key ? loaded.error : ''
+  const current = !waiting && loaded?.key === key
+  const board = current ? loaded.board : null
+  const error = current ? loaded.error : ''
 
   useEffect(() => {
+    if (waiting) return
     let live = true
     fetchBoard(id, dateKey, token).then((r) => {
       if (!live) return
@@ -69,7 +116,7 @@ export function Leaderboard({
     return () => {
       live = false
     }
-  }, [id, dateKey, key, token, refreshKey])
+  }, [waiting, id, dateKey, key, token, refreshKey])
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>
@@ -92,28 +139,33 @@ export function Leaderboard({
           ))}
         </div>
       )}
-      {canSwitch && (
-        <div className="tabs scope" role="group" aria-label="Whose leaderboard">
-          <button
-            type="button"
-            aria-pressed={!everyone}
-            className={everyone ? 'tab' : 'tab on'}
-            onClick={() => setEveryone(false)}
-          >
-            {describe(filter)}
-          </button>
-          <button
-            type="button"
-            aria-pressed={everyone}
-            className={everyone ? 'tab on' : 'tab'}
-            onClick={() => setEveryone(true)}
-          >
-            Everyone
-          </button>
+      {standalone && (
+        <div className="tabs scope" role="group" aria-label="Leaderboards">
+          {choices.map((c) => {
+            const on = !waiting && c.id === id
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={
+                  c.total === null
+                    ? undefined
+                    : `${c.label}, ${players(c.total)}`
+                }
+                className={on ? 'tab on' : 'tab'}
+                onClick={() => setPicked(boardSuffix(c.id))}
+              >
+                {c.label}
+                {c.total !== null && <span className="count">{c.total}</span>}
+              </button>
+            )
+          })}
         </div>
       )}
       <h2>
-        {boardLabel(id)} leaderboard <span className="muted">{dateKey}</span>
+        {waiting ? MODE_LABEL[mode] : boardLabel(id)} leaderboard{' '}
+        <span className="muted">{dateKey}</span>
       </h2>
       {error && <p className="muted">{error}</p>}
       {board && board.entries.length === 0 && (
@@ -139,9 +191,7 @@ export function Leaderboard({
               </li>
             ))}
           </ol>
-          <p className="muted small">
-            {board.total} player{board.total === 1 ? '' : 's'} today
-          </p>
+          <p className="muted small">{players(board.total)} today</p>
         </>
       )}
     </section>

@@ -6,6 +6,8 @@
  * Routes (all POST, JSON in/out; a token never travels in a URL):
  *   /score     { token, board, date, score, marks } → { rank, total, streak }
  *   /board     { board, date, token? }              → { total, entries[] }
+ *   /boards    { mode, date }                       → { boards[] } (every
+ *              board of that game with a result that day, and its player count)
  *   /me        { token }                            → { name, username,
  *              prefs, streaks[], scores[] }
  *   /prefs     { token, prefs }                     → { prefs }  (the music
@@ -46,6 +48,8 @@ import {
   submitAndRank,
   updateStreak,
   readBoard,
+  listBoards,
+  validateBoardsQuery,
   readProgress,
   validatePrefs,
   savePrefs,
@@ -153,6 +157,14 @@ export default {
             me?.id ?? null,
           )
           return reply({ ok: true, ...board })
+        }
+        case '/boards': {
+          const v = validateBoardsQuery(body)
+          if (!v.ok) return bad(v)
+          return reply({
+            ok: true,
+            boards: await listBoards(db, v.value.mode, v.value.date),
+          })
         }
         case '/me': {
           if (!isValidToken(body.token))

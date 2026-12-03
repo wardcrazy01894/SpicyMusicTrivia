@@ -16,6 +16,10 @@ import {
   ensurePlayer,
   submitAndRank,
   readBoard,
+  listBoards,
+  validateBoardsQuery,
+  BOARDS_LIMIT,
+  GENRE_SLUGS,
   pruneIfDue,
   pruneOrphanPlayers,
   registerAccount,
@@ -660,6 +664,204 @@ describe('worker routes', () => {
         })
       ).status,
     ).toBe(400)
+  })
+})
+
+describe('every board of a game on a day (real SQL)', () => {
+  const NOW = 1_800_000_000_000
+  const day = '2026-11-11'
+  const raw = (board, playerId, date = day) =>
+    db
+      .prepare(
+        `INSERT INTO scores (board, date, player_id, score, marks, created_at)
+         VALUES (?1, ?2, ?3, 100, '40000', ?4)`,
+      )
+      .bind(board, date, playerId, NOW)
+      .run()
+
+  it('validates the game and the day', () => {
+    expect(validateBoardsQuery({ mode: 'clip', date: day })).toEqual({
+      ok: true,
+      value: { mode: 'clip', date: day },
+    })
+    for (const mode of MODES)
+      expect(validateBoardsQuery({ mode, date: day }).ok, mode).toBe(true)
+    for (const mode of [
+      'clip~d1980',
+      'nfl',
+      '',
+      'Clip',
+      'clip%',
+      null,
+      undefined,
+      7,
+      ['clip'],
+      { toString: () => 'clip' },
+    ])
+      expect(
+        validateBoardsQuery({ mode, date: day }),
+        String(mode),
+      ).toMatchObject({ ok: false, status: 400 })
+    for (const date of ['2026-13-01', 'today', '', null, undefined, 20261111])
+      expect(
+        validateBoardsQuery({ mode: 'clip', date }),
+        String(date),
+      ).toMatchObject({ ok: false, status: 400 })
+    expect(validateBoardsQuery(null).ok).toBe(false)
+  })
+
+  it('lists that game’s boards with their player counts, most players first', async () => {
+    await raw('clip', 1)
+    await raw('clip', 2)
+    await raw('clip', 3)
+    await raw('clip~d1980~grock', 1)
+    await raw('clip~d1980~grock', 2)
+    await raw('clip~ghiphop', 4)
+    await raw('clip~d1990', 5)
+    // Other games, other days: not this list's business.
+    await raw('mix', 1)
+    await raw('mix~d1980~grock', 1)
+    await raw('cover~d1980', 1)
+    await raw('clip', 9, '2026-11-10')
+    await raw('clip~d2000', 9, '2026-11-12')
+    expect(await listBoards(db, 'clip', day)).toEqual([
+      { board: 'clip', total: 3 },
+      { board: 'clip~d1980~grock', total: 2 },
+      // Ties go by board id.
+      { board: 'clip~d1990', total: 1 },
+      { board: 'clip~ghiphop', total: 1 },
+    ])
+    expect(await listBoards(db, 'mix', day)).toEqual([
+      { board: 'mix', total: 1 },
+      { board: 'mix~d1980~grock', total: 1 },
+    ])
+  })
+
+  it('a day nobody has finished is an empty list', async () => {
+    await raw('clip', 1)
+    expect(await listBoards(db, 'clip', '2026-11-12')).toEqual([])
+    expect(await listBoards(db, 'spin', day)).toEqual([])
+  })
+
+  it('only returns ids that are boards, and only that game’s', async () => {
+    await raw('clip', 1)
+    await raw('clip~d1980', 1)
+    // Rows no worker would have accepted: never echoed back.
+    await raw('clip~<script>', 1)
+    await raw('clip~d1990.1980', 1)
+    await raw('clip~', 1)
+    await raw('clipx', 1)
+    await raw('clipx~d1980', 1)
+    await raw('clip\u007f', 1)
+    await raw('cli', 1)
+    expect((await listBoards(db, 'clip', day)).map((b) => b.board)).toEqual([
+      'clip',
+      'clip~d1980',
+    ])
+  })
+
+  it('is capped', async () => {
+    const decades = Array.from({ length: 13 }, (_, i) => 1900 + i * 10)
+    for (const d of decades)
+      for (const g of ['', ...GENRE_SLUGS.map((x) => `~g${x}`)])
+        await raw(`clip~d${d}${g}`, 1)
+    const many = await listBoards(db, 'clip', day)
+    expect(BOARDS_LIMIT).toBe(100)
+    expect(many).toHaveLength(BOARDS_LIMIT)
+    expect(many.every((b) => isBoard(b.board))).toBe(true)
+  })
+
+  it('reads a range of the index, never the whole table', async () => {
+    const seen = []
+    const spy = {
+      prepare: (sql) => ({
+        bind: (...args) => {
+          seen.push({ sql, args })
+          return db.prepare(sql).bind(...args)
+        },
+      }),
+    }
+    await listBoards(spy, 'clip', day)
+    expect(seen).toHaveLength(1)
+    const plan = db
+      .prepare('EXPLAIN QUERY PLAN ' + seen[0].sql)
+      .bind(...seen[0].args)
+      .all()
+      .results.map((r) => r.detail)
+      .join(' | ')
+    expect(plan).toMatch(/SEARCH/)
+    expect(plan).toMatch(/USING (COVERING )?INDEX/)
+    expect(plan).not.toMatch(/SCAN (scores|s)\b/)
+    // …and of that day only (migration 0003): the cost does not grow with
+    // how many days of results are kept.
+    expect(plan).toMatch(/scores_day \(date=\?/)
+    expect(plan).not.toMatch(/scores_rank/)
+  })
+
+  it('POST /boards: the route, its checks, and nothing about players', async () => {
+    const date = today()
+    for (const [t, board] of [
+      ['a', 'clip'],
+      ['b', 'clip'],
+      ['a', 'clip~d1980~grock'],
+      ['c', 'tracks'],
+    ])
+      expect(
+        (
+          await post('/score', {
+            token: tok(t),
+            board,
+            date,
+            score: 500,
+            marks: '44444',
+          })
+        ).status,
+      ).toBe(200)
+    await post('/name', { token: tok('a'), name: 'Spicy Al' })
+    const r = await post('/boards', { mode: 'clip', date })
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({
+      ok: true,
+      boards: [
+        { board: 'clip', total: 2 },
+        { board: 'clip~d1980~grock', total: 1 },
+      ],
+    })
+
+    expect((await post('/boards', { mode: 'nfl', date })).status).toBe(400)
+    expect(
+      (await post('/boards', { mode: 'clip~d1980', date })).body.error,
+    ).toBe('unknown game')
+    expect((await post('/boards', { mode: 'clip', date: 'x' })).status).toBe(
+      400,
+    )
+    expect(
+      (await post('/boards', { mode: "clip' OR 1=1 --", date })).status,
+    ).toBe(400)
+    // The same gates as every route.
+    expect(
+      (await post('/boards', { mode: 'clip', date }, env, 'https://evil.test'))
+        .status,
+    ).toBe(403)
+    const limited = { limit: async () => ({ success: false }) }
+    expect(
+      (
+        await post(
+          '/boards',
+          { mode: 'clip', date },
+          { ...env, RATE_LIMITER: limited },
+        )
+      ).status,
+    ).toBe(429)
+    expect(
+      (
+        await post(
+          '/boards',
+          { mode: 'clip', date },
+          { ...env, RATE_LIMITER: undefined },
+        )
+      ).status,
+    ).toBe(503)
   })
 })
 

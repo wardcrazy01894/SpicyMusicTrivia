@@ -70,6 +70,8 @@ export const QUESTIONS = 5
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */
 export const MARK_POINTS = { 4: 100, 3: 75, 2: 50, 1: 25, 0: 0 }
 export const TOP_LIMIT = 50
+/** Most boards `/boards` lists for one game on one day. */
+export const BOARDS_LIMIT = 100
 export const RETENTION_DAYS = 400
 export const MAX_TOKENS_PER_ACCOUNT = 10
 /** Server half of the split KDF — small because Workers Free allows ~10 ms CPU. */
@@ -173,6 +175,16 @@ export function validateBoardQuery(body) {
   if (!isValidDateKey(date)) return fail(400, 'invalid date')
   const token = isValidToken(body?.token) ? body.token : null
   return { ok: true, value: { board, date, token } }
+}
+
+/** `/boards`: a game (never a filtered board) and a day. */
+export function validateBoardsQuery(body) {
+  const mode = body?.mode
+  if (typeof mode !== 'string' || !BOARDS.has(mode))
+    return fail(400, 'unknown game')
+  const date = body?.date
+  if (!isValidDateKey(date)) return fail(400, 'invalid date')
+  return { ok: true, value: { mode, date } }
 }
 
 /**
@@ -734,6 +746,33 @@ export async function readBoard(db, board, date, playerId = null) {
   const own = mineRes.results[0]
   if (own && !entries.some((e) => e.you)) entries.push(shape(own))
   return { total: Number(countRes.results[0].total) || 0, entries }
+}
+
+/**
+ * Every board of one game with at least one result that day, and how many
+ * players each has: the game's own (`clip`) and one per music filter
+ * (`clip~d1980~grock`). Most players first, ties by id, at most BOARDS_LIMIT.
+ *
+ * Reads that day's rows only, through the (date, board) index of migration
+ * 0003: the game's own board, and the ids from `clip~` up to (not including)
+ * `clip\x7f`, i.e. everything that starts `clip~`. So the cost follows how
+ * much was played that day, not how many days are kept. (On a database
+ * without that index the answer is the same, just read the slow way.) Ids that are not
+ * boards (`isBoard`) are dropped rather than echoed. Counts only: no names,
+ * ids or tokens.
+ */
+export async function listBoards(db, mode, date) {
+  const res = await db
+    .prepare(
+      `SELECT board, COUNT(*) AS total FROM scores
+       WHERE date = ?4 AND (board = ?1 OR (board >= ?2 AND board < ?3))
+       GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`,
+    )
+    .bind(mode, mode + '~', mode + '\x7f', date, BOARDS_LIMIT)
+    .all()
+  return (res.results ?? [])
+    .filter((r) => isBoard(r.board))
+    .map((r) => ({ board: r.board, total: Number(r.total) || 0 }))
 }
 
 /**
