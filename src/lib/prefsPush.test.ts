@@ -9,6 +9,7 @@ import {
   loadPrefsUnsent,
   saveDaily,
   saveFilter,
+  savePrefsOwner,
   savePrefsUnsent,
 } from './storage'
 import type { Filter } from './filter'
@@ -19,6 +20,7 @@ const {
   dropQueuedPrefs,
   flushPrefs,
   playingToday,
+  prefsEdits,
   pushPrefs,
   queuePrefs,
   releasePrefs,
@@ -157,6 +159,15 @@ describe('releasePrefs: the account has left this device', () => {
     expect(sent).toEqual([])
   })
 
+  it('says nothing changed when the account’s music was already everything', () => {
+    // Signed in with nothing ticked: the device's (empty) music is the
+    // account's. Signing out changes no board, so there is nothing to show.
+    savePrefsOwner('spicyal')
+    expect(releasePrefs()).toBeNull()
+    expect(loadPrefsOwner()).toBeUndefined()
+    expect(loadFilter()).toEqual({ decades: [], genres: [] })
+  })
+
   it('music ticked while never signed in stays; a stale marker still goes', () => {
     saveFilter(ROCK)
     savePrefsUnsent('spicyal')
@@ -195,5 +206,18 @@ describe('playingToday: is one of today’s dailies for this music under way?', 
       questions: lineup.map(() => ({ ...newQuestion(), done: true })),
     })
     expect(playingToday({ decades: [], genres: [] }, TODAY)).toBe(false)
+  })
+})
+
+describe('prefsEdits: has the music been changed by hand since?', () => {
+  it('counts ticks, so an answer asked for before one can be told apart', () => {
+    const before = prefsEdits()
+    tick('tok', 'spicyal', ROCK)
+    expect(prefsEdits()).toBe(before + 1)
+    tick('tok', 'spicyal', POP)
+    expect(prefsEdits()).toBe(before + 2)
+    // A sync's own upload is not a change made by hand.
+    void pushPrefs('tok', 'spicyal', POP)
+    expect(prefsEdits()).toBe(before + 2)
   })
 })

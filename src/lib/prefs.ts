@@ -131,6 +131,7 @@ export function planPrefs(input: {
   const foreign = !!owner && owner !== username
   if (!foreign && pending === username) return { do: 'upload', prefs: device }
   const theirs = accountFilter(account)
+  // (Not held back by `busy`: a daily under way was the other account's.)
   if (foreign) return theirs ? { do: 'adopt', prefs: theirs } : { do: 'reset' }
   if (theirs) {
     if (sameFilter(theirs, device)) return { do: 'nothing' }
@@ -138,6 +139,15 @@ export function planPrefs(input: {
   }
   return isActive(device) ? { do: 'upload', prefs: device } : { do: 'nothing' }
 }
+
+/**
+ * How many times the music has been changed by hand in this tab. A sync
+ * notes it before asking the server and again when the answer comes: if it
+ * moved, the answer is from before a tick (which may already be saved and
+ * confirmed) and must not be allowed to undo it — the next sync decides.
+ */
+let edits = 0
+export const prefsEdits = (): number => edits
 
 /** Saves go out one at a time, in the order they were made. */
 let queue: Promise<unknown> = Promise.resolve()
@@ -217,6 +227,7 @@ export function queuePrefs(
   username: string,
   prefs: Filter,
 ): void {
+  edits++
   // (A save still waiting for another account is dropped, never re-addressed.)
   dropQueuedPrefs()
   mark(username)
@@ -242,14 +253,18 @@ export function flushPrefs(): Promise<boolean> {
 /**
  * The account has left this device (signed out here, or the server says the
  * session is gone): nothing more is sent for it, and music that was its own
- * goes back to "everything" — returned, for the caller to show. Music ticked
- * while never signed in is the device's and stays (null).
+ * goes back to "everything" — returned, for the caller to show. Null when
+ * nothing changes: music ticked while never signed in is the device's and
+ * stays, and an account with nothing ticked had nothing to take away.
  */
 export function releasePrefs(): Filter | null {
   dropQueuedPrefs()
   savePrefsUnsent(undefined)
   if (!loadPrefsOwner()) return null
   savePrefsOwner(undefined)
+  // Nothing was ticked: no board changes, so there is nothing to show (and
+  // a daily on screen stays where it is).
+  if (!isActive(canonical(loadFilter()))) return null
   saveFilter(NO_FILTER)
   return NO_FILTER
 }

@@ -337,6 +337,48 @@ describe('the music follows the account, not the browser', () => {
     expect(stored()).toEqual(EVERYTHING)
   })
 
+  it('signing out with nothing ticked leaves a daily on screen alone', async () => {
+    signIn()
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    // Nothing ticked, and the account agrees: the (empty) music is its own.
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBe('"spicyal"')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
+    expect(screen.getByText('Track List · 1 of 5')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Spicy Al/ }))
+    me = { ok: true, name: '', username: null, prefs: null }
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(posts('/logout')).toHaveLength(1))
+    await settle()
+    // The board has not changed, so neither has the screen.
+    expect(screen.getByText('Track List · 1 of 5')).toBeTruthy()
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBeNull()
+  })
+
+  it('an answer asked for before a tick does not undo the tick', async () => {
+    signIn()
+    me.prefs = ROCK
+    render(<App />)
+    await home()
+    await waitFor(() => expect(summary()).toContain('Rock'))
+    // The server is asked again, and is slow to answer…
+    let open = () => {}
+    meGate = new Promise((r) => (open = r))
+    await resync()
+    // …meanwhile Pop is ticked, saved and confirmed.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1), SLOW)
+    await settle()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    // The slow answer still says Rock: it is from before the tick.
+    open()
+    await settle()
+    expect(summary()).toContain('Pop, Rock')
+    expect([...stored().genres].sort()).toEqual(['Pop', 'Rock'])
+  })
+
   it('a session ended from elsewhere: the account’s music leaves, and its unsent marker with it', async () => {
     signIn()
     me.prefs = ROCK

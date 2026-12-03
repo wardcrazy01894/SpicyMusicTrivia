@@ -379,6 +379,12 @@ any account other than the one `/me` names is stale and is cleared
 (`unsentIsStale`), and music owned by a different account is never
 uploaded: the new account's replaces it, or it is reset.
 
+Two more rules keep a sync from surprising anyone. An answer from `/me`
+that was asked for before a tick (`prefsEdits`) is not applied to the music:
+the tick may already be saved and confirmed, and the older answer would undo
+it; the next sync decides. And signing out with nothing ticked changes no
+board, so it leaves the screen — a daily included — exactly as it is.
+
 None of it can show an error. A worker that predates the feature (no `prefs`
 in `/me`, `/prefs` a 404) simply reads as "no account preferences" and the
 device carries on locally; `/me` itself keeps answering (with `prefs: null`)

@@ -13,6 +13,7 @@ import {
   flushPrefs,
   planPrefs,
   playingToday,
+  prefsEdits,
   pushPrefs,
   queuePrefs,
   releasePrefs,
@@ -140,6 +141,7 @@ export function App() {
     if (!apiEnabled || !ix || !onHome) return
     let live = true
     const { token } = identity
+    const editsAtAsk = prefsEdits()
     fetchMe(token).then(async (r) => {
       if (!live || !r.ok) return
       const next = {
@@ -161,15 +163,21 @@ export function App() {
         pending = undefined
       }
       const device = loadFilter()
-      const music = planPrefs({
-        username: r.username,
-        account: r.prefs,
-        device,
-        pending,
-        owner: loadPrefsOwner(),
-        // The real local day: a started daily is not left behind.
-        busy: playingToday(device, getDateKey()),
-      })
+      // An answer asked for before a tick knows nothing of it — and the
+      // tick may already be saved and confirmed, so nothing else would stop
+      // this older value undoing it. Leave the music to the next sync.
+      const outdated = !!r.username && prefsEdits() !== editsAtAsk
+      const music: ReturnType<typeof planPrefs> = outdated
+        ? { do: 'wait' }
+        : planPrefs({
+            username: r.username,
+            account: r.prefs,
+            device,
+            pending,
+            owner: loadPrefsOwner(),
+            // The real local day: a started daily is not left behind.
+            busy: playingToday(device, getDateKey()),
+          })
       if (music.do === 'adopt' && r.username) {
         setPrefs(music.prefs)
         saveFilter(music.prefs)
