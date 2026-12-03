@@ -3,16 +3,12 @@ import type { Catalog, Kind, Mode } from './types'
 import { KINDS, MODES, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
 import { buildIndex } from './lib/catalog'
 import { boardId } from './lib/board'
-import {
-  QUESTIONS_PER_DAY,
-  dailyAvailable,
-  getDateKey,
-  puzzleNumber,
-} from './lib/daily'
+import { dailyAvailable, getDateKey, puzzleNumber } from './lib/daily'
 import { type Filter, describe } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
-import { buildQuestion } from './lib/question'
+import { isWhole, resumable } from './lib/resume'
+import { planPrefs, pushPrefs } from './lib/prefs'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -21,9 +17,11 @@ import {
   loadDaily,
   loadFilter,
   loadIdentity,
+  loadPrefsUnsent,
   loadStats,
   saveFilter,
   saveIdentity,
+  savePrefsUnsent,
 } from './lib/storage'
 import { log } from './lib/log'
 import { syncProgress } from './lib/sync'
@@ -66,10 +64,14 @@ export function App() {
 
   // The player's music (decades, genres): narrows free play AND picks which
   // daily each game offers — a filtered daily is a board of its own.
+  // Signed in, they are saved on the account too and follow the player to
+  // other devices (src/lib/prefs.ts); signed out, they stay on this one.
   const [prefs, setPrefs] = useState<Filter>(loadFilter)
   const changePrefs = (next: Filter) => {
     setPrefs(next)
     saveFilter(next)
+    if (apiEnabled && identity.username)
+      void pushPrefs(identity.token, identity.username, next)
   }
 
   const changeIdentity = (next: Identity) => {
@@ -117,6 +119,22 @@ export function App() {
       }
       if (next.name !== identity.name || next.username !== identity.username)
         changeIdentity(next)
+      // The music: the account's wins if it has any, else the device's is
+      // handed over. Only here, on the home screen (`live`), so the music is
+      // never changed under a daily on screen. Read from storage, not from
+      // this render's state: a tick made while /me was in flight counts.
+      const music = planPrefs({
+        username: r.username,
+        account: r.prefs,
+        device: loadFilter(),
+        pending: loadPrefsUnsent(),
+      })
+      if (music.do === 'adopt') {
+        setPrefs(music.prefs)
+        saveFilter(music.prefs)
+        savePrefsUnsent(undefined)
+      } else if (music.do === 'upload' && r.username)
+        void pushPrefs(token, r.username, music.prefs)
       // The real local day, never a ?date= practice day.
       const changed = await syncProgress(
         ix,
@@ -210,7 +228,10 @@ export function App() {
    */
   const dailyState = (mode: Mode) => {
     const board = boardId(mode, prefs)
-    const saved = official ? loadDaily(board, dateKey) : undefined
+    const loaded = official ? loadDaily(board, dateKey) : undefined
+    // A malformed save (not five questions and five answers) is one the game
+    // would not resume: it counts as no save at all.
+    const saved = loaded && isWhole(loaded) ? loaded : undefined
     const done = !!saved?.questions.every((q) => q.done)
     const started = !!saved?.questions.some((q) => q.done || q.stage > 0)
     return {
@@ -223,11 +244,8 @@ export function App() {
         !!ix &&
         !done &&
         !dailyAvailable(ix, mode, prefs) &&
-        !(
-          started &&
-          saved?.lineup.length === QUESTIONS_PER_DAY &&
-          saved.lineup.every((key) => buildQuestion(ix, key))
-        ),
+        // The rule DailyGame resumes a save by (src/lib/resume.ts).
+        !(started && !!saved && resumable(ix, saved)),
       points: saved ? totalPoints(saved.questions) : 0,
       streak: liveStreak(loadStats(board), dateKey),
     }
@@ -322,6 +340,18 @@ export function App() {
                 <p className="dialog-message" role="status">
                   We don’t have enough {describe(prefs)} for every daily yet.
                   Tick a little more to bring the rest back.
+                </p>
+              )}
+              {apiEnabled && !identity.username && (
+                <p className="muted small">
+                  Want to keep your music preferences everywhere?{' '}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => setAccountOpen(true)}
+                  >
+                    Create an account.
+                  </button>
                 </p>
               )}
             </FilterPanel>
@@ -629,7 +659,17 @@ export function App() {
       {accountOpen && (
         <AccountDialog
           identity={identity}
-          onChange={changeIdentity}
+          onChange={(next) => {
+            changeIdentity(next)
+            // Signed in, registered or signed out: ask the server again now
+            // (registering keeps the token, so nothing else would), so the
+            // music is settled with the account straight away. A change
+            // still unsent belongs to the account it was made under.
+            if (next.username !== identity.username) {
+              if (!next.username) savePrefsUnsent(undefined)
+              setSyncAsk((n) => n + 1)
+            }
+          }}
           onClose={() => setAccountOpen(false)}
         />
       )}

@@ -53,6 +53,10 @@ seven groups (`GENRES`) folded from the ~25 iTunes uses; anything unlisted
 is "Other". The preference is remembered (`prefs` in storage — not the
 `filter` key free play used before dailies could be filtered, so nobody was
 moved onto a filtered daily by a filter they once ticked for free play).
+Signed in, it is saved on the account as well and follows the player to
+their other devices (see API, Music preferences); signed out, the home
+screen's panel says so: "Want to keep your music preferences everywhere?
+Create an account." (only when the API is configured).
 
 In free play only matching questions are dealt; a filtered run keeps its own
 best (`free:<mode>:filtered`) so it cannot pad the game's real one, and
@@ -82,7 +86,11 @@ single-kind game, 4 of each kind for a mixed one) by at least ten different
 artists (`MIN_FILTERED_ARTISTS`). Otherwise that game's daily button is
 disabled ("Not enough music") and the panel says why; free play still works.
 A filtered daily already started or finished stays open whatever a later
-catalogue does to its filter: it keeps the lineup it was started on.
+catalogue does to its filter: it keeps the lineup it was started on. The
+home screen's button and the game itself decide that by one rule
+(`src/lib/resume.ts`): the save must hold five questions and five answers,
+and be finished or ask only questions that still exist — so a malformed save
+never opens a daily that has no lineup.
 How a filtered lineup is drawn is under Daily selection.
 
 ### Bonus track: DJ OAF — "Do They Mash?"
@@ -205,7 +213,9 @@ Everything client-side is in `localStorage` under `smt:v1:`
 (`src/lib/storage.ts`): `daily:<board>:<date>` (the game, including the lineup
 it was started on, so a catalogue update can't change a game in progress),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
-token, display name, username), `volume`, `prefs` (the music preferences).
+token, display name, username), `volume`, `prefs` (the music preferences),
+`prefs:unsent` (the account a change to them was made under, until the
+server has confirmed it — see API, Music preferences).
 `<board>` is the game id for the game's own daily and the full board id for
 a filtered one (`daily:clip~grock:<date>`); a filtered save also carries its
 `board`.
@@ -235,7 +245,7 @@ GitHub Pages (static)                 Cloudflare (free tier)
 ┌──────────────────────────┐          ┌────────────────────────┐
 │ React + Vite SPA         │  POST    │ Worker  smt-api        │
 │ public/catalog.json      │ ───────▶ │  /score /board /me     │
-└──────────────────────────┘  JSON    │  /name /register       │
+└──────────────────────────┘  JSON    │  /name /register /prefs│
    │ artwork + 30 s previews          │  /login /logout /bug   │
    │   streamed from Apple            │ D1 (SQLite)            │
    │ lyrics fetched from LRCLIB       └────────────────────────┘
@@ -279,6 +289,32 @@ sync like any other board: the device lists the boards it has a save for
 today (`dailyBoards`) so one finished before signing in is handed over too,
 and a result for a filter this build's catalogue cannot make a daily of is
 skipped.
+
+**Music preferences** (`/prefs`, `prefs` in `/me`; `src/lib/prefs.ts`): an
+account keeps the player's music (`players.prefs`, migration 0002) so it
+follows them between devices. `/prefs` is for accounts only (anonymous or
+unknown token: 403, and no player row is made) and validates strictly
+(`validatePrefs`: decades 1900–2100 in tens, the seven genre names, at most
+32 entries a list, anything else a 400), storing compact JSON in the one
+canonical spelling — the client's `canonical(sanitize(…))`, held to it by
+`worker/api.test.mjs`. `/me` returns it, or `null` when none was ever saved;
+"everything", once saved, is a preference like any other. Which side wins is
+`planPrefs`, run with the rest of the sync (so only from the home screen,
+never under a daily on screen) and right after signing in or registering:
+
+- the account has preferences → they replace the device's;
+- it has none and the device has something ticked → the device's are
+  uploaded;
+- after that every change made while signed in (home screen or free play)
+  is saved to the account. Until the server confirms one, the device
+  remembers it as unsent (`prefs:unsent`, per account) and the next sync
+  sends it again rather than taking the account's older choice;
+- signed out, nothing is sent and nothing changes: the device keeps its own.
+
+None of it can show an error. A worker that predates the feature (no `prefs`
+in `/me`, `/prefs` a 404) simply reads as "no account preferences" and the
+device carries on locally; `/me` itself keeps answering (with `prefs: null`)
+on a database that has not had the migration.
 
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a

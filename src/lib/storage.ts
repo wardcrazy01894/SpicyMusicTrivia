@@ -26,6 +26,13 @@ function write(key: string, value: unknown): void {
     // Storage full or blocked — the game still works for this session.
   }
 }
+function remove(key: string): void {
+  try {
+    localStorage.removeItem(PREFIX + key)
+  } catch {
+    // Storage blocked: there was nothing to remove.
+  }
+}
 
 // ---- Daily game in progress / finished --------------------------------------
 
@@ -208,4 +215,18 @@ export function loadFilter(): Filter {
 }
 export function saveFilter(f: Filter): void {
   write('prefs', f)
+}
+
+/**
+ * The account (username) a change to the music was made under that the
+ * server has not confirmed yet (src/lib/prefs.ts): until it has, the
+ * device's preferences are sent again rather than replaced by the account's.
+ */
+export function loadPrefsUnsent(): string | undefined {
+  const u = read<unknown>('prefs:unsent')
+  return typeof u === 'string' && u ? u : undefined
+}
+export function savePrefsUnsent(username: string | undefined): void {
+  if (username) write('prefs:unsent', username)
+  else remove('prefs:unsent')
 }

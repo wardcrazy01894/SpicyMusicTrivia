@@ -12,6 +12,7 @@ import {
   totalPoints,
 } from '../lib/game'
 import { type Question, buildQuestion, recapLabel } from '../lib/question'
+import { resumable } from '../lib/resume'
 import {
   type DailyGame as Saved,
   type Identity,
@@ -51,18 +52,10 @@ function startGame(
 ): Saved {
   const board: BoardId = boardId(mode, filter)
   const saved = loadDaily(board, dateKey)
-  // A catalogue update may have changed today's lineup after this player
-  // started: keep THEIR lineup as long as every question in it still exists.
-  // A FINISHED day is kept whatever happened to the catalogue: its result
-  // stands (the recap just leaves out a question that no longer exists).
-  if (
-    saved &&
-    saved.lineup.length === QUESTIONS_PER_DAY &&
-    saved.questions.length === QUESTIONS_PER_DAY &&
-    (saved.questions.every((q) => q.done) ||
-      saved.lineup.every((key) => buildQuestion(ix, key)))
-  )
-    return saved
+  // The same rule the home screen uses to decide whether this daily can be
+  // opened (src/lib/resume.ts): their own lineup if it still exists, and a
+  // finished day whatever happened to the catalogue.
+  if (saved && resumable(ix, saved)) return saved
   return {
     mode,
     // The game's own daily carries no board: its saves read as they always did.

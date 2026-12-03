@@ -1,0 +1,281 @@
+// @vitest-environment jsdom
+// Music preferences saved on the account: the home screen with the API on.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { makeCatalog } from './test/fixture'
+
+vi.stubEnv('VITE_API_ENDPOINT', 'https://api.test')
+const { App } = await import('./App')
+
+const catalog = makeCatalog(40, 30)
+const TOKEN = 'a'.repeat(48)
+const ROCK = { decades: [], genres: ['Rock'] }
+const POP = { decades: [], genres: ['Pop'] }
+
+/** What the fake worker answers, and what it was sent. */
+let me: Record<string, unknown>
+let prefsReply: { status: number; body: Record<string, unknown> }
+let sent: { path: string; body: Record<string, unknown> }[]
+let registerReply: Record<string, unknown> | null
+/** When set, /me waits for it (a slow network). */
+let meGate: Promise<void> | null
+
+const reply = (status: number, body: unknown) => ({
+  ok: status < 400,
+  status,
+  json: async () => body,
+})
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-10T17:00:00Z'))
+  localStorage.clear()
+  me = { ok: true, name: '', username: null, prefs: null }
+  prefsReply = { status: 200, body: { ok: true } }
+  sent = []
+  meGate = null
+  registerReply = null
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const u = String(url)
+      if (u.includes('catalog.json')) return reply(200, catalog)
+      if (!u.startsWith('https://api.test/')) return reply(404, {})
+      const path = u.slice('https://api.test'.length)
+      sent.push({ path, body: JSON.parse(String(init?.body ?? '{}')) })
+      if (path === '/me') {
+        if (meGate) await meGate
+        return reply(200, me)
+      }
+      if (path === '/prefs') return reply(prefsReply.status, prefsReply.body)
+      if (path === '/register' && registerReply)
+        return reply(200, registerReply)
+      return reply(404, { error: 'not found' })
+    }),
+  )
+})
+afterEach(() => {
+  vi.useRealTimers()
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const signIn = (username = 'spicyal') => {
+  localStorage.setItem(
+    'smt:v1:identity',
+    JSON.stringify({ token: TOKEN, name: 'Spicy Al', username }),
+  )
+  me = { ...me, name: 'Spicy Al', username }
+}
+const device = (f: unknown) =>
+  localStorage.setItem('smt:v1:prefs', JSON.stringify(f))
+const stored = () => JSON.parse(localStorage.getItem('smt:v1:prefs') ?? 'null')
+const home = () => screen.findByRole('heading', { name: /Daily Mixtape/ })
+const panel = () => document.querySelector('.home .filters') as HTMLElement
+const summary = () => panel().querySelector('summary')!.textContent
+const posts = (path: string) => sent.filter((s) => s.path === path)
+const synced = () => waitFor(() => expect(posts('/me')).toHaveLength(1))
+/** Let everything already under way (fetches, their callbacks) finish. */
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0))
+}
+const PLUG = /Want to keep your music preferences everywhere\?/
+
+describe('the plug in "Your music"', () => {
+  it('a signed-out player is offered an account, and it opens the account dialog', async () => {
+    render(<App />)
+    await home()
+    expect(within(panel()).getByText(PLUG)).toBeTruthy()
+    fireEvent.click(
+      within(panel()).getByRole('button', { name: 'Create an account.' }),
+    )
+    expect(screen.getByRole('dialog', { name: 'Your profile' })).toBeTruthy()
+  })
+
+  it('is not shown to someone signed in, nor in free play', async () => {
+    signIn()
+    const view = render(<App />)
+    await home()
+    expect(screen.queryByText(PLUG)).toBeNull()
+    view.unmount()
+
+    localStorage.clear()
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
+    expect(document.querySelector('.filters')).toBeTruthy()
+    expect(screen.queryByText(PLUG)).toBeNull()
+  })
+
+  it('a signed-out device keeps its music to itself', async () => {
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    await settle()
+    expect(stored()).toEqual(ROCK)
+    expect(posts('/prefs')).toEqual([])
+  })
+})
+
+describe('which music wins when signed in', () => {
+  it('the account’s preferences replace the device’s', async () => {
+    signIn()
+    device(POP)
+    me.prefs = ROCK
+    render(<App />)
+    await home()
+    await waitFor(() => expect(summary()).toContain('Rock'))
+    expect(summary()).not.toContain('Pop')
+    expect(stored()).toEqual(ROCK)
+    await settle()
+    expect(posts('/prefs')).toEqual([])
+  })
+
+  it('an account with none takes the device’s', async () => {
+    signIn()
+    device({ decades: [1990, 1980], genres: ['Pop'] })
+    render(<App />)
+    await home()
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1))
+    expect(posts('/prefs')[0].body).toEqual({
+      token: TOKEN,
+      prefs: { decades: [1980, 1990], genres: ['Pop'] },
+    })
+    expect(summary()).toContain('80s, 90s · Pop')
+  })
+
+  it('creating an account from the plug hands the device’s music over at once', async () => {
+    device(POP)
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('button', { name: 'Create an account.' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    fireEvent.change(screen.getByPlaceholderText('anything you like'), {
+      target: { value: 'spicyal' },
+    })
+    fireEvent.change(document.querySelector('input[type=password]')!, {
+      target: { value: 'correct horse' },
+    })
+    // From here on the server knows this token as the account.
+    me = { ok: true, name: 'spicyal', username: 'spicyal', prefs: null }
+    registerReply = { ok: true, name: 'spicyal', username: 'spicyal' }
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1), {
+      timeout: 5000,
+    })
+    expect(posts('/prefs')[0].body.prefs).toEqual(POP)
+    expect(screen.queryByText(PLUG)).toBeNull()
+  })
+
+  it('nothing is sent when neither side has any', async () => {
+    signIn()
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    expect(posts('/prefs')).toEqual([])
+    expect(summary()).toContain('Everything')
+  })
+
+  it('every change made while signed in is saved to the account', async () => {
+    signIn()
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: '80s' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(2))
+    expect(posts('/prefs').map((p) => p.body.prefs)).toEqual([
+      ROCK,
+      { decades: [1980], genres: ['Rock'] },
+    ])
+    // Free play ticks the same preference.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(3))
+    expect(posts('/prefs')[2].body.prefs).toEqual({
+      decades: [1980],
+      genres: [],
+    })
+    await settle()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+  })
+
+  it('a change that did not reach the account is sent on the next sync, not overwritten by the account’s older choice', async () => {
+    signIn()
+    me.prefs = ROCK
+    device(ROCK)
+    prefsReply = { status: 503, body: { error: 'api unavailable' } }
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1))
+    await settle()
+    // Nothing is shown about it; the device simply carries on.
+    expect(document.querySelector('.error')).toBeNull()
+
+    prefsReply = { status: 200, body: { ok: true } }
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(2))
+    expect(posts('/prefs')[1].body.prefs).toEqual({
+      decades: [],
+      genres: ['Pop', 'Rock'],
+    })
+    expect(summary()).toContain('Pop, Rock')
+    await settle()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+  })
+
+  it('never changes the music under a daily on screen', async () => {
+    signIn()
+    me.prefs = ROCK
+    let open = () => {}
+    meGate = new Promise((r) => (open = r))
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
+    expect(screen.getByText('Track List · 1 of 5')).toBeTruthy()
+    open()
+    await settle()
+    expect(screen.getByText('Track List · 1 of 5')).toBeTruthy()
+    expect(stored()).toBeNull()
+    // Back on the home screen it is asked again, and applied.
+    meGate = null
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    await waitFor(() => expect(summary()).toContain('Rock'))
+  })
+})
+
+describe('against a worker that predates preferences', () => {
+  it('no `prefs` in /me and a 404 from /prefs: the device’s music stands and no error is shown', async () => {
+    signIn()
+    device(POP)
+    me = { ok: true, name: 'Spicy Al', username: 'spicyal' }
+    prefsReply = { status: 404, body: { error: 'not found' } }
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    expect(posts('/prefs')).toEqual([])
+    expect(summary()).toContain('Pop')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1))
+    await settle()
+    expect(stored()).toEqual({ decades: [], genres: ['Pop', 'Rock'] })
+    expect(summary()).toContain('Pop, Rock')
+    expect(document.querySelector('.error')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})

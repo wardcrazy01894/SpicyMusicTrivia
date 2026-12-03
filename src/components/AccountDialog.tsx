@@ -130,8 +130,8 @@ export function AccountDialog({ identity, onChange, onClose }: Props) {
           (identity.username ? (
             <div className="account">
               <p>
-                Signed in as <strong>{identity.username}</strong>. Your scores
-                and streaks follow this account.
+                Signed in as <strong>{identity.username}</strong>. Your scores,
+                streaks and music preferences follow this account.
               </p>
               <button type="button" disabled={busy} onClick={signOut}>
                 Sign out
@@ -140,9 +140,9 @@ export function AccountDialog({ identity, onChange, onClose }: Props) {
           ) : form === 'none' ? (
             <div className="account">
               <p className="muted">
-                Optional: an account keeps your name, scores and streaks across
-                devices. No email needed — which also means a forgotten password
-                can’t be reset.
+                Optional: an account keeps your name, scores, streaks and music
+                preferences across devices. No email needed — which also means a
+                forgotten password can’t be reset.
               </p>
               <div className="row">
                 <button type="button" onClick={() => setForm('register')}>

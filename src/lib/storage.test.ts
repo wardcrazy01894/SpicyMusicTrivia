@@ -8,10 +8,12 @@ import {
   loadDaily,
   loadFreeBest,
   loadIdentity,
+  loadPrefsUnsent,
   loadStats,
   loadVolume,
   saveDaily,
   saveFreeBest,
+  savePrefsUnsent,
   saveStats,
   saveVolume,
 } from './storage'
@@ -134,6 +136,17 @@ describe('filtered dailies are saved apart from the game’s own', () => {
 })
 
 describe('identity and preferences', () => {
+  it('remembers which account a change to the music is still unsent for', () => {
+    expect(loadPrefsUnsent()).toBeUndefined()
+    savePrefsUnsent('spicyal')
+    expect(loadPrefsUnsent()).toBe('spicyal')
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBe('"spicyal"')
+    savePrefsUnsent(undefined)
+    expect(loadPrefsUnsent()).toBeUndefined()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    localStorage.setItem('smt:v1:prefs:unsent', '{"not":"a name"}')
+    expect(loadPrefsUnsent()).toBeUndefined()
+  })
   it('creates a 192-bit token once and keeps it', () => {
     const a = loadIdentity()
     expect(a.token).toMatch(/^[0-9a-f]{48}$/)
