@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { newQuestion } from './game'
 import {
+  allDailies,
   bumpStats,
   dailyBoards,
   liveStreak,
@@ -157,6 +158,31 @@ describe('filtered dailies are saved apart from the game’s own', () => {
     // Not a board: never listed, whatever is stored under it.
     localStorage.setItem('smt:v1:daily:clip~deep~d1980:2026-12-03', '{}')
     expect(dailyBoards('2026-12-03').sort()).toEqual(['clip', 'clip~deep'])
+  })
+  it('lists every save on the device, oldest first, ignoring junk', () => {
+    expect(allDailies()).toEqual([])
+    const later = { ...plain, dateKey: '2026-12-04' }
+    const deep = { ...plain, board: 'clip~deep' as const }
+    saveDaily(later)
+    saveDaily(rock)
+    saveDaily(deep)
+    saveDaily(plain)
+    // Not saves: another app's key, a game or board that is not one, a date
+    // that is not one, a save filed under the wrong key, and not JSON.
+    localStorage.setItem('other:daily:clip:2026-12-05', JSON.stringify(plain))
+    localStorage.setItem('smt:v1:daily:nfl:2026-12-03', JSON.stringify(plain))
+    localStorage.setItem(
+      'smt:v1:daily:clip~deep~d1980:2026-12-03',
+      JSON.stringify(plain),
+    )
+    localStorage.setItem('smt:v1:daily:clip:2026-13-45', JSON.stringify(plain))
+    localStorage.setItem('smt:v1:daily:clip:', JSON.stringify(plain))
+    localStorage.setItem('smt:v1:daily:clip', JSON.stringify(plain))
+    localStorage.setItem('smt:v1:daily:mix:2026-12-03', JSON.stringify(plain))
+    localStorage.setItem('smt:v1:daily:cover:2026-12-03', '{nope')
+    localStorage.setItem('smt:v1:daily:lyric:2026-12-03', '{}')
+    localStorage.setItem('smt:v1:stats:clip', JSON.stringify(plain))
+    expect(allDailies()).toEqual([plain, deep, rock, later])
   })
 })
 

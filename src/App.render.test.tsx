@@ -223,6 +223,55 @@ describe('App', () => {
     expect(screen.getByText(/Needle scratch/)).toBeTruthy()
   })
 
+  it('"Your stats" opens from the home screen, API or not, and comes back', async () => {
+    // One Needle Drop finished here yesterday, one only started today.
+    const day = (dateKey: string, done: boolean) => ({
+      mode: 'clip',
+      dateKey,
+      lineup: dailyLineup(ix, 'clip', dateKey).map((it) => it.key),
+      questions: Array.from({ length: 5 }, () => ({
+        stage: 0,
+        wrong: [],
+        done,
+        correct: done,
+        gaveUp: false,
+        points: done ? 100 : 0,
+      })),
+    })
+    localStorage.setItem(
+      'smt:v1:daily:clip:2026-12-09',
+      JSON.stringify(day('2026-12-09', true)),
+    )
+    localStorage.setItem(
+      `smt:v1:daily:clip:${TODAY}`,
+      JSON.stringify(day(TODAY, false)),
+    )
+    render(<App />)
+    await home()
+    // No API configured here: no leaderboards, but the stats are the device's.
+    expect(screen.queryByRole('button', { name: /Leaderboards/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '📊 Your stats' }))
+    expect(screen.getByRole('heading', { name: 'Your stats' })).toBeTruthy()
+    const clip = screen
+      .getByRole('heading', { level: 3, name: /Needle Drop/ })
+      .closest('section')!
+    expect(
+      within(clip).getByText('Days played').nextElementSibling?.textContent,
+    ).toBe('1')
+    // Yesterday's: the run is still alive today.
+    expect(
+      within(clip).getByText('Streak').nextElementSibling?.textContent,
+    ).toBe('🔥 1')
+    expect(
+      within(clip).getByRole('img', {
+        name: 'Last 30 days: played 1, best 500',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(screen.queryByRole('heading', { name: 'Your stats' })).toBeNull()
+    await home()
+  })
+
   it('?date= plays another day as practice and records nothing', async () => {
     window.history.replaceState(null, '', '?date=2026-12-05')
     try {

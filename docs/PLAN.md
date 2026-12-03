@@ -330,6 +330,31 @@ adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
 the link. No answers.
 
+## Stats
+
+"📊 Your stats" on the home screen (there with or without the API) is the
+player's own scores and streaks, per game. It adds no storage key and makes
+no request: `allDailies` (`src/lib/storage.ts`) lists every `daily:` save on
+the device and `buildStats` (`src/lib/stats.ts`, pure) counts the whole,
+finished ones — an unfinished daily is not a day played, and a practice day
+(`?date=`) was never saved. So the history is per device, while a streak
+follows the account; the page says so in one line.
+
+- **All games:** days with at least one daily finished, dailies finished,
+  total points, perfect games (500).
+- **Per game** (its own daily, the eight in `MODES` order): days played,
+  average and best score, the streak (`liveStreak` of the stored
+  `stats:<board>`, and never less than the run of days saved here) and best
+  streak, how often each mark came up (the share card's squares, with the
+  words) and the last 30 days as a strip of bars — a dash for a day not
+  played. A day's points are worked out from its marks, as the worker does.
+- **Other boards** of a game played here — its Deep Cuts first, then filtered
+  dailies, most played first — are a table under that game, by `boardLabel`.
+  They count in the all-games numbers, not in the game's own row.
+
+Games with nothing known are named in one closing line; with nothing played
+at all the page is an empty state.
+
 ## Auto-update (no stale tabs)
 
 Every build bakes a build id into the bundle (commit hash + CI run number)
