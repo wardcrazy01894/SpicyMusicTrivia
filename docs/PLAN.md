@@ -409,14 +409,16 @@ daily the board shown is always that daily's own, with no chips.
 — every board of that game with at least one result that day and its player
 count, most players first (ties by id), at most 100 (`BOARDS_LIMIT`). `mode`
 must be a game id (`BOARDS`), never a filtered board; the date only has to be
-a real date, as for `/board`. It is one query over two slices of the
-`(board, date, …)` index — the game's own board, and the ids that start
-`<game>~` — and returns counts only: no names, ids or tokens. Ids that are
+a real date, as for `/board`. It is one query over that day's rows alone
+(the `(date, board)` index, migration 0003) — the game's own board, and the
+ids that start `<game>~` — so its cost follows how much was played that day,
+not how many days are kept. It returns counts only: no names, ids or tokens. Ids that are
 not boards (`isBoard`) are dropped, and the client skips any it cannot read
 itself (`parseBoard` — a kind of board added by a later build). The route is
 optional to the client: a worker deployed before it answers 404, and on that
 or any failure the screen offers Everyone and the player's own music,
-without counts, never an error.
+without counts, never an error. A list that has not come within four seconds
+is treated the same way, so the screen never sits waiting on it.
 
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a

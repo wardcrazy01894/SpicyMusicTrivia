@@ -81,12 +81,21 @@ const pressed = () =>
     .map((b) => b.textContent)
 
 /** The standalone screen: the game tabs really switch games. */
-function Screen({ filter, start = 'clip' }: { filter?: Filter; start?: Mode }) {
+function Screen({
+  filter,
+  start = 'clip',
+  listWaitMs,
+}: {
+  filter?: Filter
+  start?: Mode
+  listWaitMs?: number
+}) {
   const [mode, setMode] = useState<Mode>(start)
   return (
     <Leaderboard
       mode={mode}
       filter={filter}
+      listWaitMs={listWaitMs}
       dateKey={DAY}
       token={TOKEN}
       onModeChange={setMode}
@@ -242,6 +251,26 @@ describe('Leaderboard', () => {
     // Never a detour through a board that was not picked, nor the old game's rows.
     expect(asked(f)).toEqual(['clip', 'clip~d1990', 'tracks~d1990'])
     expect(screen.queryByText('on clip~d1990')).toBeNull()
+  })
+
+  it('does not wait for ever on a list that never comes: it falls back to Everyone', async () => {
+    const f = worker(CLIP)
+    vi.stubGlobal('fetch', f)
+    render(<Screen listWaitMs={40} />)
+    await waitFor(() => expect(chips()).toHaveLength(4))
+    fireEvent.click(chip(/^90s/))
+    await screen.findByText('on clip~d1990')
+    // The next game's list never answers.
+    const answerAs = f.getMockImplementation()!
+    f.mockImplementation((url: string, init: RequestInit) =>
+      url.endsWith('/boards') ? new Promise(() => {}) : answerAs(url, init),
+    )
+    fireEvent.click(screen.getByRole('tab', { name: /Track List/ }))
+    // Nothing is fetched for a board that may not exist while it waits…
+    expect(asked(f)).toEqual(['clip', 'clip~d1990'])
+    // …but not for long.
+    expect(await screen.findByText('on tracks')).toBeTruthy()
+    expect(pressed()).toEqual(['Everyone'])
   })
 
   it('changing game falls back to Everyone when that game has no such board', async () => {

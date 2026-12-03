@@ -753,9 +753,11 @@ export async function readBoard(db, board, date, playerId = null) {
  * players each has: the game's own (`clip`) and one per music filter
  * (`clip~d1980~grock`). Most players first, ties by id, at most BOARDS_LIMIT.
  *
- * Reads two slices of the (board, date, …) index — the game's own board, and
- * the ids from `clip~` up to (not including) `clip\x7f`, i.e. everything that
- * starts `clip~` — never the whole day or the whole table. Ids that are not
+ * Reads that day's rows only, through the (date, board) index of migration
+ * 0003: the game's own board, and the ids from `clip~` up to (not including)
+ * `clip\x7f`, i.e. everything that starts `clip~`. So the cost follows how
+ * much was played that day, not how many days are kept. (On a database
+ * without that index the answer is the same, just read the slow way.) Ids that are not
  * boards (`isBoard`) are dropped rather than echoed. Counts only: no names,
  * ids or tokens.
  */
@@ -763,7 +765,7 @@ export async function listBoards(db, mode, date) {
   const res = await db
     .prepare(
       `SELECT board, COUNT(*) AS total FROM scores
-       WHERE (board = ?1 OR (board >= ?2 AND board < ?3)) AND date = ?4
+       WHERE date = ?4 AND (board = ?1 OR (board >= ?2 AND board < ?3))
        GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`,
     )
     .bind(mode, mode + '~', mode + '\x7f', date, BOARDS_LIMIT)

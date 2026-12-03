@@ -22,7 +22,12 @@ interface Props {
   refreshKey?: number
   /** Given on the standalone screen: shows the game tabs and the boards. */
   onModeChange?: (m: Mode) => void
+  /** How long to wait for the list of boards before going on without it. */
+  listWaitMs?: number
 }
+
+/** A list of boards that has not come by now is treated as not coming. */
+const LIST_WAIT_MS = 4000
 
 const players = (n: number) => `${n} player${n === 1 ? '' : 's'}`
 
@@ -34,6 +39,7 @@ export function Leaderboard({
   token,
   refreshKey,
   onModeChange,
+  listWaitMs = LIST_WAIT_MS,
 }: Props) {
   // On the standalone screen anyone can look at any board of the game that
   // has a result today: everyone's, their own music's, other people's music.
@@ -64,10 +70,20 @@ export function Leaderboard({
     fetchBoards(mode, dateKey).then((r) => {
       if (live) setListing({ key: listKey, boards: r.ok ? r.boards : null })
     })
+    // A request that never settles must not leave the screen waiting on it
+    // (see `waiting`): after a while it counts as a list that did not come.
+    // If it does arrive later, it is still used.
+    const giveUp = setTimeout(() => {
+      if (live)
+        setListing((now) =>
+          now?.key === listKey ? now : { key: listKey, boards: null },
+        )
+    }, listWaitMs)
     return () => {
       live = false
+      clearTimeout(giveUp)
     }
-  }, [standalone, mode, dateKey, listKey, refreshKey])
+  }, [standalone, mode, dateKey, listKey, refreshKey, listWaitMs])
 
   // What was fetched, and for which board and day: rows (or an error) are
   // only ever shown under the heading they belong to, never the previous

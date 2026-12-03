@@ -792,6 +792,10 @@ describe('every board of a game on a day (real SQL)', () => {
     expect(plan).toMatch(/SEARCH/)
     expect(plan).toMatch(/USING (COVERING )?INDEX/)
     expect(plan).not.toMatch(/SCAN (scores|s)\b/)
+    // …and of that day only (migration 0003): the cost does not grow with
+    // how many days of results are kept.
+    expect(plan).toMatch(/scores_day \(date=\?/)
+    expect(plan).not.toMatch(/scores_rank/)
   })
 
   it('POST /boards: the route, its checks, and nothing about players', async () => {
