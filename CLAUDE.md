@@ -43,6 +43,7 @@ real songs. Never mock the unit under test.
 | `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                    | PLAN §Bug reports + OPERATIONS §Bug reports        |
 | `worker/migrations/*`                                                   | OPERATIONS §API worker (run the migration!)        |
 | `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json` | `docs/DATA.md`; album counts in README             |
+| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                | PLAN §Bonus track / §Easter eggs                   |
 | `src/types.ts` (`Mode`, `MODES`, labels)                                | PLAN §The games; worker `BOARDS`                   |
 | `.github/workflows/*`, `scripts/protect-main.sh`                        | OPERATIONS + this file's CI list                   |
 | `vite.config.ts` (`base`), `index.html`, `public/manifest.*`            | OPERATIONS §Custom domain                          |
@@ -62,14 +63,16 @@ requirement, pinned by `src/App.render.test.tsx`.
   account in good standing — for the same reason the README carries no
   third-party badges or brand logos, and says in so many words that nothing
   is downloaded.
-- **Never change `hashString`, `dateSeed`, `kindPlan`, `COOLDOWN_DAYS`,
+- **Never change `hashString`, `dateSeed`, `kindPlan`, `eraPlan`, `ERAS`, `COOLDOWN_DAYS`,
   `COOLDOWN_SHARE`, the order of `MODES`/`KINDS` or `EPOCH_DATE_KEY`
   casually** — they decide every day's puzzle; changing them re-rolls
   today's game under people mid-play. Golden-value tests pin the hash and
   seed. A change to how days are drawn needs a start date in the future,
   never an edit to days already played.
 - **Never rename a mode id** (`mix`, `tracks`, `cover`, `clip`, `finish`,
-  `lyric`): it keys every save, streak and leaderboard row.
+  `lyric`, `eras`, `spin`): it keys every save, streak and leaderboard row.
+  A new game goes at the END of `MODES` (a day's games are drawn in that
+  order) and needs the worker redeployed for its board.
 - **The lyric-picking rules are part of the puzzle too.** `pickFinish` /
   `pickOpening` run in every browser; changing them changes which line
   everyone is asked, and may make songs unaskable — rebuild the catalogue in

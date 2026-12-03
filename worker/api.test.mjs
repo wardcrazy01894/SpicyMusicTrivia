@@ -122,7 +122,16 @@ describe('validation', () => {
     expect(validateScore(good, now).ok).toBe(true)
   })
   it("accepts every game's board and nothing else", () => {
-    for (const board of ['mix', 'tracks', 'cover', 'clip', 'finish', 'lyric']) {
+    for (const board of [
+      'mix',
+      'tracks',
+      'cover',
+      'clip',
+      'finish',
+      'lyric',
+      'eras',
+      'spin',
+    ]) {
       expect(validateScore({ ...good, board }, now).ok).toBe(true)
       expect(validateBoardQuery({ board, date: good.date }, now).ok).toBe(true)
     }

@@ -2,8 +2,8 @@
  * The catalogue, indexed: lookups by id, the autocomplete lists and the pool
  * of things each kind of question can ask about. Pure.
  */
-import type { Album, Artist, Catalog, Kind, Song, Tier } from '../types'
-import { KINDS } from '../types'
+import type { Album, Artist, Catalog, Era, Kind, Song, Tier } from '../types'
+import { KINDS, eraOf } from '../types'
 import { matchKey } from './text'
 
 /** Something a question can be about: an album or a song, for one kind. */
@@ -16,6 +16,9 @@ export interface Item {
   tier: Tier
   /** Artist id — a day avoids asking about the same artist twice. */
   artist: string
+  /** Release year of the album, and the era it falls in. */
+  year: number
+  era: Era
 }
 
 export interface Index {
@@ -92,6 +95,8 @@ export function buildIndex(catalog: Catalog): Index {
       id,
       tier: al.t,
       artist: al.a,
+      year: al.y,
+      era: eraOf(al.y),
     })
   for (const al of catalog.albums) {
     const by = artist.get(al.a)

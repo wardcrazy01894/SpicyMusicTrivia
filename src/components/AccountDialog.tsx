@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { nameIdea } from '../lib/eggs'
+import { getDateKey } from '../lib/daily'
 import {
   apiEnabled,
   derivePass,
@@ -110,7 +112,7 @@ export function AccountDialog({ identity, onChange, onClose }: Props) {
               type="text"
               value={name}
               maxLength={20}
-              placeholder="Anonymous"
+              placeholder={nameIdea(getDateKey())}
               onChange={(e) => setName(e.target.value)}
             />
             <button

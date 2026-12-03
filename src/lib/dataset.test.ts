@@ -6,13 +6,16 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '../types'
-import { KINDS, MODES } from '../types'
+import { KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
   EPOCH_DATE_KEY,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
+  cooldownWindow,
+  dateSeed,
+  eraPlan,
   dayLineups,
 } from './daily'
 import { freePool } from './freeplay'
@@ -160,24 +163,25 @@ describe('a year of dailies on the real catalogue', () => {
       for (const mode of MODES) {
         expect(day[mode]).toHaveLength(QUESTIONS_PER_DAY)
         expect(day[mode].every((it) => it.tier === 'easy')).toBe(true)
-        if (mode === 'mix')
-          expect(new Set(day.mix.map((it) => it.kind)).size).toBe(5)
+        if (isMixed(mode))
+          expect(new Set(day[mode].map((it) => it.kind)).size).toBe(5)
         else expect(day[mode].every((it) => it.kind === mode)).toBe(true)
       }
   })
 
+  it('the decade games always ask from the era their slot planned', () => {
+    days.forEach((day, n) => {
+      const date = addDays(EPOCH_DATE_KEY, n)
+      for (const mode of ['eras', 'spin'] as const)
+        expect(day[mode].map((it) => it.era)).toEqual(
+          eraPlan(mode, dateSeed(mode, date)),
+        )
+    })
+  })
+
   it('no game repeats a question inside its cooldown window', () => {
     for (const mode of MODES) {
-      const perDay = mode === 'mix' ? 1 : QUESTIONS_PER_DAY
-      const kinds = mode === 'mix' ? KINDS : [mode]
-      const window = Math.min(
-        ...kinds.map((k) =>
-          cooldownFor(
-            ix.pools[k].filter((it) => it.tier === 'easy').length,
-            perDay,
-          ),
-        ),
-      )
+      const window = cooldownWindow(ix, mode)
       const last = new Map<string, number>()
       days.forEach((day, n) => {
         for (const it of day[mode]) {

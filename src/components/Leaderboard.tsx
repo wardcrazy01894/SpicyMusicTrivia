@@ -68,7 +68,9 @@ export function Leaderboard({
       </h2>
       {error && <p className="muted">{error}</p>}
       {board && board.entries.length === 0 && (
-        <p className="muted">Nobody has finished today yet. Be the first.</p>
+        <p className="muted">
+          Nobody has finished today yet. Stressed out? Be the first.
+        </p>
       )}
       {board && board.entries.length > 0 && (
         <>

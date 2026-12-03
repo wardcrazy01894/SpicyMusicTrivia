@@ -69,6 +69,8 @@ describe('buildIndex', () => {
       id: 'al1000',
       tier: 'easy',
       artist: 'artist-0',
+      year: 1970,
+      era: 'classic',
     })
     expect(ix.item.get('clip:s5000')?.artist).toBe('artist-0')
   })

@@ -34,7 +34,8 @@ All routes are `POST` with JSON:
 | `/logout`   | `token`                            | —                                     |
 | `/bug`      | `message, context, logs`           | `url` of the GitHub issue             |
 
-`board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`
+`board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`,
+`spin`
 (`BOARDS` in `api-lib.mjs`, the same ids as `MODES` in `src/types.ts`);
 anything else is a 400.
 

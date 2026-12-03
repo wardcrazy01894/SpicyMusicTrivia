@@ -142,6 +142,15 @@ try {
   await click('Play 6 seconds')
   await shot('clip.png')
 
+  await open()
+  await click('Play daily', `document.querySelector('.mode-spin')`)
+  await shot('roulette.png')
+
+  await open()
+  await click('Ask DJ OAF')
+  await sleep(1200)
+  await shot('mash.png')
+
   // No screenshots of the two lyric games: an image of a lyric question is
   // lyric text, and none of that is kept in this repository (docs/DATA.md).
 

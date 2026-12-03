@@ -2,10 +2,10 @@
 
 ## The games
 
-Five kinds of question, and a sixth game that mixes them. Internally a kind
+Five kinds of question, and three games that mix them. Internally a kind
 is a `Kind` and a game is a `Mode` (`src/types.ts`); the mode id (`mix`,
-`tracks`, `cover`, `clip`, `finish`, `lyric`) keys every save, streak and
-leaderboard — never rename one.
+`tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`, `spin`) keys every
+save, streak and leaderboard — never rename one.
 
 | Game                | Id       | You see                                  | You answer                       |
 | ------------------- | -------- | ---------------------------------------- | -------------------------------- |
@@ -16,8 +16,44 @@ leaderboard — never rename one.
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
 
+### The decade games
+
+Time is cut into five **eras** (`ERAS`): 60s & 70s, the 80s, the 90s, the
+2000s, 2010s & 20s. (The 60s and the 2020s share a bucket with their
+neighbour so every era has enough household-name albums for a daily.)
+
+| Game               | Id     | How it picks                                                             |
+| ------------------ | ------ | ------------------------------------------------------------------------ |
+| ⏳ Time Machine    | `eras` | five questions, one per era, oldest first; one of each kind              |
+| 🎰 Decade Roulette | `spin` | a wheel spins before each question and stops on an era; one of each kind |
+| 📦 Decade Crates   | —      | free play only: pick a real decade (70s, 80s, …) and play just that      |
+
+The wheel is suspense, not chance: where it stops is `eraPlan`, a hash of the
+day and the slot, so everyone gets the same five spins (an era can come up
+twice). In free play the Time Machine keeps cycling the eras and the wheel
+really is random. With reduced motion the wheel shows its result at once. A
+strip above the question shows which era it is from. Crates keep their own
+best streak (`free:mix:<decade>`) and have no daily or leaderboard.
+
 Every game has a **daily** (five questions, one shot, the same for everyone)
 and **free play** (endless, the whole catalogue, a running streak).
+
+### Bonus track: DJ OAF — "Do They Mash?"
+
+A satirical extra (`src/lib/mash.ts`, `src/components/Mash.tsx`): two songs
+at random by two different artists, one question — could these two mash
+together? **The answer is always yes.** "No" is wrong and gets a scolding.
+A button plays both 30-second previews at once. It keeps a best run
+(`free:mash`) and nothing else: no daily, no score, no leaderboard. Four
+times in ten one of the two songs is a house favourite.
+
+### Easter eggs
+
+`src/lib/eggs.ts` holds the owner's own rotation (`HOUSE_FAVOURITES` — the
+same songs are in the seed under "House favourites") and a few hidden nods:
+the loading line, the name field's placeholder, a reply when certain phrases
+are typed into an answer box, and a secret after seven taps on the logo.
+None of it touches a score or a lineup. Add to it freely; keep it subtle.
 
 ## Game rules
 
@@ -87,7 +123,12 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   locks away more than 60% of the game's easy pool (`cooldownFor`).
 - **Fallbacks**, in order: an easy item by an unused artist → any easy item →
   any tier → a recent item. A full lineup always comes back.
-- **The Mixtape** has one slot per kind, in an order set by the day.
+- **The Mixtape** has one slot per kind, in an order set by the day. So do
+  the decade games, whose slots are also tied to an era (`eraPlan`); if an
+  era has nothing left the slot falls back to any era. They are drawn last
+  (new games are appended to `MODES`, so adding one never changes the
+  others' lineups) and their cooldown is what the thinnest kind-and-era cell
+  can sustain (`cooldownWindow`).
 - Lineups are computed by walking forward from puzzle #1 (`EPOCH_DATE_KEY`,
   2026-12-01 — two days before the site opened, so no time zone is ever on a
   day before it), so the result needs no storage and is identical everywhere. A
@@ -169,7 +210,8 @@ streak takes the newer day's count; and, when signed in, today's dailies
 finished here that the account lacks are submitted. A finished day records
 its `owner` and is never handed to a different account.
 
-**Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`).
+**Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
+of them).
 
 **Scores** (`/score`): `{board, date, marks, score}` where `marks` is five
 characters `0`–`4` and `score` must equal what the marks add up to
