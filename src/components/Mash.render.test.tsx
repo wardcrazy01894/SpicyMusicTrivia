@@ -16,7 +16,7 @@ describe('DJ OAF: Do They Mash?', () => {
     for (let i = 1; i <= 3; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Yes' }))
       expect(screen.getByRole('status').textContent).toContain(
-        'Correct. They mash.',
+        'Correct. DJ OAF can mash anything.',
       )
       expect(screen.getByText(new RegExp(`${i} in a row`))).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Next mashup' }))

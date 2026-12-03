@@ -65,7 +65,7 @@ export const NEXT_HINT: Record<Kind, [string, string, string]> = {
 /** Seconds of the clip you may hear at each stage. */
 export const CLIP_SECONDS = [2, 6, 15, 30] as const
 /** Pixels (per side) of cover art fetched at each stage, then blown up. */
-export const COVER_PIXELS = [10, 22, 56, 300] as const
+export const COVER_PIXELS = [16, 32, 72, 300] as const
 
 /** Deterministic order for a question's options (a reload can't reshuffle). */
 function ordered(key: string, options: string[]): string[] {

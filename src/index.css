@@ -402,6 +402,64 @@ button.link {
   border-radius: 8px;
 }
 
+/* free-play filters */
+.filters {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.filters summary {
+  cursor: pointer;
+}
+.filters fieldset {
+  border: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filters legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sun);
+}
+.tick {
+  position: relative;
+  cursor: pointer;
+}
+.tick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tick span {
+  display: inline-block;
+  padding: 7px 14px;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.tick input:checked + span {
+  background: var(--hot);
+  border-color: #ff8a5c;
+  color: #fff;
+  font-weight: 700;
+}
+.tick input:focus-visible + span {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.filters .row {
+  margin-top: 12px;
+}
+
 /* decade games: the wheel and the "you are here" strip */
 .era-strip {
   list-style: none;
@@ -725,19 +783,6 @@ button.link {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.cover-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.cover-title strong {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
 /* clip: the record deck */
 .deck {
   display: flex;

@@ -4,6 +4,7 @@
  * treated as absent, never thrown.
  */
 import type { Mode } from '../types'
+import { type Filter, sanitize } from './filter'
 import type { QuestionState } from './game'
 import { addDays } from './daily'
 
@@ -164,4 +165,12 @@ export function loadVolume(): number {
 }
 export function saveVolume(v: number): void {
   write('volume', v)
+}
+
+/** The free-play filter last used (decades and genres). */
+export function loadFilter(): Filter {
+  return sanitize(read<unknown>('filter'))
+}
+export function saveFilter(f: Filter): void {
+  write('filter', f)
 }

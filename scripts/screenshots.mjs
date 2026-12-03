@@ -151,6 +151,20 @@ try {
   await sleep(1200)
   await shot('mash.png')
 
+  await open()
+  await click('Free play', `document.querySelector('.mode-tracks')`)
+  await evaluate(`(() => {
+    document.querySelector('.filters').open = true
+    for (const name of ['80s', '90s', 'Rock'])
+      [...document.querySelectorAll('.tick')]
+        .find((l) => l.textContent === name)
+        .querySelector('input')
+        .click()
+  })()`)
+  await sleep(500)
+  await shot('filters.png')
+  await evaluate(`localStorage.removeItem('smt:v1:filter')`)
+
   // No screenshots of the two lyric games: an image of a lyric question is
   // lyric text, and none of that is kept in this repository (docs/DATA.md).
 

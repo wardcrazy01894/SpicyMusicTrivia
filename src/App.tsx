@@ -414,7 +414,8 @@ export function App() {
               </div>
               <h2>DJ OAF: Do They Mash?</h2>
               <p className="muted">
-                Two songs at random. Could they mash together? Think hard.
+                Two songs at random. Could DJ OAF mash them together? Think
+                hard.
               </p>
               <button
                 type="button"

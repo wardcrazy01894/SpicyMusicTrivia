@@ -1,0 +1,104 @@
+/**
+ * Free-play filters: "only these decades", "only these genres". Pure.
+ *
+ * Filters are for free play only. A daily is the same five questions for
+ * everyone — that is what makes its leaderboard fair — so it is never
+ * filtered.
+ */
+import type { Item } from './catalog'
+import { decadeLabel } from './freeplay'
+
+/** The handful of genres players pick from (iTunes files albums under ~25). */
+export const GENRES = [
+  'Pop',
+  'Rock',
+  'Alternative',
+  'Hip-Hop',
+  'R&B',
+  'Country',
+  'Other',
+] as const
+export type Genre = (typeof GENRES)[number]
+
+const GENRE_OF: Record<string, Genre> = {
+  Pop: 'Pop',
+  Dance: 'Pop',
+  House: 'Pop',
+  Electronic: 'Pop',
+  Rock: 'Rock',
+  'Hard Rock': 'Rock',
+  Metal: 'Rock',
+  Punk: 'Rock',
+  'New Wave': 'Rock',
+  Alternative: 'Alternative',
+  'Indie Rock': 'Alternative',
+  'Singer/Songwriter': 'Alternative',
+  Folk: 'Alternative',
+  'Hip-Hop/Rap': 'Hip-Hop',
+  'Hip-Hop': 'Hip-Hop',
+  Rap: 'Hip-Hop',
+  'R&B/Soul': 'R&B',
+  Soul: 'R&B',
+  Country: 'Country',
+}
+/** The group an iTunes genre belongs to; anything unlisted is "Other". */
+export function genreOf(itunesGenre: string): Genre {
+  return GENRE_OF[itunesGenre] ?? 'Other'
+}
+
+export interface Filter {
+  /** Decades to keep (1980, 1990, …). Empty: every decade. */
+  decades: number[]
+  /** Genres to keep. Empty: every genre. */
+  genres: Genre[]
+}
+export const NO_FILTER: Filter = { decades: [], genres: [] }
+
+export function isActive(f: Filter): boolean {
+  return f.decades.length > 0 || f.genres.length > 0
+}
+
+/** Does a question pass? Within a list it is "any of"; across lists, "and". */
+export function matches(f: Filter, it: Pick<Item, 'year' | 'genre'>): boolean {
+  return (
+    (f.decades.length === 0 ||
+      f.decades.includes(Math.floor(it.year / 10) * 10)) &&
+    (f.genres.length === 0 || f.genres.includes(it.genre))
+  )
+}
+
+/** `list` with `value` added if absent, removed if present. */
+export function toggle<T>(list: readonly T[], value: T): T[] {
+  return list.includes(value)
+    ? list.filter((x) => x !== value)
+    : [...list, value]
+}
+
+/** "80s, 90s · Rock", or "Everything". */
+export function describe(f: Filter): string {
+  if (!isActive(f)) return 'Everything'
+  return [
+    [...f.decades]
+      .sort((a, b) => a - b)
+      .map(decadeLabel)
+      .join(', '),
+    GENRES.filter((g) => f.genres.includes(g)).join(', '),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** A filter read back from storage or a URL: junk is dropped, not trusted. */
+export function sanitize(raw: unknown): Filter {
+  const r = (raw ?? {}) as { decades?: unknown; genres?: unknown }
+  const decades = Array.isArray(r.decades)
+    ? r.decades.filter(
+        (d): d is number =>
+          Number.isInteger(d) && d % 10 === 0 && d >= 1900 && d <= 2100,
+      )
+    : []
+  const genres = Array.isArray(r.genres)
+    ? GENRES.filter((g) => (r.genres as unknown[]).includes(g))
+    : []
+  return { decades: [...new Set(decades)], genres }
+}

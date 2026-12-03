@@ -122,22 +122,26 @@ describe('Track List', () => {
 })
 
 describe('Cover Story', () => {
-  it('shows the title over a tiny cover that sharpens with each hint', () => {
+  it('shows only a tiny cover that sharpens with each hint — never the album name', () => {
     render(<Harness k="cover:al1000" />)
-    expect(screen.getByText('Amber Nights Vol 1')).toBeTruthy()
+    const main = () => document.querySelector('.question')!.textContent!
+    expect(main()).not.toContain('Amber Nights Vol 1')
     const src = () =>
       (document.querySelector('img.cover') as HTMLImageElement).src
-    expect(src()).toContain('/10x10bb.jpg')
+    expect(src()).toContain('/16x16bb.jpg')
     hint(/Sharpen it \+ year/)
-    expect(src()).toContain('/22x22bb.jpg')
+    expect(src()).toContain('/32x32bb.jpg')
     hint(/Sharpen it \+ songs/)
-    expect(src()).toContain('/56x56bb.jpg')
+    expect(src()).toContain('/72x72bb.jpg')
     expect(screen.getByText(/Amber Song 0-0 · Amber Song 0-3/)).toBeTruthy()
+    // Still no album name, even with every hint taken.
+    expect(main()).not.toContain('Amber Nights Vol 1')
     hint(/I don’t know/)
     expect(src()).toContain('/600x600bb.jpg')
     expect(document.querySelector('img.cover')!.className).not.toContain(
       'pixelated',
     )
+    expect(main()).toContain('Amber Nights Vol 1')
   })
 })
 

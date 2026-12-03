@@ -30,8 +30,8 @@ function start(audio: HTMLAudioElement): Promise<void> {
 }
 
 /**
- * DJ OAF — "Do They Mash?" Two songs at random, one question. The answer is
- * always yes. Nothing here is scored, saved to a leaderboard or serious.
+ * DJ OAF — "Do They Mash?" Two songs at random, one question: could DJ OAF
+ * mash them together? The answer is always yes. Nothing here is scored, saved to a leaderboard or serious.
  */
 export function Mash({ ix }: { ix: Index }) {
   const [pair, setPair] = useState<Pair>(() => pickPair(ix))
@@ -59,7 +59,7 @@ export function Mash({ ix }: { ix: Index }) {
     const right = isMashAnswer(said)
     setVerdict({
       right,
-      line: right ? 'Correct. They mash.' : mashScold(),
+      line: right ? 'Correct. DJ OAF can mash anything.' : mashScold(),
       reason: mashReason(),
     })
     const run = right ? approved + 1 : 0
@@ -121,7 +121,7 @@ export function Mash({ ix }: { ix: Index }) {
           </div>
         </div>
 
-        <div className="worth">Could these two mash together?</div>
+        <div className="worth">Could DJ OAF mash these two together?</div>
         {verdict ? (
           <div
             className={`reveal ${verdict.right ? 'right' : 'miss'}`}

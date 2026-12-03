@@ -37,6 +37,7 @@ real songs. Never mock the unit under test.
 | `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`        | PLAN §Game rules (the stage table)                 |
 | `src/lib/lyrics.ts`, `lyricsApi.ts`                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
 | `src/lib/daily.ts`                                                      | PLAN §Daily selection                              |
+| `src/lib/filter.ts`, the filter panel in `FreePlay.tsx`                 | PLAN §Free-play filters                            |
 | `src/lib/storage.ts`, `share.ts`, `freeplay.ts`                         | PLAN §Storage                                      |
 | `src/lib/version.ts`, the version-json plugin                           | PLAN §Auto-update                                  |
 | `worker/*`, `src/lib/api.ts`, `sync.ts`, Leaderboard, AccountDialog     | PLAN §API + `worker/README.md` + OPERATIONS        |

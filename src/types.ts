@@ -52,7 +52,7 @@ export interface Catalog {
 /**
  * A kind of question:
  *   tracks  the track list            → name the album
- *   cover   the album, cover pixelated → name the artist
+ *   cover   the album's cover, pixelated → name the artist
  *   clip    a few seconds of a song   → name the song
  *   finish  a lyric with a gap        → type the missing words
  *   lyric   the opening lines         → name the artist
@@ -123,7 +123,7 @@ export const MODE_EMOJI: Record<Mode, string> = {
 export const MODE_BLURB: Record<Mode, string> = {
   mix: 'One of everything: an album, a cover, a clip and two lyrics.',
   tracks: 'Here’s the track list. Name the album.',
-  cover: 'A pixelated cover and a title. Name the artist.',
+  cover: 'A pixelated album cover, and nothing else. Name the artist.',
   clip: 'A couple of seconds of a song. Name that tune.',
   finish: 'The line stops short. Type how it ends.',
   lyric: 'The opening lines. Who’s singing?',
