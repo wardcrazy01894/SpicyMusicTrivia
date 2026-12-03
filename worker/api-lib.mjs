@@ -188,6 +188,54 @@ export function validateBoardsQuery(body) {
 }
 
 /**
+ * The genres a player can tick, in the order they are stored. Mirrors GENRES
+ * in src/lib/filter.ts (worker/api.test.mjs holds the two to each other).
+ */
+export const GENRE_NAMES = [
+  'Pop',
+  'Rock',
+  'Alternative',
+  'Hip-Hop',
+  'R&B',
+  'Country',
+  'Other',
+]
+/** More entries than any real filter has (21 decades, 7 genres). */
+export const MAX_PREFS_ITEMS = 32
+
+/**
+ * Music preferences (`Filter` in src/lib/filter.ts) as the account stores
+ * them: compact JSON in the one canonical spelling — decades ascending,
+ * genres in GENRE_NAMES order, no repeats, every genre written as none —
+ * the client's `canonical(sanitize(…))`. Unlike the client's `sanitize`,
+ * junk is refused rather than dropped: this is a write to the database.
+ * Nothing but the two lists is kept, so the value is at most ~200 bytes.
+ */
+export function validatePrefs(raw) {
+  const bad = fail(400, 'invalid preferences')
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad
+  const { decades, genres } = raw
+  if (!Array.isArray(decades) || !Array.isArray(genres)) return bad
+  if (decades.length > MAX_PREFS_ITEMS || genres.length > MAX_PREFS_ITEMS)
+    return bad
+  if (
+    !decades.every(
+      (d) => Number.isInteger(d) && d % 10 === 0 && d >= 1900 && d <= 2100,
+    )
+  )
+    return bad
+  if (!genres.every((g) => GENRE_NAMES.includes(g))) return bad
+  const kept = GENRE_NAMES.filter((g) => genres.includes(g))
+  return {
+    ok: true,
+    value: JSON.stringify({
+      decades: [...new Set(decades)].sort((a, b) => a - b),
+      genres: kept.length === GENRE_NAMES.length ? [] : kept,
+    }),
+  }
+}
+
+/**
  * Words a display name or username may not contain (matched on the letters
  * only, so "f.u.c.k" and "FUCK" are caught). Deliberately short, and free of
  * short fragments that sit inside real names (Hancock, Dickinson, "Spicy"):
@@ -365,6 +413,44 @@ export async function renamePlayer(db, playerId, name) {
     .prepare(`UPDATE players SET name = ?1 WHERE id = ?2`)
     .bind(name, playerId)
     .run()
+}
+
+/**
+ * Save an ACCOUNT's music preferences (`json` from validatePrefs). False when
+ * the player is not an account: an anonymous device keeps its own.
+ */
+export async function savePrefs(db, playerId, json) {
+  const res = await db
+    .prepare(
+      `UPDATE players SET prefs = ?1 WHERE id = ?2 AND username IS NOT NULL`,
+    )
+    .bind(json, playerId)
+    .run()
+  return (res?.meta?.changes ?? 0) === 1
+}
+
+/**
+ * An account's saved music preferences, or null when it has none. Read on
+ * its own (not in playerForToken) and never thrown from: `/me` must keep
+ * answering on a database that has not had migration 0002 yet. Whatever is
+ * stored goes back through validatePrefs, so only a real filter is served.
+ */
+export async function readPrefs(db, playerId) {
+  if (playerId == null) return null
+  try {
+    const row = await db
+      .prepare(
+        `SELECT prefs FROM players WHERE id = ?1 AND username IS NOT NULL`,
+      )
+      .bind(playerId)
+      .first()
+    if (typeof row?.prefs !== 'string') return null
+    const v = validatePrefs(JSON.parse(row.prefs))
+    return v.ok ? JSON.parse(v.value) : null
+  } catch (e) {
+    console.warn('prefs read failed', { error: String(e) })
+    return null
+  }
 }
 
 /**

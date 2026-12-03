@@ -8,7 +8,10 @@
  *   /board     { board, date, token? }              → { total, entries[] }
  *   /boards    { mode, date }                       → { boards[] } (every
  *              board of that game with a result that day, and its player count)
- *   /me        { token }                        → { name, username }
+ *   /me        { token }                            → { name, username,
+ *              prefs, streaks[], scores[] }
+ *   /prefs     { token, prefs }                     → { prefs }  (the music
+ *              preferences; accounts only, else 403)
  *   /name      { token, name }                      → { name, username }
  *   /register  { token, username, pass }            → { name, username }
  *   /login     { username, pass }                   → { token, name, username }
@@ -48,6 +51,9 @@ import {
   listBoards,
   validateBoardsQuery,
   readProgress,
+  validatePrefs,
+  savePrefs,
+  readPrefs,
   pruneIfDue,
   allowedOrigins,
 } from './api-lib.mjs'
@@ -168,9 +174,23 @@ export default {
             ok: true,
             name: me?.name ?? '',
             username: me?.username ?? null,
+            // An account's music preferences (null: none saved).
+            prefs: me?.username ? await readPrefs(db, me.id) : null,
             // Cross-device sync: this player's streaks and recent results.
             ...(await readProgress(db, me?.id ?? null, now)),
           })
+        }
+        case '/prefs': {
+          if (!isValidToken(body.token))
+            return reply({ error: 'invalid token' }, 400)
+          const v = validatePrefs(body.prefs)
+          if (!v.ok) return bad(v)
+          // Accounts only, and never a new player row: a signed-out device
+          // keeps its preferences to itself.
+          const player = await playerForToken(db, body.token)
+          if (!player?.username || !(await savePrefs(db, player.id, v.value)))
+            return reply({ error: 'sign in to save your music' }, 403)
+          return reply({ ok: true, prefs: JSON.parse(v.value) })
         }
         case '/name': {
           if (!isValidToken(body.token))
