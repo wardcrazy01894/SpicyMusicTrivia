@@ -499,3 +499,49 @@ describe('against a worker that predates preferences', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
+
+describe('the stats page follows the account', () => {
+  const finished = (dateKey: string, owner?: string) =>
+    localStorage.setItem(
+      `smt:v1:daily:clip:${dateKey}`,
+      JSON.stringify({
+        mode: 'clip',
+        dateKey,
+        lineup: ['clip:s1', 'clip:s2', 'clip:s3', 'clip:s4', 'clip:s5'],
+        // (Written out: importing the app's own helper here would load the
+        // API module before the endpoint above is stubbed.)
+        questions: Array.from({ length: 5 }, () => ({
+          stage: 0,
+          wrong: [],
+          done: true,
+          correct: true,
+          gaveUp: false,
+          points: 100,
+        })),
+        ...(owner ? { owner } : {}),
+      }),
+    )
+  const daysPlayed = () =>
+    within(
+      screen.getByRole('heading', { name: 'All games' }).closest('section')!,
+    ).getByText('Days played', { selector: 'dt' }).nextElementSibling
+      ?.textContent
+
+  it('signing out while it is open shows the device’s view, not the account’s', async () => {
+    signIn()
+    finished('2026-12-08', 'someone')
+    finished('2026-12-09')
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('button', { name: '📊 Your stats' }))
+    // Signed in: the other account's day is left out.
+    expect(daysPlayed()).toBe('1')
+    fireEvent.click(screen.getByRole('button', { name: /Spicy Al/ }))
+    me = { ok: true, name: '', username: null, prefs: null }
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(posts('/logout')).toHaveLength(1))
+    // Signed out there is no telling whose is whose: both days, at once.
+    await waitFor(() => expect(daysPlayed()).toBe('2'))
+  })
+})
