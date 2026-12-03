@@ -19,7 +19,7 @@ Free · no sign-up · no ads · five questions a day
 
 <br />
 
-## 🎛️ Six ways to play
+## 🎛️ Six ways to play…
 
 |     | Game                 | You get                                     | You name   |
 | :-: | -------------------- | ------------------------------------------- | ---------- |
@@ -29,6 +29,14 @@ Free · no sign-up · no ads · five questions a day
 | 🎧  | **Needle Drop**      | two seconds of a song                       | the song   |
 | 🎤  | **Finish the Lyric** | a line that stops short                     | the ending |
 | ✍️  | **Who Sang It?**     | a song's opening lines                      | the artist |
+
+### 🕰️ …and three ways through the decades
+
+|     | Game                | How it works                                                           |
+| :-: | ------------------- | ---------------------------------------------------------------------- |
+| ⏳  | **Time Machine**    | five questions, five eras: start in the 60s and ride to today          |
+| 🎰  | **Decade Roulette** | a wheel spins before every question — wherever it stops is your decade |
+| 📦  | **Decade Crates**   | pick a decade and dig through just that one (free play)                |
 
 Every game has a **daily** — five household names, the same for everyone,
 new at your midnight — and **free play**, which digs through the whole

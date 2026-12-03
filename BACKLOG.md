@@ -13,7 +13,8 @@ Not built yet, roughly in order of how much fun they would add.
 - **Hide the volume slider on iOS** — Safari on iPhone ignores
   `audio.volume` (the hardware buttons are the only volume), so the slider
   does nothing there.
-- **Decade and genre packs** in free play (80s only, hip-hop only…).
+- **Genre crates** in free play (hip-hop only, country only…), next to the
+  decade crates.
 - **More albums.** The seed is ~320; the dailies' cooldowns grow with it.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
