@@ -956,6 +956,11 @@ textarea {
   text-align: left;
   background: var(--panel);
 }
+.recap-row.gone {
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
 .recap-name {
   flex: 1;
   min-width: 0;

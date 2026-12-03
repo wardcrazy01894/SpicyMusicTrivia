@@ -46,7 +46,7 @@ describe('catalog.json', () => {
       expect(al.id).toMatch(/^al\d+$/)
       expect(ix.artist.has(al.a), `${al.n}: artist`).toBe(true)
       expect(al.y).toBeGreaterThanOrEqual(1950)
-      expect(al.y).toBeLessThanOrEqual(2026)
+      expect(al.y).toBeLessThanOrEqual(new Date().getFullYear() + 1)
       expect(['easy', 'medium', 'hard']).toContain(al.t)
       expect(al.g).not.toBe('')
       expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(5)
@@ -88,10 +88,25 @@ describe('catalog.json', () => {
   })
 
   it('keeps blocked words out of anything shown as an answer', () => {
+    for (const a of catalog.artists) expect(isClean(a.n), a.n).toBe(true)
     for (const al of catalog.albums) {
       expect(isClean(al.n), al.n).toBe(true)
       for (const i of al.h) expect(isClean(al.tr[i]), al.tr[i]).toBe(true)
     }
+  })
+
+  it('pins.json holds ids only, and every lyric in the catalogue is pinned', () => {
+    const pins = JSON.parse(
+      readFileSync(new URL('../../data/pins.json', import.meta.url), 'utf8'),
+    ) as { albums: Record<string, unknown>; lyrics: Record<string, unknown> }
+    const isId = (v: unknown) => Number.isInteger(v) && (v as number) > 0
+    expect(Object.keys(pins).sort()).toEqual(['albums', 'lyrics'])
+    expect(Object.values(pins.albums).every(isId)).toBe(true)
+    expect(Object.values(pins.lyrics).every(isId)).toBe(true)
+    for (const s of catalog.songs)
+      if (s.ly !== undefined) expect(pins.lyrics[s.id.slice(1)], s.n).toBe(s.ly)
+    for (const al of catalog.albums)
+      expect(Object.values(pins.albums), al.n).toContain(Number(al.id.slice(2)))
   })
 
   it('has a deep enough easy pool for every game', () => {

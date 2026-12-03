@@ -43,11 +43,24 @@ export function ClipPlayer({ song, seconds }: Props) {
   const [failed, setFailed] = useState(false)
   const retried = useRef(false)
   const [volume, setVolume] = useState(loadVolume)
+  // `timeupdate` only fires a few times a second (less on some phones), so
+  // on its own a "2 second" clip could run long: a timer lifts the needle.
+  const cutoff = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(cutoff.current), [])
   // The limit the running playback must respect, readable from the event
   // handler without re-binding it on every stage change.
   const limit = useRef(seconds)
   useEffect(() => {
     limit.current = seconds
+    // A hint taken mid-play extends the clip that is already running.
+    const audio = audioRef.current
+    if (audio && !audio.paused && cutoff.current !== undefined) {
+      clearTimeout(cutoff.current)
+      cutoff.current = setTimeout(
+        () => audio.pause(),
+        Math.max(0, (seconds - audio.currentTime) * 1000),
+      )
+    }
   }, [seconds])
 
   useEffect(() => {
@@ -55,12 +68,9 @@ export function ClipPlayer({ song, seconds }: Props) {
     if (audio) audio.volume = volume
   }, [volume])
 
-  // `timeupdate` only fires a few times a second (less on some phones), so
-  // on its own a "2 second" clip could run long: a timer lifts the needle.
-  const cutoff = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(cutoff.current), [])
   const stop = () => {
     clearTimeout(cutoff.current)
+    cutoff.current = undefined
     audioRef.current?.pause()
     setPlaying(false)
   }
@@ -109,6 +119,8 @@ export function ClipPlayer({ song, seconds }: Props) {
           const left = limit.current - e.currentTarget.currentTime
           cutoff.current = setTimeout(stop, Math.max(0, left * 1000))
         }}
+        // Paused by the system (a call, headphones pulled): show it.
+        onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
         onError={onError}
       />

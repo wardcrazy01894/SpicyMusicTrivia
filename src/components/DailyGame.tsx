@@ -40,11 +40,14 @@ function startGame(ix: Index, mode: Mode, dateKey: string): Saved {
   const saved = loadDaily(mode, dateKey)
   // A catalogue update may have changed today's lineup after this player
   // started: keep THEIR lineup as long as every question in it still exists.
+  // A FINISHED day is kept whatever happened to the catalogue: its result
+  // stands (the recap just leaves out a question that no longer exists).
   if (
     saved &&
     saved.lineup.length === QUESTIONS_PER_DAY &&
     saved.questions.length === QUESTIONS_PER_DAY &&
-    saved.lineup.every((key) => buildQuestion(ix, key))
+    (saved.questions.every((q) => q.done) ||
+      saved.lineup.every((key) => buildQuestion(ix, key)))
   )
     return saved
   return {
@@ -69,13 +72,14 @@ export function DailyGame(props: Props) {
   const [boardKey, setBoardKey] = useState(0)
 
   const lineup = useMemo(
-    () => game.lineup.map((key) => buildQuestion(ix, key)) as Question[],
+    () => game.lineup.map((key) => buildQuestion(ix, key)),
     [ix, game.lineup],
   )
 
   const finished = game.questions.every((q) => q.done)
   const total = totalPoints(game.questions)
-  const showResults = finished && index >= QUESTIONS_PER_DAY
+  // Also when the question asked for no longer exists in the catalogue.
+  const showResults = finished && (index >= QUESTIONS_PER_DAY || !lineup[index])
 
   const update = (i: number, q: QuestionState) => {
     // Another tab may have synced this day in as finished on another device
@@ -209,6 +213,16 @@ export function DailyGame(props: Props) {
         <ol className="recap">
           {lineup.map((question, i) => {
             const q = game.questions[i]
+            if (!question)
+              return (
+                <li key={i} className="recap-row gone">
+                  <span>{squares(marks([q]))}</span>
+                  <span className="recap-name muted">
+                    No longer in the catalogue
+                  </span>
+                  <span className="pts">+{q.points}</span>
+                </li>
+              )
             return (
               <li key={question.key}>
                 <button
@@ -244,6 +258,7 @@ export function DailyGame(props: Props) {
   }
 
   const q = game.questions[index]
+  const current = lineup[index] as Question
   return (
     <div className="daily">
       <div className="progress">
@@ -263,9 +278,9 @@ export function DailyGame(props: Props) {
         <span>{total} pts</span>
       </div>
       <QuestionCard
-        key={lineup[index].key}
+        key={current.key}
         ix={ix}
-        question={lineup[index]}
+        question={current}
         state={q}
         onChange={(next) => update(index, next)}
       />

@@ -58,7 +58,9 @@ touching the repo, use the 🐛 button on the site.
 
 Raw API responses are cached in `data/raw/` (gitignored — it holds the
 fetched lyrics, which must never be committed). `--refresh` ignores the
-cache. iTunes allows about 20 calls a minute, so a cold build takes the
+cache; `--offline` builds from the cache alone, without the network — handy
+while iterating, but whatever was not downloaded yet is silently left out and
+nothing is pinned, so never commit an offline build of a cold cache. iTunes allows about 20 calls a minute, so a cold build takes the
 better part of an hour; a warm one takes seconds.
 
 **Pins.** `data/pins.json` records the iTunes collection chosen for each

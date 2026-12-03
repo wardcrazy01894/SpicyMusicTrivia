@@ -197,7 +197,11 @@ for (const seed of seeds) {
     continue
   }
   const col = head
-  pins.albums[key] = col.collectionId
+  // A pin is permanent, so only pin a choice the hits vouch for.
+  const vouched =
+    seed.hits.length === 0 || seed.hits.some((h) => matchHit(h, tracks))
+  if (vouched) pins.albums[key] = col.collectionId
+  else problems.push(`none of the hits are on: ${seed.artist} — ${seed.album}`)
 
   const artistId = slug(seed.artist)
   artists.set(artistId, { id: artistId, n: seed.artist })
@@ -207,6 +211,10 @@ for (const seed of seeds) {
     const track = matchHit(hit, tracks)
     if (!track) {
       problems.push(`hit not on album: ${seed.artist} — ${seed.album}: ${hit}`)
+      continue
+    }
+    if (songs.some((x) => x.id === `s${track.trackId}`)) {
+      problems.push(`two hits name one track: ${seed.artist} — ${hit}`)
       continue
     }
     hitIndexes.push(tracks.indexOf(track))
@@ -250,14 +258,20 @@ const out =
   '}\n'
 await writeFile(path.join(root, 'public/catalog.json'), out)
 const sortKeys = (o) => Object.fromEntries(Object.entries(o).sort())
-await writeFile(
-  pinsFile,
-  JSON.stringify(
-    { albums: sortKeys(pins.albums), lyrics: sortKeys(pins.lyrics) },
-    null,
-    1,
-  ) + '\n',
-)
+// An offline build only saw part of the picture: its choices are not pinned.
+if (!offline)
+  await writeFile(
+    pinsFile,
+    JSON.stringify(
+      { albums: sortKeys(pins.albums), lyrics: sortKeys(pins.lyrics) },
+      null,
+      1,
+    ) + '\n',
+  )
+else
+  console.log(
+    'OFFLINE build: catalog.json may be PARTIAL and pins.json was not updated. Do not commit it as the real catalogue.',
+  )
 
 const withLyrics = (m) => songs.filter((s) => s.lm?.includes(m)).length
 console.log(

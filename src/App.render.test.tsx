@@ -205,3 +205,31 @@ describe('App', () => {
     }
   })
 })
+
+describe('a finished day survives a catalogue change', () => {
+  it('keeps the result even if a question it asked no longer exists', async () => {
+    const lineup = dailyLineup(ix, 'tracks', TODAY).map((it) => it.key)
+    lineup[0] = 'tracks:al-gone'
+    localStorage.setItem(
+      `smt:v1:daily:tracks:${TODAY}`,
+      JSON.stringify({
+        mode: 'tracks',
+        dateKey: TODAY,
+        lineup,
+        questions: lineup.map(() => ({
+          stage: 0,
+          wrong: [],
+          done: true,
+          correct: true,
+          gaveUp: false,
+          points: 100,
+        })),
+      }),
+    )
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getByRole('button', { name: 'Daily done · 500' }))
+    expect(screen.getByText('500')).toBeTruthy()
+    expect(screen.getByText('No longer in the catalogue')).toBeTruthy()
+  })
+})
