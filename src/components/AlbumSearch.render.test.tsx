@@ -214,6 +214,34 @@ describe('AlbumSearch', () => {
     expect(f).toHaveBeenCalledTimes(1)
   })
 
+  it('does not trust what it finds in storage: junk is ignored, and only a GitHub link is ever shown', () => {
+    sessionStorage.setItem(
+      'smt:v1:requested',
+      JSON.stringify({
+        'kurt warner': 'javascript:alert(1)',
+        'tom brady': 7,
+        'dan marino':
+          'https://github.com/wardcrazy01894/SpicyMusicTrivia/issues/3',
+      }),
+    )
+    const view = render(<AlbumSearch ix={ix} context={ctx} />)
+    type('Kurt Warner')
+    expect(requestButton()).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'View it on GitHub' })).toBeNull()
+    type('Dan Marino')
+    expect(requestButton()).toBeNull()
+    expect(
+      screen
+        .getByRole('link', { name: 'View it on GitHub' })
+        .getAttribute('href'),
+    ).toBe('https://github.com/wardcrazy01894/SpicyMusicTrivia/issues/3')
+    view.unmount()
+    sessionStorage.setItem('smt:v1:requested', '{broken')
+    render(<AlbumSearch ix={ix} context={ctx} />)
+    type('Dan Marino')
+    expect(requestButton()).toBeTruthy()
+  })
+
   it('announces the outcome in a status region that is there from the start', async () => {
     vi.stubGlobal('fetch', filed())
     render(<AlbumSearch ix={ix} context={ctx} />)

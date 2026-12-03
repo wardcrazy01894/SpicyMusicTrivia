@@ -321,6 +321,11 @@ today (`dailyBoards`) so one finished before signing in is handed over too,
 and a result for a filter this build's catalogue cannot make a daily of is
 skipped.
 
+**The leaderboard screen** (🏆 on the home screen) shows the board for the
+music that is ticked, with a switch to **Everyone** — the game's own board —
+and back. With nothing ticked there is only the one. Under a finished daily
+the board shown is always that daily's own.
+
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a
 canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
@@ -375,7 +380,8 @@ bug report (requests and bug reports share the daily and per-minute
 allowance). The box takes 100 characters and needs at least two to send. A
 request is sent once: the button is locked while it is in flight, and the
 same text is not offered again in that browser session (remembered in
-`sessionStorage`, so not after a game or a reload either). On failure the text stays and the
+`sessionStorage`, so not after a game or a reload either; what is read back
+is not trusted — only a github.com link is ever shown). On failure the text stays and the
 prefilled GitHub issue link is offered, exactly as for a bug report.
 
 ## Not built yet
