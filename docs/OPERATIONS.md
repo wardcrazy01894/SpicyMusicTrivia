@@ -42,20 +42,16 @@ should print the short hash of `main`.
 
 ## API worker
 
-Deployed **by hand** with wrangler; it never deploys from CI. **It has not
-been deployed yet** — until it is, the site simply has no leaderboard,
-accounts or cross-device sync, and bug reports open a prefilled GitHub issue.
-
-First time (the owner runs these — they create cloud resources):
+Deployed **by hand** with wrangler; it never deploys from CI. Live at
+**https://smt-api.wardcrazy01894.workers.dev** since 2026-12-03 (the D1
+database `smt-api`; its id is in `worker/wrangler.toml`; the repo Variable
+`VITE_API_ENDPOINT` points the site at it). How it was brought up:
 
 ```bash
-npx wrangler login                      # if not already logged in
-npx wrangler d1 create smt-api          # prints a database_id
-#   → paste that id into worker/wrangler.toml (database_id), commit via a PR
+npx wrangler d1 create smt-api          # id → worker/wrangler.toml
 npm run worker:migrate                  # create the tables (remote)
 npm run worker:deploy                   # prints the workers.dev URL
-gh variable set VITE_API_ENDPOINT -b "https://smt-api.<account>.workers.dev"
-gh workflow run deploy
+gh variable set VITE_API_ENDPOINT -b "https://smt-api.wardcrazy01894.workers.dev"
 ```
 
 Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
