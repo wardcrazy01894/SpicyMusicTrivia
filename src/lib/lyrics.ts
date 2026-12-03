@@ -29,7 +29,7 @@ const BLOCKED = new Set(
     'fuck fucks fucked fucking fuckin fucker fuckers motherfucker ' +
     'motherfuckers motherfucking motherfuckin shit shits shitty bullshit ' +
     'bitch bitches bitchin ass asses asshole assholes dick dicks cock cocks ' +
-    'pussy pussies cunt cunts whore whores hoe hoes ho slut sluts nigga ' +
+    'pussy pussies cunt cunts whore whores hoe hoes slut sluts nigga ' +
     'niggas nigger niggers faggot faggots fag fags retard retarded cum ' +
     'titties tits dyke kike spic chink bastard bastards goddamn ' +
     'piss pissed rape raped'
