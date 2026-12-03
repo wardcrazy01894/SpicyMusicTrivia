@@ -1,0 +1,463 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Catalog, Kind, Mode } from './types'
+import { KINDS, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
+import { buildIndex } from './lib/catalog'
+import { getDateKey, puzzleNumber } from './lib/daily'
+import { resolveDay } from './lib/day'
+import { totalPoints } from './lib/game'
+import { apiEnabled, fetchMe } from './lib/api'
+import {
+  type Identity,
+  liveStreak,
+  loadDaily,
+  loadIdentity,
+  loadStats,
+  saveIdentity,
+} from './lib/storage'
+import { log } from './lib/log'
+import { syncProgress } from './lib/sync'
+import {
+  VERSION_CHECK_MS,
+  fetchDeployedHash,
+  readAttempt,
+  recordAttempt,
+  shouldReload,
+} from './lib/version'
+import { DailyGame } from './components/DailyGame'
+import { FreePlay } from './components/FreePlay'
+import { Leaderboard } from './components/Leaderboard'
+import { AccountDialog } from './components/AccountDialog'
+import { BugReport } from './components/BugReport'
+import { Logo } from './components/Logo'
+
+type View =
+  | { screen: 'home' }
+  | { screen: 'daily'; mode: Mode }
+  | { screen: 'free'; mode: Mode }
+  | { screen: 'board'; mode: Mode }
+
+export function App() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [view, setView] = useState<View>({ screen: 'home' })
+  const [identity, setIdentity] = useState<Identity>(loadIdentity)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [bugOpen, setBugOpen] = useState(false)
+  // Any dialog over the page (they may hold half-typed text).
+  const dialogOpen = accountOpen || bugOpen
+  const [{ dateKey, official }, setDay] = useState(() =>
+    resolveDay(window.location.search, new Date()),
+  )
+
+  const changeIdentity = (next: Identity) => {
+    setIdentity(next)
+    saveIdentity(next)
+  }
+
+  useEffect(() => {
+    // Tied to the build: a new deploy never reuses an older cached catalogue.
+    fetch(
+      `${import.meta.env.BASE_URL}catalog.json?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
+    )
+      .then((r) => {
+        if (!r.ok) throw new Error(`catalog.json: HTTP ${r.status}`)
+        return r.json()
+      })
+      .then(setCatalog)
+      .catch((e) => {
+        log.error('data', 'catalogue load failed', { error: String(e) })
+        setLoadError(true)
+      })
+  }, [])
+  const ix = useMemo(() => (catalog ? buildIndex(catalog) : null), [catalog])
+
+  const onHome = view.screen === 'home'
+  // Cross-device sync (src/lib/sync.ts): ask the server who this is and what
+  // they have done — a name changed, a daily finished or a streak extended
+  // on another device — and fold it into this one. On load, on every return
+  // to the home screen and when the tab comes back; only ever from the home
+  // screen, so a game on screen is never swapped out from under the player.
+  const [syncAsk, setSyncAsk] = useState(0)
+  const [, setSynced] = useState(0)
+  // Hand-overs the server refused this session (not retried every visit).
+  const refused = useRef(new Set<string>())
+  useEffect(() => {
+    if (!apiEnabled || !ix || !onHome) return
+    let live = true
+    const { token } = identity
+    fetchMe(token).then(async (r) => {
+      if (!live || !r.ok) return
+      const next = {
+        ...identity,
+        name: r.name || identity.name,
+        username: r.username ?? undefined,
+      }
+      if (next.name !== identity.name || next.username !== identity.username)
+        changeIdentity(next)
+      // The real local day, never a ?date= practice day.
+      const changed = await syncProgress(
+        ix,
+        r,
+        token,
+        getDateKey(),
+        refused.current,
+      )
+      if (live && changed) setSynced((n) => n + 1)
+    })
+    return () => {
+      live = false
+    }
+    // Per token, per visit to the home screen — not per identity edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [identity.token, ix, onHome, syncAsk])
+
+  // Roll over to the new day when the tab comes back after midnight — but
+  // only on the home screen, never under a game in progress.
+  useEffect(() => {
+    if (!onHome) return
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      setDay(resolveDay(window.location.search, new Date()))
+      setSyncAsk((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [onHome])
+
+  // Auto-update: learn when a newer build is live (on load, on returning to
+  // the tab, every few minutes) and reload onto it — but only from the home
+  // screen, never under a question. See src/lib/version.ts.
+  const [deployed, setDeployed] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    const check = () => {
+      if (document.visibilityState !== 'visible') return
+      fetchDeployedHash(import.meta.env.BASE_URL).then((hash) => {
+        if (live && hash) setDeployed(hash)
+      })
+    }
+    check()
+    const timer = setInterval(check, VERSION_CHECK_MS)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      live = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [])
+  const current = import.meta.env.VITE_BUILD_HASH ?? 'dev'
+  const stale = !!deployed && current !== 'dev' && deployed !== current
+  useEffect(() => {
+    if (!deployed) return
+    if (
+      !shouldReload({
+        current,
+        deployed,
+        attempted: readAttempt(),
+        // The bare home screen only. The profile and bug-report dialogs open
+        // over it and may hold half-typed text, so they count as busy.
+        safe: onHome && !dialogOpen,
+      })
+    )
+      return
+    recordAttempt(deployed)
+    // Only reload if the guard was really stored (no storage → no loop guard).
+    if (readAttempt() === deployed) {
+      log.info('App', 'new build deployed, reloading', {
+        from: current,
+        to: deployed,
+      })
+      window.location.reload()
+    }
+  }, [deployed, onHome, dialogOpen, current])
+
+  const goHome = () => {
+    setDay(resolveDay(window.location.search, new Date()))
+    setView({ screen: 'home' })
+  }
+
+  /** What a game's daily button says, from the save on this device. */
+  const dailyState = (mode: Mode) => {
+    const saved = official ? loadDaily(mode, dateKey) : undefined
+    const done = !!saved?.questions.every((q) => q.done)
+    const started = !!saved?.questions.some((q) => q.done || q.stage > 0)
+    return {
+      done,
+      started,
+      points: saved ? totalPoints(saved.questions) : 0,
+      streak: liveStreak(loadStats(mode), dateKey),
+    }
+  }
+  const mix = dailyState('mix')
+
+  return (
+    <div className="app">
+      <header className="top">
+        <button type="button" className="brand" onClick={goHome}>
+          <Logo size={34} />
+          <span className="brand-name">
+            Spicy<em>Music</em>Trivia
+          </span>
+        </button>
+        <div className="top-actions">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Report a bug"
+            title="Report a bug"
+            onClick={() => setBugOpen(true)}
+          >
+            🐛
+          </button>
+          <button
+            type="button"
+            className="me"
+            onClick={() => setAccountOpen(true)}
+          >
+            👤 {identity.name || 'Set name'}
+          </button>
+        </div>
+      </header>
+
+      <main>
+        {loadError && (
+          <p className="error">
+            Couldn’t load the music. Check your connection and reload.
+          </p>
+        )}
+        {!ix && !loadError && <p className="muted">Dropping the needle…</p>}
+
+        {ix && view.screen === 'home' && (
+          <div className="home">
+            <div className="home-intro">
+              <div className="eq" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </div>
+              <p className="tagline">
+                Albums, covers, clips and lyrics. Five questions a day — fewer
+                hints, more points.
+              </p>
+              {!official && (
+                <p className="muted">
+                  Practice day {dateKey} (puzzle #{puzzleNumber(dateKey)}) — not
+                  recorded.
+                </p>
+              )}
+            </div>
+
+            <section className="mixtape">
+              <div className="cassette" aria-hidden="true">
+                <div className="cassette-label">
+                  <span>SIDE A</span>
+                  <strong>Daily Mixtape #{puzzleNumber(dateKey)}</strong>
+                </div>
+                <div className="cassette-window">
+                  <i className="reel" />
+                  <span className="tape" />
+                  <i className="reel" />
+                </div>
+              </div>
+              <div className="mixtape-body">
+                <h2>
+                  {MODE_EMOJI.mix} {MODE_LABEL.mix}
+                </h2>
+                <p className="muted">{MODE_BLURB.mix}</p>
+                <p className="mode-streak">
+                  {mix.streak > 0 ? `🔥 ${mix.streak}-day streak` : ' '}
+                </p>
+                <div className="row">
+                  <button
+                    type="button"
+                    className="primary big"
+                    onClick={() => setView({ screen: 'daily', mode: 'mix' })}
+                  >
+                    {mix.done
+                      ? `Done · ${mix.points} pts`
+                      : mix.started
+                        ? 'Continue the Mixtape'
+                        : 'Play today’s Mixtape'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView({ screen: 'free', mode: 'mix' })}
+                  >
+                    Free play
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <h3 className="shelf-title">Or pick your game</h3>
+            <div className="modes">
+              {KINDS.map((kind: Kind) => {
+                const d = dailyState(kind)
+                return (
+                  <section key={kind} className={`mode mode-${kind}`}>
+                    <div className="mode-emoji" aria-hidden="true">
+                      {MODE_EMOJI[kind]}
+                    </div>
+                    <h2>{MODE_LABEL[kind]}</h2>
+                    <p className="muted">{MODE_BLURB[kind]}</p>
+                    <p className="mode-streak">
+                      {d.streak > 0 ? `🔥 ${d.streak}-day streak` : ' '}
+                    </p>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => setView({ screen: 'daily', mode: kind })}
+                    >
+                      {d.done
+                        ? `Daily done · ${d.points}`
+                        : d.started
+                          ? 'Continue daily'
+                          : 'Play daily'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setView({ screen: 'free', mode: kind })}
+                    >
+                      Free play
+                    </button>
+                  </section>
+                )
+              })}
+            </div>
+
+            <details className="how">
+              <summary>How it works</summary>
+              <ul>
+                <li>
+                  Every question starts bare and is worth 100 points. Each hint
+                  you take drops it: 75, then 50.
+                </li>
+                <li>The last hint is four choices to tap, for 25.</li>
+                <li>
+                  A wrong typed guess uses up a hint. A wrong tap, or “I don’t
+                  know”, ends it for 0.
+                </li>
+                <li>
+                  Dailies are household names and reset at midnight, your time.
+                  Free play digs into the deep cuts.
+                </li>
+                <li>
+                  Clips and covers come straight from Apple’s previews; lyrics
+                  are fetched from LRCLIB as you play.
+                </li>
+              </ul>
+            </details>
+
+            <div className="row center home-links">
+              {apiEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setView({ screen: 'board', mode: 'mix' })}
+                >
+                  🏆 Leaderboards
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {ix && view.screen === 'daily' && (
+          <DailyGame
+            key={`${view.mode}:${dateKey}`}
+            ix={ix}
+            mode={view.mode}
+            dateKey={dateKey}
+            official={official}
+            identity={identity}
+            onNeedName={() => setAccountOpen(true)}
+          />
+        )}
+        {ix && view.screen === 'free' && (
+          <FreePlay key={view.mode} ix={ix} mode={view.mode} />
+        )}
+        {view.screen === 'board' && (
+          <Leaderboard
+            mode={view.mode}
+            dateKey={dateKey}
+            token={identity.token}
+            refreshKey={identity.name.length}
+            onModeChange={(mode) => setView({ screen: 'board', mode })}
+          />
+        )}
+
+        {view.screen !== 'home' && (
+          <button type="button" className="quiet back" onClick={goHome}>
+            ← All games
+          </button>
+        )}
+        {stale && view.screen !== 'home' && (
+          <p className="update-note" role="status">
+            A new version is ready — it loads when you go back to All games.
+          </p>
+        )}
+        {stale && onHome && dialogOpen && (
+          <p className="update-note" role="status">
+            A new version is ready — it loads when you close this dialog.
+          </p>
+        )}
+      </main>
+
+      {accountOpen && (
+        <AccountDialog
+          identity={identity}
+          onChange={changeIdentity}
+          onClose={() => setAccountOpen(false)}
+        />
+      )}
+
+      {bugOpen && (
+        <BugReport
+          context={{
+            screen:
+              view.screen === 'home' ? 'home' : `${view.screen} ${view.mode}`,
+            date: dateKey,
+          }}
+          onClose={() => setBugOpen(false)}
+        />
+      )}
+
+      <footer className="site-footer">
+        <div>
+          <button
+            type="button"
+            className="link"
+            onClick={() => setBugOpen(true)}
+          >
+            🐛 Report a bug
+          </button>
+        </div>
+        <div>
+          Not affiliated with Apple, any artist or any label. Album data,
+          artwork and 30-second previews from the{' '}
+          <a
+            href="https://performance-partners.apple.com/search-api"
+            target="_blank"
+            rel="noreferrer"
+          >
+            iTunes Search API
+          </a>
+          ; lyrics from{' '}
+          <a href="https://lrclib.net/" target="_blank" rel="noreferrer">
+            LRCLIB
+          </a>
+          .
+        </div>
+        <div>
+          <a
+            className="studio-credit"
+            href="https://spicyals.com"
+            target="_blank"
+            rel="noopener"
+          >
+            A Spicy Al Software Solution
+          </a>
+        </div>
+      </footer>
+    </div>
+  )
+}

@@ -1,0 +1,274 @@
+import { describe, expect, it } from 'vitest'
+import {
+  albumTracks,
+  artworkBase,
+  cleanName,
+  matchHit,
+  parseSeed,
+  pickCollection,
+  pickLyrics,
+  rankCollections,
+  artistIdFrom,
+  seedKey,
+  slug,
+} from './catalog.mjs'
+
+describe('parseSeed', () => {
+  it('reads rows, skipping comments and blanks', () => {
+    const rows = parseSeed(
+      '# comment\n\nE|Some Artist|Some Album|1999|Hit One; Hit Two\nH|Other|Deep Cut|2004|\n',
+    )
+    expect(rows).toEqual([
+      {
+        tier: 'easy',
+        artist: 'Some Artist',
+        album: 'Some Album',
+        year: 1999,
+        hits: ['Hit One', 'Hit Two'],
+      },
+      {
+        tier: 'hard',
+        artist: 'Other',
+        album: 'Deep Cut',
+        year: 2004,
+        hits: [],
+      },
+    ])
+  })
+  it('refuses a bad tier, a bad year and a duplicate album', () => {
+    expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
+    expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)
+    expect(() => parseSeed('E|A|B|1999|\nM|a|b|2000|')).toThrow(/duplicate/)
+  })
+  it('keys a row by artist and album, even a symbol-only title', () => {
+    expect(seedKey({ artist: 'Ed Sheeran', album: '÷ (Divide)' })).toBe(
+      'ed sheeran|divide',
+    )
+    expect(seedKey({ artist: 'A', album: '÷' })).toBe('a|÷')
+  })
+})
+
+describe('cleanName', () => {
+  it('drops edition and guest noise', () => {
+    expect(cleanName('Thriller (25th Anniversary) [Deluxe Edition]')).toBe(
+      'Thriller',
+    )
+    expect(cleanName('The Girl Is Mine (with Paul McCartney)')).toBe(
+      'The Girl Is Mine',
+    )
+    expect(cleanName('Stan (feat. Dido)')).toBe('Stan')
+    expect(cleanName('Come Together - Remastered 2009')).toBe('Come Together')
+    expect(cleanName('Money - 2011 Remaster')).toBe('Money')
+    expect(cleanName('Fearless (Taylor’s Version)')).toBe('Fearless')
+    expect(cleanName('Hello - Single')).toBe('Hello')
+  })
+  it('keeps brackets and dashes that belong to the title', () => {
+    expect(cleanName('I Wanna Dance with Somebody (Who Loves Me)')).toBe(
+      'I Wanna Dance with Somebody (Who Loves Me)',
+    )
+    expect(cleanName("(What's the Story) Morning Glory?")).toBe(
+      "(What's the Story) Morning Glory?",
+    )
+    expect(cleanName('Undone - The Sweater Song')).toBe(
+      'Undone - The Sweater Song',
+    )
+    expect(cleanName('Mercy Mercy Me (The Ecology)')).toBe(
+      'Mercy Mercy Me (The Ecology)',
+    )
+  })
+})
+
+const col = (over) => ({
+  wrapperType: 'collection',
+  collectionId: 1,
+  collectionName: 'Thriller',
+  artistName: 'Michael Jackson',
+  trackCount: 9,
+  releaseDate: '1982-11-30T08:00:00Z',
+  collectionExplicitness: 'notExplicit',
+  ...over,
+})
+const seed = { artist: 'Michael Jackson', album: 'Thriller', year: 1982 }
+
+describe('pickCollection', () => {
+  it('prefers the plain edition over a deluxe one, whatever the order', () => {
+    const deluxe = col({
+      collectionId: 2,
+      collectionName: 'Thriller (25th Anniversary) [Deluxe Edition]',
+      trackCount: 35,
+    })
+    expect(pickCollection(seed, [deluxe, col({})]).collectionId).toBe(1)
+    expect(pickCollection(seed, [deluxe]).collectionId).toBe(2)
+  })
+  it('skips other artists, other titles, singles and bleeped editions', () => {
+    expect(
+      pickCollection(seed, [col({ artistName: 'Tribute Band X' })]),
+    ).toBeNull()
+    expect(
+      pickCollection(seed, [col({ collectionName: 'Thriller Live' })]),
+    ).toBeNull()
+    expect(pickCollection(seed, [col({ trackCount: 1 })])).toBeNull()
+    const clean = col({ collectionId: 3, collectionExplicitness: 'cleaned' })
+    const explicit = col({
+      collectionId: 4,
+      collectionExplicitness: 'explicit',
+    })
+    expect(pickCollection(seed, [clean, explicit]).collectionId).toBe(4)
+  })
+  it('matches a nickname in brackets and a symbol title loosely', () => {
+    expect(
+      pickCollection(
+        { artist: 'Weezer', album: 'Weezer (Blue Album)', year: 1994 },
+        [
+          col({
+            artistName: 'Weezer',
+            collectionName: 'Weezer',
+            trackCount: 10,
+          }),
+        ],
+      ),
+    ).not.toBeNull()
+    expect(
+      pickCollection(
+        { artist: 'Ed Sheeran', album: '÷ (Divide)', year: 2017 },
+        [
+          col({
+            artistName: 'Ed Sheeran',
+            collectionName: '÷ (Deluxe)',
+            trackCount: 16,
+          }),
+        ],
+      ),
+    ).not.toBeNull()
+  })
+  it('ranks by edition, then year, then an ordinary length; score 0 is a confident match', () => {
+    const ranked = rankCollections(seed, [
+      col({ collectionId: 5, trackCount: 5 }),
+      col({ collectionId: 6, releaseDate: '2008-01-01' }),
+      col({ collectionId: 7, trackCount: 12 }),
+      col({ collectionId: 7, trackCount: 12 }),
+      col({
+        collectionId: 8,
+        collectionName: 'Thriller (Platinum Edition) - EP',
+      }),
+    ])
+    expect(ranked.map((r) => r.collectionId)).toEqual([7, 5, 6, 8])
+    expect(ranked[0].score).toBe(0)
+    expect(ranked[2].score).toBeGreaterThan(0)
+  })
+  it('reads the artist id off the results, by exact name', () => {
+    expect(
+      artistIdFrom(seed, [
+        { artistId: 9, artistName: 'Michael Jackson Tribute Band' },
+        { artistId: 3, artistName: 'Michael Jackson' },
+        { artistId: 3, artistName: 'Michael Jackson' },
+        { artistId: 4, artistName: 'michael jackson' },
+      ]),
+    ).toBe(3)
+    expect(
+      artistIdFrom(seed, [{ artistId: 9, artistName: 'Someone Else' }]),
+    ).toBeNull()
+  })
+  it('treats "The" in an artist name as optional', () => {
+    expect(
+      pickCollection(
+        { artist: 'Goo Goo Dolls', album: 'Thriller', year: 1982 },
+        [col({ artistName: 'The Goo Goo Dolls' })],
+      ),
+    ).not.toBeNull()
+  })
+})
+
+const track = (n, name, over = {}) => ({
+  wrapperType: 'track',
+  kind: 'song',
+  trackId: 100 + n,
+  trackNumber: n,
+  discNumber: 1,
+  trackName: name,
+  ...over,
+})
+
+describe('albumTracks', () => {
+  it('orders by disc and number, cleans names, drops videos and duplicates', () => {
+    const tracks = albumTracks([
+      col({}),
+      track(2, 'Second (Remastered 2011)'),
+      track(1, 'First'),
+      track(3, 'A Video', { kind: 'music-video' }),
+      track(1, 'Bonus', { discNumber: 2 }),
+      track(4, 'First - Single Version'),
+    ])
+    expect(tracks.map((t) => t.name)).toEqual(['First', 'Second', 'Bonus'])
+  })
+  it('caps a sprawling edition', () => {
+    const many = Array.from({ length: 60 }, (_, i) => track(i + 1, `Song ${i}`))
+    expect(albumTracks(many)).toHaveLength(40)
+  })
+})
+
+describe('matchHit', () => {
+  const tracks = [
+    { name: 'Wanna Be Startin’ Somethin’' },
+    { name: '(You Gotta) Fight for Your Right (To Party)' },
+    { name: 'Bad' },
+    { name: 'Badlands' },
+    { name: 'Another Brick in the Wall, Pt. 2' },
+  ]
+  it('finds a hit by exact, prefixed or contained title', () => {
+    expect(matchHit('Bad', tracks).name).toBe('Bad')
+    expect(matchHit('Fight for Your Right', tracks).name).toMatch(/Fight/)
+    expect(matchHit('another brick in the wall pt 2', tracks).name).toMatch(
+      /Brick/,
+    )
+    expect(matchHit("Wanna Be Startin' Somethin'", tracks).name).toMatch(
+      /Wanna/,
+    )
+  })
+  it('is null for a song that is not on the album', () => {
+    expect(matchHit('Billie Jean', tracks)).toBeNull()
+    expect(matchHit('Lands', tracks)).toBeNull()
+    expect(matchHit('', tracks)).toBeNull()
+  })
+})
+
+describe('small helpers', () => {
+  it('slugs names, even symbol-only ones', () => {
+    expect(slug('Florence + the Machine')).toBe('florence-the-machine')
+    expect(slug('AC/DC')).toBe('ac-dc')
+    expect(slug('÷')).toBe('xf7')
+  })
+  it('strips the size from an artwork URL', () => {
+    expect(artworkBase('https://x.test/a/b.jpg/100x100bb.jpg')).toBe(
+      'https://x.test/a/b.jpg',
+    )
+  })
+})
+
+describe('pickLyrics', () => {
+  const rec = (over) => ({
+    id: 1,
+    duration: 200,
+    instrumental: false,
+    plainLyrics: 'x'.repeat(300),
+    ...over,
+  })
+  it('takes the record closest in length, with real lyrics', () => {
+    const got = pickLyrics(
+      [
+        rec({ id: 1, duration: 207 }),
+        rec({ id: 2, duration: 201 }),
+        rec({ id: 3 }),
+      ],
+      200,
+    )
+    expect(got.id).toBe(3)
+  })
+  it('skips instrumentals, stubs and wrong-length versions', () => {
+    expect(pickLyrics([rec({ instrumental: true })], 200)).toBeNull()
+    expect(pickLyrics([rec({ plainLyrics: 'short' })], 200)).toBeNull()
+    expect(pickLyrics([rec({ plainLyrics: null })], 200)).toBeNull()
+    expect(pickLyrics([rec({ duration: 260 })], 200)).toBeNull()
+    expect(pickLyrics([], 200)).toBeNull()
+  })
+})

@@ -1,0 +1,305 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { Mode } from '../types'
+import { MODE_EMOJI, MODE_LABEL } from '../types'
+import type { Index } from '../lib/catalog'
+import { QUESTIONS_PER_DAY, dailyLineup, puzzleNumber } from '../lib/daily'
+import {
+  type QuestionState,
+  MAX_QUESTION_POINTS,
+  newQuestion,
+  totalPoints,
+} from '../lib/game'
+import { type Question, buildQuestion, recapLabel } from '../lib/question'
+import {
+  type DailyGame as Saved,
+  type Identity,
+  bumpStats,
+  liveStreak,
+  loadDaily,
+  loadStats,
+  saveDaily,
+  saveStats,
+} from '../lib/storage'
+import { type Standing, apiEnabled, submitScore } from '../lib/api'
+import { marks, shareText, squares, verdict } from '../lib/share'
+import { QuestionCard } from './QuestionCard'
+import { Leaderboard } from './Leaderboard'
+
+interface Props {
+  ix: Index
+  mode: Mode
+  dateKey: string
+  /** False for ?date= playtest days: nothing is recorded or submitted. */
+  official: boolean
+  identity: Identity
+  onNeedName: () => void
+}
+
+/** Resolve a saved game against the catalogue, or start today's fresh. */
+function startGame(ix: Index, mode: Mode, dateKey: string): Saved {
+  const saved = loadDaily(mode, dateKey)
+  // A catalogue update may have changed today's lineup after this player
+  // started: keep THEIR lineup as long as every question in it still exists.
+  // A FINISHED day is kept whatever happened to the catalogue: its result
+  // stands (the recap just leaves out a question that no longer exists).
+  if (
+    saved &&
+    saved.lineup.length === QUESTIONS_PER_DAY &&
+    saved.questions.length === QUESTIONS_PER_DAY &&
+    (saved.questions.every((q) => q.done) ||
+      saved.lineup.every((key) => buildQuestion(ix, key)))
+  )
+    return saved
+  return {
+    mode,
+    dateKey,
+    lineup: dailyLineup(ix, mode, dateKey).map((it) => it.key),
+    questions: Array.from({ length: QUESTIONS_PER_DAY }, newQuestion),
+  }
+}
+
+export function DailyGame(props: Props) {
+  const { ix, mode, dateKey, official, identity } = props
+  const label = MODE_LABEL[mode]
+  const [game, setGame] = useState<Saved>(() => startGame(ix, mode, dateKey))
+  // Which question is on screen. Starts at the first unanswered one.
+  const [index, setIndex] = useState(() => {
+    const i = game.questions.findIndex((q) => !q.done)
+    return i === -1 ? QUESTIONS_PER_DAY : i
+  })
+  const [standing, setStanding] = useState<Standing | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [boardKey, setBoardKey] = useState(0)
+
+  const lineup = useMemo(
+    () => game.lineup.map((key) => buildQuestion(ix, key)),
+    [ix, game.lineup],
+  )
+
+  const finished = game.questions.every((q) => q.done)
+  const total = totalPoints(game.questions)
+  // Also when the question asked for no longer exists in the catalogue.
+  const showResults = finished && (index >= QUESTIONS_PER_DAY || !lineup[index])
+
+  const update = (i: number, q: QuestionState) => {
+    // Another tab may have synced this day in as finished on another device
+    // while this one sat on a question. That result is the one the server
+    // keeps, so show it rather than overwrite it with answers typed here.
+    const stored = official ? loadDaily(mode, dateKey) : undefined
+    if (stored?.synced && stored.questions.every((x) => x.done)) {
+      setGame(stored)
+      setIndex(QUESTIONS_PER_DAY)
+      return
+    }
+    const questions = game.questions.map((x, j) => (j === i ? q : x))
+    const next = {
+      ...game,
+      questions,
+      // A finished day belongs to the account signed in when it ended.
+      ...(identity.username && questions.every((x) => x.done)
+        ? { owner: identity.username }
+        : {}),
+    }
+    setGame(next)
+    if (official) saveDaily(next)
+    if (official && next.questions.every((x) => x.done)) {
+      // Finishing records the day once (bumpStats ignores a repeat).
+      saveStats(
+        mode,
+        bumpStats(loadStats(mode), dateKey, totalPoints(next.questions)),
+      )
+    }
+  }
+
+  // Send the finished day to the leaderboard (idempotent server-side: the
+  // first result stands), and retry on a later visit if it didn't get through.
+  useEffect(() => {
+    if (!finished || !official || !apiEnabled) return
+    // A day that belongs to an account is only ever sent as that account:
+    // signing out, or in as someone else, with the results on screen must
+    // not post it under the new identity (same rule as src/lib/sync.ts).
+    if (game.owner && game.owner !== identity.username) return
+    const { username } = identity
+    let live = true
+    submitScore({
+      token: identity.token,
+      board: mode,
+      date: dateKey,
+      score: total,
+      marks: marks(game.questions),
+    }).then((r) => {
+      if (!live || !r.ok) return
+      setStanding({ rank: r.rank, total: r.total, streak: r.streak })
+      setBoardKey((k) => k + 1)
+      // Accepted under an account: from now on the day is that account's.
+      const claim = username && !game.owner ? { owner: username } : {}
+      if (!game.submitted || claim.owner) {
+        const done = { ...game, submitted: true, ...claim }
+        setGame(done)
+        saveDaily(done)
+      }
+    })
+    return () => {
+      live = false
+    }
+    // Only when the day completes or the identity changes: a sign-in (new
+    // token) or creating an account (same token, new username — the day
+    // must be stamped as that account's).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, identity.token, identity.username])
+
+  const stats = loadStats(mode)
+  const streak = Math.max(
+    liveStreak(stats, dateKey),
+    standing?.streak?.current ?? 0,
+  )
+
+  const share = async () => {
+    const url = window.location.origin + import.meta.env.BASE_URL
+    const text = shareText(mode, dateKey, game.questions, url)
+    try {
+      if (navigator.share && /Mobi|Android/i.test(navigator.userAgent))
+        await navigator.share({ text })
+      else {
+        await navigator.clipboard.writeText(text)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      }
+    } catch {
+      // Share sheet dismissed or clipboard blocked — nothing to do.
+    }
+  }
+
+  if (showResults) {
+    const max = QUESTIONS_PER_DAY * MAX_QUESTION_POINTS
+    return (
+      <div className="results">
+        <h2>
+          {MODE_EMOJI[mode]} {label} #{puzzleNumber(dateKey)}
+        </h2>
+        <div className="big-score">
+          {total}
+          <span className="muted"> / {max}</span>
+        </div>
+        <p className="verdict">{verdict(total / max)}</p>
+        <div className="big-squares" aria-label="Result by question">
+          {squares(marks(game.questions))}
+        </div>
+        {!official && <p className="muted">Practice day — not recorded.</p>}
+        {game.synced && (
+          <p className="muted small">Played on another device.</p>
+        )}
+        {official && (
+          <p className="streak-line">
+            🔥 {streak}-day streak · best{' '}
+            {Math.max(stats.best, standing?.streak?.best ?? 0)}
+          </p>
+        )}
+        {standing && (
+          <p className="standing">
+            You’re #{standing.rank} of {standing.total} today.
+          </p>
+        )}
+        <div className="row center">
+          <button type="button" className="primary" onClick={share}>
+            {copied ? 'Copied!' : 'Share result'}
+          </button>
+          {apiEnabled && official && !identity.name && (
+            <button type="button" onClick={props.onNeedName}>
+              Add your name
+            </button>
+          )}
+        </div>
+        <ol className="recap">
+          {lineup.map((question, i) => {
+            const q = game.questions[i]
+            if (!question)
+              return (
+                <li key={i} className="recap-row gone">
+                  <span>{squares(marks([q]))}</span>
+                  <span className="recap-name muted">
+                    No longer in the catalogue
+                  </span>
+                  <span className="pts">+{q.points}</span>
+                </li>
+              )
+            return (
+              <li key={question.key}>
+                <button
+                  type="button"
+                  className="recap-row"
+                  onClick={() => setIndex(i)}
+                >
+                  <span>{squares(marks([q]))}</span>
+                  <span
+                    className="recap-kind"
+                    title={MODE_LABEL[question.kind]}
+                  >
+                    {MODE_EMOJI[question.kind]}
+                  </span>
+                  <span className="recap-name">{recapLabel(question)}</span>
+                  <span className="pts">+{q.points}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="muted small">A new set drops at midnight, your time.</p>
+        {apiEnabled && official && (
+          <Leaderboard
+            mode={mode}
+            dateKey={dateKey}
+            token={identity.token}
+            refreshKey={boardKey + (identity.name ? 1000 : 0)}
+          />
+        )}
+      </div>
+    )
+  }
+
+  const q = game.questions[index]
+  const current = lineup[index] as Question
+  return (
+    <div className="daily">
+      <div className="progress">
+        <span>
+          {label} · {index + 1} of {QUESTIONS_PER_DAY}
+        </span>
+        <span className="dots" aria-hidden="true">
+          {game.questions.map((x, i) => (
+            <i
+              key={i}
+              className={
+                i === index ? 'now' : x.done ? (x.correct ? 'ok' : 'no') : ''
+              }
+            />
+          ))}
+        </span>
+        <span>{total} pts</span>
+      </div>
+      <QuestionCard
+        key={current.key}
+        ix={ix}
+        question={current}
+        state={q}
+        onChange={(next) => update(index, next)}
+      />
+      {q.done && (
+        <button
+          type="button"
+          className="primary next"
+          autoFocus
+          onClick={() =>
+            setIndex(
+              finished
+                ? QUESTIONS_PER_DAY
+                : game.questions.findIndex((x) => !x.done),
+            )
+          }
+        >
+          {finished ? 'See results' : 'Next question'}
+        </button>
+      )}
+    </div>
+  )
+}

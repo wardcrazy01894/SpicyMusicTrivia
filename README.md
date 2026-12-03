@@ -1,3 +1,149 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="112" alt="SpicyMusicTrivia: a chili pepper in front of a pair of eighth notes" />
+
 # SpicyMusicTrivia
 
-A daily music trivia game. The game itself lands in the first pull request.
+**The daily music trivia game.**<br />
+Name the album. Name the artist. Name that tune. Finish the lyric.
+
+### [▶ Play it — wardcrazy01894.github.io/SpicyMusicTrivia](https://wardcrazy01894.github.io/SpicyMusicTrivia/)
+
+Free · no sign-up · no ads · five questions a day
+
+<br />
+
+<img src="docs/screenshots/home.png" width="760" alt="The home screen: the Daily Mixtape cassette and the five games" />
+
+</div>
+
+<br />
+
+## 🎛️ Six ways to play
+
+|     | Game                 | You get                                     | You name   |
+| :-: | -------------------- | ------------------------------------------- | ---------- |
+| 📼  | **Daily Mixtape**    | one question from each game below           | everything |
+| 💿  | **Track List**       | an album's track list, the hits blacked out | the album  |
+| 🖼️  | **Cover Story**      | an album title and a very pixelated cover   | the artist |
+| 🎧  | **Needle Drop**      | two seconds of a song                       | the song   |
+| 🎤  | **Finish the Lyric** | a line that stops short                     | the ending |
+| ✍️  | **Who Sang It?**     | a song's opening lines                      | the artist |
+
+Every game has a **daily** — five household names, the same for everyone,
+new at your midnight — and **free play**, which digs through the whole
+crate, deep cuts included.
+
+<div align="center">
+<img src="docs/screenshots/tracks.png" width="235" alt="Track List: a record sleeve with three hits blacked out" />
+<img src="docs/screenshots/cover.png" width="235" alt="Cover Story: a heavily pixelated album cover" />
+<img src="docs/screenshots/clip.png" width="235" alt="Needle Drop: a vinyl record with a play button" />
+</div>
+
+## 🌶️ Fewer hints, more points
+
+Every question climbs the same ladder. Answer early and it's worth more.
+
+| You answer…          | Points  | 💿 Track List  | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? |
+| -------------------- | :-----: | -------------- | ------------------ | -------------- | ------------------- | --------------- |
+| 🟩 cold              | **100** | deep cuts only | 10-pixel cover     | 2 seconds      | just the line       | two lines       |
+| 🟨 after one hint    | **75**  | + the hits     | sharper + the year | 6 seconds      | + the artist        | four lines      |
+| 🟧 after two         | **50**  | + the artist   | sharper + songs    | 15 s + artist  | + the song          | + the song      |
+| 🟥 from four choices | **25**  | tap one        | tap one            | tap one        | tap one             | tap one         |
+| ⬛ wrong tap / pass  |    0    |                |                    |                |                     |                 |
+
+A wrong typed guess costs you a hint. Typed answers autocomplete, so nobody
+loses points to spelling _Lynyrd Skynyrd_.
+
+<div align="center">
+<img src="docs/screenshots/results.png" width="260" alt="A finished Daily Mixtape: the score, the squares and a 12-day streak" />
+</div>
+
+Then share the squares (no spoilers), keep your streak alive, and see where
+you landed on the day's leaderboard:
+
+```
+SpicyMusicTrivia #12 · 📼 Daily Mixtape
+🟩🟨🟩🟧🟥 350/500
+```
+
+## 🎚️ Also in the box
+
+- **Streaks** per game, and a **daily leaderboard** per game.
+- **Pick a name, or don't.** You're anonymous by default; an optional
+  username + password (no email, ever) carries your streaks across devices.
+- **🐛 Report a bug** from any screen — it lands in this repo's issues.
+- **Stays fresh by itself**: an open tab notices a new version and reloads
+  when you're between games.
+- Works on a phone, keyboard-friendly, respects reduced motion.
+
+## 🎼 Where the music comes from
+
+|                       | Source                                    | How it's used                                               |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| Albums, track lists   | iTunes Search API (free, no key)          | read once by a build script into a small catalogue of facts |
+| Cover art, 30 s clips | Apple's preview servers                   | streamed by your browser while you play                     |
+| Lyrics                | [LRCLIB](https://lrclib.net) (free, open) | fetched by your browser when a lyric question comes up      |
+
+**This repository contains no audio, no artwork and no lyrics, and the site
+does not download, store or re-host any.** The catalogue is titles, years,
+track names and ids; everything you hear or see is served by its source,
+and every answer links to the song on Apple Music. Details in
+[docs/DATA.md](docs/DATA.md).
+
+The album list itself is one hand-kept text file,
+[`data/albums.psv`](data/albums.psv) — **320 albums by 251
+artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
+Hit the 🐛 button and say so.
+
+## 🛠️ Under the hood
+
+```
+GitHub Pages (static)                 Cloudflare (free tier)
+┌──────────────────────────┐          ┌────────────────────────┐
+│ React + Vite + TypeScript│  POST    │ Worker  smt-api        │
+│ public/catalog.json      │ ───────▶ │  scores · boards       │
+└──────────────────────────┘  JSON    │  names · accounts      │
+   everyone gets the same daily       │ D1 (SQLite)            │
+   with no server: it's a hash        └────────────────────────┘
+   of the date
+```
+
+- **$0 a month.** Static hosting, a free-tier worker, keyless public APIs.
+- **The daily is deterministic** — a pure function of the catalogue and the
+  date, computed in the browser. No question repeats for weeks, and the six
+  games of a day avoid asking about the same artist twice.
+- **Playable without the backend.** If the API is down, the leaderboard and
+  accounts hide and the game carries on.
+
+```bash
+npm install
+npm run dev            # http://localhost:5173/SpicyMusicTrivia/
+npm test               # unit, render, worker SQL and catalogue guard tests
+npm run typecheck && npm run lint && npm run format:check
+npm run build
+npm run build-catalog  # rebuild the catalogue from data/albums.psv
+```
+
+Requires Node 22.22+ or 24.15+.
+
+| Read this                                | For                                              |
+| ---------------------------------------- | ------------------------------------------------ |
+| [docs/PLAN.md](docs/PLAN.md)             | the rules, daily selection, API, architecture    |
+| [docs/DATA.md](docs/DATA.md)             | the catalogue: seed, build, what is never stored |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | hosting, the worker, a custom domain             |
+| [BACKLOG.md](BACKLOG.md)                 | what's next                                      |
+| [CLAUDE.md](CLAUDE.md)                   | how changes get made (PRs, TDD, CI gates)        |
+
+`main` is protected: every change arrives by pull request and has to pass
+type-check + lint + build, the test suite and a secret scan.
+
+---
+
+<div align="center">
+
+Not affiliated with Apple, any artist or any label.
+
+**A Spicy Al Software Solution** 🌶️
+
+</div>

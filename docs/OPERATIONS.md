@@ -1,0 +1,137 @@
+# Operations
+
+## What runs where, and what it costs
+
+| Piece                      | Where                                    | Cost    |
+| -------------------------- | ---------------------------------------- | ------- |
+| Site                       | GitHub Pages (public repo)               | $0      |
+| CI / deploy                | GitHub Actions (public repo)             | $0      |
+| API + database             | Cloudflare Workers Free + D1 Free        | $0      |
+| Album data, artwork, clips | iTunes Search API + Apple's CDN (no key) | $0      |
+| Lyrics                     | LRCLIB public API (no key)               | $0      |
+| Domain (optional)          | none yet — see §Custom domain            | ~$10/yr |
+
+Free-tier headroom: Workers Free allows 100,000 requests/day and D1 Free 5 GB
+and 5 million row reads/day; a finished daily is two or three requests. The
+music APIs are called by each player's own browser, so there is no shared
+quota for the site to exhaust.
+
+## Live site
+
+**https://wardcrazy01894.github.io/SpicyMusicTrivia/** —
+`.github/workflows/deploy.yml` builds and publishes on every push to `main`.
+Pages was enabled once with:
+
+```bash
+gh api -X POST repos/wardcrazy01894/SpicyMusicTrivia/pages -f build_type=workflow
+```
+
+Repo **Variables** (Settings → Secrets and variables → Actions → Variables),
+baked into the bundle at build time:
+
+- `VITE_API_ENDPOINT` — the worker URL. Unset → no leaderboard or accounts.
+- `VITE_CF_BEACON_TOKEN` — optional Cloudflare Web Analytics.
+
+After changing a Variable, re-run the deploy workflow (Actions → deploy → Run
+workflow).
+
+Open tabs pick up a new deploy by themselves within about five minutes, or
+the next time the tab is focused (docs/PLAN.md §Auto-update). To confirm what
+is live: `curl https://wardcrazy01894.github.io/SpicyMusicTrivia/version.json`
+should print the short hash of `main`.
+
+## API worker
+
+Deployed **by hand** with wrangler; it never deploys from CI. Live at
+**https://smt-api.wardcrazy01894.workers.dev** since 2026-12-03 (the D1
+database `smt-api`; its id is in `worker/wrangler.toml`; the repo Variable
+`VITE_API_ENDPOINT` points the site at it). How it was brought up:
+
+```bash
+npx wrangler d1 create smt-api          # id → worker/wrangler.toml
+npm run worker:migrate                  # create the tables (remote)
+npm run worker:deploy                   # prints the workers.dev URL
+gh variable set VITE_API_ENDPOINT -b "https://smt-api.wardcrazy01894.workers.dev"
+```
+
+Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
+**before** deploying code that needs a new migration.
+
+- `ALLOWED_ORIGIN` in `worker/wrangler.toml` must list every origin the site
+  is served from. It already lists the github.io origin and
+  spicymusictrivia.com.
+- A new game's board is a worker code change (`BOARDS`): until the worker is
+  redeployed that daily plays normally but shows "The leaderboard is
+  unavailable right now." No migration is involved (`board` is free text).
+- The `[[ratelimits]]` bindings need no account resource. The worker refuses
+  to run without `RATE_LIMITER`.
+- There is no cron trigger (the account's free slots are used by other
+  projects); old scores are pruned lazily from `/score`.
+- Logs: `npx wrangler tail -c worker/wrangler.toml`.
+- Local: `npm run worker:migrate:local && npm run worker:dev`, with
+  `VITE_API_ENDPOINT=http://localhost:8787` in `.env.local`.
+
+### Bug reports (the `GH_TOKEN` secret)
+
+In-app bug reports become GitHub issues through the worker's `/bug` route.
+It needs one secret; until it is set the route answers 503 and the site
+offers a prefilled issue link instead.
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate:
+   resource owner `wardcrazy01894`, **only** the `SpicyMusicTrivia`
+   repository, repository permission **Issues: Read and write** (nothing
+   else).
+2. `npx wrangler secret put GH_TOKEN -c worker/wrangler.toml` and paste it.
+   No redeploy needed.
+3. Send a test report from the site; it should appear under Issues with the
+   labels `bug` and `from-app`.
+
+By-hand admin (there is no admin UI):
+
+```bash
+# Rename an offensive display name
+npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml \
+  --command "UPDATE players SET name = '' WHERE name = 'the bad name'"
+# Forgotten password: free the username (their scores stay on the old player)
+npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml \
+  --command "UPDATE players SET username = NULL, pass_salt = NULL, pass_hash = NULL WHERE username = 'someone'"
+```
+
+## Custom domain
+
+None yet; the site is a GitHub Pages project page. To move to, say,
+spicymusictrivia.com:
+
+1. Buy the domain (Cloudflare Registrar is at cost). DNS records, all **DNS
+   only** (grey cloud — GitHub must terminate TLS to issue its certificate):
+   four apex `A` records to GitHub Pages (`185.199.108.153`, `.109.153`,
+   `.110.153`, `.111.153`) and `CNAME www → wardcrazy01894.github.io`.
+2. Make sure the deployed worker's `ALLOWED_ORIGIN` lists the new origin
+   (it is already in `worker/wrangler.toml`) **before** the site moves.
+3. In one PR: `vite.config.ts` `base` → `'/'`; add `public/CNAME` with the
+   domain; update the canonical and `og:url` in `index.html`, and the links
+   in README.md and this file.
+4. `gh api -X PUT repos/wardcrazy01894/SpicyMusicTrivia/pages -f cname=<domain>`,
+   then enforce HTTPS once the certificate is issued.
+
+Side effect of any domain move: browser storage is per address, so streaks,
+the saved name and the sign-in on the old address do not carry over. People
+with an account just sign in again; anonymous streaks restart.
+
+## Repo settings
+
+`bash scripts/protect-main.sh` applies branch protection: PR-only, three
+required checks (strict), admins included, conversation resolution, no
+force-push or deletion, squash merge only, delete branch on merge. Also
+enabled: Dependabot alerts, secret scanning with push protection.
+
+## Dependency updates
+
+`.github/dependabot.yml`: weekly, npm and GitHub Actions; minor and patch
+updates arrive as one grouped PR per ecosystem, majors individually.
+TypeScript majors are ignored until typescript-eslint supports them. Actions
+are pinned by commit SHA. Dependency PRs get the same review as any other.
+
+## Refreshing the data
+
+See docs/DATA.md §The build. Do it in a PR; the dataset guard tests run in CI.

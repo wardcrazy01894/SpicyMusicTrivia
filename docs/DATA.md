@@ -1,0 +1,128 @@
+# Data
+
+## What is in the repository — and what is not
+
+| In the repo                                  | Not in the repo (fetched by the player's browser)      |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `data/albums.psv` — the hand-kept album list | audio: 30-second previews stream from Apple            |
+| `data/pins.json` — which iTunes / LRCLIB ids | artwork: served by Apple at the size asked for         |
+| `public/catalog.json` — the built catalogue  | lyrics: fetched from LRCLIB when a question needs them |
+
+**No audio, artwork or lyric text is downloaded into, stored in or served
+from this repository or its site.** The catalogue holds titles, years,
+genres, track names and ids — facts — plus URLs that point at Apple's own
+preview and artwork files, and the numeric id of each song's LRCLIB record.
+
+## Sources (both free, no key, no account)
+
+- **iTunes Search API** (`itunes.apple.com/search`, `/lookup`): the album
+  record, its track list, artwork URL, genre and each track's 30-second
+  preview URL. Apple offers previews and artwork for promoting the music;
+  every reveal links to the album or song on Apple Music.
+- **LRCLIB** (`lrclib.net`): a free, open lyrics database with a public,
+  CORS-enabled API. The build only records which record belongs to a song.
+
+## The seed: `data/albums.psv`
+
+One album per line: `tier | artist | album | year | hits (;-separated)`.
+
+- **tier** — `E` easy (a household name; dailies draw only from these), `M`
+  medium, `H` hard. Never shown to players.
+- **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
+  It?, and the tracks blacked out at the first stage of Track List.
+
+To add an album, add a line and run the build. To request one without
+touching the repo, use the 🐛 button on the site.
+
+## The build: `npm run build-catalog`
+
+`scripts/build-catalog.mjs` (pure helpers, tested, in
+`scripts/lib/catalog.mjs`):
+
+1. **Find the album on iTunes.** An album search first; unless that is a
+   confident match (exact title, original year, not an edition), the
+   artist's whole discography is consulted too. Remix EPs, instrumentals,
+   tributes, live sets and singles are never candidates; a bleeped
+   ("cleaned") edition loses to the original. Of the best four candidates
+   the one that actually contains the seed's hits wins.
+2. **Read its tracks** in order; names are cleaned of edition noise
+   ("- Remastered 2011", "(feat. …)") and capped at 40.
+3. **Match each hit** to a track (exact title, then prefix, then contained).
+   A hit that is not on the album is reported and skipped.
+4. **Find each hit's lyrics on LRCLIB** (title + artist, closest duration
+   within 8 seconds, not an instrumental) and run the browser's own
+   line-picking code over them (`src/lib/lyrics.ts`) to learn whether the
+   song can be asked in "Finish the Lyric" (`f`) and "Who Sang It?" (`o`).
+   Only the record id and those flags are written.
+5. **Write** `public/catalog.json` and `data/pins.json`.
+
+Raw API responses are cached in `data/raw/` (gitignored — it holds the
+fetched lyrics, which must never be committed). `--refresh` ignores the
+cache; `--offline` builds from the cache alone, without the network — handy
+while iterating, but whatever was not downloaded yet is silently left out and
+nothing is pinned, so never commit an offline build of a cold cache. iTunes allows about 20 calls a minute, so a cold build takes the
+better part of an hour; a warm one takes seconds.
+
+**Pins.** `data/pins.json` records the iTunes collection chosen for each
+seed row and the LRCLIB record chosen for each track. A pinned id is used as
+is, so a rebuild cannot silently swap an album for another edition. To
+re-pick one, delete its pin (or set it by hand to the id you want).
+
+The build ends with a list of things to look at: albums not found, hits not
+on their album, tracks without a preview.
+
+## `public/catalog.json`
+
+One compact row per line. Types in `src/types.ts`.
+
+```jsonc
+{
+  "artists": [{ "id": "michael-jackson", "n": "Michael Jackson" }],
+  "albums": [
+    {
+      "id": "al269572838", // "al" + iTunes collection id
+      "n": "Thriller",
+      "a": "michael-jackson",
+      "y": 1982,
+      "g": "Pop",
+      "t": "easy",
+      "art": "is1-ssl.mzstatic.com/image/thumb/…/x.jpg", // + "/<n>x<n>bb.jpg"
+      "tr": ["Wanna Be Startin' Somethin'", "…"],
+      "h": [3, 4, 5], // indexes of the hits in tr
+    },
+  ],
+  "songs": [
+    {
+      "id": "s269573364", // "s" + iTunes track id
+      "n": "Billie Jean",
+      "al": "al269572838",
+      "p": "AudioPreview…/…p.m4a", // after PREVIEW_PREFIX
+      "ly": 7050941,
+      "lm": "fo", // LRCLIB record id; usable lyric modes
+    },
+  ],
+}
+```
+
+## Lyrics at play time
+
+`src/lib/lyricsApi.ts` fetches `https://lrclib.net/api/get/<id>` when a
+lyric question is shown and keeps the result in memory for the session.
+Because the lines are picked by deterministic code, everyone who gets the
+same lyrics gets the same question. If LRCLIB edits a record so that it no
+longer yields a usable line, the card says the lyrics won't load; the next
+catalogue rebuild drops or re-pins the song.
+
+## Guards
+
+`src/lib/dataset.test.ts` runs against the real `catalog.json` in CI: schema
+and id formats, every reference resolves, every game has a deep enough easy
+pool, every question builds with four distinct choices, and a simulated year
+of dailies never repeats a question inside its cooldown.
+
+## Rebuilding safely
+
+Do it in a PR. Adding albums only adds candidates; removing or re-tiering an
+album can change upcoming lineups (never a game in progress — a started
+daily keeps its own lineup). Avoid merging a rebuild in the middle of a US
+evening.
