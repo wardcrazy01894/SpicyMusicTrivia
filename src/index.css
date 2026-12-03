@@ -430,6 +430,7 @@ button.link {
   color: var(--sun);
 }
 .tick {
+  position: relative;
   cursor: pointer;
 }
 .tick input {

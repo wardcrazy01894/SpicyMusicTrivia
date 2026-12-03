@@ -82,6 +82,7 @@ export function FreePlay({ ix, mode, decade }: Props) {
     [ix, mode, filter],
   )
   const allDecades = useMemo(() => decades(ix, 5), [ix])
+  const shownEra = ix.item.get(question.key)?.era
 
   const onChange = (next: QuestionState) => {
     setState(next)
@@ -105,7 +106,9 @@ export function FreePlay({ ix, mode, decade }: Props) {
 
   const changeFilter = (to: Filter) => {
     setFilter(to)
-    saveFilter(to)
+    // A crate is a visit, not a preference: what is ticked inside one is not
+    // remembered over the player's own filter.
+    if (decade === undefined) saveFilter(to)
     // A run is counted under one filter: changing it starts a new run.
     setRun(0)
     // A question nobody has touched yet is swapped for one that fits.
@@ -191,7 +194,9 @@ export function FreePlay({ ix, mode, decade }: Props) {
         </div>
       </details>
 
-      {era && !spinning && <EraStrip era={era} />}
+      {/* The era the question is really from: when the filter and the slot's
+          era cannot both be met the filter wins, and the strip must not lie. */}
+      {era && !spinning && <EraStrip era={shownEra ?? era} />}
       {spinning && era ? (
         <Reel key={question.key} era={era} onDone={() => setSpinning(false)} />
       ) : (

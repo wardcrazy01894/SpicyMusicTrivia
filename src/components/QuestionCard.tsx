@@ -194,10 +194,10 @@ export function QuestionCard({ ix, question, state, onChange }: Props) {
         </blockquote>
       )}
 
-      {hints.some((h) => done || stage >= h.at) && (
+      {hints.some((h) => h.value && (done || stage >= h.at)) && (
         <ul className="hints">
           {hints
-            .filter((h) => done || stage >= h.at)
+            .filter((h) => h.value && (done || stage >= h.at))
             .map((h) => (
               <li key={h.label}>
                 <span className="hint-label">{h.label}</span>

@@ -50,7 +50,8 @@ filtered run keeps its own best (`free:<mode>:filtered`) so it cannot pad
 the game's real one, and changing the filter restarts the run and swaps a
 question nobody has touched yet. If a combination matches nothing the panel
 says so and deals from everything. A Decade Crate is just free play opened
-with one decade ticked. In the decade games the slot's era and the filter
+with one decade ticked; what is ticked inside a crate is not remembered
+over the player's own filter. In the decade games the slot's era and the filter
 both apply; where they cannot, the filter wins.
 
 **Dailies are never filtered.** A daily is the same five questions for

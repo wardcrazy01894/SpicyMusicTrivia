@@ -423,3 +423,29 @@ describe('free-play filters', () => {
     expect(reveal()).toContain(ix.album.get(first.id)!.n)
   })
 })
+
+describe('filters in the decade games and crates', () => {
+  it('the era strip shows where the question is really from when the filter wins', async () => {
+    localStorage.setItem(
+      'smt:v1:filter',
+      JSON.stringify({ decades: [1980], genres: [] }),
+    )
+    render(<App />)
+    await home()
+    const card = screen
+      .getByRole('heading', { name: 'Time Machine' })
+      .closest('section')!
+    fireEvent.click(within(card).getByRole('button', { name: 'Free play' }))
+    // The first slot is the 60s & 70s; only the 80s pass the filter.
+    expect(document.querySelector('.era-strip li.on')!.textContent).toBe(
+      'The 80s',
+    )
+  })
+  it('ticking inside a crate does not overwrite the remembered filter', async () => {
+    render(<App />)
+    await home()
+    fireEvent.click(screen.getByRole('button', { name: 'Play the 80s' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    expect(localStorage.getItem('smt:v1:filter')).toBeNull()
+  })
+})
