@@ -17,12 +17,11 @@ GH_REPO = "wardcrazy01894/SpicyMusicTrivia"
 ALLOWED_ORIGIN = "https://wardcrazy01894.github.io,https://spicymusictrivia.com,https://www.spicymusictrivia.com,http://localhost:5173,http://localhost:4173"
 
 # --- D1 database -------------------------------------------------------------
-# Create it once with `npx wrangler d1 create smt-api` and paste the id it
-# prints below (the id is not a secret) — docs/OPERATIONS.md §API worker.
+# Created 2026-12-03 with `npx wrangler d1 create smt-api` (the id is not a secret).
 [[d1_databases]]
 binding = "DB"
 database_name = "smt-api"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "6150b3f0-aab7-4895-bc2c-35ac96aee5c3"
 migrations_dir = "migrations"
 
 # Per-IP rate limit on every request (GA binding; needs no account resource).
