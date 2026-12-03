@@ -55,6 +55,7 @@ beforeEach(() => {
         return reply(200, me)
       }
       if (path === '/prefs') return reply(prefsReply.status, prefsReply.body)
+      if (path === '/logout') return reply(200, { ok: true })
       if (path === '/register' && registerReply)
         return reply(200, registerReply)
       return reply(404, { error: 'not found' })
@@ -85,6 +86,17 @@ const synced = () => waitFor(() => expect(posts('/me')).toHaveLength(1))
 /** Let everything already under way (fetches, their callbacks) finish. */
 const settle = async () => {
   for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0))
+}
+/** A tick is saved about a second after the last one (PUSH_DELAY_MS). */
+const SLOW = { timeout: 4000 }
+const TODAY = '2026-12-10'
+/** Back to the home screen from a game: the server is asked again. */
+const resync = async () => {
+  const before = posts('/me').length
+  fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
+  fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+  await waitFor(() => expect(posts('/me')).toHaveLength(before + 1))
+  await settle()
 }
 const PLUG = /Want to keep your music preferences everywhere\?/
 
@@ -186,28 +198,48 @@ describe('which music wins when signed in', () => {
     expect(summary()).toContain('Everything')
   })
 
-  it('every change made while signed in is saved to the account', async () => {
+  it('changes made while signed in are saved to the account — one save for a burst of ticks', async () => {
     signIn()
     render(<App />)
     await home()
     await synced()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
     fireEvent.click(screen.getByRole('checkbox', { name: '80s' }))
-    await waitFor(() => expect(posts('/prefs')).toHaveLength(2))
-    expect(posts('/prefs').map((p) => p.body.prefs)).toEqual([
-      ROCK,
-      { decades: [1980], genres: ['Rock'] },
-    ])
+    // Nothing yet: it waits for the ticking to stop.
+    await settle()
+    expect(posts('/prefs')).toEqual([])
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBe('"spicyal"')
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1), SLOW)
+    expect(posts('/prefs')[0].body).toEqual({
+      token: TOKEN,
+      prefs: { decades: [1980], genres: ['Rock'] },
+    })
     // Free play ticks the same preference.
     fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
     fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
-    await waitFor(() => expect(posts('/prefs')).toHaveLength(3))
-    expect(posts('/prefs')[2].body.prefs).toEqual({
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(2), SLOW)
+    expect(posts('/prefs')[1].body.prefs).toEqual({
       decades: [1980],
       genres: [],
     })
     await settle()
     expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+  })
+
+  it('a change still waiting is sent when the page is left', async () => {
+    signIn()
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    window.dispatchEvent(new Event('pagehide'))
+    await settle()
+    expect(posts('/prefs').map((p) => p.body)).toEqual([
+      { token: TOKEN, prefs: ROCK },
+    ])
+    // …and not a second time when the wait runs out.
+    await new Promise((r) => setTimeout(r, 1300))
+    expect(posts('/prefs')).toHaveLength(1)
   })
 
   it('a change that did not reach the account is sent on the next sync, not overwritten by the account’s older choice', async () => {
@@ -219,7 +251,7 @@ describe('which music wins when signed in', () => {
     await home()
     await synced()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Pop' }))
-    await waitFor(() => expect(posts('/prefs')).toHaveLength(1))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1), SLOW)
     await settle()
     // Nothing is shown about it; the device simply carries on.
     expect(document.querySelector('.error')).toBeNull()
@@ -257,6 +289,145 @@ describe('which music wins when signed in', () => {
   })
 })
 
+describe('the music follows the account, not the browser', () => {
+  const EVERYTHING = { decades: [], genres: [] }
+
+  it('signing out sends what was still waiting (as that account), then clears the account’s music from the device', async () => {
+    signIn()
+    me.prefs = POP
+    render(<App />)
+    await home()
+    await waitFor(() => expect(summary()).toContain('Pop'))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
+    fireEvent.click(screen.getByRole('button', { name: /Spicy Al/ }))
+    // From here on the server knows nobody by the new token.
+    me = { ok: true, name: '', username: null, prefs: null }
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(posts('/logout')).toHaveLength(1))
+    await waitFor(() => expect(summary()).toContain('Everything'))
+    const order = sent
+      .filter((x) => x.path === '/prefs' || x.path === '/logout')
+      .map((x) => x.path)
+    expect(order).toEqual(['/prefs', '/logout'])
+    expect(posts('/prefs')[0].body).toEqual({
+      token: TOKEN,
+      prefs: { decades: [], genres: ['Pop', 'Rock'] },
+    })
+    expect(stored()).toEqual(EVERYTHING)
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBeNull()
+    // Nothing more is sent for anyone.
+    await new Promise((r) => setTimeout(r, 1300))
+    expect(posts('/prefs')).toHaveLength(1)
+  })
+
+  it('signing out in the middle of that music’s daily goes back to the home screen', async () => {
+    signIn()
+    me.prefs = ROCK
+    render(<App />)
+    await home()
+    await waitFor(() => expect(summary()).toContain('Rock'))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play daily' })[0])
+    expect(screen.getByText('Track List · Rock · 1 of 5')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Spicy Al/ }))
+    me = { ok: true, name: '', username: null, prefs: null }
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await home()
+    expect(summary()).toContain('Everything')
+    expect(stored()).toEqual(EVERYTHING)
+  })
+
+  it('a session ended from elsewhere: the account’s music leaves, and its unsent marker with it', async () => {
+    signIn()
+    me.prefs = ROCK
+    render(<App />)
+    await home()
+    await waitFor(() => expect(summary()).toContain('Rock'))
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBe('"spicyal"')
+    // A change that never reached the account…
+    localStorage.setItem('smt:v1:prefs:unsent', '"spicyal"')
+    // …and then the server no longer knows this token as anyone.
+    me = { ok: true, name: 'Spicy Al', username: null, prefs: null }
+    await resync()
+    expect(summary()).toContain('Everything')
+    expect(stored()).toEqual(EVERYTHING)
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBeNull()
+    expect(posts('/prefs')).toEqual([])
+  })
+
+  it('a stale unsent marker is cleared even when the music is the device’s own', async () => {
+    device(ROCK)
+    localStorage.setItem('smt:v1:prefs:unsent', '"spicyal"')
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    // Ticked while never signed in: it stays.
+    expect(stored()).toEqual(ROCK)
+    expect(summary()).toContain('Rock')
+  })
+
+  it('an unsent marker left by another account does not make this one upload', async () => {
+    signIn('someone')
+    device(ROCK)
+    localStorage.setItem('smt:v1:prefs:unsent', '"spicyal"')
+    localStorage.setItem('smt:v1:prefs:owner', '"spicyal"')
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    // spicyal’s Rock is not someone’s: nothing uploaded, and it is cleared.
+    expect(posts('/prefs')).toEqual([])
+    expect(stored()).toEqual(EVERYTHING)
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+  })
+})
+
+describe('a daily under way is never left behind by a sync', () => {
+  const lineup = ['album:1', 'album:2', 'album:3', 'album:4', 'album:5']
+  const save = (answered: number) =>
+    localStorage.setItem(
+      `smt:v1:daily:tracks~gpop:${TODAY}`,
+      JSON.stringify({
+        mode: 'tracks',
+        board: 'tracks~gpop',
+        dateKey: TODAY,
+        lineup,
+        questions: lineup.map((_, i) => ({
+          stage: 0,
+          wrong: [],
+          done: i < answered,
+          correct: false,
+          gaveUp: i < answered,
+          points: 0,
+        })),
+      }),
+    )
+
+  it('the account’s music waits until the started daily is finished', async () => {
+    signIn()
+    device(POP)
+    me.prefs = ROCK
+    save(1)
+    render(<App />)
+    await home()
+    await synced()
+    await settle()
+    expect(summary()).toContain('Pop')
+    expect(stored()).toEqual(POP)
+    expect(posts('/prefs')).toEqual([])
+
+    // Finished: the next sync adopts the account’s.
+    save(5)
+    await resync()
+    expect(summary()).toContain('Rock')
+    expect(stored()).toEqual(ROCK)
+    expect(posts('/prefs')).toEqual([])
+  })
+})
+
 describe('against a worker that predates preferences', () => {
   it('no `prefs` in /me and a 404 from /prefs: the device’s music stands and no error is shown', async () => {
     signIn()
@@ -271,7 +442,7 @@ describe('against a worker that predates preferences', () => {
     expect(summary()).toContain('Pop')
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Rock' }))
-    await waitFor(() => expect(posts('/prefs')).toHaveLength(1))
+    await waitFor(() => expect(posts('/prefs')).toHaveLength(1), SLOW)
     await settle()
     expect(stored()).toEqual({ decades: [], genres: ['Pop', 'Rock'] })
     expect(summary()).toContain('Pop, Rock')

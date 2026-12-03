@@ -215,7 +215,9 @@ it was started on, so a catalogue update can't change a game in progress),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
 token, display name, username), `volume`, `prefs` (the music preferences),
 `prefs:unsent` (the account a change to them was made under, until the
-server has confirmed it — see API, Music preferences).
+server has confirmed it) and `prefs:owner` (the account the device's music
+belongs to; absent for music ticked while never signed in) — see API, Music
+preferences.
 `<board>` is the game id for the game's own daily and the full board id for
 a filtered one (`daily:clip~grock:<date>`); a filtered save also carries its
 `board`.
@@ -303,14 +305,39 @@ canonical spelling — the client's `canonical(sanitize(…))`, held to it by
 `planPrefs`, run with the rest of the sync (so only from the home screen,
 never under a daily on screen) and right after signing in or registering:
 
-- the account has preferences → they replace the device's;
+- the account has preferences → they replace the device's — but not while
+  one of today's dailies for the device's music is started and unfinished
+  (`playingToday`). Adopting changes the board, and the started game would
+  look unstarted; so the sync waits, and a later one (the daily finished, or
+  another day) adopts them. Nothing is lost either way: a save stays on the
+  device under its own board and comes back when that music is ticked again;
 - it has none and the device has something ticked → the device's are
   uploaded;
 - after that every change made while signed in (home screen or free play)
-  is saved to the account. Until the server confirms one, the device
-  remembers it as unsent (`prefs:unsent`, per account) and the next sync
-  sends it again rather than taking the account's older choice;
-- signed out, nothing is sent and nothing changes: the device keeps its own.
+  is saved to the account: one request about a second after the last tick
+  (`queuePrefs`, `PUSH_DELAY_MS`), the latest value only, not one per tick.
+  From the tick until the server confirms it, the device remembers the
+  change as unsent (`prefs:unsent`, per account) and the next sync sends it
+  again rather than taking the account's older choice. A save still waiting
+  is sent early when the page is left (`pagehide`, or the tab hidden; the
+  request is `keepalive`) and before signing out, while the token still
+  works. It carries the token and account it was ticked under, so it is sent
+  as that account or not at all;
+- signed out, nothing is sent: the device keeps its own.
+
+**The music follows the account, not the browser.** The device records
+whose its music is (`prefs:owner`): the account it was last set, adopted or
+confirmed under, or nobody's when it was ticked while never signed in. On
+signing out — from the dialog, or when `/me` says the session is gone
+(ended from another device) — music that belongs to an account is reset to
+"everything" and the unsent marker is dropped (`releasePrefs`), so the next
+person to sign in on a shared browser is not handed it (signing out in the
+middle of that music's daily goes back to the home screen; the save stays).
+Music nobody owns stays, and is what a first sign-in or registration hands
+to the account — the point of the plug in the panel. An unsent marker for
+any account other than the one `/me` names is stale and is cleared
+(`unsentIsStale`), and music owned by a different account is never
+uploaded: the new account's replaces it, or it is reset.
 
 None of it can show an error. A worker that predates the feature (no `prefs`
 in `/me`, `/prefs` a 404) simply reads as "no account preferences" and the

@@ -9,6 +9,7 @@ import {
   register,
   setName as apiSetName,
 } from '../lib/api'
+import { flushPrefs } from '../lib/prefs'
 import { type Identity, newToken } from '../lib/storage'
 
 interface Props {
@@ -84,6 +85,9 @@ export function AccountDialog({ identity, onChange, onClose }: Props) {
 
   const signOut = () =>
     run(async () => {
+      // A change to the music still waiting is saved first, while this
+      // token is still the account's (src/lib/prefs.ts).
+      await flushPrefs()
       await logout(identity.token)
       // Back to a fresh anonymous identity on this device.
       onChange({ token: newToken(), name: '' })

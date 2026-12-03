@@ -8,11 +8,13 @@ import {
   loadDaily,
   loadFreeBest,
   loadIdentity,
+  loadPrefsOwner,
   loadPrefsUnsent,
   loadStats,
   loadVolume,
   saveDaily,
   saveFreeBest,
+  savePrefsOwner,
   savePrefsUnsent,
   saveStats,
   saveVolume,
@@ -146,6 +148,17 @@ describe('identity and preferences', () => {
     expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
     localStorage.setItem('smt:v1:prefs:unsent', '{"not":"a name"}')
     expect(loadPrefsUnsent()).toBeUndefined()
+  })
+  it('remembers which account the device’s music belongs to', () => {
+    expect(loadPrefsOwner()).toBeUndefined()
+    savePrefsOwner('spicyal')
+    expect(loadPrefsOwner()).toBe('spicyal')
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBe('"spicyal"')
+    savePrefsOwner(undefined)
+    expect(loadPrefsOwner()).toBeUndefined()
+    expect(localStorage.getItem('smt:v1:prefs:owner')).toBeNull()
+    localStorage.setItem('smt:v1:prefs:owner', '["not a name"]')
+    expect(loadPrefsOwner()).toBeUndefined()
   })
   it('creates a 192-bit token once and keeps it', () => {
     const a = loadIdentity()

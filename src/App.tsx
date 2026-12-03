@@ -8,7 +8,16 @@ import { type Filter, describe } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
 import { isWhole, resumable } from './lib/resume'
-import { planPrefs, pushPrefs } from './lib/prefs'
+import {
+  dropQueuedPrefs,
+  flushPrefs,
+  planPrefs,
+  playingToday,
+  pushPrefs,
+  queuePrefs,
+  releasePrefs,
+  unsentIsStale,
+} from './lib/prefs'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -17,10 +26,12 @@ import {
   loadDaily,
   loadFilter,
   loadIdentity,
+  loadPrefsOwner,
   loadPrefsUnsent,
   loadStats,
   saveFilter,
   saveIdentity,
+  savePrefsOwner,
   savePrefsUnsent,
 } from './lib/storage'
 import { log } from './lib/log'
@@ -73,9 +84,25 @@ export function App() {
   const changePrefs = (next: Filter) => {
     setPrefs(next)
     saveFilter(next)
+    // One save for a burst of ticks, about a second after the last.
     if (apiEnabled && identity.username)
-      void pushPrefs(identity.token, identity.username, next)
+      queuePrefs(identity.token, identity.username, next)
   }
+  // A save still waiting goes out as the page is left (it stays marked
+  // unsent either way, so the next sync would send it again).
+  useEffect(() => {
+    const leave = () => void flushPrefs()
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') leave()
+    }
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', hidden)
+      dropQueuedPrefs()
+    }
+  }, [])
 
   const changeIdentity = (next: Identity) => {
     setIdentity(next)
@@ -126,18 +153,37 @@ export function App() {
       // handed over. Only here, on the home screen (`live`), so the music is
       // never changed under a daily on screen. Read from storage, not from
       // this render's state: a tick made while /me was in flight counts.
+      let pending = loadPrefsUnsent()
+      // An unsent change is only ever sent as the account it was made under.
+      if (unsentIsStale(pending, r.username)) {
+        dropQueuedPrefs()
+        savePrefsUnsent(undefined)
+        pending = undefined
+      }
+      const device = loadFilter()
       const music = planPrefs({
         username: r.username,
         account: r.prefs,
-        device: loadFilter(),
-        pending: loadPrefsUnsent(),
+        device,
+        pending,
+        owner: loadPrefsOwner(),
+        // The real local day: a started daily is not left behind.
+        busy: playingToday(device, getDateKey()),
       })
-      if (music.do === 'adopt') {
+      if (music.do === 'adopt' && r.username) {
         setPrefs(music.prefs)
         saveFilter(music.prefs)
         savePrefsUnsent(undefined)
+        savePrefsOwner(r.username)
       } else if (music.do === 'upload' && r.username)
         void pushPrefs(token, r.username, music.prefs)
+      else if (music.do === 'reset') {
+        // The account this music belonged to is not signed in here any more.
+        const cleared = releasePrefs()
+        if (cleared) setPrefs(cleared)
+      } else if (music.do === 'nothing' && r.username && r.prefs !== undefined)
+        // The two agree: the device's music is this account's.
+        savePrefsOwner(r.username)
       // The real local day, never a ?date= practice day.
       const changed = await syncProgress(
         ix,
@@ -678,10 +724,19 @@ export function App() {
             changeIdentity(next)
             // Signed in, registered or signed out: ask the server again now
             // (registering keeps the token, so nothing else would), so the
-            // music is settled with the account straight away. A change
-            // still unsent belongs to the account it was made under.
+            // music is settled with the account straight away.
             if (next.username !== identity.username) {
-              if (!next.username) savePrefsUnsent(undefined)
+              if (!next.username) {
+                // Signed out: the account's music leaves with it (the
+                // dialog sent any change still waiting first), so the next
+                // account to sign in here is not handed it. A daily on
+                // screen was that music's: back to the home screen.
+                const cleared = releasePrefs()
+                if (cleared) {
+                  setPrefs(cleared)
+                  if (view.screen === 'daily') goHome()
+                }
+              }
               setSyncAsk((n) => n + 1)
             }
           }}

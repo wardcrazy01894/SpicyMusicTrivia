@@ -118,7 +118,12 @@ export const logout = (token: string) => post<object>('/logout', { token })
 /** Save the music preferences on the account. Refused (403) when signed out;
  *  a 404 from a worker that predates the route is just another "not saved". */
 export const savePrefs = (token: string, prefs: Filter) =>
-  post<{ prefs: Filter }>('/prefs', { token, prefs })
+  call<{ prefs: Filter }>('/prefs', {
+    method: 'POST',
+    body: JSON.stringify({ token, prefs }),
+    // It may be sent as the page is left (src/lib/prefs.ts): let it finish.
+    keepalive: true,
+  })
 
 /** Client-side half of the split KDF (see worker/api-lib.mjs §Passwords). */
 export const KDF_ITERATIONS = 150_000

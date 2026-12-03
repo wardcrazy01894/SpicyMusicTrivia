@@ -230,3 +230,19 @@ export function savePrefsUnsent(username: string | undefined): void {
   if (username) write('prefs:unsent', username)
   else remove('prefs:unsent')
 }
+
+/**
+ * The account (username) the device's music belongs to: the one it was last
+ * set, adopted or confirmed under (src/lib/prefs.ts). Absent for music ticked
+ * while never signed in — that is the device's own, and is what a first
+ * sign-in hands to the account. Music that belongs to an account leaves the
+ * device with it, so it never reaches the next account to sign in here.
+ */
+export function loadPrefsOwner(): string | undefined {
+  const u = read<unknown>('prefs:owner')
+  return typeof u === 'string' && u ? u : undefined
+}
+export function savePrefsOwner(username: string | undefined): void {
+  if (username) write('prefs:owner', username)
+  else remove('prefs:owner')
+}
