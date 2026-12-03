@@ -197,6 +197,7 @@ export function App() {
     }
   }
   const mix = dailyState('mix')
+  const drop = dailyState('clip')
 
   return (
     <div className="app">
@@ -258,8 +259,8 @@ export function App() {
                 ))}
               </div>
               <p className="tagline">
-                Albums, covers, clips and lyrics. Five questions a day — fewer
-                hints, more points.
+                Name that tune in two seconds. Then albums, covers and lyrics.
+                Five questions a day — fewer hints, more points.
               </p>
               {!official && (
                 <p className="muted">
@@ -268,6 +269,44 @@ export function App() {
                 </p>
               )}
             </div>
+
+            {/* The headliner: Needle Drop. The Mixtape plays support. */}
+            <section className="headliner">
+              <div className="headliner-vinyl" aria-hidden="true">
+                <span />
+              </div>
+              <div className="headliner-body">
+                <p className="headliner-kicker">Today’s headliner</p>
+                <h2>
+                  {MODE_EMOJI.clip} {MODE_LABEL.clip}
+                </h2>
+                <p className="muted">
+                  Two seconds of a song. Name that tune. Five drops a day.
+                </p>
+                <p className="mode-streak">
+                  {drop.streak > 0 ? `🔥 ${drop.streak}-day streak` : ' '}
+                </p>
+                <div className="row">
+                  <button
+                    type="button"
+                    className="primary big"
+                    onClick={() => setView({ screen: 'daily', mode: 'clip' })}
+                  >
+                    {drop.done
+                      ? `Done · ${drop.points} pts`
+                      : drop.started
+                        ? 'Continue Needle Drop'
+                        : 'Play today’s Needle Drop'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView({ screen: 'free', mode: 'clip' })}
+                  >
+                    Free play
+                  </button>
+                </div>
+              </div>
+            </section>
 
             <section className="mixtape">
               <div className="cassette" aria-hidden="true">
@@ -313,7 +352,8 @@ export function App() {
 
             <h3 className="shelf-title">Or pick your game</h3>
             <div className="modes">
-              {KINDS.map((kind: Kind) => {
+              {/* Needle Drop has the top of the page to itself. */}
+              {KINDS.filter((k) => k !== 'clip').map((kind: Kind) => {
                 const d = dailyState(kind)
                 return (
                   <section key={kind} className={`mode mode-${kind}`}>

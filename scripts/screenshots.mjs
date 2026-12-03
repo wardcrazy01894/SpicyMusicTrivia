@@ -117,7 +117,10 @@ const shot = async (name) => {
 }
 const play = async (mode) => {
   await open()
-  await click('Play daily', `document.querySelector('.mode-${mode}')`)
+  // Needle Drop is the headliner; the others are cards.
+  if (mode === 'clip')
+    await click('Needle Drop', `document.querySelector('.headliner')`)
+  else await click('Play daily', `document.querySelector('.mode-${mode}')`)
 }
 
 try {

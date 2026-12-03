@@ -51,7 +51,6 @@ describe('App', () => {
     for (const name of [
       'Track List',
       'Cover Story',
-      'Needle Drop',
       'Finish the Lyric',
       'Who Sang It?',
       'Time Machine',
@@ -59,11 +58,20 @@ describe('App', () => {
       'Decade Crates',
     ])
       expect(screen.getByRole('heading', { name })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Needle Drop/ })).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'Play today’s Mixtape' }),
     ).toBeTruthy()
+    // Needle Drop headlines the page; the Mixtape is right under it.
+    const big = [...document.querySelectorAll('.home > section')].map(
+      (el) => el.className,
+    )
+    expect(big.slice(0, 2)).toEqual(['headliner', 'mixtape'])
+    expect(
+      screen.getByRole('button', { name: 'Play today’s Needle Drop' }),
+    ).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Play daily' })).toHaveLength(
-      7,
+      6,
     )
     expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(8)
   })
@@ -350,8 +358,8 @@ describe('free-play filters', () => {
   const openFree = async () => {
     render(<App />)
     await home()
-    // Track List's free play.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[1])
+    // Track List's free play (after Needle Drop's and the Mixtape's).
+    fireEvent.click(screen.getAllByRole('button', { name: 'Free play' })[2])
   }
   const reveal = () => {
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))

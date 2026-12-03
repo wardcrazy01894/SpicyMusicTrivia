@@ -16,6 +16,10 @@ save, streak and leaderboard — never rename one.
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
 
+The home screen leads with **Needle Drop** (the headliner), then the Daily
+Mixtape, then the other four games. That is presentation only: the order a
+day's games are drawn in (`MODES`) is unchanged.
+
 ### The decade games
 
 Time is cut into five **eras** (`ERAS`): 60s & 70s, the 80s, the 90s, the
