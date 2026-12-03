@@ -2,10 +2,10 @@ import { execSync } from 'child_process'
 import { defineConfig, configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
-// Served as a GitHub Pages project page, https://wardcrazy01894.github.io/
-// SpicyMusicTrivia/, so the base is '/SpicyMusicTrivia/'. When a custom
-// domain is bought the base becomes '/' and public/CNAME carries the domain
-// (docs/OPERATIONS.md §Custom domain). VITE_BASE overrides it.
+// Served at the root of the custom domain (https://spicymusictrivia.com/), so
+// the base is '/'. (It was '/SpicyMusicTrivia/' for the site's first day, as a
+// GitHub Pages project page; public/CNAME carries the domain.) VITE_BASE
+// overrides it.
 
 // The build id open tabs compare against version.json (src/lib/version.ts).
 // In CI it is "<commit>.<run number>": the run number makes a re-deploy of
@@ -25,7 +25,7 @@ function getBuildHash(): string {
 const BUILD_HASH = getBuildHash()
 
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/SpicyMusicTrivia/',
+  base: process.env.VITE_BASE ?? '/',
   plugins: [
     react(),
     {

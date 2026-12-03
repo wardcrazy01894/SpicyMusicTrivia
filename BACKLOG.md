@@ -17,4 +17,3 @@ Not built yet, roughly in order of how much fun they would add.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
 - **PWA / phone app** — same route as WhereHePlay's docs/APP.md.
-- **A custom domain** — docs/OPERATIONS.md §Custom domain has the steps.

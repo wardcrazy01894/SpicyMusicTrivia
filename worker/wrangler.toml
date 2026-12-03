@@ -10,10 +10,9 @@ compatibility_date = "2025-11-01"
 # Repo that in-app bug reports are filed in.
 GH_REPO = "wardcrazy01894/SpicyMusicTrivia"
 # Comma-separated allowed browser origins (the worker rejects others).
-# The github.io origin is the live site until a custom domain is bought;
-# spicymusictrivia.com is listed ahead of time so the cutover needs no worker
-# deploy (docs/OPERATIONS.md §Custom domain). localhost entries are for
-# `npm run dev` against `npm run worker:dev`.
+# spicymusictrivia.com is the live site; the github.io origin is the first-day
+# address (it redirects; kept for tabs still open there). localhost entries
+# are for `npm run dev` against `npm run worker:dev`.
 ALLOWED_ORIGIN = "https://wardcrazy01894.github.io,https://spicymusictrivia.com,https://www.spicymusictrivia.com,http://localhost:5173,http://localhost:4173"
 
 # --- D1 database -------------------------------------------------------------

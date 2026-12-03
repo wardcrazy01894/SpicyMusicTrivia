@@ -4,7 +4,7 @@
  * dependencies.
  *
  *   npm run build && npx vite preview --port 4173 &
- *   node scripts/screenshots.mjs [baseUrl] [outDir]
+ *   node scripts/screenshots.mjs [baseUrl] [outDir]   # default http://localhost:4173/
  *
  * CHROME=/path/to/chrome overrides the browser (default: macOS Chrome).
  */
@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const BASE = process.argv[2] ?? 'http://localhost:4173/SpicyMusicTrivia/'
+const BASE = process.argv[2] ?? 'http://localhost:4173/'
 const OUT = path.resolve(process.argv[3] ?? path.join(root, 'docs/screenshots'))
 const CHROME =
   process.env.CHROME ??

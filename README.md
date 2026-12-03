@@ -7,7 +7,7 @@
 **The daily music trivia game.**<br />
 Name the album. Name the artist. Name that tune. Finish the lyric.
 
-### [▶ Play it — wardcrazy01894.github.io/SpicyMusicTrivia](https://wardcrazy01894.github.io/SpicyMusicTrivia/)
+### [▶ Play it — spicymusictrivia.com](https://spicymusictrivia.com/)
 
 Free · no sign-up · no ads · five questions a day
 
@@ -143,7 +143,7 @@ GitHub Pages (static)                 Cloudflare (free tier)
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173/SpicyMusicTrivia/
+npm run dev            # http://localhost:5173/
 npm test               # unit, render, worker SQL and catalogue guard tests
 npm run typecheck && npm run lint && npm run format:check
 npm run build
