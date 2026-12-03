@@ -50,7 +50,8 @@ export function urlFromAllowedOrigin(url, origins) {
 
 /**
  * What a report is. `bug` is the free-text form; `request` is a "please add
- * this artist or album" request (BACKLOG.md: the site does not send one yet).
+ * this artist or album" request, sent by the home screen's "Is it in the
+ * game?" search (src/components/AlbumSearch.tsx).
  */
 export const KINDS = {
   bug: { prefix: '[bug] ', labels: ['bug', 'from-app'] },
