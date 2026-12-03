@@ -2,27 +2,29 @@
 # Not the seed: nothing here is in the game. A row is moved to
 # data/albums.psv by hand, after a look, and only then built.
 #   tier | artist | album | year | hit songs | # where it comes from
-# tier: E when a song made the year-end top 10 or 2+ songs charted, else M.
-# The last field (best year-end rank, the iTunes collection matched) is
-# ignored by the build.
-# Year-end charts read: 1984, 2014, top 25. 20 albums (7 E, 13 M).
-E|Paul McCartney|Pipes Of Peace|1983|Say Say Say|# 1984 #3; itunes 1440948894
-E|Yes|90125|1983|Owner of a Lonely Heart|# 1984 #8; itunes 1049010572
-M|Duran Duran|Seven and the Ragged Tiger|1983|The Reflex|# 1984 #16; itunes 696450569
-M|The Romantics|In Heat|1983|Talking In Your Sleep|# 1984 #19; itunes 784423218
-M|Kool & The Gang|In the Heart|1983|Joanna|# 1984 #24; itunes 1423300574
-M|John Waite|No Brakes|1984|Missing You|# 1984 #11; itunes 716357529
-M|Deniece Williams|Let's Hear It for the Boy|1984|Let's Hear It for the Boy|# 1984 #13; itunes 1094926697
-M|The Pointer Sisters|Break Out|1984|Jump (For My Love)|# 1984 #18; itunes 310511464
-M|Laura Branigan|Self Control|1984|Self Control|# 1984 #20; itunes 332665999
-M|Thompson Twins|Into the Gap|1984|Hold Me Now|# 1984 #23; itunes 1700433691
-M|Pitbull|Global Warming: Meltdown|2012|Timber|# 2014 #11; itunes 737053237
-M|Passenger|All the Little Lights|2012|Let Her Go|# 2014 #19; itunes 1623014082
-E|OneRepublic|Native|2013|Counting Stars|# 2014 #5; itunes 1440862673
-M|Eminem|The Marshall Mathers LP2|2013|The Monster|# 2014 #16; itunes 1440858761
-E|Iggy Azalea|The New Classic|2014|Fancy|# 2014 #4; itunes 1443790261
-E|Jason Derulo|Talk Dirty|2014|Talk Dirty|# 2014 #6; itunes 840493964
-E|MAGIC!|Don't Kill the Magic|2014|Rude|# 2014 #7; itunes 881629097
-E|Ariana Grande|My Everything|2014|Problem|# 2014 #9; itunes 1440825039
-M|Nico & Vinz|Black Star Elephant|2014|Am I Wrong|# 2014 #14; itunes 916432906
-M|A Great Big World|Is There Anybody Out There?|2014|Say Something|# 2014 #17; itunes 735301547
+# tier: E when a song made the year-end top 10 or 2+ songs charted, else M;
+# M at most for a row noted "reissue of …" or "repackage? …": look before using it.
+# The last field (best year-end rank, the iTunes collection matched, its
+# genre, notes) is ignored by the build.
+# Year-end charts read: 1984, 2014, top 25. 20 albums (6 E, 14 M).
+# 1 would be E but for a reissue or repackage note.
+E|Paul McCartney|Pipes Of Peace|1983|Say Say Say|# 1984 #3; itunes 1440948894; genre Rock
+E|Yes|90125|1983|Owner of a Lonely Heart|# 1984 #8; itunes 1049010572; genre Rock
+M|Duran Duran|Seven and the Ragged Tiger|1983|The Reflex|# 1984 #16; itunes 696450569; genre New Wave
+M|The Pointer Sisters|Break Out|1983|Jump (For My Love)|# 1984 #18; itunes 310511464; genre R&B/Soul; year from an earlier edition (itunes 1225286974)
+M|The Romantics|In Heat|1983|Talking In Your Sleep|# 1984 #19; itunes 784423218; genre Rock
+M|Kool & The Gang|In the Heart|1983|Joanna|# 1984 #24; itunes 1423300574; genre R&B/Soul
+M|John Waite|No Brakes|1984|Missing You|# 1984 #11; itunes 716357529; genre Pop
+M|Deniece Williams|Let's Hear It for the Boy|1984|Let's Hear It for the Boy|# 1984 #13; itunes 1094926697; genre R&B/Soul
+M|Laura Branigan|Self Control|1984|Self Control|# 1984 #20; itunes 332665999; genre Pop; repackage? most tracks date from 1983
+M|Thompson Twins|Into the Gap|1984|Hold Me Now|# 1984 #23; itunes 1700433691; genre Pop
+M|Pitbull|Global Warming: Meltdown|2012|Timber|# 2014 #11; itunes 737053237; genre Pop; reissue of Global Warming
+M|Passenger|All the Little Lights|2012|Let Her Go|# 2014 #19; itunes 1623014082; genre Singer/Songwriter
+E|OneRepublic|Native|2013|Counting Stars|# 2014 #5; itunes 1440862673; genre Pop
+M|Eminem|The Marshall Mathers LP2|2013|The Monster|# 2014 #16; itunes 1440858761; genre Hip-Hop/Rap
+E|Iggy Azalea|The New Classic|2014|Fancy|# 2014 #4; itunes 1443790261; genre Hip-Hop/Rap
+M|Jason Derulo|Talk Dirty|2014|Talk Dirty|# 2014 #6; itunes 840493964; genre Pop; repackage? most tracks date from 2013
+E|MAGIC!|Don't Kill the Magic|2014|Rude|# 2014 #7; itunes 881629097; genre Pop
+E|Ariana Grande|My Everything|2014|Problem|# 2014 #9; itunes 1440825039; genre Pop
+M|Nico & Vinz|Black Star Elephant|2014|Am I Wrong|# 2014 #14; itunes 916432906; genre Pop
+M|A Great Big World|Is There Anybody Out There?|2014|Say Something|# 2014 #17; itunes 735301547; genre Pop

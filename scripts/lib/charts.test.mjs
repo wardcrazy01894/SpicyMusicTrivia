@@ -12,14 +12,26 @@ import {
   groupAlbums,
   inSeed,
   leadArtist,
+  lookupUrl,
+  mergeCandidates,
+  originalsOf,
+  parseCandidates,
   parseChart,
   pickAlbum,
   rankAlbums,
+  readChart,
+  runStatus,
+  settleEdition,
   songFile,
   songTerm,
+  splitLookup,
   tierOf,
+  trimAlbums,
+  trimLookup,
+  trimSearch,
   vetAlbum,
 } from './charts.mjs'
+import { albumTracks } from './catalog.mjs'
 import { genreOf } from '../../src/lib/filter.ts'
 
 // An invented chart, in the two layouts the real pages use.
@@ -393,6 +405,7 @@ describe('vetAlbum', () => {
     expect(vetAlbum(ENTRY, lookup(1983, Array(9).fill(1983)))).toEqual({
       ok: true,
       year: 1983,
+      mostlyFrom: null,
     })
   })
 
@@ -543,8 +556,8 @@ describe('formatCandidates', () => {
 
   it('writes seed rows, a provenance field last, oldest first', () => {
     expect(text.split('\n').filter((l) => l && !l.startsWith('#'))).toEqual([
-      'E|Mara Vell|Riverbed|1983|Glass / Rivers; Low, Tide|# 1984 #3, 2 charting songs; itunes 7',
-      'M|Mara Vell|Second|1984|Other Song|# 1984 #12; itunes 9',
+      'E|Mara Vell|Riverbed|1983|Glass / Rivers; Low, Tide|# 1984 #3, 2 charting songs; itunes 7; genre Pop',
+      'M|Mara Vell|Second|1984|Other Song|# 1984 #12; itunes 9; genre Pop',
     ])
     expect(text).toMatch(/^# made by a test\n/)
     expect(text.endsWith('\n')).toBe(true)
@@ -689,5 +702,779 @@ describe('cellReport', () => {
       '| 90s (all genres) | 1 | 2 | 0 | 3 | 2 | 2 easy albums |',
     )
     expect(text).toContain('| Pop (all decades) |')
+  })
+})
+
+/** A 100-row chart; `rows` overrides or drops (null) a rank's line. */
+const chartOf = (rows = {}, head = '! No. !! Title !! Artist(s)') =>
+  `{| class="wikitable"\n${head}\n` +
+  Array.from({ length: 100 }, (_, i) => i + 1)
+    .map((n) =>
+      rows[n] === null
+        ? ''
+        : `|-\n${rows[n] ?? `| ${n} || "[[Song ${n}]]" || [[Act ${n}]]`}\n`,
+    )
+    .join('') +
+  '|}\n'
+
+describe('parseChart: display templates', () => {
+  const artistOf = (cell) =>
+    parseChart(chartOf({ 5: `| 5 || "[[Song 5]]" || ${cell}` }), 1984)[4]
+      ?.artist
+  it.each([
+    ['{{sort|Harbors, The Quiet|[[The Quiet Harbors]]}}', 'The Quiet Harbors'],
+    ['{{sort|Harbors|The Quiet Harbors}}', 'The Quiet Harbors'],
+    ['{{sortname|The|Quiet Harbors}}', 'The Quiet Harbors'],
+    ['{{sortname|Mara|Vell|Mara Vell (singer)}}', 'Mara Vell'],
+    ['{{sortname|Mara|Vell|nolink=1}}', 'Mara Vell'],
+    ['{{ill|Zed Orchard|fr}}', 'Zed Orchard'],
+    ['{{ill|Zed Orchard (band)|fr|lt=Zed Orchard}}', 'Zed Orchard'],
+    ['{{interlanguage link|Zed Orchard|de}}', 'Zed Orchard'],
+    [
+      '{{nowrap|[[Mara Vell]] and [[Tin Orchard]]}}',
+      'Mara Vell and Tin Orchard',
+    ],
+    ['{{hlist|[[Mara Vell]]|[[Tin Orchard]]}}', 'Mara Vell, Tin Orchard'],
+    ['[[Mara Vell]]{{snd}}[[Tin Orchard]]', 'Mara Vell – Tin Orchard'],
+    [
+      '[[Mara Vell]] {{small|(with Tin Orchard)}}',
+      'Mara Vell (with Tin Orchard)',
+    ],
+    ['{{lang|fr|Les Ports}}', 'Les Ports'],
+    ['{{not a typo|Mara Vel}}', 'Mara Vel'],
+    ['[[Mara Vell]]{{efn|A note about her.}}', 'Mara Vell'],
+    ['[[Mara Vell]]<br />[[Tin Orchard]]', 'Mara Vell Tin Orchard'],
+  ])('reads the artist out of %s', (cell, artist) => {
+    expect(artistOf(cell)).toBe(artist)
+  })
+
+  it('reads a title wrapped in a sort template', () => {
+    const got = parseChart(
+      chartOf({
+        5: '| 5 || {{sort|Night Ferry|"[[The Night Ferry]]"}} || [[Act 5]]',
+      }),
+      1984,
+    )
+    expect(got[4].title).toBe('The Night Ferry')
+  })
+})
+
+describe('readChart: the sanity check', () => {
+  it('finds nothing wrong with a whole chart', () => {
+    const got = readChart(chartOf(), 1984)
+    expect(got.entries).toHaveLength(100)
+    expect(got.problems).toEqual([])
+  })
+
+  it('says so when there is no chart table at all', () => {
+    expect(readChart('Just words.', 1984)).toEqual({
+      entries: [],
+      problems: ['no chart table found on the page'],
+    })
+  })
+
+  it('says which ranks are missing', () => {
+    const got = readChart(chartOf({ 7: null, 8: null }), 1984)
+    expect(got.problems).toEqual(['98 of 100 ranks read; missing 7, 8'])
+  })
+
+  it('counts a row it had to drop for an unreadable artist', () => {
+    const got = readChart(
+      chartOf({ 7: '| 7 || "[[Song 7]]" || {{mystery box|x}}' }),
+      1984,
+    )
+    expect(got.entries).toHaveLength(99)
+    expect(got.problems).toEqual([
+      '99 of 100 ranks read; missing 7',
+      '1 row dropped for an empty title or artist: rank 7',
+    ])
+  })
+
+  it('accepts a real tie (the next rank is skipped) and a double A-side', () => {
+    const got = readChart(
+      chartOf({
+        8: '| 7 || "[[Song 8]]" || [[Act 8]]',
+        20: '| 20 || "[[Left]]" / "[[Right]]" || [[Act 20]]',
+      }),
+      1984,
+    )
+    expect(got.entries).toHaveLength(101)
+    expect(got.problems).toEqual([])
+  })
+
+  it('reports a rank that is there twice without a tie', () => {
+    const got = readChart(
+      chartOf({
+        8: '| 7 || "[[Song 8]]" || [[Act 8]]',
+        9: '| 8 || "[[Song 9]]" || [[Act 9]]',
+        10: '| 9 || "[[Song 10]]" || [[Act 10]]',
+        11: '| 10 || "[[Song 11]]" || [[Act 11]]',
+      }),
+      1984,
+    )
+    expect(got.problems.join(' ')).toMatch(/rank 7 is there twice/)
+  })
+
+  it('reports a table without a rank column instead of trusting column one', () => {
+    const got = readChart(
+      '{|\n! Title !! Artist(s)\n|-\n| "[[Song]]" || [[Act]]\n|}',
+      1984,
+    )
+    expect(got.problems[0]).toBe('the table has no rank column')
+  })
+
+  it('expects as many ranks as it is told to', () => {
+    const got = readChart(chartOf(), 1984, { expected: 50 })
+    expect(got.problems).toEqual([])
+  })
+})
+
+describe('rankAlbums: the featured act', () => {
+  const feat = { ...ENTRY, artist: 'Mara Vell featuring DJ Oatmeal' }
+  it("never takes the featured act's own album", () => {
+    expect(
+      rankAlbums(feat, [
+        song({
+          artistName: 'DJ Oatmeal',
+          collectionName: 'Porridge',
+          collectionId: 31,
+        }),
+        song({
+          artistName: 'Mara Vell & DJ Oatmeal',
+          collectionArtistName: 'DJ Oatmeal',
+          collectionName: 'Porridge Too',
+          collectionId: 32,
+        }),
+      ]),
+    ).toEqual({ albums: [], skip: "another act's album" })
+  })
+  it("still takes the lead act's album, guests on the track or not", () => {
+    const got = rankAlbums(feat, [
+      song({ artistName: 'DJ Oatmeal', collectionId: 31 }),
+      song({
+        artistName: 'Mara Vell & DJ Oatmeal',
+        collectionArtistName: 'Mara Vell',
+        collectionId: 33,
+      }),
+      song({ artistName: 'Mara Vell', collectionId: 34 }),
+    ])
+    expect(got.albums.map((a) => a.collectionId).sort()).toEqual([33, 34])
+  })
+  it('keeps either act of a joint credit', () => {
+    const duet = {
+      ...ENTRY,
+      artist: 'Tin Orchard and Mara Vell featuring DJ Oatmeal',
+    }
+    expect(rankAlbums(duet, [song({ collectionId: 35 })]).albums).toHaveLength(
+      1,
+    )
+  })
+})
+
+describe('vetAlbum: what it tells the edition check', () => {
+  it('hands on the artist id', () => {
+    const rows = lookup(1983, Array(9).fill(1983))
+    rows[0].artistId = 55
+    expect(vetAlbum(ENTRY, rows)).toMatchObject({ ok: true, artistId: 55 })
+  })
+  it('notices an album most of whose tracks are older than it is', () => {
+    const years = [
+      1983, 1984, 1983, 1984, 1983, 1983, 1983, 1982, 1983, 1983, 1983,
+    ]
+    expect(vetAlbum(ENTRY, lookup(1984, years))).toMatchObject({
+      ok: true,
+      year: 1984,
+      mostlyFrom: 1983,
+    })
+  })
+  it('does not mind a single or two from the year before', () => {
+    const years = [1982, 1982, 1983, 1983, 1983, 1983, 1983, 1983, 1983, 1983]
+    expect(vetAlbum(ENTRY, lookup(1983, years)).mostlyFrom).toBe(null)
+  })
+})
+
+/** A row of an artist's album list. */
+const listed = (collectionId, collectionName, year, over = {}) => ({
+  wrapperType: 'collection',
+  collectionType: 'Album',
+  artistName: 'Mara Vell',
+  collectionId,
+  collectionName,
+  trackCount: 10,
+  releaseDate: `${year}-03-01T08:00:00Z`,
+  ...over,
+})
+/** An album lookup with named tracks. */
+const record = (collectionId, year, names) => [
+  {
+    wrapperType: 'collection',
+    collectionId,
+    artistId: 55,
+    releaseDate: `${year}-03-01T08:00:00Z`,
+    primaryGenreName: 'Pop',
+  },
+  ...names.map((trackName, i) => ({
+    wrapperType: 'track',
+    kind: 'song',
+    collectionId,
+    trackName,
+    trackNumber: i + 1,
+    releaseDate: `${year}-03-01T08:00:00Z`,
+  })),
+]
+const TEN = Array.from({ length: 10 }, (_, i) => `Song ${i + 1}`)
+
+describe('originalsOf', () => {
+  const album = {
+    collectionId: 7,
+    artist: 'Mara Vell',
+    album: 'Riverbed: Flood',
+    year: 1984,
+  }
+  it('names the album a longer title was built on, one edition of it', () => {
+    const got = originalsOf(album, [
+      listed(7, 'Riverbed: Flood (Deluxe Version)', 1984),
+      listed(1, 'Riverbed (Deluxe Edition)', 1983, { trackCount: 14 }),
+      listed(2, 'Riverbed', 1983),
+      listed(3, 'River', 1979),
+      listed(4, 'Riverbed - Single', 1983, { trackCount: 1 }),
+      listed(5, 'Riverbed Live', 1983),
+      listed(6, 'Riverbed', 1983, { artistName: 'Somebody Else' }),
+      listed(8, 'Riverbed: Flood II', 1986),
+    ])
+    expect(got).toEqual({
+      earlier: null,
+      originals: [{ collectionId: 2, name: 'Riverbed', year: 1983 }],
+    })
+  })
+  it('names albums of the year most of the tracks date from', () => {
+    const got = originalsOf(
+      { ...album, album: 'Second' },
+      [
+        listed(2, 'Inks', 1983),
+        listed(3, 'Older', 1981),
+        listed(4, 'The Best of Mara Vell', 1983),
+      ],
+      { mostlyFrom: 1983 },
+    )
+    expect(got.originals).toEqual([
+      { collectionId: 2, name: 'Inks', year: 1983 },
+    ])
+  })
+  it('finds an earlier edition under the same title, a year or two back only', () => {
+    const plain = { ...album, album: 'Riverbed' }
+    expect(
+      originalsOf(plain, [
+        listed(1, 'Riverbed (1983 Version - Expanded Edition)', 1983),
+        listed(7, 'Riverbed (1984 Version)', 1984),
+      ]).earlier,
+    ).toEqual({ collectionId: 1, year: 1983 })
+    // A namesake from long before is another album, not an edition.
+    expect(originalsOf(plain, [listed(1, 'Riverbed', 1975)]).earlier).toBe(null)
+  })
+})
+
+describe('settleEdition', () => {
+  const album = {
+    collectionId: 7,
+    artist: 'Mara Vell',
+    album: 'Riverbed: Flood',
+    year: 1984,
+    genre: 'Pop',
+    track: 'Glass Rivers',
+  }
+  const mine = record(7, 1984, [...TEN, 'Glass Rivers'])
+  const found = (originals, earlier = null) => ({ earlier, originals })
+  const original = { collectionId: 2, name: 'Riverbed (Deluxe)', year: 1983 }
+
+  it('calls a record a reissue when the original lacks the hit', () => {
+    const lookups = new Map([
+      [7, mine],
+      [2, record(2, 1983, TEN)],
+    ])
+    expect(
+      settleEdition(
+        ENTRY,
+        album,
+        { mostlyFrom: null },
+        found([original]),
+        (id) => lookups.get(id),
+      ),
+    ).toEqual({
+      ...album,
+      notes: ['reissue of Riverbed'],
+    })
+  })
+
+  it('takes the original instead when the hit is on it', () => {
+    const lookups = new Map([
+      [7, mine],
+      [2, record(2, 1983, [...TEN.slice(0, 8), 'Glass Rivers (Remastered)'])],
+    ])
+    expect(
+      settleEdition(
+        ENTRY,
+        album,
+        { mostlyFrom: null },
+        found([original]),
+        (id) => lookups.get(id),
+      ),
+    ).toEqual({
+      collectionId: 2,
+      artist: 'Mara Vell',
+      album: 'Riverbed',
+      year: 1983,
+      genre: 'Pop',
+      track: 'Glass Rivers',
+    })
+  })
+
+  it('leaves alone a sequel that only shares the name', () => {
+    const lookups = new Map([
+      [7, mine],
+      [
+        2,
+        record(
+          2,
+          1983,
+          TEN.map((t) => `Other ${t}`),
+        ),
+      ],
+    ])
+    expect(
+      settleEdition(
+        ENTRY,
+        album,
+        { mostlyFrom: null },
+        found([original]),
+        (id) => lookups.get(id),
+      ),
+    ).toEqual(album)
+  })
+
+  it('flags a repackage it cannot trace, by its tracks being older', () => {
+    expect(
+      settleEdition(
+        ENTRY,
+        album,
+        { mostlyFrom: 1983 },
+        found([]),
+        () => undefined,
+      ).notes,
+    ).toEqual(['repackage? most tracks date from 1983'])
+  })
+
+  it('dates an album by its earlier edition, and says so', () => {
+    expect(
+      settleEdition(
+        ENTRY,
+        album,
+        { mostlyFrom: null },
+        found([], { collectionId: 1, year: 1983 }),
+        () => undefined,
+      ),
+    ).toEqual({
+      ...album,
+      year: 1983,
+      notes: ['year from an earlier edition (itunes 1)'],
+    })
+  })
+})
+
+describe('reissues in the file', () => {
+  const flagged = groupAlbums([
+    pick(3, 'Glass Rivers', { notes: ['reissue of Riverbed'] }),
+    pick(9, 'Low Tide', { notes: ['reissue of Riverbed'] }),
+  ])
+  it('are never easy, however big the hit', () => {
+    expect(flagged[0].notes).toEqual(['reissue of Riverbed'])
+    expect(tierOf(flagged[0])).toBe('M')
+    expect(
+      tierOf({
+        bestRank: 1,
+        hits: ['a'],
+        notes: ['repackage? most tracks date from 1983'],
+      }),
+    ).toBe('M')
+    expect(
+      tierOf({
+        bestRank: 1,
+        hits: ['a'],
+        notes: ['year from an earlier edition (itunes 1)'],
+      }),
+    ).toBe('E')
+  })
+  it('say so in the provenance field', () => {
+    expect(formatCandidates(flagged)).toBe(
+      'M|Mara Vell|Riverbed|1983|Glass Rivers; Low Tide|# 1984 #3, 2 charting songs; itunes 7; genre Pop; reissue of Riverbed\n',
+    )
+  })
+})
+
+describe('parseCandidates / mergeCandidates', () => {
+  const albums = groupAlbums([
+    pick(40, 'Low Tide'),
+    pick(3, 'Glass Rivers', { notes: ['reissue of Riverbed'] }),
+    pick(12, 'Other Song', {
+      collectionId: 9,
+      album: 'Second',
+      year: 1984,
+      genre: 'Hip-Hop/Rap',
+    }),
+  ])
+  const text = formatCandidates(albums, ['a header'])
+
+  it('reads back what formatCandidates wrote', () => {
+    expect(parseCandidates(text)).toEqual(albums)
+  })
+  it('reads the rows of a file written before genres were recorded', () => {
+    expect(
+      parseCandidates(
+        'M|Mara Vell|Second|1984|Other Song|# 1984 #12; itunes 9\n',
+      ),
+    ).toEqual([
+      {
+        collectionId: 9,
+        artist: 'Mara Vell',
+        album: 'Second',
+        year: 1984,
+        genre: 'Music',
+        hits: ['Other Song'],
+        bestRank: 12,
+        bestYear: 1984,
+      },
+    ])
+  })
+  it('refuses a row it does not understand, naming the line', () => {
+    expect(() =>
+      parseCandidates(
+        '# x\nM|Mara Vell|Second|1984|Other Song|# my own note\n',
+      ),
+    ).toThrow(/line 2/)
+  })
+
+  const row = (over) => ({
+    collectionId: 1,
+    artist: 'Mara Vell',
+    album: 'Riverbed',
+    year: 1983,
+    genre: 'Pop',
+    hits: ['Glass Rivers'],
+    bestRank: 3,
+    bestYear: 1984,
+    ...over,
+  })
+  const covered = (...keys) => new Set(keys)
+
+  it('keeps the rows of years this run did not read', () => {
+    const got = mergeCandidates(
+      [row({ album: 'Seventies', bestYear: 1975 })],
+      [row({ album: 'Eighties' })],
+      covered('1984#3'),
+    )
+    expect(got.albums.map((a) => a.album).sort()).toEqual([
+      'Eighties',
+      'Seventies',
+    ])
+    expect(got.kept).toBe(1)
+  })
+  it('drops an old row whose song this run looked at again and placed elsewhere', () => {
+    const got = mergeCandidates(
+      [row({ album: 'Wrong Guess' })],
+      [row({ album: 'Right' })],
+      covered('1984#3'),
+    )
+    expect(got.albums.map((a) => a.album)).toEqual(['Right'])
+    expect(got.kept).toBe(0)
+  })
+  it('keeps an old row whose song is still pending this run', () => {
+    const got = mergeCandidates([row({ album: 'Earlier Find' })], [], covered())
+    expect(got.albums.map((a) => a.album)).toEqual(['Earlier Find'])
+  })
+  it('joins the two when the album is in both: every hit, the best rank', () => {
+    const got = mergeCandidates(
+      [
+        row({
+          hits: ['Glass Rivers', 'Low Tide'],
+          bestRank: 3,
+          bestYear: 1985,
+          collectionId: 1,
+        }),
+      ],
+      [
+        row({
+          hits: ['New Hit', 'Low Tide'],
+          bestRank: 20,
+          bestYear: 1984,
+          collectionId: 2,
+          year: 1982,
+          notes: ['reissue of X'],
+        }),
+      ],
+      covered('1984#20'),
+    )
+    expect(got.albums).toEqual([
+      row({
+        hits: ['Glass Rivers', 'Low Tide', 'New Hit'],
+        bestRank: 3,
+        bestYear: 1985,
+        collectionId: 2,
+        year: 1982,
+        notes: ['reissue of X'],
+      }),
+    ])
+  })
+})
+
+describe('batched album lookups', () => {
+  it('asks for several albums in one URL, the same URL as the build for one', () => {
+    expect(lookupUrl([7])).toBe(
+      'https://itunes.apple.com/lookup?id=7&entity=song&limit=200&country=US',
+    )
+    expect(lookupUrl([7, 8, 9])).toBe(
+      'https://itunes.apple.com/lookup?id=7,8,9&entity=song&limit=200&country=US',
+    )
+  })
+  it('splits a batched answer into each album and its tracks', () => {
+    const a = record(7, 1983, TEN)
+    const b = record(8, 1984, TEN.slice(0, 6))
+    const got = splitLookup([...a, ...b], [7, 8])
+    expect(got.get(7)).toEqual(a)
+    expect(got.get(8)).toEqual(b)
+  })
+  it('gives null for an album that is missing, empty or cut off, never "absent"', () => {
+    const cut = record(
+      9,
+      1984,
+      Array.from({ length: 200 }, (_, i) => `T${i}`),
+    )
+    const got = splitLookup(
+      [
+        ...record(7, 1983, TEN),
+        ...record(8, 1984, []),
+        ...cut,
+        ...record(11, 1984, TEN).slice(1),
+      ],
+      [7, 8, 9, 10, 11],
+    )
+    expect(got.get(7)).toHaveLength(11)
+    expect([8, 9, 10, 11].map((id) => got.get(id))).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ])
+  })
+})
+
+describe('trimming what is cached', () => {
+  const fat = (o) => ({
+    ...o,
+    artworkUrl60: 'u',
+    collectionViewUrl: 'u',
+    trackViewUrl: 'u',
+    copyright: 'c',
+    currency: 'USD',
+    country: 'USA',
+    collectionPrice: 9.99,
+    trackPrice: 1.29,
+    collectionCensoredName: 'x',
+    trackCensoredName: 'x',
+    artistViewUrl: 'u',
+    isStreamable: true,
+  })
+  it('keeps of a song search exactly what the picker reads', () => {
+    const results = [
+      fat(
+        song({
+          collectionId: 7,
+          collectionArtistName: 'Mara Vell',
+          artistId: 55,
+        }),
+      ),
+    ]
+    const trimmed = trimSearch({ resultCount: 1, results })
+    expect(rankAlbums(ENTRY, trimmed.results)).toEqual(
+      rankAlbums(ENTRY, results),
+    )
+    expect(trimmed.resultCount).toBe(1)
+    expect(Object.keys(trimmed.results[0])).not.toContain('trackViewUrl')
+    expect(JSON.stringify(trimmed).length).toBeLessThan(
+      JSON.stringify(results).length,
+    )
+  })
+  it('keeps of an album lookup what this script AND the build read', () => {
+    const rows = record(7, 1983, TEN).map((r, i) =>
+      fat({
+        ...r,
+        artistName: 'Mara Vell',
+        collectionName: 'Riverbed',
+        artworkUrl100: 'https://a/100x100bb.jpg',
+        trackId: 900 + i,
+        previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/p.m4a',
+        trackTimeMillis: 200000,
+        discNumber: 1,
+        trackCount: 10,
+        collectionExplicitness: 'notExplicit',
+        collectionType: 'Album',
+      }),
+    )
+    const trimmed = trimLookup({
+      resultCount: rows.length,
+      results: rows,
+    }).results
+    expect(vetAlbum(ENTRY, trimmed)).toEqual(vetAlbum(ENTRY, rows))
+    const lean = (t) => ({
+      id: t.trackId,
+      n: t.name,
+      p: t.previewUrl,
+      ms: t.trackTimeMillis,
+      d: t.discNumber,
+      no: t.trackNumber,
+    })
+    expect(albumTracks(trimmed).map(lean)).toEqual(albumTracks(rows).map(lean))
+    expect(trimmed[0]).toMatchObject({
+      collectionId: 7,
+      primaryGenreName: 'Pop',
+      artworkUrl100: 'https://a/100x100bb.jpg',
+      artistId: 55,
+    })
+    expect(Object.keys(trimmed[1])).not.toContain('trackViewUrl')
+  })
+  it("keeps of an artist's album list what the edition check and the build read", () => {
+    const rows = [
+      fat(
+        listed(2, 'Riverbed', 1983, {
+          collectionExplicitness: 'notExplicit',
+          artistId: 55,
+        }),
+      ),
+    ]
+    const trimmed = trimAlbums({ resultCount: 1, results: rows }).results
+    expect(Object.keys(trimmed[0]).sort()).toEqual(
+      [
+        'artistId',
+        'artistName',
+        'collectionExplicitness',
+        'collectionId',
+        'collectionName',
+        'collectionType',
+        'releaseDate',
+        'trackCount',
+        'wrapperType',
+      ].sort(),
+    )
+  })
+})
+
+describe('runStatus', () => {
+  const ok = (year) => ({ year, status: 'ok', problems: [] })
+  const song = (year, rank) => ({
+    entry: { year, rank, title: 't', artist: 'a' },
+    why: 'HTTP 403',
+  })
+
+  it('is complete only when the run finished with nothing left over', () => {
+    expect(
+      runStatus({
+        years: [ok(1984)],
+        pending: [],
+        blocked: [],
+        ending: 'finished',
+      }),
+    ).toEqual({
+      complete: true,
+      lines: [],
+    })
+    expect(
+      runStatus({
+        years: [ok(1984)],
+        pending: [],
+        blocked: [],
+        ending: 'running',
+      }).complete,
+    ).toBe(false)
+  })
+
+  it('says how the run ended when it did not finish', () => {
+    const got = runStatus({
+      years: [ok(1984)],
+      pending: [],
+      blocked: [],
+      ending: 'interrupted (SIGINT)',
+    })
+    expect(got.lines).toEqual([
+      'INCOMPLETE: the run was interrupted (SIGINT) before it finished. Run it again: what is cached is not asked twice.',
+    ])
+    expect(
+      runStatus({ years: [], pending: [], blocked: [], ending: 'running' })
+        .lines[0],
+    ).toMatch(/^INCOMPLETE: written while the run was still going/)
+    expect(
+      runStatus({
+        years: [],
+        pending: [],
+        blocked: [],
+        ending: 'crashed: boom',
+      }).lines[0],
+    ).toMatch(/^INCOMPLETE: the run crashed \(boom\)/)
+  })
+
+  it('tells a page that is not there from a request that was refused', () => {
+    const got = runStatus({
+      years: [
+        ok(1984),
+        { year: 2031, status: 'absent', why: 'missingtitle' },
+        { year: 1985, status: 'refused', why: 'HTTP 429' },
+        { year: 1986, status: 'uncached', why: 'offline' },
+      ],
+      pending: [],
+      blocked: [],
+      ending: 'finished',
+    })
+    expect(got.complete).toBe(false)
+    expect(got.lines).toEqual([
+      'CHART NOT READ, 2031: Wikipedia has no such page (missingtitle).',
+      'CHART NOT READ, 1985: the request was refused (HTTP 429). Run it again later; see SEED_USER_AGENT in docs/DATA.md.',
+      'CHART NOT READ, 1986: not fetched (offline).',
+    ])
+  })
+
+  it('is loud about a chart that read short', () => {
+    const got = runStatus({
+      years: [
+        {
+          year: 1984,
+          status: 'ok',
+          problems: ['98 of 100 ranks read; missing 7, 8'],
+        },
+      ],
+      pending: [],
+      blocked: [],
+      ending: 'finished',
+    })
+    expect(got.complete).toBe(false)
+    expect(got.lines).toEqual([
+      'CHART LOOKS WRONG, 1984: 98 of 100 ranks read; missing 7, 8. Its songs may be missing below: check the page and the parser.',
+    ])
+  })
+
+  it('counts the songs still to look up, by reason and by year', () => {
+    const got = runStatus({
+      years: [ok(1984), ok(1985)],
+      pending: [
+        song(1984, 1),
+        song(1985, 2),
+        { ...song(1985, 3), why: 'call limit' },
+      ],
+      blocked: [
+        'itunes.apple.com looks blocked: 12 failures in a row, the last HTTP 403',
+      ],
+      ending: 'finished',
+    })
+    expect(got.lines).toEqual([
+      'STOPPED ASKING: itunes.apple.com looks blocked: 12 failures in a row, the last HTTP 403.',
+      'PENDING: 3 songs were not looked up (HTTP 403: 2, call limit: 1) — 1984: 1, 1985: 2. Run it again: only these are asked.',
+    ])
   })
 })

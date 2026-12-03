@@ -26,24 +26,102 @@ export function chartPage(year) {
   return `Billboard Year-End Hot 100 singles of ${year}`
 }
 
-/** "{{sortname|A|B}}" → "A B"; a wrapper → what it wraps; the rest vanish. */
+/** Templates that only dress what they wrap: the first argument is the text. */
+const WRAPPERS = new Set([
+  'nowrap',
+  'nobr',
+  'nobreak',
+  'center',
+  'small',
+  'smaller',
+  'big',
+  'abbr',
+  'tooltip',
+  'no italic',
+  'noitalic',
+  'nobold',
+  'normal',
+  'not a typo',
+  'as written',
+  'proper name',
+  'sic',
+  'ill',
+  'illm',
+  'interlanguage link',
+  'interlanguage link multi',
+  'linktext',
+  'nihongo',
+])
+const LISTS = new Set([
+  'hlist',
+  'flatlist',
+  'plainlist',
+  'ubl',
+  'ublist',
+  'unbulleted list',
+  'plain list',
+])
+const SYMBOLS = {
+  "'": "'",
+  "'s": "'s",
+  '"': '"',
+  '!': '|',
+  snd: ' – ',
+  spnd: ' – ',
+  'spaced ndash': ' – ',
+  'spaced en dash': ' – ',
+  ndash: '–',
+  'en dash': '–',
+  mdash: '—',
+  'em dash': '—',
+  nbsp: ' ',
+  space: ' ',
+  spaces: ' ',
+  amp: '&',
+  '&': '&',
+  and: 'and',
+}
+
+/**
+ * A template → the text it shows. The display templates a chart table uses
+ * ("{{sort|Beatles, The|The Beatles}}", "{{sortname|A|B}}", "{{ill|Zed|fr}}",
+ * wrappers, lists) give their display argument; the rest (references,
+ * notes, flags) vanish — and a cell left empty by that is caught by
+ * readChart's sanity check, not silently lost.
+ */
 function template(body) {
-  const [name, ...args] = body.split('|').map((s) => s.trim())
+  const [rawName, ...args] = body.split('|').map((s) => s.trim())
+  const name = rawName.toLowerCase().replace(/_/g, ' ')
+  const named = Object.fromEntries(
+    args
+      .filter((a) => /^[a-z0-9_ ]+=/i.test(a))
+      .map((a) => [
+        a.slice(0, a.indexOf('=')).trim(),
+        a.slice(a.indexOf('=') + 1).trim(),
+      ]),
+  )
   const plain = args.filter((a) => !/^[a-z0-9_ ]+=/i.test(a))
-  switch (name.toLowerCase()) {
+  if (name in SYMBOLS) return SYMBOLS[name]
+  if (WRAPPERS.has(name)) return named.lt ?? plain[0] ?? ''
+  if (LISTS.has(name))
+    return plain
+      .flatMap((a) => a.split(/\n?\s*\*\s*/))
+      .filter(Boolean)
+      .join(', ')
+  switch (name) {
     case 'sortname':
       return plain.slice(0, 2).join(' ')
-    case "'":
-      return "'"
-    case "'s":
-      return "'s"
-    case 'nowrap':
-    case 'center':
-    case 'small':
-    case 'abbr':
+    case 'sort':
+    case 'sort by':
+    case 'hs':
+      return plain[1] ?? (name === 'hs' ? '' : (plain[0] ?? ''))
     case 'lang':
-    case 'nobr':
-      return plain[name.toLowerCase() === 'lang' ? 1 : 0] ?? ''
+    case 'langx':
+    case 'transliteration':
+    case 'transl':
+    case 'resize':
+    case 'font':
+      return named.text ?? plain.at(-1) ?? ''
     default:
       return ''
   }
@@ -60,6 +138,7 @@ function plainText(wikitext) {
     s = s.replace(/\{\{([^{}]*)\}\}/g, (_, body) => template(body))
   return s
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
+    .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<[^>]+>/g, '')
     .replace(/'{2,}/g, '')
     .replace(/&nbsp;/g, ' ')
@@ -93,13 +172,25 @@ function cells(row) {
   })
 }
 
+/** How many ranks a year-end chart has (every year since 1959). */
+export const CHART_RANKS = 100
+
 /**
- * A year-end chart article → [{ year, rank, title, artist }], in chart
- * order. Reads the first table that has a "Title" and an "Artist" column and
- * nothing else on the page. A double A-side ("A" / "B") gives two entries
- * with the same rank.
+ * A year-end chart article → `{ entries, problems }`.
+ *
+ * `entries` is [{ year, rank, title, artist }] in chart order, read from the
+ * first table that has a "Title" and an "Artist" column and from nothing
+ * else on the page. A double A-side ("A" / "B") gives two entries with the
+ * same rank.
+ *
+ * `problems` is the sanity check — plain sentences, empty when the table
+ * read cleanly: no table, no rank column, fewer than `expected` ranks (with
+ * the missing ones), rows dropped for an empty title or artist, a rank that
+ * is there twice without being a tie (a real tie skips the rank after it).
+ * A run prints them and writes them into the output file: a year that reads
+ * short must never pass for a whole one.
  */
-export function parseChart(wikitext, year) {
+export function readChart(wikitext, year, { expected = CHART_RANKS } = {}) {
   const tables = plainText(wikitext)
     .split(/^\{\|/m)
     .slice(1)
@@ -115,13 +206,18 @@ export function parseChart(wikitext, year) {
     const header = rows[head].map((c) => c.text)
     const titleAt = header.findIndex((h) => /^title/i.test(h))
     const artistAt = header.findIndex((h) => /^artist/i.test(h))
-    const rankAt = Math.max(
-      0,
-      header.findIndex((h) => /^(no\.?|№|#|rank|pos)/i.test(h)),
+    const rankAt = header.findIndex((h) =>
+      /^(no\.?|№|#|rank|pos|number)/i.test(h),
     )
+    const problems = []
+    if (rankAt === -1) problems.push('the table has no rank column')
     const entries = []
+    /** How many table rows carry each rank (a double A-side is one row). */
+    const rowsAt = new Map()
+    const dropped = []
     /** Cells still spanning down from a row above, by column. */
     const spans = []
+    let position = 0
     for (const row of rows.slice(head + 1)) {
       if (!row.length) continue
       const full = []
@@ -137,17 +233,56 @@ export function parseChart(wikitext, year) {
         if (cell?.rowspan > 1)
           spans[col] = { text: cell.text, left: cell.rowspan - 1 }
       }
-      const rank = Number(/\d+/.exec(full[rankAt])?.[0])
+      position++
+      // Without a rank column the order is all there is (and is reported).
+      const rank =
+        rankAt === -1 ? position : Number(/\d+/.exec(full[rankAt])?.[0])
+      if (!rank) continue
       const artist = tidy(full[artistAt])
-      if (!rank || !artist) continue
       const quoted = [...full[titleAt].matchAll(/"([^"]+)"/g)].map((m) => m[1])
-      for (const title of quoted.length ? quoted : [full[titleAt]])
-        if (tidy(title))
-          entries.push({ year, rank, title: tidy(title), artist })
+      const titles = (quoted.length ? quoted : [full[titleAt]])
+        .map(tidy)
+        .filter(Boolean)
+      if (!artist || !titles.length) {
+        dropped.push(rank)
+        continue
+      }
+      rowsAt.set(rank, (rowsAt.get(rank) ?? 0) + 1)
+      for (const title of titles) entries.push({ year, rank, title, artist })
     }
-    return entries
+    // A tie of k at rank r stands in for ranks r … r+k−1.
+    const stoodFor = new Set()
+    const twice = []
+    for (const [rank, count] of rowsAt) {
+      if (count === 1) continue
+      const after = Array.from({ length: count - 1 }, (_, i) => rank + 1 + i)
+      if (after.some((r) => rowsAt.has(r))) twice.push(rank)
+      else for (const r of after) stoodFor.add(r)
+    }
+    const missing = []
+    for (let r = 1; r <= expected; r++)
+      if (!rowsAt.has(r) && !stoodFor.has(r)) missing.push(r)
+    if (missing.length)
+      problems.push(
+        `${expected - missing.length} of ${expected} ranks read; missing ` +
+          missing.slice(0, 12).join(', ') +
+          (missing.length > 12 ? ', …' : ''),
+      )
+    if (dropped.length)
+      problems.push(
+        `${dropped.length} row${dropped.length > 1 ? 's' : ''} dropped for an empty title or artist: rank ` +
+          dropped.slice(0, 12).join(', '),
+      )
+    for (const rank of twice.sort((a, b) => a - b))
+      problems.push(`rank ${rank} is there twice, and it is not a tie`)
+    return { entries, problems }
   }
-  return []
+  return { entries: [], problems: ['no chart table found on the page'] }
+}
+
+/** The entries of readChart alone. */
+export function parseChart(wikitext, year) {
+  return readChart(wikitext, year).entries
 }
 
 /** "A featuring B" → "A". A joint credit ("A and B") stays whole. */
@@ -218,7 +353,13 @@ const VARIANT =
   /[([-][^)\]]*\b(live|remix|mix|karaoke|instrumental|acoustic|demo|re-?recorded)\b/i
 
 /** Which skip reason to report when several albums were turned down. */
-const REASONS = ['soundtrack', 'single', 'compilation', 'live or tribute']
+const REASONS = [
+  'soundtrack',
+  'single',
+  'compilation',
+  'live or tribute',
+  "another act's album",
+]
 
 /**
  * The albums a charting song could be on, among the results of an iTunes
@@ -226,7 +367,8 @@ const REASONS = ['soundtrack', 'single', 'compilation', 'live or tribute']
  * `skip: reason` when there are none.
  *
  * Never a compilation, a various-artists set, a live set, a tribute or
- * karaoke record, a single or an EP; a soundtrack only with
+ * karaoke record, a single or an EP, nor an album by somebody the credit
+ * only features ("A featuring B" is on A's album, never B's); a soundtrack only with
  * `soundtracks: true`, and then only one credited to the artist. Among what
  * is left: the plain edition before a deluxe one, the original before a
  * bleeped copy or a later re-release, then the shorter record (a studio
@@ -236,6 +378,7 @@ const REASONS = ['soundtrack', 'single', 'compilation', 'live or tribute']
 export function rankAlbums(entry, results, { soundtracks = false } = {}) {
   const turnedDown = new Set()
   const scored = []
+  const lead = leadArtist(entry.artist)
   for (const r of results) {
     if (r.wrapperType !== 'track' || r.kind !== 'song') continue
     if (!r.trackName || !r.collectionName || !r.collectionId) continue
@@ -251,8 +394,10 @@ export function rankAlbums(entry, results, { soundtracks = false } = {}) {
     else if (RERECORDED.test(name) || RERECORDED.test(r.trackName))
       reason = 'live or tribute'
     else if (SOUNDTRACK.test(name) && !soundtracks) reason = 'soundtrack'
-    else if (VARIOUS.test(albumArtist) || !sameAct(entry.artist, albumArtist))
-      reason = 'compilation'
+    else if (VARIOUS.test(albumArtist)) reason = 'compilation'
+    // The album must be the lead act's (either act of a joint credit): a
+    // guest's own record is another album, whatever is on it.
+    else if (!sameAct(lead, albumArtist)) reason = "another act's album"
     else if (COMPILATION.test(name) && !SOUNDTRACK.test(name))
       reason = 'compilation'
     if (
@@ -327,6 +472,11 @@ export const STUDIO_SHARE = 0.75
  *   'compilation'  its tracks date from many different years;
  *   'single'       fewer than MIN_TRACKS tracks;
  *   'not found'    the song is not on it.
+ *
+ * With `ok` come `artistId` (whose album list to check for an original) and
+ * `mostlyFrom`: the year most of its tracks date from when at least half are
+ * OLDER than the album itself — an earlier album put out again under a new
+ * name — else null.
  */
 export function vetAlbum(entry, lookupResults) {
   const no = (reason) => ({ ok: false, reason })
@@ -347,8 +497,270 @@ export function vetAlbum(entry, lookupResults) {
   const near = years.filter((y) => Math.abs(y - common) <= 1).length
   if (years.length && near / years.length < STUDIO_SHARE)
     return no('compilation')
-  return { ok: true, year: year ?? Math.min(common ?? entry.year, entry.year) }
+  const older = year ? years.filter((y) => y < year) : []
+  const mostlyFrom =
+    years.length && older.length / years.length >= REPACKAGE_SHARE
+      ? [...count]
+          .filter(([y]) => y < year)
+          .sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]
+      : null
+  return {
+    ok: true,
+    year: year ?? Math.min(common ?? entry.year, entry.year),
+    ...(head.artistId ? { artistId: head.artistId } : {}),
+    mostlyFrom,
+  }
 }
+
+/** This share of tracks older than the album: an earlier album, repackaged. */
+export const REPACKAGE_SHARE = 0.5
+/** An earlier edition under the same title dates the album if this close. */
+export const EDITION_YEARS = 2
+/** This share of an album's tracks on a later record: that is its reissue. */
+export const REISSUE_SHARE = 0.6
+
+const yearOfRow = (r) => Number(String(r.releaseDate ?? '').slice(0, 4)) || null
+const titleKey = (name) => matchKey(bare(name))
+
+/**
+ * Which of an artist's other albums could be what `album` (a rankAlbums
+ * album) really is: `{ earlier, originals }`.
+ *
+ *   earlier    `{ collectionId, year }`: the earliest edition under the same
+ *              title, at most EDITION_YEARS before — the album's own first
+ *              release ("Break Out (1984 Version)" came out in 1983). A
+ *              namesake from long before is another album.
+ *   originals  up to two `{ collectionId, name, year }` to look up: an album
+ *              whose title this one extends ("Global Warming" for "Global
+ *              Warming: Meltdown"), or — when most tracks are older than the
+ *              album (`mostlyFrom`) — an album of that year.
+ *
+ * `artistAlbums` is the artist's iTunes album list. A name proves nothing
+ * ("Led Zeppelin II" extends "Led Zeppelin"): settleEdition compares tracks.
+ */
+export function originalsOf(album, artistAlbums, { mostlyFrom = null } = {}) {
+  const mine = titleKey(album.album)
+  const rows = artistAlbums
+    .filter(
+      (r) =>
+        r.wrapperType === 'collection' &&
+        r.collectionName &&
+        r.collectionId !== album.collectionId &&
+        (r.trackCount ?? 0) >= MIN_TRACKS &&
+        !NOT_THE_ALBUM.test(r.collectionName) &&
+        !COMPILATION.test(r.collectionName) &&
+        !/-\s*(single|ep)\s*$/i.test(r.collectionName) &&
+        yearOfRow(r) &&
+        (sameAct(album.artist, r.artistName ?? '') ||
+          sameAct(r.artistName ?? '', album.artist)),
+    )
+    .map((r) => ({ r, key: titleKey(r.collectionName), year: yearOfRow(r) }))
+
+  const editions = rows
+    .filter(
+      (x) =>
+        x.key === mine &&
+        x.year < album.year &&
+        x.year >= album.year - EDITION_YEARS,
+    )
+    .sort((a, b) => a.year - b.year || a.r.collectionId - b.r.collectionId)
+  const earlier = editions.length
+    ? { collectionId: editions[0].r.collectionId, year: editions[0].year }
+    : null
+
+  // One edition of each: the plain one, then the shorter.
+  const best = new Map()
+  const plain = (x) =>
+    cleanName(x.r.collectionName) === x.r.collectionName.trim() ? 0 : 1
+  for (const x of rows) {
+    const extends_ = mine.startsWith(x.key + ' ') && x.year <= album.year
+    const dated = mostlyFrom !== null && x.year === mostlyFrom && x.key !== mine
+    if (!extends_ && !dated) continue
+    const rank = [extends_ ? 0 : 1, -x.key.length]
+    const had = best.get(x.key)
+    const better =
+      !had ||
+      plain(x) - plain(had.x) ||
+      (x.r.trackCount ?? 0) - (had.x.r.trackCount ?? 0) ||
+      x.r.collectionId - had.x.r.collectionId
+    if (!had || better < 0) best.set(x.key, { x, rank })
+  }
+  const originals = [...best.values()]
+    .sort(
+      (a, b) =>
+        a.rank[0] - b.rank[0] ||
+        a.rank[1] - b.rank[1] ||
+        a.x.r.collectionId - b.x.r.collectionId,
+    )
+    .slice(0, 2)
+    .map(({ x }) => ({
+      collectionId: x.r.collectionId,
+      name: x.r.collectionName,
+      year: x.year,
+    }))
+  return { earlier, originals }
+}
+
+const songsOf = (rows) =>
+  (rows ?? []).filter((r) => r.wrapperType === 'track' && r.kind === 'song')
+
+/**
+ * Settle which edition a charting song's row is about. `album` is what
+ * rankAlbums chose and `vet` what vetAlbum said of it; `found` is
+ * originalsOf's answer and `lookupOf(id)` an album's iTunes lookup rows.
+ *
+ *   - An original (most of whose tracks are on this record too) that HAS
+ *     the hit: the original is the album — returned in its place.
+ *   - One that LACKS the hit: this record is its reissue with the hit added.
+ *     The row stays (the hit is on no other album) with the note
+ *     "reissue of <title>", which caps its tier at M.
+ *   - Most tracks older than the album and no original to be found: the note
+ *     "repackage? most tracks date from <year>", capped the same.
+ *   - An earlier edition under the same title: its year is the album's,
+ *     with a note saying where the year came from.
+ *
+ * Returns the album, with `notes` when there is something to say.
+ */
+export function settleEdition(entry, album, vet, found, lookupOf) {
+  const mine = new Set(
+    songsOf(lookupOf(album.collectionId)).map((t) =>
+      matchKey(bare(t.trackName ?? '')),
+    ),
+  )
+  const notes = []
+  for (const original of found.originals) {
+    const rows = lookupOf(original.collectionId)
+    const theirs = songsOf(rows)
+    if (theirs.length < MIN_TRACKS) continue
+    const shared = theirs.filter((t) =>
+      mine.has(matchKey(bare(t.trackName ?? ''))),
+    ).length
+    if (shared / theirs.length < REISSUE_SHARE) continue
+    const own = vetAlbum(entry, rows)
+    if (own.ok) {
+      const { notes: _notes, ...rest } = album
+      return {
+        ...rest,
+        collectionId: original.collectionId,
+        album: cleanName(original.name),
+        year: own.year,
+      }
+    }
+    notes.push(`reissue of ${cleanName(original.name)}`)
+    break
+  }
+  if (!notes.length && vet.mostlyFrom)
+    notes.push(`repackage? most tracks date from ${vet.mostlyFrom}`)
+  let year = album.year
+  if (found.earlier && found.earlier.year < year) {
+    year = found.earlier.year
+    notes.push(
+      `year from an earlier edition (itunes ${found.earlier.collectionId})`,
+    )
+  }
+  return notes.length ? { ...album, year, notes } : album
+}
+
+/** The most tracks one album lookup returns (the API's own cap, per album). */
+export const LOOKUP_LIMIT = 200
+
+/**
+ * The iTunes lookup of one album or several: the collection and its tracks.
+ * For one id it is the very URL the build asks for. Several ids come back
+ * in one answer, each album's rows together, and `limit` counts per album —
+ * measured on 2026-12-03 (limit=5 over three albums gave five tracks each).
+ */
+export function lookupUrl(ids) {
+  return `https://itunes.apple.com/lookup?id=${ids.join(',')}&entity=song&limit=${LOOKUP_LIMIT}&country=US`
+}
+
+/**
+ * A batched lookup's rows → Map(id → that album's rows, as a lookup of it
+ * alone would give them). `null` for an id whose collection row or tracks
+ * are missing, or whose tracks reach the cap: not proof the album is absent
+ * — ask for it alone.
+ */
+export function splitLookup(results, ids) {
+  const out = new Map()
+  for (const id of ids) {
+    const rows = results.filter((r) => r.collectionId === id)
+    const tracks = rows.filter((r) => r.wrapperType === 'track')
+    const whole =
+      rows.some((r) => r.wrapperType === 'collection') &&
+      tracks.length > 0 &&
+      tracks.length < LOOKUP_LIMIT
+    out.set(id, whole ? rows : null)
+  }
+  return out
+}
+
+const only = (fields) => (data) => ({
+  resultCount: data?.resultCount ?? 0,
+  results: (data?.results ?? []).map((r) =>
+    Object.fromEntries(fields.filter((f) => f in r).map((f) => [f, r[f]])),
+  ),
+})
+
+/**
+ * What is kept of each answer in data/raw/: a full run asks ten thousand
+ * questions, and most of an answer is prices and store links. A song search
+ * keeps what rankAlbums reads.
+ */
+export const trimSearch = only([
+  'wrapperType',
+  'kind',
+  'artistId',
+  'collectionId',
+  'artistName',
+  'collectionArtistName',
+  'collectionName',
+  'trackName',
+  'trackCount',
+  'releaseDate',
+  'collectionExplicitness',
+  'primaryGenreName',
+])
+
+/**
+ * An album lookup is the BUILD's cache file too (itunes/album-<id>.json):
+ * it keeps what vetAlbum reads and everything scripts/build-catalog.mjs
+ * reads — ids, names, order, the preview and artwork URLs, the duration.
+ */
+export const trimLookup = only([
+  'wrapperType',
+  'kind',
+  'collectionType',
+  'artistId',
+  'collectionId',
+  'trackId',
+  'artistName',
+  'collectionName',
+  'trackName',
+  'collectionExplicitness',
+  'trackExplicitness',
+  'trackCount',
+  'discCount',
+  'discNumber',
+  'trackNumber',
+  'trackTimeMillis',
+  'releaseDate',
+  'primaryGenreName',
+  'previewUrl',
+  'artworkUrl100',
+])
+
+/** An artist's album list (the build's itunes/artist-<id>.json too). */
+export const trimAlbums = only([
+  'wrapperType',
+  'collectionType',
+  'artistId',
+  'collectionId',
+  'artistName',
+  'collectionName',
+  'collectionExplicitness',
+  'trackCount',
+  'releaseDate',
+])
 
 const albumKey = (a) => `${artistKey(a.artist)}|${matchKey(bare(a.album))}`
 
@@ -366,19 +778,28 @@ export function groupAlbums(picks) {
     const key = albumKey(album)
     let group = byKey.get(key)
     if (!group) {
-      const { track: _track, ...rest } = album
+      const { track: _track, notes: _notes, ...rest } = album
       group = { ...rest, hits: [], bestRank: entry.rank, bestYear: entry.year }
       byKey.set(key, group)
     }
     group.year = Math.min(group.year, album.year)
+    for (const note of album.notes ?? [])
+      if (!(group.notes ??= []).includes(note)) group.notes.push(note)
     if (!group.hits.some((h) => normalize(h) === normalize(album.track)))
       group.hits.push(album.track)
   }
   return [...byKey.values()]
 }
 
-/** 'E' or 'M', by the rule at the top of this file. */
+/** Notes that say a row is not a new studio album: never easy. */
+const CAPPED = /^(reissue of|repackage)/
+
+/**
+ * 'E' or 'M', by the rule at the top of this file — and never 'E' for a row
+ * noted as a reissue or a repackage: a person decides what that one is.
+ */
 export function tierOf(album) {
+  if (album.notes?.some((n) => CAPPED.test(n))) return 'M'
   return album.bestRank <= EASY_TOP_RANK || album.hits.length >= EASY_MIN_HITS
     ? 'E'
     : 'M'
@@ -403,12 +824,15 @@ export function dropKnown(albums, seedRows) {
 
 /** A value that cannot break the row: no field or hit separators. */
 const field = (s) => tidy(s.replace(/\|/g, '/'))
+/** A provenance note: no separators of its own list either. */
+const note = (s) => field(s).replace(/;/g, ',')
 
 /**
  * Candidate rows in the seed's format, oldest first, under `header` (comment
  * lines). After the hits comes one more field the seed parser ignores: where
- * the row comes from (the best year-end rank, how many songs charted, the
- * iTunes collection it was matched to).
+ * the row comes from — the best year-end rank, how many songs charted, the
+ * iTunes collection it was matched to, its iTunes genre, and any notes
+ * ("reissue of …", see settleEdition).
  */
 export function formatCandidates(albums, header = []) {
   const rows = [...albums]
@@ -427,10 +851,98 @@ export function formatCandidates(albums, header = []) {
         field(a.album),
         a.year,
         hits.join('; '),
-        `# ${a.bestYear} #${a.bestRank}${more}; itunes ${a.collectionId}`,
+        [
+          `# ${a.bestYear} #${a.bestRank}${more}`,
+          `itunes ${a.collectionId}`,
+          `genre ${note(a.genre ?? 'Music')}`,
+          ...(a.notes ?? []).map(note),
+        ].join('; '),
       ].join('|')
     })
   return [...header.map((h) => `# ${h}`), ...rows].join('\n') + '\n'
+}
+
+const PROVENANCE =
+  /^# (\d{4}) #(\d+)(?:, \d+ charting songs)?; itunes (\d+)(?:; genre ([^;]+))?((?:; [^;]+)*)$/
+
+/**
+ * A candidates file → the albums formatCandidates wrote into it (comment
+ * lines apart). Throws, naming the line, on a row it did not write: a file
+ * somebody edited by hand is not merged into or overwritten unasked.
+ */
+export function parseCandidates(text) {
+  const albums = []
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) return
+    const [tier, artist, album, year, hits, ...rest] = line.split('|')
+    const from = PROVENANCE.exec(rest.join('|').trim())
+    if (
+      !/^[EM]$/.test(tier) ||
+      !artist ||
+      !album ||
+      !/^\d{4}$/.test(year) ||
+      !from
+    )
+      throw new Error(`line ${i + 1} is not a row this script wrote: "${line}"`)
+    const notes = from[5]
+      .split('; ')
+      .map((n) => n.trim())
+      .filter(Boolean)
+    albums.push({
+      collectionId: Number(from[3]),
+      artist,
+      album,
+      year: Number(year),
+      genre: from[4]?.trim() ?? 'Music',
+      hits: hits
+        .split(';')
+        .map((h) => h.trim())
+        .filter(Boolean),
+      bestRank: Number(from[2]),
+      bestYear: Number(from[1]),
+      ...(notes.length ? { notes } : {}),
+    })
+  })
+  return albums
+}
+
+/**
+ * Put a run's albums into what the file already held: `{ albums, kept }`.
+ *
+ * `covered` is the set of "year#rank" chart places this run settled (found
+ * an album for, or a reason there is none). An old row stays unless its
+ * best place is among them — then this run has looked at that song again
+ * and its answer stands, row or no row. A place still pending keeps its old
+ * row. An album in both is joined: every hit, the better rank, and this
+ * run's year, collection and notes. `kept` counts old rows carried over
+ * untouched.
+ */
+export function mergeCandidates(existing, fresh, covered) {
+  const byKey = new Map(fresh.map((a) => [albumKey(a), a]))
+  let kept = 0
+  for (const old of existing) {
+    const key = albumKey(old)
+    const now = byKey.get(key)
+    if (now) {
+      const better = old.bestRank < now.bestRank ? old : now
+      byKey.set(key, {
+        ...now,
+        hits: [
+          ...old.hits,
+          ...now.hits.filter(
+            (h) => !old.hits.some((o) => normalize(o) === normalize(h)),
+          ),
+        ],
+        bestRank: better.bestRank,
+        bestYear: better.bestYear,
+      })
+    } else if (!covered.has(`${old.bestYear}#${old.bestRank}`)) {
+      byKey.set(key, old)
+      kept++
+    }
+  }
+  return { albums: [...byKey.values()], kept }
 }
 
 /**
@@ -548,4 +1060,67 @@ export function formatReport(rows, need) {
     '',
     `Albums only, by at least ${need.artists} artists: ${need.single} easy albums give a filter its own Track List or Cover Story daily, ${need.mixed} is what the mixed games ask of each kind of question. The song games count songs and Cover Story cannot ask every album, so the build's own numbers decide: this is the estimate before one.`,
   ].join('\n')
+}
+
+/**
+ * Is a run complete, and if not, what is missing — in plain sentences, for
+ * the console and for the head of the output file alike:
+ * `{ complete, lines }`.
+ *
+ *   years    [{ year, status, why, problems }] — status 'ok' (problems:
+ *            readChart's), 'absent' (no such page), 'refused' (the request
+ *            failed), 'uncached' (not asked: offline or the call limit)
+ *   pending  [{ entry, why }] songs not looked up
+ *   blocked  hosts given up on, as the fetcher words it
+ *   ending   'finished', 'running' (a checkpoint), 'interrupted (…)' or
+ *            'crashed: …'
+ */
+export function runStatus({ years, pending, blocked, ending }) {
+  const lines = []
+  if (ending === 'running')
+    lines.push(
+      'INCOMPLETE: written while the run was still going. If it is not running now, it was killed: run it again.',
+    )
+  else if (ending.startsWith('crashed'))
+    lines.push(
+      `INCOMPLETE: the run crashed (${ending.replace(/^crashed:\s*/, '')}). Run it again: what is cached is not asked twice.`,
+    )
+  else if (ending !== 'finished')
+    lines.push(
+      `INCOMPLETE: the run was ${ending} before it finished. Run it again: what is cached is not asked twice.`,
+    )
+  for (const stop of blocked) lines.push(`STOPPED ASKING: ${stop}.`)
+  for (const y of years) {
+    if (y.status === 'absent')
+      lines.push(
+        `CHART NOT READ, ${y.year}: Wikipedia has no such page (${y.why}).`,
+      )
+    else if (y.status === 'refused')
+      lines.push(
+        `CHART NOT READ, ${y.year}: the request was refused (${y.why}). Run it again later; see SEED_USER_AGENT in docs/DATA.md.`,
+      )
+    else if (y.status === 'uncached')
+      lines.push(`CHART NOT READ, ${y.year}: not fetched (${y.why}).`)
+  }
+  for (const y of years)
+    if (y.status === 'ok' && y.problems?.length)
+      lines.push(
+        `CHART LOOKS WRONG, ${y.year}: ${y.problems.join('; ')}. Its songs may be missing below: check the page and the parser.`,
+      )
+  if (pending.length) {
+    const tally = (keyOf) => {
+      const count = new Map()
+      for (const p of pending)
+        count.set(keyOf(p), (count.get(keyOf(p)) ?? 0) + 1)
+      return [...count].map(([k, n]) => `${k}: ${n}`).join(', ')
+    }
+    const why = tally((p) =>
+      p.why.replace(/^.* looks blocked.*$/, 'host blocked'),
+    )
+    lines.push(
+      `PENDING: ${pending.length} song${pending.length > 1 ? 's were' : ' was'} not looked up (${why}) — ` +
+        `${tally((p) => p.entry.year)}. Run it again: only these are asked.`,
+    )
+  }
+  return { complete: ending === 'finished' && lines.length === 0, lines }
 }
