@@ -60,6 +60,7 @@ import { AlbumSearch } from './components/AlbumSearch'
 import { BugReport } from './components/BugReport'
 import { Logo } from './components/Logo'
 import { Mash } from './components/Mash'
+import { Stats } from './components/Stats'
 import { LOGO_TAPS, loadingLine, logoSecret, tapRun } from './lib/eggs'
 
 type View =
@@ -69,6 +70,8 @@ type View =
   | { screen: 'free'; mode: Mode; decade?: number }
   | { screen: 'board'; mode: Mode }
   | { screen: 'mash' }
+  // The player's own scores and streaks, from this device's saves.
+  | { screen: 'stats' }
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
@@ -735,6 +738,13 @@ export function App() {
                   🏆 Leaderboards
                 </button>
               )}
+              {/* The device's own saves: there with or without the API. */}
+              <button
+                type="button"
+                onClick={() => setView({ screen: 'stats' })}
+              >
+                📊 Your stats
+              </button>
             </div>
           </div>
         )}
@@ -773,6 +783,8 @@ export function App() {
             onModeChange={(mode) => setView({ screen: 'board', mode })}
           />
         )}
+        {/* The real local day, never a ?date= practice day. */}
+        {view.screen === 'stats' && <Stats today={getDateKey()} />}
 
         {view.screen !== 'home' && (
           <button type="button" className="quiet back" onClick={goHome}>
@@ -827,7 +839,9 @@ export function App() {
         <BugReport
           context={{
             screen:
-              view.screen === 'home' || view.screen === 'mash'
+              view.screen === 'home' ||
+              view.screen === 'mash' ||
+              view.screen === 'stats'
                 ? view.screen
                 : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs, view.screen === 'daily' && view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,

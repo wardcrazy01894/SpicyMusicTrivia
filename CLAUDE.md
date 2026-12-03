@@ -40,6 +40,7 @@ real songs. Never mock the unit under test.
 | `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`           | PLAN §Free-play filters                            |
 | `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`              | PLAN §Filtered dailies + §Daily selection + §API   |
 | `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                    | PLAN §Storage                                      |
+| `src/lib/stats.ts`, `Stats.tsx`, `allDailies`                                   | PLAN §Stats                                        |
 | `src/lib/version.ts`, the version-json plugin                                   | PLAN §Auto-update                                  |
 | `worker/*`, `src/lib/api.ts`, `sync.ts`, `prefs.ts`, Leaderboard, AccountDialog | PLAN §API + `worker/README.md` + OPERATIONS        |
 | `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                            | PLAN §Bug reports + OPERATIONS §Bug reports        |
