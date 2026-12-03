@@ -168,6 +168,12 @@ pool, every question builds with four distinct choices, and a simulated year
 of dailies never repeats a question inside its cooldown. The same for a year
 of Deep Cuts dailies from their start date: every game gets five medium or
 hard questions by five artists, and rests each for at least a week.
+Filtered dailies are guarded too: one is on offer exactly when its pool can
+rest a question for a week by ten artists (`MIN_FILTERED_WINDOW`,
+`MIN_FILTERED_ARTISTS`), every one on offer plays 120 days without asking
+anything from the week before, and the filters that have a daily today
+(PLAN §Filtered dailies) must keep it — a rebuild that takes music away
+from one of them fails CI.
 
 ## Rebuilding safely
 

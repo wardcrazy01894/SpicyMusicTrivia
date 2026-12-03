@@ -86,11 +86,26 @@ played before filters existed moved. Switching the music back and forth
 loses nothing: each board keeps its own day.
 
 A filtered daily is only offered when the filter leaves enough to make a
-daily worth having (`dailyAvailable`): enough easy questions that today's
-five are never yesterday's (a cooldown of at least a day — 17 for a
-single-kind game, 4 of each kind for a mixed one) by at least ten different
-artists (`MIN_FILTERED_ARTISTS`). Otherwise that game's daily button is
-disabled ("Not enough music") and the panel says why; free play still works.
+daily worth having (`dailyAvailable`): enough easy questions that **nothing
+asked in the last week comes back** (a cooldown of at least seven days,
+`MIN_FILTERED_WINDOW` — with `cooldownFor` that is 67 questions for a
+single-kind game, which takes five a day from one pool, and 14 of each kind
+for a mixed one, which takes one a day from each) by at least ten different
+artists (`MIN_FILTERED_ARTISTS`). Better "not enough music yet" than a daily
+that repeats within days (the owner's rule, 2026-12-03; it was "never
+yesterday's" before). Otherwise that game's daily button is disabled ("Not
+enough music") and the panel says why; free play still works.
+
+On the catalogue of 2026-12-03 that is: all eight games under the 90s, the
+2000s, the 2010s, Pop or Rock; all but Cover Story under the 80s (62 cover
+questions); the three song games and the three mixed games (Mixtape, Time
+Machine, Decade Roulette) under the 70s, Alternative, Hip-Hop, R&B or
+Country, which have 49 to 60 easy albums; the three mixed games only under
+the 60s, the 2020s and twelve decade-and-genre pairs (70s, 80s, 90s and
+2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s and 2010s Hip-Hop; 2000s
+and 2010s Alternative); nothing under any other pair or "Other". The
+dataset guard pins each of those as a floor, and that a daily is on offer
+exactly when its pool passes the rule.
 A filtered daily already started or finished stays open whatever a later
 catalogue does to its filter: it keeps the lineup it was started on. The
 home screen's button and the game itself decide that by one rule
@@ -118,8 +133,11 @@ On the home screen it is one shelf after "Through the decades": a line of
 blurb and one compact button per game showing its state (play / continue /
 done · points; "Not enough music" if the catalogue ever had too little
 medium and hard music for that game — `dailyAvailable(…, deep)`: like a
-filtered board's test, enough artists and a cooldown of at least a day, the
-cooldown being the one that daily is really drawn with). On the 🏆 screen a game's Deep Cuts board is one
+filtered board's test, ten artists and a cooldown of at least a week
+(`MIN_FILTERED_WINDOW`: 67 questions for a single-kind game, 14 of each kind
+for the Mixtape, 14 of each kind in every era for a decade game), the
+cooldown being the one that daily is really drawn with; today every game's
+is the full 30 days). On the 🏆 screen a game's Deep Cuts board is one
 of the chips ("Deep Cuts"), there once somebody has finished it that day —
 see the leaderboard screen under API. How a deep lineup is drawn is under
 Daily selection.
@@ -273,9 +291,9 @@ not from puzzle #1 — a day before it has no lineup (`null`) and is never
 drawn; its cooldown is the official rule (`cooldownWindow`'s) applied to its
 own pools, eras counted, because a deep decade game keeps each slot in its
 era — and that same window decides whether the daily is offered at all (at
-least one day, and ten artists in each pool it draws from), so a decade game
-with one era too thin to rest a question is "Not enough music" rather than a
-daily with no cooldown; and nothing is shared with any other board — only the lineup's own five
+least a week, `MIN_FILTERED_WINDOW`, and ten artists in each pool it draws
+from), so a decade game with one era too thin to rest a question for a week
+is "Not enough music" rather than a daily that repeats within days; and nothing is shared with any other board — only the lineup's own five
 artists are kept apart. No official or filtered lineup depends on a deep
 one, in either order of asking (pinned by a test over 30 days of every
 official and several filtered boards), and the dataset guard simulates a

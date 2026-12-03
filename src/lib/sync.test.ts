@@ -9,6 +9,10 @@ import { gameFromScore, mergeStats, planSync, questionFromMark } from './sync'
 import { makeCatalog } from '../test/fixture'
 
 const ix = buildIndex(makeCatalog(40, 30))
+// For the filtered and Deep Cuts boards, which are only offered when nothing
+// repeats within a week: 13 easy Rock artists (78 songs) and 20 medium/hard
+// ones (120 songs) — enough for a Needle Drop daily on each board.
+const roomy = buildIndex(makeCatalog(60, 40))
 const TODAY = '2026-12-10'
 const EMPTY: Stats = {
   current: 0,
@@ -101,41 +105,49 @@ describe('gameFromScore', () => {
   })
   it('rebuilds a filtered daily with that board’s own lineup', () => {
     const rock = { ...score, board: 'clip~grock' }
-    const g = gameFromScore(ix, rock, TODAY)!
+    const g = gameFromScore(roomy, rock, TODAY)!
     expect(g).toMatchObject({ mode: 'clip', board: 'clip~grock', synced: true })
     expect(g.lineup).toEqual(
-      lineupFor(ix, 'clip', { decades: [], genres: ['Rock'] }, TODAY)!.map(
+      lineupFor(roomy, 'clip', { decades: [], genres: ['Rock'] }, TODAY)!.map(
         (it) => it.key,
       ),
     )
     // An unfiltered game carries no board of its own.
-    expect('board' in gameFromScore(ix, score, TODAY)!).toBe(false)
+    expect('board' in gameFromScore(roomy, score, TODAY)!).toBe(false)
     // A filter this catalogue cannot make a daily of, or a sloppy id.
     expect(
-      gameFromScore(ix, { ...score, board: 'clip~gcountry' }, TODAY),
+      gameFromScore(roomy, { ...score, board: 'clip~gcountry' }, TODAY),
     ).toBeNull()
     expect(
-      gameFromScore(ix, { ...score, board: 'clip~grock.pop' }, TODAY),
+      gameFromScore(roomy, { ...score, board: 'clip~grock.pop' }, TODAY),
     ).toBeNull()
+    // Too little Rock for a week without repeats: no daily, so no game.
+    expect(gameFromScore(ix, rock, TODAY)).toBeNull()
   })
   it('rebuilds a Deep Cuts daily with that board’s own lineup — never one before its start', () => {
     // TODAY is the first Deep Cuts day.
     const deep = { ...score, board: 'clip~deep' }
-    const g = gameFromScore(ix, deep, TODAY)!
+    const g = gameFromScore(roomy, deep, TODAY)!
     expect(g).toMatchObject({ mode: 'clip', board: 'clip~deep', synced: true })
     expect(g.lineup).toEqual(
-      lineupFor(ix, 'clip', NO_FILTER, TODAY, true)!.map((it) => it.key),
+      lineupFor(roomy, 'clip', NO_FILTER, TODAY, true)!.map((it) => it.key),
     )
     expect(g.lineup).not.toEqual(
-      dailyLineup(ix, 'clip', TODAY).map((it) => it.key),
+      dailyLineup(roomy, 'clip', TODAY).map((it) => it.key),
     )
     // The day before the start is inside the sync window, but no deep day.
     expect(
-      gameFromScore(ix, { ...score, board: 'clip', date: '2026-12-09' }, TODAY),
+      gameFromScore(
+        roomy,
+        { ...score, board: 'clip', date: '2026-12-09' },
+        TODAY,
+      ),
     ).not.toBeNull()
-    expect(gameFromScore(ix, { ...deep, date: '2026-12-09' }, TODAY)).toBeNull()
     expect(
-      gameFromScore(ix, { ...deep, board: 'clip~deep~d1980' }, TODAY),
+      gameFromScore(roomy, { ...deep, date: '2026-12-09' }, TODAY),
+    ).toBeNull()
+    expect(
+      gameFromScore(roomy, { ...deep, board: 'clip~deep~d1980' }, TODAY),
     ).toBeNull()
   })
   it('refuses rows this build cannot show', () => {
@@ -171,9 +183,10 @@ describe('planSync', () => {
     local: Partial<Record<BoardId, DailyGame>> = {},
     stats: Partial<Record<BoardId, Stats>> = {},
     boards?: BoardId[],
+    index = ix,
   ) =>
     planSync({
-      ix,
+      ix: index,
       me,
       today: TODAY,
       localGame: (board, date) => (date === TODAY ? local[board] : undefined),
@@ -233,13 +246,19 @@ describe('planSync', () => {
     expect(plan.claimed).toHaveLength(1)
   })
   it('syncs a filtered daily like any other board', () => {
-    const plan = run({
-      username: 'al',
-      scores: [
-        { board: 'clip~grock', date: TODAY, score: 250, marks: '43210' },
-      ],
-      streaks: [{ board: 'clip~grock', current: 2, best: 2, last: TODAY }],
-    })
+    const plan = run(
+      {
+        username: 'al',
+        scores: [
+          { board: 'clip~grock', date: TODAY, score: 250, marks: '43210' },
+        ],
+        streaks: [{ board: 'clip~grock', current: 2, best: 2, last: TODAY }],
+      },
+      {},
+      {},
+      undefined,
+      roomy,
+    )
     expect(plan.games).toHaveLength(1)
     expect(plan.games[0]).toMatchObject({ mode: 'clip', board: 'clip~grock' })
     expect(plan.stats).toEqual([
@@ -281,11 +300,19 @@ describe('planSync', () => {
     expect(plan.unsent).toHaveLength(1)
   })
   it('syncs a Deep Cuts daily like any other board, both ways', () => {
-    const plan = run({
-      username: 'al',
-      scores: [{ board: 'clip~deep', date: TODAY, score: 250, marks: '43210' }],
-      streaks: [{ board: 'clip~deep', current: 3, best: 4, last: TODAY }],
-    })
+    const plan = run(
+      {
+        username: 'al',
+        scores: [
+          { board: 'clip~deep', date: TODAY, score: 250, marks: '43210' },
+        ],
+        streaks: [{ board: 'clip~deep', current: 3, best: 4, last: TODAY }],
+      },
+      {},
+      {},
+      undefined,
+      roomy,
+    )
     expect(plan.games).toHaveLength(1)
     expect(plan.games[0]).toMatchObject({ mode: 'clip', board: 'clip~deep' })
     expect(plan.stats).toEqual([
@@ -296,9 +323,13 @@ describe('planSync', () => {
     ])
     const here: DailyGame = { ...finished('clip'), board: 'clip~deep' }
     expect(
-      run({ username: 'al', scores: [] }, { 'clip~deep': here }, {}, [
-        'clip~deep',
-      ]).unsent.map((g) => g.board),
+      run(
+        { username: 'al', scores: [] },
+        { 'clip~deep': here },
+        {},
+        ['clip~deep'],
+        roomy,
+      ).unsent.map((g) => g.board),
     ).toEqual(['clip~deep'])
   })
   it('ignores boards it does not know', () => {

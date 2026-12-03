@@ -87,9 +87,13 @@ requirement, pinned by `src/App.render.test.tsx`.
 - **Filtered dailies are puzzles too, with saves of their own.** A board id
   (`src/lib/board.ts`: `mix~d1980~grock`) keys a filtered daily's save,
   streak and leaderboard, so never change its spelling, a `GENRE_SLUG`, or
-  the order of `GENRES`; and `GENRE_OF`, `matches`, `MIN_FILTERED_ARTISTS`
-  and the `spreadArtists` pick order decide those boards' lineups the way
-  `kindPlan` decides the official ones. The worker's `isBoard` /
+  the order of `GENRES`; and `GENRE_OF`, `matches`, `MIN_FILTERED_ARTISTS`,
+  `MIN_FILTERED_WINDOW` and the `spreadArtists` pick order decide those
+  boards' lineups the way `kindPlan` decides the official ones.
+  `MIN_FILTERED_WINDOW` (a week: nothing repeats within seven days) also
+  decides whether a filtered or Deep Cuts daily is offered at all — lower it
+  and dailies appear that repeat within days; raise it and players lose the
+  daily they were on ("Not enough music"). The worker's `isBoard` /
   `GENRE_SLUGS` must accept exactly what the client writes (a test in
   `worker/api.test.mjs` compares them) — redeploy the worker with any change.
 - **The lyric-picking rules are part of the puzzle too.** `pickFinish` /
