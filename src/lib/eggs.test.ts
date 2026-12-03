@@ -35,6 +35,7 @@ describe('easter eggs', () => {
       /\d{3}-\d{4}/,
     )
     expect(typedEgg('678-999-8212')).not.toMatch(/\d{4}/)
+    expect(typedEgg('Alexa')).toMatch(/Downeaster/)
     expect(typedEgg('thriller')).toBeNull()
     expect(typedEgg('  ')).toBeNull()
   })
