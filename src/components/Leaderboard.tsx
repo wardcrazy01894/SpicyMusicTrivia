@@ -16,6 +16,9 @@ interface Props {
   mode: Mode
   /** The player's music: a filtered daily has a leaderboard of its own. */
   filter?: Filter
+  /** Under a finished Deep Cuts daily: that game's Deep Cuts board (it has
+   *  no filtered boards). On the standalone screen Deep Cuts is a chip. */
+  deep?: boolean
   dateKey: string
   token: string
   /** Bumped by the parent when a score or name changed, to refetch. */
@@ -35,6 +38,7 @@ const players = (n: number) => `${n} player${n === 1 ? '' : 's'}`
 export function Leaderboard({
   mode,
   filter = NO_FILTER,
+  deep = false,
   dateKey,
   token,
   refreshKey,
@@ -42,7 +46,8 @@ export function Leaderboard({
   listWaitMs = LIST_WAIT_MS,
 }: Props) {
   // On the standalone screen anyone can look at any board of the game that
-  // has a result today: everyone's, their own music's, other people's music.
+  // has a result today: everyone's, their own music's, Deep Cuts, other
+  // people's music.
   // Under a finished daily it is always that daily's own board.
   const standalone = !!onModeChange
   // What the worker listed, and for which game and day. Not a list (an older
@@ -62,7 +67,7 @@ export function Leaderboard({
     !choices.some((c) => c.id === mode + picked)
   const id = standalone
     ? chooseBoard(choices, mode, filter, picked)
-    : boardId(mode, filter)
+    : boardId(mode, filter, deep)
 
   useEffect(() => {
     if (!standalone) return

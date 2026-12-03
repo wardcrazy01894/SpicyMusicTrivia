@@ -203,7 +203,8 @@ describe('Leaderboard', () => {
       'fetch',
       worker({
         clip: [
-          { board: 'clip~deep', total: 40 },
+          { board: 'clip~live', total: 40 },
+          { board: 'clip~deep~d1990', total: 40 },
           { board: 'clip', total: 12 },
           { board: 'tracks~d1990', total: 9 },
           { board: 'clip~d1990', total: 7 },
@@ -213,6 +214,77 @@ describe('Leaderboard', () => {
     )
     render(<Screen />)
     await waitFor(() => expect(chips()).toEqual(['Everyone12', '90s7']))
+  })
+
+  it('a game’s Deep Cuts board is a chip when it has results: after your music, before the rest', async () => {
+    const f = worker({
+      clip: [...CLIP.clip, { board: 'clip~deep', total: 5 }],
+      tracks: [
+        { board: 'tracks', total: 4 },
+        { board: 'tracks~deep', total: 2 },
+      ],
+      cover: [{ board: 'cover', total: 1 }],
+    })
+    vi.stubGlobal('fetch', f)
+    render(<Screen filter={ROCK} />)
+    await waitFor(() =>
+      expect(chips()).toEqual([
+        'Everyone12',
+        '80s · Rock3',
+        'Deep Cuts5',
+        '90s7',
+        'Hip-Hop1',
+      ]),
+    )
+    expect(chip(/^Deep Cuts/).getAttribute('aria-label')).toBe(
+      'Deep Cuts, 5 players',
+    )
+    fireEvent.click(chip(/^Deep Cuts/))
+    expect(await screen.findByText('on clip~deep')).toBeTruthy()
+    expect(pressed()).toEqual(['Deep Cuts5'])
+    expect(
+      screen.getByRole('heading', {
+        name: /Needle Drop · Deep Cuts leaderboard/,
+      }),
+    ).toBeTruthy()
+
+    // The pick carries to the next game's Deep Cuts board …
+    fireEvent.click(screen.getByRole('tab', { name: /Track List/ }))
+    expect(await screen.findByText('on tracks~deep')).toBeTruthy()
+    expect(pressed()).toEqual(['Deep Cuts2'])
+    // … and a game with nobody on its Deep Cuts board has no such chip.
+    fireEvent.click(screen.getByRole('tab', { name: /Cover Story/ }))
+    expect(await screen.findByText('on cover')).toBeTruthy()
+    expect(chips()).toEqual(['Everyone1', '80s · Rock0'])
+    expect(asked(f)).toEqual([
+      'clip~d1980~grock',
+      'clip~deep',
+      'tracks~deep',
+      'cover',
+    ])
+  })
+
+  it('under a finished Deep Cuts daily it is that game’s Deep Cuts board, whatever music is ticked', async () => {
+    const f = worker(CLIP)
+    vi.stubGlobal('fetch', f)
+    render(
+      <Leaderboard
+        mode="clip"
+        deep
+        filter={ROCK}
+        dateKey={DAY}
+        token={TOKEN}
+      />,
+    )
+    expect(await screen.findByText('on clip~deep')).toBeTruthy()
+    expect(
+      screen.getByRole('heading', {
+        name: /Needle Drop · Deep Cuts leaderboard/,
+      }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(asked(f)).toEqual(['clip~deep'])
+    expect(listed(f)).toEqual([])
   })
 
   it('never shows one board’s rows under another’s heading while the next loads', async () => {

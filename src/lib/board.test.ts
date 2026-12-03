@@ -89,6 +89,49 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
   it('labels a board for people', () => {
     expect(boardLabel('clip')).toBe('Needle Drop')
     expect(boardLabel('clip~d1980~grock')).toBe('Needle Drop · 80s · Rock')
+    expect(boardLabel('clip~deep')).toBe('Needle Drop · Deep Cuts')
+  })
+
+  describe('Deep Cuts boards', () => {
+    it('pins the id: the game, then ~deep', () => {
+      for (const mode of MODES)
+        expect(boardId(mode, NO_FILTER, true)).toBe(`${mode}~deep`)
+    })
+
+    it('never carries a filter: Deep Cuts is one board for everyone', () => {
+      expect(boardId('clip', { decades: [1980], genres: ['Rock'] }, true)).toBe(
+        'clip~deep',
+      )
+    })
+
+    it('reads its own ids back, and only marks a deep board as deep', () => {
+      expect(parseBoard('clip~deep')).toEqual({
+        mode: 'clip',
+        filter: NO_FILTER,
+        deep: true,
+      })
+      expect(parseBoard('clip')?.deep).toBeUndefined()
+      expect(parseBoard('clip~d1980')?.deep).toBeUndefined()
+    })
+
+    it('refuses a deep id with anything else on it', () => {
+      for (const bad of [
+        'mix~deep~d1980',
+        'mix~d1980~deep',
+        'mix~deep~deep',
+        'mix~deep~grock',
+        'mix~grock~deep',
+        'mix~deep~',
+        'mix~deep.',
+        'mix~Deep',
+        'mix~dee',
+        'mix~deeper',
+        'nfl~deep',
+        '~deep',
+        'deep',
+      ])
+        expect(parseBoard(bad), bad).toBeNull()
+    })
   })
 })
 
@@ -136,6 +179,44 @@ describe('boardChoices (the chips on the leaderboard screen)', () => {
     ])
   })
 
+  it('Deep Cuts, when it has results: after Everyone and the player’s music, before the rest', () => {
+    expect(
+      boardChoices('clip', ROCK, [
+        { board: 'clip~d1990', total: 7 },
+        { board: 'clip~deep', total: 2 },
+        { board: 'clip', total: 5 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 5 },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: 0 },
+      { id: 'clip~deep', label: 'Deep Cuts', total: 2 },
+      { id: 'clip~d1990', label: '90s', total: 7 },
+    ])
+    expect(
+      boardChoices('clip', NO_FILTER, [
+        { board: 'clip~d1990', total: 7 },
+        { board: 'clip~deep', total: 40 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 0 },
+      { id: 'clip~deep', label: 'Deep Cuts', total: 40 },
+      { id: 'clip~d1990', label: '90s', total: 7 },
+    ])
+  })
+
+  it('no Deep Cuts chip with nobody on it (before it starts, or nobody yet), or without a list', () => {
+    expect(
+      ids(boardChoices('clip', ROCK, [{ board: 'clip', total: 5 }])),
+    ).toEqual(['clip', 'clip~d1980~grock'])
+    expect(
+      ids(boardChoices('clip', NO_FILTER, [{ board: 'clip~deep', total: 0 }])),
+    ).toEqual(['clip'])
+    expect(ids(boardChoices('clip', ROCK, null))).toEqual([
+      'clip',
+      'clip~d1980~grock',
+    ])
+  })
+
   it('without a list (an older worker, or it failed): what there was before, no counts', () => {
     expect(boardChoices('clip', NO_FILTER, null)).toEqual([
       { id: 'clip', label: 'Everyone', total: null },
@@ -154,7 +235,9 @@ describe('boardChoices (the chips on the leaderboard screen)', () => {
     expect(
       ids(
         boardChoices('clip', NO_FILTER, [
-          { board: 'clip~deep', total: 9 },
+          { board: 'clip~live', total: 9 },
+          { board: 'clip~deep~d1980', total: 9 },
+          { board: 'mix~deep', total: 9 },
           { board: 'mix~d1980', total: 9 },
           { board: 'clip~d1990.1980', total: 9 },
           { board: 'clip~d1980', total: 4 },
@@ -176,6 +259,28 @@ describe('boardChoices (the chips on the leaderboard screen)', () => {
 })
 
 describe('chooseBoard (which chip is on)', () => {
+  it('a pick of Deep Cuts carries across games like any other: there if that game has it, else Everyone', () => {
+    const ROCK = { decades: [1980], genres: ['Rock' as const] }
+    const pick = boardSuffix('clip~deep')
+    expect(pick).toBe('~deep')
+    expect(
+      chooseBoard(
+        boardChoices('tracks', ROCK, [{ board: 'tracks~deep', total: 1 }]),
+        'tracks',
+        ROCK,
+        pick,
+      ),
+    ).toBe('tracks~deep')
+    expect(
+      chooseBoard(
+        boardChoices('tracks', ROCK, [{ board: 'tracks', total: 1 }]),
+        'tracks',
+        ROCK,
+        pick,
+      ),
+    ).toBe('tracks')
+  })
+
   const ROCK = { decades: [1980], genres: ['Rock' as const] }
   const listed = [
     { board: 'clip', total: 5 },

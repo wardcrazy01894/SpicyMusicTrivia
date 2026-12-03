@@ -9,6 +9,7 @@ import type { Catalog } from '../types'
 import { KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
+  DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
   QUESTIONS_PER_DAY,
   addDays,
@@ -16,11 +17,12 @@ import {
   cooldownWindow,
   dateSeed,
   dailyAvailable,
+  deepCooldownWindow,
   eraPlan,
   dayLineups,
   lineupFor,
 } from './daily'
-import { type Filter, GENRES, matches } from './filter'
+import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
 import { buildQuestion } from './question'
@@ -220,6 +222,79 @@ describe('a year of dailies on the real catalogue', () => {
       const asked = new Set(days.flatMap((d) => d[kind].map((it) => it.key)))
       const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
       expect(asked.size / easy, kind).toBeGreaterThan(0.9)
+    }
+  })
+})
+
+describe('a year of Deep Cuts dailies on the real catalogue', () => {
+  const DAYS = 366
+  const date = (n: number) => addDays(DEEP_START_DATE_KEY, n)
+  const year = (mode: (typeof MODES)[number]) =>
+    Array.from({ length: DAYS }, (_, n) =>
+      lineupFor(ix, mode, NO_FILTER, date(n), true)!,
+    )
+
+  it('every game has one, from the start date and not a day before', () => {
+    for (const mode of MODES) {
+      expect(dailyAvailable(ix, mode, NO_FILTER, true), mode).toBe(true)
+      expect(lineupFor(ix, mode, NO_FILTER, date(-1), true)).toBeNull()
+      expect(lineupFor(ix, mode, NO_FILTER, date(0), true)).toHaveLength(5)
+    }
+  })
+
+  it('every game gets five medium or hard questions of the right kinds, by five artists, every day', () => {
+    const asked = new Set<string>()
+    for (const mode of MODES)
+      year(mode).forEach((lineup, n) => {
+        const at = `${mode} day ${n}`
+        expect(lineup, at).toHaveLength(QUESTIONS_PER_DAY)
+        expect(new Set(lineup.map((it) => it.key)).size, at).toBe(5)
+        expect(
+          lineup.every((it) => it.tier === 'medium' || it.tier === 'hard'),
+          at,
+        ).toBe(true)
+        expect(new Set(lineup.map((it) => it.artist)).size, at).toBe(5)
+        if (isMixed(mode))
+          expect(new Set(lineup.map((it) => it.kind)).size, at).toBe(5)
+        else expect(lineup.every((it) => it.kind === mode)).toBe(true)
+        for (const it of lineup) asked.add(it.key)
+      })
+    for (const key of asked) expect(buildQuestion(ix, key), key).toBeTruthy()
+  })
+
+  it('no game repeats a question inside its cooldown window — at least a week', () => {
+    for (const mode of MODES) {
+      const window = deepCooldownWindow(ix, mode)
+      expect(window, mode).toBeGreaterThanOrEqual(7)
+      const last = new Map<string, number>()
+      year(mode).forEach((lineup, n) => {
+        for (const it of lineup) {
+          const before = last.get(it.key)
+          if (before !== undefined)
+            expect(n - before, `${mode} ${it.key}`).toBeGreaterThan(window)
+          last.set(it.key, n)
+        }
+      })
+    }
+  })
+
+  it('the decade games always ask from the era their slot planned', () => {
+    for (const mode of ['eras', 'spin'] as const)
+      year(mode).forEach((lineup, n) =>
+        expect(lineup.map((it) => it.era)).toEqual(
+          eraPlan(mode, `${mode}~deep:${date(n)}`),
+        ),
+      )
+  })
+
+  it('never asks what an official daily asks: the two draw from different tiers', () => {
+    for (let n = 0; n < 60; n++) {
+      const official = new Set(
+        MODES.flatMap((m) => dayLineups(ix, date(n))[m].map((it) => it.key)),
+      )
+      for (const mode of MODES)
+        for (const it of lineupFor(ix, mode, NO_FILTER, date(n), true)!)
+          expect(official.has(it.key)).toBe(false)
     }
   })
 })

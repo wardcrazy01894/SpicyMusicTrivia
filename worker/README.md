@@ -43,11 +43,15 @@ optionally followed by a music filter — `~d` and decades, `~g` and genres,
 e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own
 board. The filter must be in its one canonical spelling (decades ascending,
 genres in `GENRE_SLUGS` order, never all seven; `isBoard` in `api-lib.mjs`,
-mirroring `src/lib/board.ts`). Anything else is a 400.
+mirroring `src/lib/board.ts`). Or it is a game's **Deep Cuts** board,
+`<game>~deep` (`clip~deep`) — never with a filter: `mix~deep~d1980` is not a
+board. `/score` refuses a Deep Cuts result dated before
+`DEEP_START_DATE_KEY` (2026-12-10, the same constant as in
+`src/lib/daily.ts`) with `date out of range`. Anything else is a 400.
 
 `/boards` takes a `mode` — a bare game id, never a filtered board — and lists
-every board of that game with at least one result that day and how many
-players it has: most players first, ties by id, at most 100. Counts only.
+every board of that game with at least one result that day (its Deep Cuts
+board, `<game>~deep`, among them) and how many players it has: most players first, ties by id, at most 100. Counts only.
 
 `prefs` is the player's music preferences, `{ decades: number[], genres:
 string[] }` — decades 1900–2100 in tens, genres from `GENRE_NAMES` (the

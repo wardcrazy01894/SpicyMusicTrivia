@@ -14,9 +14,6 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Later
 
-- **Deep Cuts daily** — a second daily per game drawn from the medium and
-  hard tiers (WhereHePlay's "Sicko Mode"). Needs its own board ids and a
-  start date in the future.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
 - **Phone app in the stores** — the site is already installable from the

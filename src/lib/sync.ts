@@ -110,7 +110,7 @@ export function gameFromScore(
 ): DailyGame | null {
   const board = parseBoard(score.board)
   if (!board) return null
-  const { mode, filter } = board
+  const { mode, filter, deep } = board
   const { date } = score
   if (!isValidDateKey(date)) return null
   if (date < addDays(today, -3) || date > addDays(today, 1)) return null
@@ -121,12 +121,13 @@ export function gameFromScore(
     return null
   const questions = [...score.marks].map(questionFromMark)
   if (totalPoints(questions) !== score.score) return null
-  // Null: a filter this catalogue cannot make a daily of.
-  const lineup = lineupFor(ix, mode, filter, date)
+  // Null: a filter this catalogue cannot make a daily of — or a Deep Cuts
+  // day before Deep Cuts began (there was no such daily to finish).
+  const lineup = lineupFor(ix, mode, filter, date, deep)
   if (!lineup) return null
   return {
     mode,
-    ...(isActive(filter) ? { board: boardId(mode, filter) } : {}),
+    ...(deep || isActive(filter) ? { board: boardId(mode, filter, deep) } : {}),
     dateKey: date,
     lineup: lineup.map((it) => it.key),
     questions,

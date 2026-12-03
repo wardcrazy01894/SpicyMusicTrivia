@@ -42,6 +42,10 @@ interface Props {
    *  its own lineup, save, streak and leaderboard (src/lib/board.ts). The
    *  caller only opens a daily that exists (dailyAvailable) or is finished. */
   filter: Filter
+  /** The game's Deep Cuts daily instead: the medium and hard albums, a board
+   *  of its own that ignores `filter` (src/lib/daily.ts). The caller only
+   *  opens one from its start date on. */
+  deep?: boolean
   dateKey: string
   /** False for ?date= playtest days: nothing is recorded or submitted. */
   official: boolean
@@ -55,8 +59,9 @@ function startGame(
   mode: Mode,
   filter: Filter,
   dateKey: string,
+  deep: boolean,
 ): Saved {
-  const board: BoardId = boardId(mode, filter)
+  const board: BoardId = boardId(mode, filter, deep)
   const saved = loadDaily(board, dateKey)
   // The same rule the home screen uses to decide whether this daily can be
   // opened (src/lib/resume.ts): their own lineup if it still exists, and a
@@ -67,17 +72,20 @@ function startGame(
     // The game's own daily carries no board: its saves read as they always did.
     ...(board === mode ? {} : { board }),
     dateKey,
-    lineup: (lineupFor(ix, mode, filter, dateKey) ?? []).map((it) => it.key),
+    lineup: (lineupFor(ix, mode, filter, dateKey, deep) ?? []).map(
+      (it) => it.key,
+    ),
     questions: Array.from({ length: QUESTIONS_PER_DAY }, newQuestion),
   }
 }
 
 export function DailyGame(props: Props) {
   const { ix, mode, filter, dateKey, official, identity } = props
-  const board = boardId(mode, filter)
+  const deep = !!props.deep
+  const board = boardId(mode, filter, deep)
   const label = boardLabel(board)
   const [game, setGame] = useState<Saved>(() =>
-    startGame(ix, mode, filter, dateKey),
+    startGame(ix, mode, filter, dateKey, deep),
   )
   // Which question is on screen. Starts at the first unanswered one.
   const [index, setIndex] = useState(() => {
@@ -182,12 +190,13 @@ export function DailyGame(props: Props) {
   const spare = useMemo(
     () =>
       swappable && asked && untouched(asked) && !wasSwapped
-        ? spareFor(ix, mode, filter, dateKey, game.lineup, index)
+        ? spareFor(ix, mode, filter, dateKey, game.lineup, index, deep)
         : null,
     [
       ix,
       mode,
       filter,
+      deep,
       dateKey,
       game.lineup,
       index,
@@ -310,6 +319,7 @@ export function DailyGame(props: Props) {
           <Leaderboard
             mode={mode}
             filter={filter}
+            deep={deep}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={boardKey + (identity.name ? 1000 : 0)}
@@ -318,6 +328,16 @@ export function DailyGame(props: Props) {
       </div>
     )
   }
+
+  // No daily to play: a board with no lineup for this day (a Deep Cuts day
+  // before Deep Cuts began, a filter with too little music). The home screen
+  // never opens one; this is the backstop.
+  if (game.lineup.length !== QUESTIONS_PER_DAY)
+    return (
+      <p className="muted">
+        There is no {label} daily for {dateKey}.
+      </p>
+    )
 
   const q = game.questions[index]
   const current = lineup[index] as Question

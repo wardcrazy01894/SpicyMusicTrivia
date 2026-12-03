@@ -145,6 +145,19 @@ describe('filtered dailies are saved apart from the game’s own', () => {
     localStorage.setItem('other:daily:mix:2026-12-03', '{}')
     expect(dailyBoards('2026-12-03').sort()).toEqual(['clip', 'clip~grock'])
   })
+  it('a Deep Cuts board has its own save and streak, and is listed for sync', () => {
+    const deep = { ...plain, board: 'clip~deep' as const, lineup: ['clip:s7'] }
+    saveDaily(plain)
+    saveDaily(deep)
+    expect(loadDaily('clip~deep', '2026-12-03')).toEqual(deep)
+    expect(loadDaily('clip', '2026-12-03')).toEqual(plain)
+    saveStats('clip~deep', { ...EMPTY, current: 4, best: 4 })
+    expect(loadStats('clip~deep').current).toBe(4)
+    expect(loadStats('clip').current).toBe(0)
+    // Not a board: never listed, whatever is stored under it.
+    localStorage.setItem('smt:v1:daily:clip~deep~d1980:2026-12-03', '{}')
+    expect(dailyBoards('2026-12-03').sort()).toEqual(['clip', 'clip~deep'])
+  })
 })
 
 describe('identity and preferences', () => {

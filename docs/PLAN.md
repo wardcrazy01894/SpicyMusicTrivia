@@ -20,6 +20,10 @@ The home screen leads with **Needle Drop** (the headliner), then the Daily
 Mixtape, then the other four games. That is presentation only: the order a
 day's games are drawn in (`MODES`) is unchanged.
 
+Every game also has a **Deep Cuts** daily from 2026-12-10 — a second daily
+on a board of its own (`<game>~deep`), drawn from the medium and hard
+albums. It adds no `Mode`: see §Deep Cuts below, and Daily selection.
+
 ### The decade games
 
 Time is cut into five **eras** (`ERAS`): 60s & 70s, the 80s, the 90s, the
@@ -92,6 +96,31 @@ home screen's button and the game itself decide that by one rule
 and be finished or ask only questions that still exist — so a malformed save
 never opens a daily that has no lineup.
 How a filtered lineup is drawn is under Daily selection.
+
+### Deep Cuts
+
+Every game has a **second daily**, drawn from the medium and hard albums:
+"the same games, without the household names". It is a board of its own —
+`<game>~deep` (`clip~deep`), labelled "Needle Drop · Deep Cuts" — with its
+own lineup, save, streak and leaderboard, and it is played on the normal
+daily screen. It starts on **2026-12-10** (`DEEP_START_DATE_KEY`): before
+that day no deep daily is offered and none can be opened (the home shelf
+says "Starts December 10." instead).
+
+Deep Cuts is **never filtered**: it is the same five for everyone whatever
+music is ticked, and the shelf says so when something is. `mix~deep~d1980`,
+`mix~d1980~deep` and `mix~deep~deep` are not boards — the client
+(`parseBoard`) and the worker (`isBoard`) both refuse them.
+
+On the home screen it is one shelf after "Through the decades": a line of
+blurb and one compact button per game showing its state (play / continue /
+done · points; "Not enough music" if the catalogue ever had too little
+medium and hard music for that game — `dailyAvailable(…, deep)`: like a
+filtered board's test, enough artists and a cooldown of at least a day, the
+cooldown being the one that daily is really drawn with). On the 🏆 screen a game's Deep Cuts board is one
+of the chips ("Deep Cuts"), there once somebody has finished it that day —
+see the leaderboard screen under API. How a deep lineup is drawn is under
+Daily selection.
 
 ### Bonus track: DJ OAF — "Do They Mash?"
 
@@ -195,7 +224,8 @@ rank `hash("<game>:<date>|<kind>:<id>")`; a slot takes the best-ranked item
 it may use. Ranks are per item, so adding albums does not reshuffle the rest.
 
 - **Easy tier only.** Dailies ask about household names; medium and hard
-  albums are for free play.
+  albums are for free play and for the Deep Cuts dailies (below), which are
+  drawn apart.
 - **The six games of a day are drawn together**, in `MODES` order, sharing a
   set of the artists already used: a game prefers an artist nobody else has
   asked about that day, so playing all six does not spoil one with another.
@@ -229,9 +259,32 @@ filter often shuts an era out; the strip shows the era the question is
 really from. The official draw is untouched by any of this: no official
 lineup depends on a filtered one.
 
+**Deep Cuts boards** (`lineupFor(…, deep)`) are drawn by the same
+`selectBoard` too, told to prefer the medium and hard tiers (`DEEP_TIERS`;
+its `preferred` parameter defaults to the easy tier, which is every other
+daily). The pools are the **medium and hard** questions of each kind; the
+seed is `<board id>:<date>` (`clip~deep:2026-12-10`); each game's deep board
+walks its own history lazily from **`DEEP_START_DATE_KEY` (2026-12-10)**,
+not from puzzle #1 — a day before it has no lineup (`null`) and is never
+drawn; its cooldown is the official rule (`cooldownWindow`'s) applied to its
+own pools, eras counted, because a deep decade game keeps each slot in its
+era — and that same window decides whether the daily is offered at all (at
+least one day, and ten artists in each pool it draws from), so a decade game
+with one era too thin to rest a question is "Not enough music" rather than a
+daily with no cooldown; and nothing is shared with any other board — only the lineup's own five
+artists are kept apart. No official or filtered lineup depends on a deep
+one, in either order of asking (pinned by a test over 30 days of every
+official and several filtered boards), and the dataset guard simulates a
+year of deep dailies on the real catalogue. The start date, `DEEP_TIERS` and
+the `~deep` id decide those days' puzzles exactly as the hash and the epoch
+decide the official ones: never move the start date back or re-draw a day
+already played.
+
 **Spares** (`spareFor`) are worked out _from_ a day's lineup, after the
 fact, and feed nothing back: no draw, rank or cooldown knows who swapped
 what, so every lineup is exactly what it would have been (pinned by a test).
+(A Deep Cuts spare is a medium or hard question, by that board's own ranks
+and cooldown.)
 The spare for a slot is the best-ranked question, by the day's own ranks
 (the same seed), of the slot's kind that the draw could have used and did
 not: easy, outside the game's cooldown window, and in neither the day's
@@ -262,14 +315,16 @@ server has confirmed it) and `prefs:owner` (the account the device's music
 belongs to; absent for music ticked while never signed in) — see API, Music
 preferences.
 `<board>` is the game id for the game's own daily and the full board id for
-a filtered one (`daily:clip~grock:<date>`); a filtered save also carries its
+a filtered one (`daily:clip~grock:<date>`) or a Deep Cuts one
+(`daily:clip~deep:<date>`, `stats:clip~deep`); such a save also carries its
 `board`.
 
 **Streaks** count consecutive days that daily was finished, per board. The
 shown streak is the larger of the device's and the server's.
 
 **Share card:** `SpicyMusicTrivia #N · 📼 Daily Mixtape` (a filtered daily
-adds its music: `· 🎧 Needle Drop · 80s · Rock`), five squares
+adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
+`· 🎧 Needle Drop · Deep Cuts`, with the day's usual puzzle number), five squares
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
 the link. No answers.
 
@@ -334,7 +389,8 @@ its `owner` and is never handed to a different account. Filtered dailies
 sync like any other board: the device lists the boards it has a save for
 today (`dailyBoards`) so one finished before signing in is handed over too,
 and a result for a filter this build's catalogue cannot make a daily of is
-skipped.
+skipped. Deep Cuts boards sync the same way; a deep result dated before
+`DEEP_START_DATE_KEY` is refused (there was no such daily).
 
 **Music preferences** (`/prefs`, `prefs` in `/me`; `src/lib/prefs.ts`): an
 account keeps the player's music (`players.prefs`, migration 0002) so it
@@ -397,13 +453,15 @@ on a database that has not had the migration.
 board of a game that day, whether or not they have music ticked. Under the
 game tabs is a row of chips (`boardChoices` in `src/lib/board.ts`):
 **Everyone** — the game's own board — first; the player's own music second
-when they have some ticked, even with nobody on it yet; then every other
-board with a result that day, most players first. Each chip says the filter
-in words ("80s · Rock") and how many players it has. The screen opens on the
+when they have some ticked, even with nobody on it yet; then **Deep Cuts**
+(`<game>~deep`) when it has a result that day; then every other board with a
+result that day, most players first. Each chip says the filter in words
+("80s · Rock") and how many players it has. The screen opens on the
 player's music, or on Everyone with nothing ticked. A pick is remembered as
-its music, so changing game keeps it when that game has such a board that
-day and shows Everyone when it does not (`chooseBoard`). Under a finished
-daily the board shown is always that daily's own, with no chips.
+its music (or as Deep Cuts), so changing game keeps it when that game has
+such a board that day and shows Everyone when it does not (`chooseBoard`).
+Under a finished daily — a Deep Cuts one included — the board shown is always
+that daily's own, with no chips.
 
 **Listing boards** (`/boards`): `{mode, date}` → `{boards: [{board, total}]}`
 — every board of that game with at least one result that day and its player
@@ -426,7 +484,11 @@ canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
 writes — order, range, no repeats, at most 160 characters — so one filter
 can never be split across two leaderboards). `worker/api.test.mjs` holds the
 two implementations to each other. Any combination gets a board the first
-time someone finishes it; most will be sparse, and that is accepted.
+time someone finishes it; most will be sparse, and that is accepted. And
+one **Deep Cuts** board per game, `<game>~deep`, which never carries a
+filter. The worker holds the same start date as the client
+(`DEEP_START_DATE_KEY`, held together by the same test) and refuses a deep
+score for a day before it.
 
 **Scores** (`/score`): `{board, date, marks, score}` where `marks` is five
 characters `0`–`4` and `score` must equal what the marks add up to
