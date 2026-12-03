@@ -519,6 +519,63 @@ describe('filtered dailies', () => {
     expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(8)
   })
 
+  it('a filtered daily already started can be finished even if the catalogue no longer has enough for one', async () => {
+    // Country has no daily in the fixture; this one was started when it did.
+    const lineup = dailyLineup(ix, 'tracks', TODAY).map((it) => it.key)
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Country'] }),
+    )
+    localStorage.setItem(
+      `smt:v1:daily:tracks~gcountry:${TODAY}`,
+      JSON.stringify({
+        mode: 'tracks',
+        board: 'tracks~gcountry',
+        dateKey: TODAY,
+        lineup,
+        questions: lineup.map((_, i) => ({
+          stage: 0,
+          wrong: [],
+          done: i === 0,
+          correct: i === 0,
+          gaveUp: false,
+          points: i === 0 ? 100 : 0,
+        })),
+      }),
+    )
+    render(<App />)
+    await home()
+    fireEvent.click(
+      within(card('Track List')).getByRole('button', {
+        name: 'Continue daily',
+      }),
+    )
+    expect(screen.getByText('Track List · Country · 2 of 5')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    expect(
+      screen.getAllByRole('button', { name: 'Not enough music' }),
+    ).toHaveLength(7)
+  })
+
+  it('a ticked decade the panel would not offer can still be unticked', async () => {
+    // The fixture has nothing from the 1950s.
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [1950], genres: [] }),
+    )
+    render(<App />)
+    await home()
+    const box = screen.getByRole('checkbox', {
+      name: '50s',
+    }) as HTMLInputElement
+    expect(box.checked).toBe(true)
+    fireEvent.click(box)
+    expect(JSON.parse(localStorage.getItem('smt:v1:prefs')!)).toEqual({
+      decades: [],
+      genres: [],
+    })
+  })
+
   it('a daily finished without a filter is still there when the music is cleared', async () => {
     render(<App />)
     await home()

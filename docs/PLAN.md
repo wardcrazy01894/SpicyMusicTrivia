@@ -81,6 +81,8 @@ five are never yesterday's (a cooldown of at least a day — 17 for a
 single-kind game, 4 of each kind for a mixed one) by at least ten different
 artists (`MIN_FILTERED_ARTISTS`). Otherwise that game's daily button is
 disabled ("Not enough music") and the panel says why; free play still works.
+A filtered daily already started or finished stays open whatever a later
+catalogue does to its filter: it keeps the lineup it was started on.
 How a filtered lineup is drawn is under Daily selection.
 
 ### Bonus track: DJ OAF — "Do They Mash?"

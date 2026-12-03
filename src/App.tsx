@@ -3,10 +3,16 @@ import type { Catalog, Kind, Mode } from './types'
 import { KINDS, MODES, MODE_BLURB, MODE_EMOJI, MODE_LABEL } from './types'
 import { buildIndex } from './lib/catalog'
 import { boardId } from './lib/board'
-import { dailyAvailable, getDateKey, puzzleNumber } from './lib/daily'
+import {
+  QUESTIONS_PER_DAY,
+  dailyAvailable,
+  getDateKey,
+  puzzleNumber,
+} from './lib/daily'
 import { type Filter, describe } from './lib/filter'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
+import { buildQuestion } from './lib/question'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -211,8 +217,17 @@ export function App() {
       done,
       started,
       // Too little of that music for a daily. A day already finished can
-      // still be looked at, whatever has happened to the catalogue since.
-      blocked: !!ix && !done && !dailyAvailable(ix, mode, prefs),
+      // still be looked at, and one already started can be finished (it
+      // keeps its own lineup), whatever has happened to the catalogue since.
+      blocked:
+        !!ix &&
+        !done &&
+        !dailyAvailable(ix, mode, prefs) &&
+        !(
+          started &&
+          saved?.lineup.length === QUESTIONS_PER_DAY &&
+          saved.lineup.every((key) => buildQuestion(ix, key))
+        ),
       points: saved ? totalPoints(saved.questions) : 0,
       streak: liveStreak(loadStats(board), dateKey),
     }

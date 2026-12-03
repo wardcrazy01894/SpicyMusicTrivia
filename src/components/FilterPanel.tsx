@@ -17,7 +17,12 @@ interface Props {
 
 /** The music preferences: tick decades and genres. Shared by the home screen and free play. */
 export function FilterPanel(props: Props) {
-  const { filter, decades, onChange } = props
+  const { filter, onChange } = props
+  // A decade that is ticked is always shown, offered or not (a preference
+  // saved under an older catalogue): otherwise it could not be unticked.
+  const decades = [...new Set([...props.decades, ...filter.decades])].sort(
+    (a, b) => a - b,
+  )
   return (
     <details className="filters">
       <summary>{props.summary}</summary>
