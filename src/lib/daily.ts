@@ -392,3 +392,95 @@ export function lineupFor(
     )
   return walk.history[index]
 }
+
+// ---- Spares ------------------------------------------------------------------
+//
+// A question that cannot be asked (a lyric question whose lyrics will not
+// load) may be swapped for a spare. Nothing above knows about spares: a spare
+// is worked out FROM a day's lineup, after the fact, and never feeds back into
+// a draw or a cooldown — so no lineup depends on who swapped what.
+
+/**
+ * The spare for one slot of a day's game: the best-ranked question (the
+ * day's own ranks) of the slot's kind that the draw could have used and did
+ * not — easy, outside the cooldown, in neither the day's lineup nor
+ * `lineup` (the player's own, which may already hold another spare). The
+ * slot's era and an artist not asked about today are preferred, the way the
+ * draw prefers them. The same for everyone who swaps the same question; null
+ * when nothing is fit to swap in (a spare is never a harder or a recent one).
+ */
+export function spareFor(
+  ix: Index,
+  mode: Mode,
+  filter: Filter,
+  dateKey: string,
+  lineup: readonly string[],
+  slot: number,
+): Item | null {
+  const f = canonical(filter)
+  const drawn = lineupFor(ix, mode, f, dateKey)
+  if (!drawn) return null
+  const filtered = isActive(f)
+  const seed = filtered
+    ? `${boardId(mode, f)}:${dateKey}`
+    : dateSeed(mode, dateKey)
+  const kind: Kind | undefined = kindPlan(mode, seed)[slot]
+  if (!kind) return null
+  const era = eraPlan(mode, seed)[slot]
+
+  // What the draw had to rest that day: the lineups in its cooldown window.
+  const walk = filtered ? filteredWalk(ix, mode, f) : null
+  const window = walk ? walk.window : cooldownWindow(ix, mode)
+  const index = puzzleNumber(dateKey) - 1
+  const before =
+    index > 0 && window > 0
+      ? walk
+        ? walk.history.slice(Math.max(0, index - window), index)
+        : (walks.get(ix) ?? [])
+            .slice(Math.max(0, index - window), index)
+            .map((d) => d[mode])
+      : []
+  const out = new Set([
+    ...before.flatMap((d) => d.map((it) => it.key)),
+    ...drawn.map((it) => it.key),
+    ...lineup,
+  ])
+
+  // The artists the player's game asks about (the question being replaced
+  // aside), and — for an official daily — the day's other games' too.
+  const mine = new Set<string>()
+  lineup.forEach((key, i) => {
+    const it = ix.item.get(key)
+    if (it && i !== slot) mine.add(it.artist)
+  })
+  const today = new Set(mine)
+  if (!filtered)
+    for (const m of MODES)
+      for (const it of dayLineups(ix, dateKey)[m]) today.add(it.artist)
+
+  const pool = (walk ? walk.pools : ix.pools)[kind].filter(
+    (it) => it.tier === 'easy' && !out.has(it.key),
+  )
+  const best = (ok: (it: Item) => boolean): Item | undefined => {
+    let pick: Item | undefined
+    let rank = 0
+    for (const it of pool) {
+      if (!ok(it)) continue
+      const r = hashString(`${seed}|${it.key}`)
+      if (!pick || r < rank || (r === rank && it.key < pick.key)) {
+        pick = it
+        rank = r
+      }
+    }
+    return pick
+  }
+  const there = (it: Item) => era === null || it.era === era
+  return (
+    best((it) => there(it) && !today.has(it.artist)) ??
+    best((it) => there(it) && !mine.has(it.artist)) ??
+    best(there) ??
+    best((it) => !mine.has(it.artist)) ??
+    best(() => true) ??
+    null
+  )
+}

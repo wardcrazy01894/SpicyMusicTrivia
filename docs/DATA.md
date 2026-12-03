@@ -110,8 +110,9 @@ One compact row per line. Types in `src/types.ts`.
 lyric question is shown and keeps the result in memory for the session.
 Because the lines are picked by deterministic code, everyone who gets the
 same lyrics gets the same question. If LRCLIB edits a record so that it no
-longer yields a usable line, the card says the lyrics won't load; the next
-catalogue rebuild drops or re-pins the song.
+longer yields a usable line, the card says the lyrics won't load (and offers
+to swap the question for a spare — PLAN §Game rules); the next catalogue
+rebuild drops or re-pins the song.
 
 ## Guards
 

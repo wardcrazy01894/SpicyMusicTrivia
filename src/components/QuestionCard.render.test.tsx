@@ -15,9 +15,13 @@ const ix = buildIndex(makeCatalog(30, 20))
 function Harness({
   k,
   onState,
+  onSwap,
+  spare,
 }: {
   k: string
   onState?: (s: QuestionState) => void
+  onSwap?: () => void
+  spare?: boolean
 }) {
   const [state, setState] = useState(newQuestion)
   return (
@@ -29,6 +33,8 @@ function Harness({
         setState(s)
         onState?.(s)
       }}
+      onSwap={onSwap}
+      spare={spare}
     />
   )
 }
@@ -160,6 +166,17 @@ describe('Needle Drop', () => {
     expect(screen.getByRole('button', { name: 'Play 15 seconds' })).toBeTruthy()
     expect(screen.getByText('The Ambers')).toBeTruthy()
   })
+
+  it('has a volume slider where the page can set the volume, and none where it cannot (iOS)', () => {
+    render(<Harness k="clip:s5000" />)
+    expect(screen.getByLabelText('Volume')).toBeTruthy()
+    cleanup()
+    // Safari on iPhone: the volume reads 1 whatever is set.
+    vi.spyOn(HTMLMediaElement.prototype, 'volume', 'get').mockReturnValue(1)
+    render(<Harness k="clip:s5000" />)
+    expect(screen.getByRole('button', { name: 'Play 2 seconds' })).toBeTruthy()
+    expect(screen.queryByLabelText('Volume')).toBeNull()
+  })
 })
 
 describe('Finish the Lyric', () => {
@@ -210,6 +227,62 @@ describe('Finish the Lyric', () => {
     expect(
       await screen.findByText(/Meet me where the copper mountains/),
     ).toBeTruthy()
+  })
+})
+
+describe('a lyric question whose lyrics will not load', () => {
+  const down = async () => ({ ok: false, status: 503, json: async () => ({}) })
+  const swapButton = () =>
+    screen.queryByRole('button', { name: 'Swap this question' })
+
+  it('offers "Swap this question" next to "Try again" once the fetch has failed', async () => {
+    lyricsResponse = down
+    const onSwap = vi.fn()
+    render(<Harness k="lyric:s5000" onSwap={onSwap} />)
+    // Not while the lyrics are still on their way.
+    expect(screen.getByText('Cueing up the lyrics…')).toBeTruthy()
+    expect(swapButton()).toBeNull()
+    await screen.findByRole('button', { name: 'Try again' })
+    fireEvent.click(swapButton()!)
+    expect(onSwap).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no swap when the game has no spare to give', async () => {
+    lyricsResponse = down
+    render(<Harness k="finish:s5000" />)
+    await screen.findByRole('button', { name: 'Try again' })
+    expect(swapButton()).toBeNull()
+  })
+
+  it('offers no swap once a hint has been taken', async () => {
+    lyricsResponse = down
+    render(<Harness k="finish:s5000" onSwap={() => {}} />)
+    await screen.findByRole('button', { name: 'Try again' })
+    expect(swapButton()).toBeTruthy()
+    hint(/Show the artist/)
+    expect(swapButton()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
+  })
+
+  it('never offers a swap for lyrics that loaded, or for any other kind of question', async () => {
+    render(<Harness k="finish:s5000" onSwap={() => {}} />)
+    await screen.findByText(/Meet me where the copper mountains/)
+    expect(swapButton()).toBeNull()
+    cleanup()
+    for (const k of ['tracks:al1000', 'cover:al1000', 'clip:s5000']) {
+      render(<Harness k={k} onSwap={() => {}} />)
+      expect(swapButton()).toBeNull()
+      cleanup()
+    }
+  })
+
+  it('says so when the spare will not load either, and leaves "I don’t know"', async () => {
+    lyricsResponse = down
+    render(<Harness k="finish:s5000" spare />)
+    await screen.findByRole('button', { name: 'Try again' })
+    expect(screen.getByText(/the spare.*won’t load either/i)).toBeTruthy()
+    expect(swapButton()).toBeNull()
+    expect(screen.getByRole('button', { name: 'I don’t know' })).toBeTruthy()
   })
 })
 

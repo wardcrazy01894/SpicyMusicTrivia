@@ -24,11 +24,6 @@ Not built yet, roughly in order of how much fun they would add.
 - **Deep Cuts daily** — a second daily per game drawn from the medium and
   hard tiers (WhereHePlay's "Sicko Mode"). Needs its own board ids and a
   start date in the future.
-- **A void for unlucky lyrics** — when LRCLIB is down a lyric question can
-  only be given up on for 0. Swap in a spare question instead.
-- **Hide the volume slider on iOS** — Safari on iPhone ignores
-  `audio.volume` (the hardware buttons are the only volume), so the slider
-  does nothing there.
 - **Era-appropriate previews** — iTunes previews usually start mid-song at
   the hook; the intro would be a harder, more Needle-Drop-like clue.
 - **PWA / phone app** — same route as WhereHePlay's docs/APP.md.
