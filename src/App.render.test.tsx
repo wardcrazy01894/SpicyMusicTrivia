@@ -16,6 +16,16 @@ import { clearLyricsCache } from './lib/lyricsApi'
 
 const catalog = makeCatalog(40, 30)
 const ix = buildIndex(catalog)
+// A filtered or Deep Cuts daily is only offered when nothing repeats within
+// a week, which the catalogue above is too small for. This one has 35 easy
+// artists a genre (70 albums: a Track List daily under Pop or Rock) and 75
+// medium/hard ones (30 albums an era: every Deep Cuts game). The tests that
+// play such a daily serve it (`serve(roomy)`) and check it against `roomyIx`.
+const roomy = makeCatalog(180, 105)
+const roomyIx = buildIndex(roomy)
+/** The catalogue the app is given. Back to the small one before each test. */
+let served = catalog
+const serve = (c: typeof catalog) => (served = c)
 const TODAY = '2026-12-10'
 
 beforeEach(() => {
@@ -24,12 +34,13 @@ beforeEach(() => {
   vi.setSystemTime(new Date(`${TODAY}T17:00:00Z`))
   localStorage.clear()
   clearLyricsCache()
+  served = catalog
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
       const u = String(url)
       if (u.includes('catalog.json'))
-        return { ok: true, json: async () => catalog }
+        return { ok: true, json: async () => served }
       if (u.includes('lrclib'))
         return { ok: true, json: async () => ({ plainLyrics: FAKE_LYRICS }) }
       return { ok: false, status: 404, json: async () => ({}) }
@@ -519,6 +530,7 @@ describe('filtered dailies', () => {
   }
 
   it('the music ticked on the home screen picks a daily of its own', async () => {
+    serve(roomy)
     render(<App />)
     await home()
     const panel = document.querySelector('.home .filters')!
@@ -531,13 +543,13 @@ describe('filtered dailies', () => {
       within(card('Track List')).getByRole('button', { name: 'Play daily' }),
     )
     expect(screen.getByText('Track List · Rock · 1 of 5')).toBeTruthy()
-    const lineup = lineupFor(ix, 'tracks', ROCK, TODAY)!
+    const lineup = lineupFor(roomyIx, 'tracks', ROCK, TODAY)!
     expect(lineup.map((it) => it.key)).not.toEqual(
-      dailyLineup(ix, 'tracks', TODAY).map((it) => it.key),
+      dailyLineup(roomyIx, 'tracks', TODAY).map((it) => it.key),
     )
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
     expect(screen.getByRole('status').textContent).toContain(
-      ix.album.get(lineup[0].id)!.n,
+      roomyIx.album.get(lineup[0].id)!.n,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     for (let i = 1; i < 5; i++) {
@@ -687,6 +699,7 @@ describe('filtered dailies', () => {
   })
 
   it('a daily finished without a filter is still there when the music is cleared', async () => {
+    serve(roomy)
     render(<App />)
     await home()
     fireEvent.click(
@@ -707,6 +720,7 @@ describe('filtered dailies', () => {
   })
 
   it('free play uses the same music, and ticking there changes the dailies too', async () => {
+    serve(roomy)
     localStorage.setItem('smt:v1:prefs', JSON.stringify(ROCK))
     render(<App />)
     await home()
@@ -731,16 +745,17 @@ describe('filtered dailies', () => {
   it('a practice day can be filtered too, and still records nothing', async () => {
     window.history.replaceState(null, '', '?date=2026-12-05')
     try {
+      serve(roomy)
       localStorage.setItem('smt:v1:prefs', JSON.stringify(ROCK))
       render(<App />)
       await home()
       fireEvent.click(
         within(card('Track List')).getByRole('button', { name: 'Play daily' }),
       )
-      const first = lineupFor(ix, 'tracks', ROCK, '2026-12-05')![0]
+      const first = lineupFor(roomyIx, 'tracks', ROCK, '2026-12-05')![0]
       fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
       expect(screen.getByRole('status').textContent).toContain(
-        ix.album.get(first.id)!.n,
+        roomyIx.album.get(first.id)!.n,
       )
       expect(
         Object.keys(localStorage).filter((k) => k.includes('daily:')),
@@ -789,17 +804,9 @@ describe('Deep Cuts (TODAY is its first day)', () => {
 
   it('has a shelf of its own after "Through the decades": a blurb and one button per game', async () => {
     // Enough medium and hard music in every era for the decade games too
-    // (the usual fixture has ten such artists: too thin an era for a deep
-    // Time Machine or Decade Roulette, which then say "not enough music").
-    const roomy = makeCatalog(60, 30)
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) =>
-        String(url).includes('catalog.json')
-          ? { ok: true, json: async () => roomy }
-          : { ok: false, status: 404, json: async () => ({}) },
-      ),
-    )
+    // (the usual fixture has ten such artists: too little for any deep
+    // daily, which then says "not enough music").
+    serve(roomy)
     render(<App />)
     await home()
     const shelves = [...document.querySelectorAll('.shelf-title')].map(
@@ -832,12 +839,13 @@ describe('Deep Cuts (TODAY is its first day)', () => {
   })
 
   it('plays the game’s deep board on the normal daily screen: its own lineup, save and streak', async () => {
+    serve(roomy)
     render(<App />)
     await home()
     fireEvent.click(deepButton(/Track List: play/))
     expect(screen.getByText('Track List · Deep Cuts · 1 of 5')).toBeTruthy()
     const lineup = lineupFor(
-      ix,
+      roomyIx,
       'tracks',
       { decades: [], genres: [] },
       TODAY,
@@ -846,7 +854,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
     expect(lineup.every((it) => it.tier !== 'easy')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
     expect(screen.getByRole('status').textContent).toContain(
-      ix.album.get(lineup[0].id)!.n,
+      roomyIx.album.get(lineup[0].id)!.n,
     )
 
     // Started, not finished: the shelf says so.
@@ -884,6 +892,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
   })
 
   it('ignores the music filter, and says so when one is ticked', async () => {
+    serve(roomy)
     localStorage.setItem(
       'smt:v1:prefs',
       JSON.stringify({ decades: [], genres: ['Rock'] }),

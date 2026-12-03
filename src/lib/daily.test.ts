@@ -6,6 +6,7 @@ import {
   DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
   MIN_FILTERED_ARTISTS,
+  MIN_FILTERED_WINDOW,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
@@ -231,7 +232,11 @@ describe('the decade games', () => {
 })
 
 describe('filtered dailies', () => {
-  const ix = buildIndex(makeCatalog(60, 45))
+  // 120 easy artists: forty a genre (eighty albums), and about a hundred
+  // albums from the 70s and 80s — a week of cooldown (MIN_FILTERED_WINDOW)
+  // for every game under ROCK and under OLD.
+  const make = () => buildIndex(makeCatalog(140, 120))
+  const ix = make()
   const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
   const keys = (mode: Parameters<typeof lineupFor>[1], f: Filter, n: number) =>
     lineupFor(ix, mode, f, day(n))!.map((it) => it.key)
@@ -268,7 +273,7 @@ describe('filtered dailies', () => {
   })
 
   it('is a pure function of the catalogue, the filter and the date', () => {
-    const other = buildIndex(makeCatalog(60, 45))
+    const other = make()
     const late = lineupFor(other, 'clip', ROCK, day(25))!.map((it) => it.key)
     expect(keys('clip', ROCK, 25)).toEqual(late)
     expect(lineupFor(other, 'clip', ROCK, day(3))!.map((it) => it.key)).toEqual(
@@ -321,31 +326,80 @@ describe('filtered dailies', () => {
   it('is unavailable when the filter leaves too little to vary from day to day', () => {
     // The fixture has no Country at all.
     const country: Filter = { decades: [], genres: ['Country'] }
-    // One year of one genre: a handful of albums.
-    const thin: Filter = { decades: [1970], genres: ['Rock'] }
     for (const mode of MODES) {
       expect(dailyAvailable(ix, mode, NO_FILTER)).toBe(true)
       expect(dailyAvailable(ix, mode, ROCK)).toBe(true)
       expect(dailyAvailable(ix, mode, country)).toBe(false)
       expect(lineupFor(ix, mode, country, day(0))).toBeNull()
     }
-    const easy = ix.pools.tracks.filter(
+    // One decade of one genre: sixteen easy albums, two each by eight
+    // artists (every other Rock album is from the 90s).
+    const thin: Filter = { decades: [1970], genres: ['Rock'] }
+    const c = makeCatalog(60, 45)
+    for (const al of c.albums)
+      if (al.g === 'Rock')
+        al.y = Number(al.a.replace('artist-', '')) < 24 ? 1975 : 1995
+    const small = buildIndex(c)
+    const easy = small.pools.tracks.filter(
       (it) => it.tier === 'easy' && matches(thin, it),
     )
-    // Five a day from one pool needs more than one a day from each.
-    expect(easy.length).toBeLessThan(17)
-    expect(easy.length).toBeGreaterThanOrEqual(4)
-    expect(dailyAvailable(ix, 'tracks', thin)).toBe(false)
+    // Five a day from one pool needs more than one a day from each: this is
+    // a week of cooldown for a mixed game, and nowhere near for Track List.
+    expect(easy.length).toBeLessThan(67)
+    expect(easy.length).toBeGreaterThanOrEqual(14)
+    expect(cooldownFor(easy.length, 1)).toBeGreaterThanOrEqual(
+      MIN_FILTERED_WINDOW,
+    )
+    expect(dailyAvailable(small, 'tracks', thin)).toBe(false)
     // And any daily needs enough different artists to go round.
     expect(new Set(easy.map((it) => it.artist)).size).toBeLessThan(
       MIN_FILTERED_ARTISTS,
     )
-    expect(dailyAvailable(ix, 'mix', thin)).toBe(false)
+    expect(dailyAvailable(small, 'mix', thin)).toBe(false)
+  })
+
+  it('is only offered when nothing can come back within a week', () => {
+    // One genre, every album easy, two albums an artist: the pool is the
+    // only thing that varies.
+    const rock = (artists: number) => {
+      const c = makeCatalog(artists, artists)
+      for (const al of c.albums) al.g = 'Rock'
+      return buildIndex(c)
+    }
+    expect(MIN_FILTERED_WINDOW).toBe(7)
+    // Five a day from one pool: 67 questions rest one for seven days.
+    // 33 artists are 66 albums (one short), 34 are 68.
+    expect(cooldownFor(66, 5)).toBe(6)
+    expect(cooldownFor(67, 5)).toBe(7)
+    expect(dailyAvailable(rock(33), 'tracks', ROCK)).toBe(false)
+    expect(dailyAvailable(rock(34), 'tracks', ROCK)).toBe(true)
+    // Three songs an album: the song games get there with fewer albums.
+    expect(dailyAvailable(rock(12), 'clip', ROCK)).toBe(true)
+    expect(dailyAvailable(rock(11), 'clip', ROCK)).toBe(false)
+    // One of each kind a day: 14 of each rest one for seven days.
+    expect(cooldownFor(13, 1)).toBe(6)
+    expect(cooldownFor(14, 1)).toBe(7)
+    expect(dailyAvailable(rock(10), 'mix', ROCK)).toBe(true)
+    // And it holds: nothing asked in the last seven days is asked again.
+    const ix34 = rock(34)
+    for (const mode of ['tracks', 'clip', 'mix'] as const) {
+      const seen: string[][] = []
+      for (let n = 0; n < 40; n++) {
+        const today = lineupFor(ix34, mode, ROCK, day(n))!.map((it) => it.key)
+        const recent = new Set(seen.slice(-MIN_FILTERED_WINDOW).flat())
+        expect(
+          today.filter((k) => recent.has(k)),
+          `${mode} day ${n}`,
+        ).toEqual([])
+        seen.push(today)
+      }
+    }
   })
 
   it('needs ten artists: one prolific artist cannot carry a daily alone', () => {
-    const c = makeCatalog(12, 12)
-    // Twenty-four easy Rock albums, but by only eight artists.
+    const c = makeCatalog(34, 34)
+    // Sixty-eight easy Rock albums (a week of cooldown for any game), but
+    // by only eight artists.
     c.albums.forEach((al, i) => {
       al.g = 'Rock'
       al.a = `artist-${i % 8}`
@@ -370,7 +424,8 @@ describe('filtered dailies', () => {
 })
 
 describe('spareFor (the swap for a question that cannot be asked)', () => {
-  const make = () => buildIndex(makeCatalog(60, 45))
+  // Forty easy Rock artists: every game has a Rock daily (a week of cooldown).
+  const make = () => buildIndex(makeCatalog(140, 120))
   const ix = make()
   const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
   const ROCK: Filter = { decades: [], genres: ['Rock'] }
@@ -413,8 +468,9 @@ describe('spareFor (the swap for a question that cannot be asked)', () => {
           const lineup = keys(mode, f, n)
           const recent = new Set<string>()
           // What the draw itself was resting: the game's cooldown window (a
-          // filtered board's is at least the day before).
-          const window = f === NO_FILTER ? cooldownWindow(ix, mode) : 1
+          // filtered board's is at least a week).
+          const window =
+            f === NO_FILTER ? cooldownWindow(ix, mode) : MIN_FILTERED_WINDOW
           for (let back = 1; back <= Math.min(n, window); back++)
             keys(mode, f, n - back).forEach((k) => recent.add(k))
           for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
@@ -509,8 +565,10 @@ describe('spareFor (the swap for a question that cannot be asked)', () => {
 })
 
 describe('Deep Cuts dailies (a second daily per game, from the medium and hard tiers)', () => {
-  // 30 easy artists, 30 medium/hard ones.
-  const make = () => buildIndex(makeCatalog(60, 30))
+  // 150 easy artists (the filtered boards below all have a daily) and 70
+  // medium/hard ones: 140 albums, some 28 an era — a week of cooldown
+  // (MIN_FILTERED_WINDOW) for every game, the decade games included.
+  const make = () => buildIndex(makeCatalog(220, 150))
   const ix = make()
   const day = (n: number) => addDays(DEEP_START_DATE_KEY, n)
   type M = Parameters<typeof lineupFor>[1]
@@ -603,7 +661,7 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
   it('walks its own history from the start date, and rests a question for its own window', () => {
     for (const mode of MODES) {
       const window = deepCooldownWindow(ix, mode)
-      if (!isMixed(mode)) expect(window, mode).toBeGreaterThanOrEqual(1)
+      expect(window, mode).toBeGreaterThanOrEqual(MIN_FILTERED_WINDOW)
       const last = new Map<string, number>()
       for (let n = 0; n < 60; n++)
         for (const key of keys(mode, n)) {
@@ -642,21 +700,27 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
       expect(dailyAvailable(ix, mode, NO_FILTER, true)).toBe(true)
   })
 
-  it('a decade game is only offered when every era can rest a question for a day (its real cooldown)', () => {
-    // Plenty of medium and hard music, by thirty artists — but only two
-    // albums of it from the 80s: a slot planned for the 80s could not rest
-    // yesterday's question.
-    const catalog = makeCatalog(60, 30)
-    const harder = catalog.albums.filter((al) => al.t !== 'easy')
-    harder.forEach(
-      (al, i) => (al.y = i < 2 ? 1985 : [1975, 1995, 2005, 2015][i % 4]),
-    )
-    const thinEra = buildIndex(catalog)
+  it('a decade game is only offered when every era can rest a question for a week (its real cooldown)', () => {
+    // Plenty of medium and hard music, by seventy artists — but only
+    // `eighties` albums of it from the 80s.
+    const withEighties = (eighties: number) => {
+      const catalog = makeCatalog(220, 150)
+      const harder = catalog.albums.filter((al) => al.t !== 'easy')
+      harder.forEach(
+        (al, i) =>
+          (al.y = i < eighties ? 1985 : [1975, 1995, 2005, 2015][i % 4]),
+      )
+      return buildIndex(catalog)
+    }
+    // Thirteen: a slot planned for the 80s could rest a question for six
+    // days, one short of the week.
+    const thinEra = withEighties(13)
     for (const mode of MODES) {
       const window = deepCooldownWindow(thinEra, mode)
       const decade = mode === 'eras' || mode === 'spin'
-      expect(window === 0, mode).toBe(decade)
-      // Offered exactly when the window it is drawn with is a day or more.
+      if (decade) expect(window, mode).toBe(MIN_FILTERED_WINDOW - 1)
+      else expect(window, mode).toBeGreaterThanOrEqual(MIN_FILTERED_WINDOW)
+      // Offered exactly when the window it is drawn with is a week or more.
       expect(dailyAvailable(thinEra, mode, NO_FILTER, true), mode).toBe(!decade)
       expect(lineupFor(thinEra, mode, NO_FILTER, day(0), true) === null).toBe(
         decade,
@@ -664,13 +728,37 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
       // The official daily is not affected.
       expect(dailyAvailable(thinEra, mode, NO_FILTER)).toBe(true)
     }
-    // Everywhere a deep daily is offered, it has a cooldown.
-    for (const index of [ix, buildIndex(makeCatalog(100, 20)), thinEra])
+    // One more album from the 80s is the week: the decade games are offered.
+    const justEnough = withEighties(14)
+    for (const mode of ['eras', 'spin'] as const) {
+      expect(deepCooldownWindow(justEnough, mode), mode).toBe(
+        MIN_FILTERED_WINDOW,
+      )
+      expect(dailyAvailable(justEnough, mode, NO_FILTER, true), mode).toBe(true)
+      expect(lineupFor(justEnough, mode, NO_FILTER, day(0), true)).toHaveLength(
+        QUESTIONS_PER_DAY,
+      )
+    }
+    // Everywhere a deep daily is offered, it rests a question for a week.
+    let offered = 0
+    for (const index of [
+      ix,
+      buildIndex(makeCatalog(100, 20)),
+      buildIndex(makeCatalog(60, 30)),
+      thinEra,
+      justEnough,
+    ])
       for (const mode of MODES)
-        if (dailyAvailable(index, mode, NO_FILTER, true))
+        if (dailyAvailable(index, mode, NO_FILTER, true)) {
+          offered++
           expect(deepCooldownWindow(index, mode), mode).toBeGreaterThanOrEqual(
-            1,
+            MIN_FILTERED_WINDOW,
           )
+        } else
+          expect(deepCooldownWindow(index, mode), mode).toBeLessThan(
+            MIN_FILTERED_WINDOW,
+          )
+    expect(offered).toBeGreaterThan(3 * MODES.length)
   })
 
   it('leaves every official and filtered lineup byte-for-byte as it was', () => {

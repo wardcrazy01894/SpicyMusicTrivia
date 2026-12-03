@@ -5,15 +5,26 @@ Not built yet, roughly in order of how much fun they would add.
 ## Next up
 
 - **Still more music, where it is thin.** The seed went from 332 to 924
-  albums on 2026-12-03 (432 of them easy). Every single decade and every
-  genre but "Other" now has a filtered daily for all eight games, and so do
-  seven decade-and-genre mixes (70s, 80s and 90s Rock; 80s, 2000s and 2010s
-  Pop; 2000s Alternative). Most other mixes from the 90s on have a daily for
-  six or seven games (`dailyAvailable` wants 17 easy albums by 10 artists
-  for Track List or Cover Story, which is what the rest are short of); the
-  60s and 70s outside Rock and Pop, 80s R&B, Hip-Hop and Country, 90s
-  Alternative, and the 2020s by genre have none. Easy means a household
-  name: two dozen albums from the second batch were moved to medium for
+  albums on 2026-12-03 (432 of them easy). Since the same day a filtered
+  daily is only offered when nothing repeats within a week
+  (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
+  10 artists for Track List or Cover Story (67 questions for any single
+  game — some 23 albums for the song games), 14 of each kind for the
+  Mixtape and the decade games. Under that rule the 90s, the 2000s, the
+  2010s, Pop and Rock have a daily for all eight games — the 2010s only
+  just (72 albums, 69 covers). What the rest are short of, in easy albums
+  (cover questions in brackets, where fewer): the 80s have 70 (62) and lack
+  only Cover Story; Hip-Hop 60 (56), Country 56 (51), R&B 52 (41),
+  Alternative 50 (47) and the 70s 49 (43) lack Track List and Cover Story;
+  the 60s (27) and the 2020s (23) have only the Mixtape and the two decade
+  games, a couple of albums short of the song games too (56 to 64 songs).
+  No decade-and-genre mix has more than those three games (twelve do: 70s,
+  80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s and 2010s
+  Hip-Hop; 2000s and 2010s Alternative — 15 to 24 albums each, so Track
+  List there is a long way off); the other mixes have none — closest are
+  90s Pop (17 albums, 11 covers) and 90s and 2000s Country (14 albums, 12
+  and 13 covers), which want 14 cover questions for the mixed games. Easy means a
+  household name: two dozen albums from the second batch were moved to medium for
   that reason rather than left to pad a daily. Eleven albums were left out
   and may need the pin set by hand (docs/DATA.md §Pins) — not found on
   iTunes: ABBA's _The Album_, John Mellencamp's _American Fool_,

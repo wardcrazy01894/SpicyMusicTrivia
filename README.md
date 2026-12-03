@@ -64,7 +64,9 @@ crate, deep cuts included.
 90s rock, 2000s hip-hop, whatever — and that's all you'll get, in free play
 and in the dailies. A filtered daily is still the same five questions for
 everyone who ticked the same thing, with its own streak and leaderboard; tick
-nothing and you play the one everybody plays.
+nothing and you play the one everybody plays. A filtered daily is only there
+when we have enough of that music for nothing to repeat within a week —
+otherwise the button says "Not enough music", and free play still works.
 
 **Deep Cuts.** From December 10, 2026 every game has a second daily: the
 same games, without the household names. One a day each, the same five for

@@ -349,6 +349,16 @@ function filteredWindow(pools: Record<Kind, Item[]>, mode: Mode): number {
  */
 export const MIN_FILTERED_ARTISTS = 2 * QUESTIONS_PER_DAY
 
+/**
+ * How long a filtered or Deep Cuts board must be able to rest a question
+ * for it to be offered at all: a week. A daily that brings a question back
+ * within days is not worth having — the owner's rule (2026-12-03): better
+ * "not enough music yet" than repeats. With `cooldownFor` that is 67
+ * questions for a game of one kind (five a day) and 14 of each kind for a
+ * mixed one.
+ */
+export const MIN_FILTERED_WINDOW = 7
+
 function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
   let boards = filteredWalks.get(ix)
   if (!boards) filteredWalks.set(ix, (boards = new Map()))
@@ -372,7 +382,8 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
     walk = {
       pools,
       window,
-      available: window >= 1 && artists >= MIN_FILTERED_ARTISTS,
+      available:
+        window >= MIN_FILTERED_WINDOW && artists >= MIN_FILTERED_ARTISTS,
       history: [],
     }
     boards.set(board, walk)
@@ -382,14 +393,15 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
 
 /**
  * Is there a daily for this game under this filter? Always, with no filter.
- * With one: only if the filter leaves enough easy questions that today's are
- * never yesterday's (a cooldown of at least a day), by enough different
- * artists (MIN_FILTERED_ARTISTS) that a day need not lean on one of them.
+ * With one: only if the filter leaves enough easy questions that nothing
+ * asked in the last week comes back (MIN_FILTERED_WINDOW), by enough
+ * different artists (MIN_FILTERED_ARTISTS) that a day need not lean on one
+ * of them.
  *
  * `deep` asks about the game's Deep Cuts daily instead (the filter is
  * ignored): the same test, on the medium and hard questions, with the
  * cooldown that daily really has (deepCooldownWindow — for a decade game,
- * every era must be able to rest a question for a day). It says nothing
+ * every era must be able to rest a question for a week). It says nothing
  * about the date — see deepOpen.
  */
 export function dailyAvailable(
@@ -494,11 +506,12 @@ function deepWalk(ix: Index, mode: Mode): BoardWalk {
     walk = {
       pools,
       window,
-      // Offered on the same terms as a filtered board — today's five are
-      // never yesterday's, by enough different artists — judged by the very
-      // window it is drawn with: a decade game with one thin era (no day of
-      // cooldown there) is not offered at all.
-      available: window >= 1 && artists >= MIN_FILTERED_ARTISTS,
+      // Offered on the same terms as a filtered board — nothing from the
+      // last week comes back, by enough different artists — judged by the
+      // very window it is drawn with: a decade game with one thin era (less
+      // than a week of cooldown there) is not offered at all.
+      available:
+        window >= MIN_FILTERED_WINDOW && artists >= MIN_FILTERED_ARTISTS,
       history: [],
     }
     boards.set(mode, walk)

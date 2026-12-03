@@ -15,6 +15,11 @@ vi.stubEnv('VITE_API_ENDPOINT', 'https://api.test')
 const { App } = await import('./App')
 
 const catalog = makeCatalog(40, 30)
+// Enough easy Rock (35 artists, 70 albums) for a Rock Track List daily: a
+// filtered daily is only offered when nothing repeats within a week.
+const roomy = makeCatalog(110, 105)
+/** The catalogue the app is given. Back to the small one before each test. */
+let served = catalog
 const TOKEN = 'a'.repeat(48)
 const ROCK = { decades: [], genres: ['Rock'] }
 const POP = { decades: [], genres: ['Pop'] }
@@ -42,11 +47,12 @@ beforeEach(() => {
   sent = []
   meGate = null
   registerReply = null
+  served = catalog
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const u = String(url)
-      if (u.includes('catalog.json')) return reply(200, catalog)
+      if (u.includes('catalog.json')) return reply(200, served)
       if (!u.startsWith('https://api.test/')) return reply(404, {})
       const path = u.slice('https://api.test'.length)
       sent.push({ path, body: JSON.parse(String(init?.body ?? '{}')) })
@@ -322,6 +328,7 @@ describe('the music follows the account, not the browser', () => {
   })
 
   it('signing out in the middle of that music’s daily goes back to the home screen', async () => {
+    served = roomy
     signIn()
     me.prefs = ROCK
     render(<App />)

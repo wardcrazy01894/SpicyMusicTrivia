@@ -11,6 +11,8 @@ import { buildIndex } from './catalog'
 import {
   DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
+  MIN_FILTERED_ARTISTS,
+  MIN_FILTERED_WINDOW,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
@@ -339,7 +341,7 @@ describe('filtered dailies on the real catalogue', () => {
     { decades: [1970, 1980], genres: ['Rock'] },
   ]
 
-  it('every daily on offer is five easy questions that fit, never yesterday’s, for 120 days', () => {
+  it('every daily on offer is five easy questions that fit, none of them asked in the week before, for 120 days', () => {
     let offered = 0
     let days = 0
     let fiveArtists = 0
@@ -353,7 +355,8 @@ describe('filtered dailies on the real catalogue', () => {
           continue
         }
         offered++
-        let before = new Set<string>()
+        // The lineups of the last seven days (MIN_FILTERED_WINDOW).
+        const week: string[][] = []
         for (let n = 0; n < 120; n++) {
           const lineup = lineupFor(ix, mode, f, day(n))!
           const at = `${JSON.stringify(f)} ${mode} day ${n}`
@@ -365,13 +368,15 @@ describe('filtered dailies on the real catalogue', () => {
           if (artists < 4) wrong.push(`${at}: ${artists} artists`)
           days++
           if (artists === 5) fiveArtists++
+          const before = new Set(week.flat())
           for (const it of lineup) {
             if (!matches(f, it)) wrong.push(`${at}: ${it.key} does not fit`)
             if (it.tier !== 'easy') wrong.push(`${at}: ${it.key} is not easy`)
             if (before.has(it.key)) wrong.push(`${at}: ${it.key} again`)
             asked.add(it.key)
           }
-          before = new Set(lineup.map((it) => it.key))
+          week.push(lineup.map((it) => it.key))
+          if (week.length > MIN_FILTERED_WINDOW) week.shift()
         }
       }
     expect(wrong).toEqual([])
@@ -380,16 +385,112 @@ describe('filtered dailies on the real catalogue', () => {
     expect(fiveArtists / days).toBeGreaterThan(0.97)
   })
 
+  // Every decade, every genre, and every decade-and-genre pair.
+  const everyDecade = decades(ix, 1)
+  const ticks: Filter[] = [
+    ...everyDecade.map((d) => ({ decades: [d], genres: [] })),
+    ...GENRES.map((g) => ({ decades: [], genres: [g] })),
+    ...everyDecade.flatMap((d) =>
+      GENRES.map((g) => ({ decades: [d], genres: [g] })),
+    ),
+  ]
+
+  it('a daily is on offer exactly when its pool can rest a question for a week, by ten artists', () => {
+    expect(MIN_FILTERED_WINDOW).toBe(7)
+    let offered = 0
+    let refused = 0
+    for (const f of ticks)
+      for (const mode of MODES) {
+        const pools = (isMixed(mode) ? KINDS : [mode]).map((k) =>
+          ix.pools[k].filter((it) => it.tier === 'easy' && matches(f, it)),
+        )
+        // Five a day from one pool (67 questions for a week), or one a day
+        // from each kind's (14 of each).
+        const window = Math.min(
+          ...pools.map((p) =>
+            cooldownFor(p.length, isMixed(mode) ? 1 : QUESTIONS_PER_DAY),
+          ),
+        )
+        const artists = Math.min(
+          ...pools.map((p) => new Set(p.map((it) => it.artist)).size),
+        )
+        const at = JSON.stringify(f) + mode
+        const enough =
+          window >= MIN_FILTERED_WINDOW && artists >= MIN_FILTERED_ARTISTS
+        expect(dailyAvailable(ix, mode, f), at).toBe(enough)
+        if (enough) {
+          offered++
+          const least = Math.min(...pools.map((p) => p.length))
+          expect(least, at).toBeGreaterThanOrEqual(isMixed(mode) ? 14 : 67)
+        } else {
+          refused++
+          expect(lineupFor(ix, mode, f, day(0)), at).toBeNull()
+        }
+      }
+    expect(offered).toBeGreaterThan(100)
+    expect(refused).toBeGreaterThan(100)
+  })
+
+  // What players can tick and still get a daily, as measured on 2026-12-03
+  // (docs/PLAN.md §Filtered dailies, BACKLOG "Still more music"). Each line
+  // only says a daily EXISTS: more music can add dailies, never fail this.
+  // Losing one of these means a rebuild took music away from players who
+  // had a daily under that filter — they would see "Not enough music".
+  const SONG_GAMES = ['clip', 'finish', 'lyric'] as const
+  const MIXED_GAMES = ['mix', 'eras', 'spin'] as const
+  const decade = (d: number): Filter => ({ decades: [d], genres: [] })
+  const genre = (g: (typeof GENRES)[number]): Filter => ({
+    decades: [],
+    genres: [g],
+  })
+  const has = (f: Filter, modes: readonly (typeof MODES)[number][]) => {
+    for (const mode of modes)
+      expect(dailyAvailable(ix, mode, f), JSON.stringify(f) + mode).toBe(true)
+  }
+
   it('the big decades and genres have a daily for every game', () => {
     for (const f of [
-      { decades: [1980], genres: [] },
-      { decades: [1990], genres: [] },
-      { decades: [2000], genres: [] },
-      { decades: [2010], genres: [] },
-      { decades: [], genres: ['Pop'] },
-      { decades: [], genres: ['Rock'] },
-    ] as Filter[])
-      for (const mode of MODES)
-        expect(dailyAvailable(ix, mode, f), JSON.stringify(f) + mode).toBe(true)
+      decade(1990),
+      decade(2000),
+      decade(2010),
+      genre('Pop'),
+      genre('Rock'),
+    ])
+      has(f, MODES)
+  })
+
+  it('the 80s have every daily but Cover Story; the 70s and the other genres have the song games and the mixed ones', () => {
+    has(
+      decade(1980),
+      MODES.filter((m) => m !== 'cover'),
+    )
+    for (const f of [
+      decade(1970),
+      genre('Alternative'),
+      genre('Hip-Hop'),
+      genre('R&B'),
+      genre('Country'),
+    ])
+      has(f, [...SONG_GAMES, ...MIXED_GAMES])
+  })
+
+  it('the 60s, the 2020s and the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
+    has(decade(1960), MIXED_GAMES)
+    has(decade(2020), MIXED_GAMES)
+    for (const [d, g] of [
+      [1970, 'Rock'],
+      [1980, 'Pop'],
+      [1980, 'Rock'],
+      [1990, 'Rock'],
+      [1990, 'Hip-Hop'],
+      [2000, 'Pop'],
+      [2000, 'Rock'],
+      [2000, 'Alternative'],
+      [2000, 'Hip-Hop'],
+      [2010, 'Pop'],
+      [2010, 'Alternative'],
+      [2010, 'Hip-Hop'],
+    ] as const)
+      has({ decades: [d], genres: [g] }, MIXED_GAMES)
   })
 })
