@@ -124,9 +124,9 @@ chart place (a top-40 song of its year, or an album with two charting
 songs, is easy everywhere; the rest `B`).
 
 On the catalogue of 2026-12-04 as the 2020s chart songs left it (the 2010s
-the 2000s and the 1990s came in later that night and the 1980s the next morning, and can only have added to this: the
-dataset guard holds each of these as a floor; the catalogue is now 3,870 albums and
-songs-only records, 6,155 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
+the 2000s and the 1990s came in later that night and the 1980s and 1970s the next morning, and can only have added to this: the
+dataset guard holds each of these as a floor; the catalogue is now 4,603 albums and
+songs-only records, 6,994 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
 2010s, the 2020s, Pop, Rock, Hip-Hop, Country, Gospel & Worship, 2020s Pop
 or 2020s Country; all but Cover Story under the 80s, Alternative, R&B and
 60s Rock; the three song games and the three mixed games (Mixtape, Time

@@ -129,7 +129,16 @@ Not built yet, roughly in order of how much fun they would add.
   Fire (Man in Motion)", "Tonight She Comes", "Mickey" (the store's
   single plays its Spanish version first), "Chariots of Fire" (its track is called
   "Titles"), and the nineteen in the script's not-found list.
-  Then the 1970s, the same way.
+  The 1970s followed the same morning (about sixty-five records easy
+  everywhere, the rest `B`). Left out there: songs whose only copy was a
+  re-recording, a live take, a remix or by another act ("Little Willy",
+  "Love Is Like Oxygen", "The Morning After", "Jambalaya", "Hopelessly
+  Devoted to You", "Feelings", "Shannon", "So in to You", "After the
+  Lovin'", "Hot Child in the City", "MacArthur Park", "Stumblin' In",
+  "Gold", "I Gotcha", "Don't Pull Your Love", "The Wedding Song", "The
+  Wonder of You", "I Just Can't Help Believing"), records the store did
+  not give ("Instant Karma!", "Don't Knock My Love", "Funny Face", "Love
+  Is the Answer"), and the script's own not-found list in its run log.
 - **`seed-from-charts` should add a charting song to its album's row.**
   When a chart song's album is already in the seed the script reports
   "already in the seed" and moves on, even when the song is not among that
