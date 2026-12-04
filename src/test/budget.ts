@@ -18,7 +18,12 @@ export function budgetShare(env: Record<string, string | undefined>): number {
   return share > 0 && share <= 1 ? share : 0
 }
 
-/** A test's budget in ms: its limit times the share; 0 when there is none. */
+/**
+ * A test's budget in ms: its limit times the share; 0 when there is none
+ * (a budget under half a millisecond rounds to none). The time measured
+ * against it includes the file's own beforeEach and afterEach hooks, as a
+ * test's limit does.
+ */
 export function budgetMs(timeout: number | undefined, share: number): number {
   if (!timeout || !(timeout > 0) || !(share > 0 && share <= 1)) return 0
   return Math.round(timeout * share)

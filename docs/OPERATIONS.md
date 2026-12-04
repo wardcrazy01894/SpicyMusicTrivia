@@ -65,9 +65,11 @@ things keep that from recurring:
   tenth of its own time limit (`TEST_BUDGET_SHARE`, set in `ci.yml`;
   `src/test/budget.ts` and `budget.setup.ts`, which run before every test
   file). The limits: twenty seconds by default (`vite.config.ts`), so two
-  seconds in CI; five minutes for the dataset guards
-  (`src/lib/dataset.test.ts`), so thirty seconds; a minute for the
-  preferences render tests, which wait on real timers. A test that has
+  seconds in CI; ten minutes for the dataset guards
+  (`src/lib/dataset.test.ts`), so a minute, where the slowest takes about
+  ten seconds; two minutes for the preferences render tests, which wait
+  on real timers for a second or two. A file's own `beforeEach` and
+  `afterEach` time counts against each test's budget. A test that has
   grown slow fails its pull request and says so. The fix is to make it
   cheaper (the guard that stopped the deploys went from 27 seconds to 4 by
   looking only at the nearest albums for wrong answers), or, for a test
