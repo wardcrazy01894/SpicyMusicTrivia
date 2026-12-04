@@ -472,7 +472,15 @@ shown streak is the larger of the device's and the server's.
 adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
 `· 🎧 Needle Drop · Deep Cuts`, with the day's usual puzzle number), five squares
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
-the link. No answers.
+the link. No answers. A filtered daily's link carries its music —
+`…/?music=d1980~grock`, the board id without its game (`shareUrl`,
+`src/lib/share.ts`) — so whoever opens it lands on the same daily. Opening
+such a link switches the player's music to it (saved, and sent to the
+account like a tick by hand), with a note on the home screen offering their
+own music back; the parameter is read once and taken out of the address. A
+link whose music is already theirs, or that isn't exactly what `shareUrl`
+writes, changes nothing. Unfiltered and Deep Cuts dailies link to the bare
+site.
 
 ## Stats
 

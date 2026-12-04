@@ -1,6 +1,7 @@
 /** Wordle-style share text — pure. */
 import { MODE_EMOJI } from '../types'
 import { type BoardId, boardLabel, parseBoard } from './board'
+import { type Filter, isActive } from './filter'
 import {
   type QuestionState,
   MAX_QUESTION_POINTS,
@@ -36,8 +37,46 @@ export function shareText(
   return [
     `SpicyMusicTrivia #${puzzleNumber(dateKey)} · ${MODE_EMOJI[mode]} ${boardLabel(board)}`,
     `${squares(marks(qs))} ${totalPoints(qs)}/${max}`,
-    url,
+    shareUrl(url, board),
   ].join('\n')
+}
+
+/** The query parameter a share link carries the player's music in. */
+const MUSIC_PARAM = 'music'
+
+/**
+ * The link on the share card: the site, plus `?music=` for a filtered daily
+ * so whoever opens it gets the same music (and so the same daily). The value
+ * is the board id without its game — `d1980.1990~gpop.rock` — in the board
+ * grammar's one spelling. Unfiltered and Deep Cuts dailies carry nothing.
+ */
+export function shareUrl(base: string, board: BoardId): string {
+  const parsed = parseBoard(board)
+  if (!parsed || parsed.deep || !isActive(parsed.filter)) return base
+  const music = board.slice(board.indexOf('~') + 1)
+  return `${base}?${MUSIC_PARAM}=${music}`
+}
+
+/**
+ * The music a share link carries, or null: no `?music=`, or anything that
+ * is not exactly what `shareUrl` writes (read through `parseBoard`, so the
+ * same grammar and the same length cap).
+ */
+export function musicFromLink(search: string): Filter | null {
+  const music = new URLSearchParams(search).get(MUSIC_PARAM)
+  if (!music) return null
+  const parsed = parseBoard(`mix~${music}`)
+  return parsed && !parsed.deep && isActive(parsed.filter)
+    ? parsed.filter
+    : null
+}
+
+/** The address's query once the music has been taken from it. */
+export function musicLinkSearch(search: string): string {
+  const params = new URLSearchParams(search)
+  params.delete(MUSIC_PARAM)
+  const rest = params.toString()
+  return rest ? `?${rest}` : ''
 }
 
 /** A word for the day's score (share of the maximum). */

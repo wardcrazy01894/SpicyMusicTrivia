@@ -319,6 +319,52 @@ describe('App', () => {
   })
 })
 
+describe('a share link carries the music', () => {
+  const prefs = () => JSON.parse(localStorage.getItem('smt:v1:prefs') ?? 'null')
+  afterEach(() =>
+    window.history.replaceState(null, '', window.location.pathname),
+  )
+
+  it('switches to the link’s music, says so, and can switch back', async () => {
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [2000], genres: [] }),
+    )
+    window.history.replaceState(null, '', '?music=d1980~grock')
+    render(<App />)
+    await home()
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      '80s · Rock',
+    )
+    expect(prefs()).toEqual({ decades: [1980], genres: ['Rock'] })
+    // Read once: a reload does not apply it again.
+    expect(window.location.search).toBe('')
+    const note = screen.getByRole('status', { name: /shared link/ })
+    expect(note.textContent).toContain('80s · Rock')
+    fireEvent.click(within(note).getByRole('button', { name: /Back to 2000s/ }))
+    expect(prefs()).toEqual({ decades: [2000], genres: [] })
+    expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+  })
+
+  it('keeps ?date= and ignores a link whose music is already yours, or junk', async () => {
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [1980], genres: ['Rock'] }),
+    )
+    window.history.replaceState(null, '', '?date=2026-12-05&music=d1980~grock')
+    render(<App />)
+    await home()
+    expect(window.location.search).toBe('?date=2026-12-05')
+    expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+    cleanup()
+    window.history.replaceState(null, '', '?music=gnope')
+    render(<App />)
+    await home()
+    expect(prefs()).toEqual({ decades: [1980], genres: ['Rock'] })
+    expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+  })
+})
+
 describe('a finished day survives a catalogue change', () => {
   it('keeps the result even if a question it asked no longer exists', async () => {
     const lineup = dailyLineup(ix, 'tracks', TODAY).map((it) => it.key)

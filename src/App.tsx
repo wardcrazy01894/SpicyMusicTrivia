@@ -29,8 +29,10 @@ import {
   pushPrefs,
   queuePrefs,
   releasePrefs,
+  sameFilter,
   unsentIsStale,
 } from './lib/prefs'
+import { musicFromLink, musicLinkSearch } from './lib/share'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -113,6 +115,28 @@ export function App() {
     if (apiEnabled && identity.username)
       queuePrefs(identity.token, identity.username, next)
   }
+  // A share link of a filtered daily carries its music (`?music=`, see
+  // src/lib/share.ts): opening one switches to that music — so the same
+  // daily — with a note offering the player's own back. Read once, then
+  // taken out of the address so a reload does not apply it again.
+  const [linked, setLinked] = useState<{ music: Filter; before: Filter }>()
+  useEffect(() => {
+    const { search, pathname, hash } = window.location
+    const rest = musicLinkSearch(search)
+    if (rest === search) return
+    window.history.replaceState(
+      window.history.state,
+      '',
+      pathname + rest + hash,
+    )
+    const music = musicFromLink(search)
+    const before = loadFilter()
+    if (!music || sameFilter(music, before)) return
+    changePrefs(music)
+    setLinked({ music, before })
+    // Once, on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // A save still waiting goes out as the page is left (it stays marked
   // unsent either way, so the next sync would send it again).
   useEffect(() => {
@@ -468,6 +492,26 @@ export function App() {
               )}
             </div>
 
+            {linked && sameFilter(prefs, linked.music) && (
+              <p
+                className="dialog-message"
+                role="status"
+                aria-label="Music from a shared link"
+              >
+                🔗 You opened a shared link, so your music is now{' '}
+                <strong>{describe(linked.music)}</strong>.{' '}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    changePrefs(linked.before)
+                    setLinked(undefined)
+                  }}
+                >
+                  Back to {describe(linked.before)}
+                </button>
+              </p>
+            )}
             <FilterPanel
               filter={prefs}
               decades={decades(ix, 5)}
