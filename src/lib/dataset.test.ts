@@ -432,6 +432,7 @@ describe('filtered dailies on the real catalogue', () => {
   })
 
   // What players can tick and still get a daily, as measured on 2026-12-03
+  // (after the 1960s came in from the year-end charts)
   // (docs/PLAN.md §Filtered dailies, BACKLOG "Still more music"). Each line
   // only says a daily EXISTS: more music can add dailies, never fail this.
   // Losing one of these means a rebuild took music away from players who
@@ -450,6 +451,8 @@ describe('filtered dailies on the real catalogue', () => {
 
   it('the big decades and genres have a daily for every game', () => {
     for (const f of [
+      // 155 easy albums by some 90 artists since the year-end charts were read.
+      decade(1960),
       decade(1990),
       decade(2000),
       decade(2010),
@@ -458,12 +461,17 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Pop'),
       genre('Rock'),
       genre('Hip-Hop'),
+      genre('R&B'),
+      genre('Country'),
     ])
       has(f, MODES)
   })
 
-  it('the 80s and Country have every daily but Cover Story; the 70s and the other genres have the song games and the mixed ones', () => {
-    for (const f of [decade(1980), genre('Country')])
+  it('the 80s and 60s Rock have every daily but Cover Story; the 70s, Alternative and 2020s Pop have the song games and the mixed ones', () => {
+    for (const f of [
+      decade(1980),
+      { decades: [1960], genres: ['Rock'] } as Filter,
+    ])
       has(
         f,
         MODES.filter((m) => m !== 'cover'),
@@ -471,15 +479,15 @@ describe('filtered dailies on the real catalogue', () => {
     for (const f of [
       decade(1970),
       genre('Alternative'),
-      genre('R&B'),
       { decades: [2020], genres: ['Pop'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])
   })
 
-  it('the 60s and the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
-    has(decade(1960), MIXED_GAMES)
+  it('the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
     for (const [d, g] of [
+      [1960, 'Pop'],
+      [1960, 'R&B'],
       [2020, 'Hip-Hop'],
       [2020, 'Country'],
       [1970, 'Rock'],
