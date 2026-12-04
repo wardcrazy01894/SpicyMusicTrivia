@@ -160,12 +160,15 @@ Not built yet, roughly in order of how much fun they would add.
   each wants its album pinned by id.
 - **The medium tier was gone through on 2026-12-04.** Of 639 albums
   that were plain medium (never an easy question, whatever the player
-  picked), 479 had a listed hit on a year-end chart and 87 more are
-  staples of their genre or decade: those 566 are now `B` (easy within
-  decade and genre, still medium in the official daily). 73 stay `M`:
-  deep catalogue (Led Zeppelin's other albums, "Blood on the Tracks"),
-  recent albums without a hit, and the gospel rows, which have their own
-  rating. Worth a second look by ear, since the chart rule is blunt.
+  picked), 416 are now `B` (easy within decade and genre, still medium in
+  the official daily): albums from 1970 on with a listed hit on a
+  year-end chart, and about a hundred staples of their genre or decade
+  picked by hand. 223 stay `M`: the 1960s one-hit records (a chart place
+  then does not make a record known now; only the decade's big acts were
+  moved), recent albums without a hit, and the gospel rows, which have
+  their own rating. Worth a second look by ear, since the chart rule is
+  blunt: `B` also makes an album's Track List and Cover Story questions
+  easy, which a single hit does not earn.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.

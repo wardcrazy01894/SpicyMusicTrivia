@@ -160,7 +160,7 @@ B|Chris Stapleton|Traveller|2015|Tennessee Whiskey; Traveller; Fire Away
 E|Morgan Wallen|Dangerous: The Double Album|2021|Wasted on You; Sand in My Boots; More Than My Hometown
 E|Luke Combs|This One's for You|2017|Hurricane; When It Rains It Pours; One Number Away
 B|Carrie Underwood|Some Hearts|2005|Before He Cheats; Jesus, Take the Wheel; Inside Your Heaven
-M|Kacey Musgraves|Golden Hour|2018|Slow Burn; Rainbow; High Horse
+B|Kacey Musgraves|Golden Hour|2018|Slow Burn; Rainbow; High Horse
 E|Zach Bryan|American Heartbreak|2022|Something in the Orange
 B|The Chicks|Wide Open Spaces|1998|Wide Open Spaces; There's Your Trouble
 E|Post Malone|beerbongs & bentleys|2018|rockstar; Psycho; Better Now
@@ -195,10 +195,10 @@ E|Gorillaz|Demon Days|2005|Feel Good Inc.; DARE; Dirty Harry
 B|The Strokes|Is This It|2001|Last Nite; Someday; Hard to Explain
 B|The White Stripes|Elephant|2003|Seven Nation Army; The Hardest Button to Button
 E|Arctic Monkeys|AM|2013|Do I Wanna Know?; R U Mine?; Why'd You Only Call Me When You're High?
-M|Tame Impala|Currents|2015|The Less I Know the Better; Let It Happen; New Person, Same Old Mistakes
+B|Tame Impala|Currents|2015|The Less I Know the Better; Let It Happen; New Person, Same Old Mistakes
 B|Frank Ocean|channel ORANGE|2012|Thinkin Bout You; Pyramids; Lost
-M|Frank Ocean|Blonde|2016|Nikes; Ivy; Pink + White
-M|Tyler, The Creator|IGOR|2019|EARFQUAKE; NEW MAGIC WAND
+B|Frank Ocean|Blonde|2016|Nikes; Ivy; Pink + White
+B|Tyler, The Creator|IGOR|2019|EARFQUAKE; NEW MAGIC WAND
 B|Childish Gambino|"Awaken, My Love!"|2016|Redbone; Me and Your Mama
 M|Mac Miller|Swimming|2018|Self Care; Come Back to Earth
 B|J. Cole|2014 Forest Hills Drive|2014|No Role Modelz; Wet Dreamz; G.O.M.D.
@@ -343,7 +343,7 @@ M|Brett Young|Ticket to L.A.|2018|Here Tonight; Catch
 B|Demi Lovato|Unbroken|2011|Skyscraper; Give Your Heart a Break
 B|Soulja Boy Tell 'Em|iSouljaBoyTellem|2008|Kiss Me Thru the Phone; Turn My Swag On
 B|Young Money|We Are Young Money|2009|BedRock; Every Girl
-B|Ray J|All I Feel|2008|Sexy Can I
+M|Ray J|All I Feel|2008|Sexy Can I
 B|Billy Joel|Storm Front|1989|We Didn't Start the Fire; The Downeaster "Alexa"; I Go to Extremes
 B|ABBA|Super Trouper|1980|Super Trouper; The Winner Takes It All; Lay All Your Love on Me
 B|ABBA|Voulez-Vous|1979|Voulez-Vous; Chiquitita; Does Your Mother Know
@@ -367,7 +367,7 @@ E|Aretha Franklin|Lady Soul|1968|(You Make Me Feel Like) A Natural Woman; Chain 
 E|The Mamas & The Papas|If You Can Believe Your Eyes and Ears|1966|California Dreamin'; Monday, Monday
 E|The Monkees|The Monkees|1966|Last Train to Clarksville; (Theme From) The Monkees
 E|Led Zeppelin|Led Zeppelin II|1969|Whole Lotta Love; Ramble On; Heartbreaker
-M|Led Zeppelin|Led Zeppelin|1969|Good Times Bad Times; Dazed and Confused
+B|Led Zeppelin|Led Zeppelin|1969|Good Times Bad Times; Dazed and Confused
 B|The Jimi Hendrix Experience|Electric Ladyland|1968|All Along the Watchtower; Voodoo Child (Slight Return); Crosstown Traffic
 B|Cream|Disraeli Gears|1967|Sunshine of Your Love; Strange Brew
 B|Otis Redding|The Dock of the Bay|1968|(Sittin' On) The Dock of the Bay
@@ -387,7 +387,7 @@ E|Stevie Wonder|Talking Book|1972|Superstition; You Are the Sunshine of My Life
 B|Bee Gees|Spirits Having Flown|1979|Tragedy; Too Much Heaven; Love You Inside Out
 E|ABBA|ABBA|1975|Mamma Mia; SOS
 E|Pink Floyd|Wish You Were Here|1975|Wish You Were Here; Have a Cigar
-M|David Bowie|Hunky Dory|1971|Changes; Life on Mars?
+B|David Bowie|Hunky Dory|1971|Changes; Life on Mars?
 B|David Bowie|"Heroes"|1977|"Heroes"
 B|Bruce Springsteen|The River|1980|Hungry Heart; The River
 E|AC/DC|Highway to Hell|1979|Highway to Hell; Girls Got Rhythm
@@ -414,13 +414,13 @@ E|The Jackson 5|ABC|1970|ABC; The Love You Save
 B|Electric Light Orchestra|Out of the Blue|1977|Mr. Blue Sky; Turn to Stone; Sweet Talkin' Woman
 B|Eagles|One of These Nights|1975|One of These Nights; Lyin' Eyes; Take It to the Limit
 B|The Rolling Stones|Some Girls|1978|Miss You; Beast of Burden; Shattered
-M|The Rolling Stones|Exile on Main St.|1972|Tumbling Dice; Happy
-M|Led Zeppelin|Houses of the Holy|1973|D'yer Mak'er; Over the Hills and Far Away
-M|Led Zeppelin|Physical Graffiti|1975|Kashmir; Trampled Under Foot
+B|The Rolling Stones|Exile on Main St.|1972|Tumbling Dice; Happy
+B|Led Zeppelin|Houses of the Holy|1973|D'yer Mak'er; Over the Hills and Far Away
+B|Led Zeppelin|Physical Graffiti|1975|Kashmir; Trampled Under Foot
 B|The Doors|L.A. Woman|1971|Riders on the Storm; Love Her Madly; L.A. Woman
 B|Van Morrison|Moondance|1970|Moondance; Into the Mystic; Crazy Love
 B|Janis Joplin|Pearl|1971|Me and Bobby McGee; Mercedes Benz; Cry Baby
-M|Bob Dylan|Blood on the Tracks|1975|Tangled Up in Blue; Shelter from the Storm
+B|Bob Dylan|Blood on the Tracks|1975|Tangled Up in Blue; Shelter from the Storm
 H|Sex Pistols|Never Mind the Bollocks, Here's the Sex Pistols|1977|Anarchy in the U.K.; God Save the Queen
 B|Deep Purple|Machine Head|1972|Smoke on the Water; Highway Star
 B|Thin Lizzy|Jailbreak|1976|The Boys Are Back in Town; Jailbreak
@@ -435,7 +435,7 @@ B|The Police|Outlandos d'Amour|1978|Roxanne; Can't Stand Losing You; So Lonely
 E|Madonna|Madonna|1983|Holiday; Lucky Star; Borderline
 E|Madonna|Like a Prayer|1989|Like a Prayer; Express Yourself; Cherish
 E|U2|War|1983|Sunday Bloody Sunday; New Year's Day
-M|U2|The Unforgettable Fire|1984|Pride (In the Name of Love); Bad
+B|U2|The Unforgettable Fire|1984|Pride (In the Name of Love); Bad
 E|Bon Jovi|New Jersey|1988|Bad Medicine; I'll Be There for You; Born to Be My Baby; Lay Your Hands On Me
 B|Def Leppard|Pyromania|1983|Photograph; Rock of Ages; Foolin'
 E|Billy Joel|Glass Houses|1980|You May Be Right; It's Still Rock and Roll to Me
@@ -460,14 +460,14 @@ B|Genesis|Invisible Touch|1986|Invisible Touch; Land of Confusion; Tonight, Toni
 B|Paula Abdul|Forever Your Girl|1988|Straight Up; Opposites Attract; Forever Your Girl; Cold Hearted
 B|Bobby Brown|Don't Be Cruel|1988|My Prerogative; Every Little Step; Don't Be Cruel; Roni; Rock Wit'cha
 B|New Kids on the Block|Hangin' Tough|1988|You Got It (The Right Stuff); Hangin' Tough; Please Don't Go Girl; I'll Be Loving You (Forever); Cover Girl
-M|Metallica|...And Justice for All|1988|One
-M|Metallica|Ride the Lightning|1984|For Whom the Bell Tolls; Fade to Black
+B|Metallica|...And Justice for All|1988|One
+B|Metallica|Ride the Lightning|1984|For Whom the Bell Tolls; Fade to Black
 B|Poison|Open Up and Say... Ahh!|1988|Every Rose Has Its Thorn; Nothin' but a Good Time
 B|Whitesnake|Whitesnake|1987|Here I Go Again; Is This Love
 E|Europe|The Final Countdown|1986|The Final Countdown; Carrie
 B|Twisted Sister|Stay Hungry|1984|We're Not Gonna Take It; I Wanna Rock
 B|Ozzy Osbourne|Blizzard of Ozz|1980|Crazy Train; Mr. Crowley
-M|Iron Maiden|The Number of the Beast|1982|Run to the Hills; The Number of the Beast
+B|Iron Maiden|The Number of the Beast|1982|Run to the Hills; The Number of the Beast
 E|Rick Astley|Whenever You Need Somebody|1987|Never Gonna Give You Up; Together Forever
 B|N.W.A|Straight Outta Compton|1988|Straight Outta Compton; Express Yourself
 H|Public Enemy|It Takes a Nation of Millions to Hold Us Back|1988|Bring the Noise; Don't Believe the Hype
@@ -486,10 +486,10 @@ B|Guns N' Roses|Use Your Illusion II|1991|You Could Be Mine; Knockin' on Heaven'
 B|AC/DC|The Razors Edge|1990|Thunderstruck; Moneytalks
 E|MC Hammer|Please Hammer Don't Hurt 'Em|1990|U Can't Touch This; Pray; Have You Seen Her
 E|Vanilla Ice|To the Extreme|1990|Ice Ice Baby; Play That Funky Music
-M|Pearl Jam|Vs.|1993|Daughter; Go
+B|Pearl Jam|Vs.|1993|Daughter; Go
 B|Green Day|Nimrod|1997|Good Riddance (Time of Your Life); Hitchin' a Ride
 B|Oasis|Definitely Maybe|1994|Live Forever; Supersonic; Rock 'n' Roll Star
-M|Blur|Blur|1997|Song 2; Beetlebum
+B|Blur|Blur|1997|Song 2; Beetlebum
 B|The Verve|Urban Hymns|1997|Bitter Sweet Symphony; The Drugs Don't Work; Lucky Man
 E|The Cranberries|Everybody Else Is Doing It, So Why Can't We?|1993|Linger; Dreams
 E|The Cranberries|No Need to Argue|1994|Zombie; Ode to My Family
@@ -553,7 +553,7 @@ E|Bon Jovi|Crush|2000|It's My Life; Thank You for Loving Me
 E|Red Hot Chili Peppers|By the Way|2002|By the Way; Can't Stop; The Zephyr Song
 B|Red Hot Chili Peppers|Stadium Arcadium|2006|Dani California; Snow (Hey Oh); Tell Me Baby
 B|Foo Fighters|In Your Honor|2005|Best of You; DOA
-M|Foo Fighters|Echoes, Silence, Patience & Grace|2007|The Pretender; Long Road to Ruin
+B|Foo Fighters|Echoes, Silence, Patience & Grace|2007|The Pretender; Long Road to Ruin
 B|Missy Elliott|Miss E... So Addictive|2001|Get Ur Freak On; One Minute Man
 B|Aaliyah|Aaliyah|2001|Rock the Boat; More Than a Woman; We Need a Resolution; Try Again
 E|Destiny's Child|Survivor|2001|Survivor; Bootylicious; Independent Women, Pt. 1
@@ -605,8 +605,8 @@ B|Good Charlotte|The Young and the Hopeless|2002|Lifestyles of the Rich & Famous
 B|Yellowcard|Ocean Avenue|2003|Ocean Avenue; Only One
 B|Plain White T's|Every Second Counts|2006|Hey There Delilah; Hate (I Really Don't Like You)
 H|Death Cab for Cutie|Plans|2005|I Will Follow You into the Dark; Soul Meets Body
-M|Muse|Black Holes and Revelations|2006|Supermassive Black Hole; Starlight; Knights of Cydonia
-M|Queens of the Stone Age|Songs for the Deaf|2002|No One Knows; Go with the Flow
+B|Muse|Black Holes and Revelations|2006|Supermassive Black Hole; Starlight; Knights of Cydonia
+B|Queens of the Stone Age|Songs for the Deaf|2002|No One Knows; Go with the Flow
 B|Audioslave|Audioslave|2002|Like a Stone; Cochise
 B|Jet|Get Born|2003|Are You Gonna Be My Girl; Look What You've Done
 B|Gnarls Barkley|St. Elsewhere|2006|Crazy; Smiley Faces
@@ -620,7 +620,7 @@ B|Akon|Konvicted|2006|Smack That; Don't Matter; I Wanna Love You
 B|T-Pain|Epiphany|2007|Buy U a Drank (Shawty Snappin'); Bartender
 B|Sean Paul|Dutty Rock|2002|Get Busy; Like Glue; I'm Still in Love with You
 B|Shakira|Oral Fixation, Vol. 2|2005|Hips Don't Lie; Don't Bother
-M|Michael Bublé|It's Time|2005|Home; Feeling Good
+B|Michael Bublé|It's Time|2005|Home; Feeling Good
 E|Lady Gaga|The Fame Monster|2009|Bad Romance; Telephone; Alejandro
 B|Katy Perry|One of the Boys|2008|I Kissed a Girl; Hot n Cold; Waking Up in Vegas
 B|Arctic Monkeys|Whatever People Say I Am, That's What I'm Not|2006|I Bet You Look Good on the Dancefloor; When the Sun Goes Down
@@ -658,7 +658,7 @@ E|Dua Lipa|Dua Lipa|2017|New Rules; IDGAF; Be the One
 E|Taylor Swift|reputation|2017|Look What You Made Me Do; ...Ready for It?; Delicate
 B|Harry Styles|Harry Styles|2017|Sign of the Times; Kiwi
 B|Doja Cat|Hot Pink|2019|Say So; Juicy; Streets
-M|Tyler, The Creator|Flower Boy|2017|See You Again; 911 / Mr. Lonely
+B|Tyler, The Creator|Flower Boy|2017|See You Again; 911 / Mr. Lonely
 B|Post Malone|Stoney|2016|Congratulations; White Iverson; I Fall Apart
 B|Migos|Culture|2017|Bad and Boujee; T-Shirt; Slippery
 B|Lil Uzi Vert|Luv Is Rage 2|2017|XO Tour Llif3; The Way Life Goes
@@ -705,14 +705,14 @@ E|Teddy Swims|I've Tried Everything but Therapy (Part 1)|2023|Lose Control; The 
 E|Gracie Abrams|The Secret of Us|2024|I Love You, I'm Sorry; Risk
 E|Tate McRae|THINK LATER|2023|greedy; exes
 E|Sabrina Carpenter|emails i can't send|2022|Nonsense; because i liked a boy
-M|Bad Bunny|YHLQMDLG|2020|Safaera; Yo Perreo Sola
-M|BTS|Map of the Soul: 7|2020|ON; Boy With Luv
+B|Bad Bunny|YHLQMDLG|2020|Safaera; Yo Perreo Sola
+B|BTS|Map of the Soul: 7|2020|ON; Boy With Luv
 B|BTS|BE|2020|Dynamite; Life Goes On
 # Country
 E|Dolly Parton|Jolene|1974|Jolene; I Will Always Love You
 B|John Denver|Poems, Prayers & Promises|1971|Take Me Home, Country Roads; Sunshine on My Shoulders
 E|Kenny Rogers|The Gambler|1978|The Gambler; She Believes in Me
-M|George Strait|Ocean Front Property|1987|All My Ex's Live in Texas; Ocean Front Property
+B|George Strait|Ocean Front Property|1987|All My Ex's Live in Texas; Ocean Front Property
 E|Shania Twain|The Woman in Me|1995|Any Man of Mine; (If You're Not in It for Love) I'm Outta Here!
 B|Shania Twain|Up!|2002|I'm Gonna Getcha Good!; Forever and for Always
 E|Taylor Swift|Taylor Swift|2006|Tim McGraw; Teardrops on My Guitar; Our Song
@@ -1022,18 +1022,18 @@ H|Wet Leg|Wet Leg|2022|Chaise Longue; Wet Dream
 # D: easy within its decade only (a medium album everywhere else).
 H|Ray Peterson|Presenting Ray Peterson|1958|Tell Laura I Love Her; Missing You
 E|Bobby Darin|That's All|1959|Beyond the Sea
-B|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
+M|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
 B|The Dave Brubeck Quartet|Time Out|1959|Take Five
 H|Connie Francis|Sings Italian Favorites|1959|Mama
 H|Curtis Lee|Presenting Curtis Lee|1959|Pretty Little Angel Eyes
 H|Jackie Wilson|Jackie Sings the Blues|1959|Doggin' Around
-B|Andy Williams|The Village of St. Bernadette|1959|The Village of St. Bernadette
-B|Dion & The Belmonts|Presenting Dion and The Belmonts|1959|Where Or When
-B|Johnny Tillotson|Words & Music|1959|It Keeps Right On a-Hurtin'; Without You
-B|Miss Toni Fisher|Presenting Toni Fisher|1959|The Big Hurt
-B|Neil Sedaka|Rock with Sedaka|1959|Calendar Girl; Stairway to Heaven
-B|The Brothers Four|The Brothers Four|1959|Greenfields
-B|The Capris|There's a Moon Out Tonight|1959|There's a Moon Out Tonight
+M|Andy Williams|The Village of St. Bernadette|1959|The Village of St. Bernadette
+M|Dion & The Belmonts|Presenting Dion and The Belmonts|1959|Where Or When
+M|Johnny Tillotson|Words & Music|1959|It Keeps Right On a-Hurtin'; Without You
+M|Miss Toni Fisher|Presenting Toni Fisher|1959|The Big Hurt
+M|Neil Sedaka|Rock with Sedaka|1959|Calendar Girl; Stairway to Heaven
+M|The Brothers Four|The Brothers Four|1959|Greenfields
+M|The Capris|There's a Moon Out Tonight|1959|There's a Moon Out Tonight
 D|Ben E. King|Spanish Harlem|1960|Spanish Harlem
 D|Brenda Lee|Brenda Lee|1960|I'm Sorry; Sweet Nothin's; That's All You Gotta Do
 E|Chubby Checker|Twist with Chubby Checker|1960|The Twist
@@ -1048,18 +1048,18 @@ H|Fats Domino|A Lot of Dominos|1960|Walking To New Orleans
 H|Johnny Burnette|Dreamin'|1960|Dreamin'
 H|Marv Johnson|More Marvelous Marv Johnson|1960|I Love The Way You Love
 H|The Everly Brothers|It's Everly Time|1960|So Sad (To Watch Good Love Go Bad)
-B|Bobby Vee|Bobby Vee Sings Your Favorites|1960|Devil Or Angel
-B|Brenda Lee|This Is...Brenda|1960|I Want to Be Wanted (Per Tutta La Vita)
-B|Conway Twitty|Lonely Blue Boy|1960|Lonely Blue Boy
-B|Dinah Washington & Brook Benton|The Two of Us|1960|Baby (You've Got What It Takes); A Rockin' Good Way (To Mess Around and Fall In Love)
-B|Duane Eddy|$1,000,000 Worth of Twang|1960|Because They're Young
-B|Jackie Wilson|A Woman, a Lover, a Friend|1960|Night
-B|Jimmy Jones|Good Timin'|1960|Handy Man; Good Timin'
-B|Johnny Preston|Rock|1960|Running Bear; Cradle of Love
-B|Marv Johnson|Marvelous Marv Johnson|1960|You Got What It Takes
-B|Neil Sedaka|Circulate|1960|Breaking Up Is Hard to Do
-B|The Hollywood Argyles|Presenting the Hollywood Argyles|1960|Alley Oop
-B|The Platters|Reflections|1960|Harbor Lights
+M|Bobby Vee|Bobby Vee Sings Your Favorites|1960|Devil Or Angel
+M|Brenda Lee|This Is...Brenda|1960|I Want to Be Wanted (Per Tutta La Vita)
+M|Conway Twitty|Lonely Blue Boy|1960|Lonely Blue Boy
+M|Dinah Washington & Brook Benton|The Two of Us|1960|Baby (You've Got What It Takes); A Rockin' Good Way (To Mess Around and Fall In Love)
+M|Duane Eddy|$1,000,000 Worth of Twang|1960|Because They're Young
+M|Jackie Wilson|A Woman, a Lover, a Friend|1960|Night
+M|Jimmy Jones|Good Timin'|1960|Handy Man; Good Timin'
+M|Johnny Preston|Rock|1960|Running Bear; Cradle of Love
+M|Marv Johnson|Marvelous Marv Johnson|1960|You Got What It Takes
+M|Neil Sedaka|Circulate|1960|Breaking Up Is Hard to Do
+M|The Hollywood Argyles|Presenting the Hollywood Argyles|1960|Alley Oop
+M|The Platters|Reflections|1960|Harbor Lights
 D|Del Shannon|Runaway with Del Shannon|1961|Runaway
 D|Dion|Runaround Sue|1961|The Wanderer; Runaround Sue
 D|Patsy Cline|Showcase|1961|I Fall To Pieces
@@ -1072,26 +1072,26 @@ H|Ike & Tina Turner|Ike & Tina Turner’s Kings of Rhythm Dance|1961|It's Gonna 
 H|Jimmy Dean|Big Bad John and Other Fabulous Songs and Tales|1961|Big Bad John
 H|Matt Monro|My Kind of Girl|1961|My Kind of Girl
 H|The Four Preps|The Four Preps On Campus|1961|More Money for You and Me
-B|Acker Bilk|Stranger On the Shore|1961|Stranger On the Shore
-B|Arthur Lyman|Yellow Bird|1961|Yellow Bird
-B|Bobby Lewis|Tossin' and Turnin'|1961|Tossin' and Turnin'; One Track Mind
-B|Bobby Vee|Take Good Care of My Baby|1961|Take Good Care of My Baby
-B|Burl Ives|The Versatile Burl Ives!|1961|A Little Bitty Tear
-B|Chubby Checker|It's Pony Time / Let's Twist Again|1961|Pony Time; Let's Twist Again
-B|Don & Juan|Presenting Don and Juan|1961|What's Your Name
-B|Ernie K-Doe|Mother-in-Law|1961|Mother-in-Law
-B|Faron Young|Hello Walls|1961|Hello Walls
-B|Floyd Cramer|On the Rebound|1961|On the Rebound; San Antonio Rose
-B|Gary U.S. Bonds|Dance 'Til Quarter To Three with U.S. Bonds|1961|Quarter to Three; School Is Out
-B|Gene McDaniels|100 Lbs of Clay!|1961|A Hundred Pounds of Clay
-B|Ketty Lester|Ketty Lester Presenting Love Letters|1961|Love Letters
-B|Lee Dorsey|Ya! Ya!|1961|Ya Ya
-B|Pat Boone|Moody River|1961|Moody River
-B|Ral Donner|Takin' Care of Business|1961|You Don't Know What You've Got (Until You Lose It)
-B|Ricky Nelson|Rick Is 21|1961|Travelin' Man
-B|The Mar-Keys|The Last Night!|1961|Last Night
-B|The Marcels|Blue Moon|1961|Blue Moon
-B|The String-A-Longs|Pick a Hit|1961|Wheels
+M|Acker Bilk|Stranger On the Shore|1961|Stranger On the Shore
+M|Arthur Lyman|Yellow Bird|1961|Yellow Bird
+M|Bobby Lewis|Tossin' and Turnin'|1961|Tossin' and Turnin'; One Track Mind
+M|Bobby Vee|Take Good Care of My Baby|1961|Take Good Care of My Baby
+M|Burl Ives|The Versatile Burl Ives!|1961|A Little Bitty Tear
+M|Chubby Checker|It's Pony Time / Let's Twist Again|1961|Pony Time; Let's Twist Again
+M|Don & Juan|Presenting Don and Juan|1961|What's Your Name
+M|Ernie K-Doe|Mother-in-Law|1961|Mother-in-Law
+M|Faron Young|Hello Walls|1961|Hello Walls
+M|Floyd Cramer|On the Rebound|1961|On the Rebound; San Antonio Rose
+M|Gary U.S. Bonds|Dance 'Til Quarter To Three with U.S. Bonds|1961|Quarter to Three; School Is Out
+M|Gene McDaniels|100 Lbs of Clay!|1961|A Hundred Pounds of Clay
+M|Ketty Lester|Ketty Lester Presenting Love Letters|1961|Love Letters
+M|Lee Dorsey|Ya! Ya!|1961|Ya Ya
+M|Pat Boone|Moody River|1961|Moody River
+M|Ral Donner|Takin' Care of Business|1961|You Don't Know What You've Got (Until You Lose It)
+M|Ricky Nelson|Rick Is 21|1961|Travelin' Man
+M|The Mar-Keys|The Last Night!|1961|Last Night
+M|The Marcels|Blue Moon|1961|Blue Moon
+M|The String-A-Longs|Pick a Hit|1961|Wheels
 D|Booker T. & The M.G.'s|Green Onions|1962|Green Onions
 D|Gene Chandler|The Duke of Earl|1962|Duke of Earl
 D|Sam Cooke|Twistin' the Night Away|1962|Twistin' the Night Away
@@ -1110,20 +1110,20 @@ H|Ray Stevens|1,837 Seconds Of Humor|1962|Ahab The Arab
 H|The Beach Boys|Surfin' Safari|1962|Surfin' Safari
 H|The Duprees|You Belong to Me|1962|You Belong To Me
 H|Walter Brennan|Old Rivers|1962|Old Rivers
-B|Claude King|Meet Claude King|1962|Wolverton Mountain
-B|Dave "Baby" Cortez|Rinky Dink|1962|Rinky Dink
-B|Dee Dee Sharp|It's Mashed Potato Time / Do the Bird|1962|Mashed Potato Time; Slow Twistin'; Do the Bird; Gravy (For My Mashed Potatoes)
-B|Ernie Maresca|Shout! Shout! (Knock Yourself Out)|1962|Shout Shout (Knock Yourself Out)
-B|Henry Mancini|Our Man In Hollywood|1962|Days of Wine and Roses
-B|Jay & The Americans|She Cried|1962|She Cried
-B|Joanie Sommers|Johnny Get Angry|1962|Johnny Get Angry
-B|Mary Wells|The One Who Really Loves You|1962|The One Who Really Loves You; You Beat Me To the Punch
-B|Nat "King" Cole|Ramblin' Rose|1962|Ramblin' Rose
-B|Richard Chamberlain|Richard Chamberlain Sings (TV's Dr. Kildare)|1962|Theme From Dr. Kildare (Three Stars Will Shine Tonight)
-B|The Highwaymen|Standing Room Only!|1962|Cotton Fields
-B|The Marvelettes|Playboy|1962|Playboy
-B|The Orlons|The Wah-Watusi / South Street|1962|The Wah-Watusi; South Street
-B|Tommy Roe|Sheila|1962|Sheila
+M|Claude King|Meet Claude King|1962|Wolverton Mountain
+M|Dave "Baby" Cortez|Rinky Dink|1962|Rinky Dink
+M|Dee Dee Sharp|It's Mashed Potato Time / Do the Bird|1962|Mashed Potato Time; Slow Twistin'; Do the Bird; Gravy (For My Mashed Potatoes)
+M|Ernie Maresca|Shout! Shout! (Knock Yourself Out)|1962|Shout Shout (Knock Yourself Out)
+M|Henry Mancini|Our Man In Hollywood|1962|Days of Wine and Roses
+M|Jay & The Americans|She Cried|1962|She Cried
+M|Joanie Sommers|Johnny Get Angry|1962|Johnny Get Angry
+M|Mary Wells|The One Who Really Loves You|1962|The One Who Really Loves You; You Beat Me To the Punch
+M|Nat "King" Cole|Ramblin' Rose|1962|Ramblin' Rose
+M|Richard Chamberlain|Richard Chamberlain Sings (TV's Dr. Kildare)|1962|Theme From Dr. Kildare (Three Stars Will Shine Tonight)
+M|The Highwaymen|Standing Room Only!|1962|Cotton Fields
+M|The Marvelettes|Playboy|1962|Playboy
+M|The Orlons|The Wah-Watusi / South Street|1962|The Wah-Watusi; South Street
+M|Tommy Roe|Sheila|1962|Sheila
 D|Jan & Dean|Surf City (And Other Swingin' Cities)|1963|Surf City
 D|Lesley Gore|I'll Cry If I Want To|1963|It's My Party; Judy's Turn to Cry
 D|Lesley Gore|Lesley Gore Sings of Mixed-Up Hearts|1963|You Don't Own Me
@@ -1146,34 +1146,34 @@ H|George Hamilton IV|Abilene|1963|Abilene
 H|Joe Harnell|Fly Me To The Moon And The Bossa Nova Pops|1963|Fly Me To The Moon
 H|Los Indios Tabajaras|María Elena|1963|María Elena
 H|The New Christy Minstrels|Ramblin'|1963|Green, Green
-B|The Searchers|Needles & Pins|1963|Love Potion No. 9; Needles and Pins
-B|Al Hirt|Honey In the Horn|1963|Java
-B|Al Martino|I Love You Because|1963|I Love You Because
-B|Andy Williams|Days of Wine and Roses|1963|Can't Get Used to Losing You
-B|Barbara Lewis|Hello Stranger|1963|Hello Stranger
-B|Bill Anderson|Still|1963|Still
+M|The Searchers|Needles & Pins|1963|Love Potion No. 9; Needles and Pins
+M|Al Hirt|Honey In the Horn|1963|Java
+M|Al Martino|I Love You Because|1963|I Love You Because
+M|Andy Williams|Days of Wine and Roses|1963|Can't Get Used to Losing You
+M|Barbara Lewis|Hello Stranger|1963|Hello Stranger
+M|Bill Anderson|Still|1963|Still
 B|Bobby Darin|You're the Reason I'm Living|1963|You're the Reason I'm Living
-B|Brenda Lee|..."Let Me Sing"|1963|Losing You; Break It To Me Gently
-B|Dion|Ruby Baby|1963|Ruby Baby
-B|Garnet Mimms & The Enchanters|Cry Baby|1963|Cry Baby
-B|Jackie Wilson|Baby Workout|1963|Baby Workout
-B|Jimmy Soul|If You Wanna Be Happy (Frank Guida Presents)|1963|If You Wanna Be Happy; Twistin' Matilda (And the Channel)
-B|Kai Winding|Soul Surfin'|1963|More (Theme From Mondo Cane)
-B|Lonnie Mack|The Wham of That Memphis Man!|1963|Memphis
-B|Lou Christie|Lou Christie|1963|Two Faces Have I
-B|Nat "King" Cole|Those Lazy Hazy Crazy Days of Summer|1963|Those Lazy, Hazy, Crazy Days of Summer; That Sunday, That Summer
-B|Peggy March|I Will Follow Him|1963|I Will Follow Him
+M|Brenda Lee|..."Let Me Sing"|1963|Losing You; Break It To Me Gently
+M|Dion|Ruby Baby|1963|Ruby Baby
+M|Garnet Mimms & The Enchanters|Cry Baby|1963|Cry Baby
+M|Jackie Wilson|Baby Workout|1963|Baby Workout
+M|Jimmy Soul|If You Wanna Be Happy (Frank Guida Presents)|1963|If You Wanna Be Happy; Twistin' Matilda (And the Channel)
+M|Kai Winding|Soul Surfin'|1963|More (Theme From Mondo Cane)
+M|Lonnie Mack|The Wham of That Memphis Man!|1963|Memphis
+M|Lou Christie|Lou Christie|1963|Two Faces Have I
+M|Nat "King" Cole|Those Lazy Hazy Crazy Days of Summer|1963|Those Lazy, Hazy, Crazy Days of Summer; That Sunday, That Summer
+M|Peggy March|I Will Follow Him|1963|I Will Follow Him
 B|Ray Charles|Ingredients In A Recipe For Soul|1963|Busted
-B|Ruby & The Romantics|Our Day Will Come|1963|Our Day Will Come
-B|The Cascades|Rhythm of the Rain|1963|Rhythm of the Rain
-B|The Chantays|Pipeline|1963|Pipeline
-B|The Dovells|For Your Hully Gully Party / You Can't Sit Down|1963|You Can't Sit Down
-B|The Essex|Easier Said Than Done|1963|Easier Said Than Done
+M|Ruby & The Romantics|Our Day Will Come|1963|Our Day Will Come
+M|The Cascades|Rhythm of the Rain|1963|Rhythm of the Rain
+M|The Chantays|Pipeline|1963|Pipeline
+M|The Dovells|For Your Hully Gully Party / You Can't Sit Down|1963|You Can't Sit Down
+M|The Essex|Easier Said Than Done|1963|Easier Said Than Done
 B|The Four Seasons|Ain't That a Shame and 11 Others|1963|Candy Girl
 B|The Miracles|The Fabulous Miracles|1963|You've Really Got a Hold On Me
-B|The Tymes|So Much In Love|1963|So Much In Love; Wonderful! Wonderful!
-B|Tony Bennett|I Wanna Be Around...|1963|I Wanna Be Around
-B|Trini Lopez|Trini Lopez At PJ's|1963|If I Had a Hammer
+M|The Tymes|So Much In Love|1963|So Much In Love; Wonderful! Wonderful!
+M|Tony Bennett|I Wanna Be Around...|1963|I Wanna Be Around
+M|Trini Lopez|Trini Lopez At PJ's|1963|If I Had a Hammer
 D|Barbra Streisand|People|1964|People
 D|Dean Martin|Dream with Dean|1964|Everybody Loves Somebody
 D|Dionne Warwick|Make Way for Dionne Warwick|1964|Walk On By
@@ -1205,18 +1205,18 @@ H|The New Christy Minstrels|Today|1964|Today
 H|The Ventures|Walk, Don't Run, Vol. 2|1964|Walk, Don't Run '64
 H|The Yardbirds|Shapes of Things|1964|Shapes of Things
 H|Tommy Tucker|Hi-Heel Sneakers|1964|Hi-Heel Sneakers
-B|Bert Kaempfert|Blue Midnight|1964|Red Roses For A Blue Lady
-B|Gale Garnett|My Kind of Folk Songs|1964|We'll Sing in the Sunshine
-B|Horst Jankowski|The Genius of Jankowski!|1964|A Walk in the Black Forest
-B|Jan & Dean|Drag City|1964|Dead Man's Curve
-B|Jan & Dean|The Little Old Lady from Pasadena|1964|The Little Old Lady
-B|Jay & The Americans|Come A Little Bit Closer|1964|Come A Little Bit Closer
-B|Peter & Gordon|Peter and Gordon Plus|1964|A World Without Love; I Go To Pieces; Woman
-B|Terry Stafford|Suspicion!|1964|Suspicion
+M|Bert Kaempfert|Blue Midnight|1964|Red Roses For A Blue Lady
+M|Gale Garnett|My Kind of Folk Songs|1964|We'll Sing in the Sunshine
+M|Horst Jankowski|The Genius of Jankowski!|1964|A Walk in the Black Forest
+M|Jan & Dean|Drag City|1964|Dead Man's Curve
+M|Jan & Dean|The Little Old Lady from Pasadena|1964|The Little Old Lady
+M|Jay & The Americans|Come A Little Bit Closer|1964|Come A Little Bit Closer
+M|Peter & Gordon|Peter and Gordon Plus|1964|A World Without Love; I Go To Pieces; Woman
+M|Terry Stafford|Suspicion!|1964|Suspicion
 B|The Four Seasons|Dawn (Go Away) and 11 Other Great Songs|1964|Dawn (Go Away)
-B|The Honeycombs|The Honeycombs|1964|Have I the Right
-B|The Impressions|Keep On Pushing|1964|Keep On Pushing
-B|The Marketts|Out of Limits!|1964|Out of Limits
+M|The Honeycombs|The Honeycombs|1964|Have I the Right
+M|The Impressions|Keep On Pushing|1964|Keep On Pushing
+M|The Marketts|Out of Limits!|1964|Out of Limits
 E|Four Tops|Second Album|1965|I Can't Help Myself (Sugar Pie, Honey Bunch); It's the Same Old Song
 D|Marvin Gaye|How Sweet It Is to Be Loved By You|1965|How Sweet It Is (To Be Loved By You)
 D|Sam the Sham & The Pharaohs|Wooly Bully|1965|Wooly Bully
@@ -1245,21 +1245,21 @@ H|Patty Duke|Don't Just Stand There|1965|Don't Just Stand There
 H|Sonny & Cher|Baby Don't Go|1965|Baby Don't Go
 H|The Dave Clark Five|I Like It Like That|1965|I Like it Like That
 H|The Turtles|It Ain't Me Babe|1965|It Ain't Me Babe
-B|Barbara Mason|Yes, I'm Ready|1965|Yes, I'm Ready
-B|Barry McGuire|Eve of Destruction|1965|Eve of Destruction
-B|Billy Joe Royal|Down in the Boondocks|1965|Down in the Boondocks
-B|Gary Lewis & The Playboys|A Session with Gary Lewis and the Playboys|1965|Save Your Heart for Me; Count Me In
-B|Gary Lewis & The Playboys|This Diamond Ring|1965|This Diamond Ring
-B|Glenn Yarbrough|Baby the Rain Must Fall|1965|Baby the Rain Must Fall
-B|Jay & The Americans|Blockbusters|1965|Cara Mia
-B|Junior Walker & The All Stars|Shotgun|1965|Shotgun
-B|Patti Page|Hush, Hush Sweet Charlotte|1965|Hush, Hush, Sweet Charlotte
-B|Shirley Ellis|The Name Game|1965|The Name Game
-B|Sounds Orchestral|Cast Your Fate to the Wind|1965|Cast Your Fate to the Wind
-B|The Beau Brummels|Introducing the Beau Brummels|1965|Just a Little; Laugh, Laugh
-B|The Dave Clark Five|Catch Us If You Can|1965|Catch Us If You Can
-B|The Moody Blues|The Magnificent Moodies|1965|Go Now!
-B|The Yardbirds|For Your Love|1965|For Your Love
+M|Barbara Mason|Yes, I'm Ready|1965|Yes, I'm Ready
+M|Barry McGuire|Eve of Destruction|1965|Eve of Destruction
+M|Billy Joe Royal|Down in the Boondocks|1965|Down in the Boondocks
+M|Gary Lewis & The Playboys|A Session with Gary Lewis and the Playboys|1965|Save Your Heart for Me; Count Me In
+M|Gary Lewis & The Playboys|This Diamond Ring|1965|This Diamond Ring
+M|Glenn Yarbrough|Baby the Rain Must Fall|1965|Baby the Rain Must Fall
+M|Jay & The Americans|Blockbusters|1965|Cara Mia
+M|Junior Walker & The All Stars|Shotgun|1965|Shotgun
+M|Patti Page|Hush, Hush Sweet Charlotte|1965|Hush, Hush, Sweet Charlotte
+M|Shirley Ellis|The Name Game|1965|The Name Game
+M|Sounds Orchestral|Cast Your Fate to the Wind|1965|Cast Your Fate to the Wind
+M|The Beau Brummels|Introducing the Beau Brummels|1965|Just a Little; Laugh, Laugh
+M|The Dave Clark Five|Catch Us If You Can|1965|Catch Us If You Can
+M|The Moody Blues|The Magnificent Moodies|1965|Go Now!
+M|The Yardbirds|For Your Love|1965|For Your Love
 D|Bob Dylan|Blonde On Blonde|1966|Rainy Day Women #12 & 35
 D|Buffalo Springfield|Buffalo Springfield|1966|For What It's Worth
 D|Cher|The Sonny Side of Chér|1966|Bang Bang (My Baby Shot Me Down)
@@ -1294,29 +1294,29 @@ H|The Blues Magoos|Psychedelic Lollipop|1966|(We Ain't Got) Nothin' Yet
 H|The Sandpipers|Guantanamera|1966|Guantanamera
 H|The Shadows of Knight|Gloria|1966|Gloria
 H|The Turtles|You Baby|1966|You Baby
-B|? and The Mysterians|96 Tears|1966|96 Tears
-B|Bobby Hebb|Sunny|1966|Sunny
-B|Brenton Wood|Oogum Boogum|1966|Gimme Little Sign
-B|Carla Thomas|Carla|1966|B-A-B-Y
-B|Count Five|Psychotic Reaction|1966|Psychotic Reaction
+M|? and The Mysterians|96 Tears|1966|96 Tears
+M|Bobby Hebb|Sunny|1966|Sunny
+M|Brenton Wood|Oogum Boogum|1966|Gimme Little Sign
+M|Carla Thomas|Carla|1966|B-A-B-Y
+M|Count Five|Psychotic Reaction|1966|Psychotic Reaction
 B|Dionne Warwick|Here Where There Is Love|1966|Alfie
 B|Dusty Springfield|You Don't Have to Say You Love Me|1966|You Don't Have to Say You Love Me
-B|Engelbert Humperdinck|Release Me|1966|Release Me
-B|Lee Dorsey|The New Lee Dorsey|1966|Working In the Coal Mine
-B|Paul Revere & The Raiders|Midnight Ride|1966|Kicks
+M|Engelbert Humperdinck|Release Me|1966|Release Me
+M|Lee Dorsey|The New Lee Dorsey|1966|Working In the Coal Mine
+M|Paul Revere & The Raiders|Midnight Ride|1966|Kicks
 B|Ray Charles|Crying Time|1966|Crying Time
-B|Roger Williams|Born Free|1966|Born Free
-B|SSgt. Barry Sadler|Ballads of the Green Berets|1966|The Ballad of the Green Berets
-B|Sam the Sham & The Pharaohs|Li'l Red Riding Hood|1966|Lil' Red Riding Hood
-B|Sergio Mendes & Brasil '66|Look Around|1966|The Look Of Love
-B|The Capitols|Dance the Cool Jerk|1966|Cool Jerk
-B|The Cyrkle|Red Rubber Ball|1966|Red Rubber Ball
-B|The Happenings|The Happenings|1966|See You in September
-B|The Seekers|Come the Day|1966|Georgy Girl
-B|The Standells|Dirty Water|1966|Dirty Water
-B|The T-Bones|No Matter What Shape (Your Stomach's In)|1966|No Matter What Shape (Your Stomach's In)
-B|The Vogues|You're the One|1966|Turn Around Look At Me; Five O’clock World
-B|Tommy James & The Shondells|Hanky Panky|1966|Hanky Panky
+M|Roger Williams|Born Free|1966|Born Free
+M|SSgt. Barry Sadler|Ballads of the Green Berets|1966|The Ballad of the Green Berets
+M|Sam the Sham & The Pharaohs|Li'l Red Riding Hood|1966|Lil' Red Riding Hood
+M|Sergio Mendes & Brasil '66|Look Around|1966|The Look Of Love
+M|The Capitols|Dance the Cool Jerk|1966|Cool Jerk
+M|The Cyrkle|Red Rubber Ball|1966|Red Rubber Ball
+M|The Happenings|The Happenings|1966|See You in September
+M|The Seekers|Come the Day|1966|Georgy Girl
+M|The Standells|Dirty Water|1966|Dirty Water
+M|The T-Bones|No Matter What Shape (Your Stomach's In)|1966|No Matter What Shape (Your Stomach's In)
+M|The Vogues|You're the One|1966|Turn Around Look At Me; Five O’clock World
+M|Tommy James & The Shondells|Hanky Panky|1966|Hanky Panky
 D|Aretha Franklin|Aretha Arrives|1967|Baby, I Love You
 D|Bobbie Gentry|Ode to Billie Joe|1967|Ode to Billie Joe
 D|Four Tops|Reach Out|1967|Bernadette; Reach Out, I'll Be There
@@ -1362,20 +1362,20 @@ H|The Tremeloes|Even the Bad Times Are Good|1967|Here Comes My Baby
 H|Tom Jones|Green, Green Grass of Home|1967|Green Green Grass of Home
 H|Willie Mitchell|Ooh Baby, You Turn Me On|1967|Soul Serenade
 H|Wilson Pickett|The Sound of Wilson Pickett|1967|Funky Broadway
-B|Arthur Conley|Sweet Soul Music|1967|Sweet Soul Music
-B|Bobby Vee|Come Back When You Grow Up|1967|Come Back When You Grow Up
-B|Bobby Vinton|Please Love Me Forever|1967|Please Love Me Forever
-B|Ed Ames|My Cup Runneth Over|1967|My Cup Runneth Over
-B|Jay & The Techniques|Apples, Peaches, Pumpkin Pie|1967|Apples, Peaches, Pumpkin Pie
-B|Lulu|To Sir With Love|1967|To Sir With Love
-B|Paul Mauriat|Volume 5 - le grand orchestre de Paul Mauriat|1967|Love Is Blue
+M|Arthur Conley|Sweet Soul Music|1967|Sweet Soul Music
+M|Bobby Vee|Come Back When You Grow Up|1967|Come Back When You Grow Up
+M|Bobby Vinton|Please Love Me Forever|1967|Please Love Me Forever
+M|Ed Ames|My Cup Runneth Over|1967|My Cup Runneth Over
+M|Jay & The Techniques|Apples, Peaches, Pumpkin Pie|1967|Apples, Peaches, Pumpkin Pie
+M|Lulu|To Sir With Love|1967|To Sir With Love
+M|Paul Mauriat|Volume 5 - le grand orchestre de Paul Mauriat|1967|Love Is Blue
 M|Soul Survivors|When the Whistle Blows Anything Goes|1967|Expressway (To Your Heart)
-B|The Buckinghams|Time & Charges|1967|Don't You Care; Mercy, Mercy, Mercy
-B|The Cowsills|The Cowsills|1967|The Rain the Park and Other Things
-B|The Esquires|Get On Up|1967|Get On Up
-B|The Lemon Pipers|Green Tambourine|1967|Green Tambourine
-B|The Troggs|Cellophane|1967|Love Is All Around
-B|The Youngbloods|The Youngbloods|1967|Get Together
+M|The Buckinghams|Time & Charges|1967|Don't You Care; Mercy, Mercy, Mercy
+M|The Cowsills|The Cowsills|1967|The Rain the Park and Other Things
+M|The Esquires|Get On Up|1967|Get On Up
+M|The Lemon Pipers|Green Tambourine|1967|Green Tambourine
+M|The Troggs|Cellophane|1967|Love Is All Around
+M|The Youngbloods|The Youngbloods|1967|Get Together
 E|Aretha Franklin|Aretha Now|1968|I Say a Little Prayer; Think
 D|Bee Gees|Idea|1968|I've Gotta Get a Message to You
 E|Cream|Wheels of Fire|1968|White Room
@@ -1413,31 +1413,31 @@ H|The Dells|There Is|1968|Stay In My Corner
 H|The Edwin Hawkins Singers|Let Us Go Into The House Of The Lord|1968|Oh Happy Day
 H|The Fireballs|Bottle of Wine|1968|Bottle of Wine
 H|The Turtles|The Turtles Present the Battle of the Bands|1968|Elenore; You Showed Me
-B|1910 Fruitgum Company|1,2,3, Red Light|1968|1,2,3 Red Light
-B|1910 Fruitgum Company|Simon Says|1968|Simon Says
-B|Blue Cheer|Vincebus Eruptum|1968|Summertime Blues
-B|Bobby Goldsboro|Honey|1968|Honey
-B|Charles Wright & The Watts 103rd Street Rhythm Band|Together|1968|Do Your Thing
-B|Classics IV|Spooky|1968|Spooky
-B|Friend & Lover|Reach Out of the Darkness|1968|Reach Out of the Darkness
-B|Gary Puckett & The Union Gap|Gary Puckett & The Union Gap Featuring "Young Girl"|1968|Young Girl
-B|Gary Puckett & The Union Gap|Incredible|1968|Lady Willpower; Over You
-B|Georgie Fame|The Third Face of Fame|1968|The Ballad of Bonnie & Clyde
-B|Herb Alpert & The Tijuana Brass|The Beat of the Brass|1968|This Guy's in Love with You
-B|Hugh Masekela|The Promise of a Future|1968|Grazing In the Grass
+M|1910 Fruitgum Company|1,2,3, Red Light|1968|1,2,3 Red Light
+M|1910 Fruitgum Company|Simon Says|1968|Simon Says
+M|Blue Cheer|Vincebus Eruptum|1968|Summertime Blues
+M|Bobby Goldsboro|Honey|1968|Honey
+M|Charles Wright & The Watts 103rd Street Rhythm Band|Together|1968|Do Your Thing
+M|Classics IV|Spooky|1968|Spooky
+M|Friend & Lover|Reach Out of the Darkness|1968|Reach Out of the Darkness
+M|Gary Puckett & The Union Gap|Gary Puckett & The Union Gap Featuring "Young Girl"|1968|Young Girl
+M|Gary Puckett & The Union Gap|Incredible|1968|Lady Willpower; Over You
+M|Georgie Fame|The Third Face of Fame|1968|The Ballad of Bonnie & Clyde
+M|Herb Alpert & The Tijuana Brass|The Beat of the Brass|1968|This Guy's in Love with You
+M|Hugh Masekela|The Promise of a Future|1968|Grazing In the Grass
 B|James Brown|I Got the Feelin'|1968|I Got the Feelin'
-B|Jerry Butler|The Ice Man Cometh|1968|Only The Strong Survive; Hey, Western Union Man; Never Give You Up
-B|Mason Williams|The Mason Williams Phonographic Record|1968|Classical Gas
-B|Ohio Express|Ohio Express|1968|Yummy Yummy Yummy
+M|Jerry Butler|The Ice Man Cometh|1968|Only The Strong Survive; Hey, Western Union Man; Never Give You Up
+M|Mason Williams|The Mason Williams Phonographic Record|1968|Classical Gas
+M|Ohio Express|Ohio Express|1968|Yummy Yummy Yummy
 B|Percy Sledge|Take Time to Know Her|1968|Take Time to Know Her
-B|Richard Harris|A Tramp Shining|1968|MacArthur Park
-B|Sammy Davis, Jr.|I've Gotta Be Me|1968|I've Gotta Be Me
-B|Status Quo|Picturesque Matchstickable Messages from the Status Quo|1968|Pictures of Matchstick Men
-B|The 5th Dimension|Stoned Soul Picnic|1968|Stoned Soul Picnic
-B|The Box Tops|Cry Like a Baby|1968|Cry Like a Baby
-B|The Crazy World of Arthur Brown|The Crazy World of Arthur Brown|1968|Fire
+M|Richard Harris|A Tramp Shining|1968|MacArthur Park
+M|Sammy Davis, Jr.|I've Gotta Be Me|1968|I've Gotta Be Me
+M|Status Quo|Picturesque Matchstickable Messages from the Status Quo|1968|Pictures of Matchstick Men
+M|The 5th Dimension|Stoned Soul Picnic|1968|Stoned Soul Picnic
+M|The Box Tops|Cry Like a Baby|1968|Cry Like a Baby
+M|The Crazy World of Arthur Brown|The Crazy World of Arthur Brown|1968|Fire
 M|The Delfonics|La La Means I Love You|1968|La-La Means I Love You
-B|The Intruders|Cowboys to Girls|1968|Cowboys to Girls
+M|The Intruders|Cowboys to Girls|1968|Cowboys to Girls
 D|Blood, Sweat & Tears|Blood, Sweat & Tears|1969|Spinning Wheel; You've Made Me So Very Happy
 D|Bob Dylan|Nashville Skyline|1969|Lay, Lady, Lay
 E|Creedence Clearwater Revival|Bayou Country|1969|Proud Mary
@@ -1468,21 +1468,21 @@ H|The Originals|Baby, I'm For Real|1969|Baby, I'm For Real
 H|The Winstons|Color Him Father|1969|Color Him Father
 H|Tony Joe White|Black and White|1969|Polk Salad Annie
 H|Tyrone Davis|Can I Change My Mind|1969|Can I Change My Mind
-B|Andy Kim|Baby I Love You|1969|Baby I Love You
-B|Bobby Sherman|Bobby Sherman|1969|Little Woman
-B|Cass Elliot|Bubblegum, Lemonade &...Something for Mama|1969|It's Getting Better
-B|Classics IV|Traces|1969|Traces
-B|Donovan|Barabajagal|1969|Atlantis
-B|Jackie DeShannon|Put A Little Love In Your Heart|1969|Put A Little Love In Your Heart
-B|Jay & The Americans|Sands of Time|1969|This Magic Moment
+M|Andy Kim|Baby I Love You|1969|Baby I Love You
+M|Bobby Sherman|Bobby Sherman|1969|Little Woman
+M|Cass Elliot|Bubblegum, Lemonade &...Something for Mama|1969|It's Getting Better
+M|Classics IV|Traces|1969|Traces
+M|Donovan|Barabajagal|1969|Atlantis
+M|Jackie DeShannon|Put A Little Love In Your Heart|1969|Put A Little Love In Your Heart
+M|Jay & The Americans|Sands of Time|1969|This Magic Moment
 M|Mercy|Love Can Make You Happy|1969|Love Can Make You Happy
-B|Smith|A Group Called Smith|1969|Baby It's You
+M|Smith|A Group Called Smith|1969|Baby It's You
 B|Smokey Robinson & The Miracles|Time Out for Smokey Robinson and The Miracles|1969|Baby, Baby Don't Cry
-B|Spiral Starecase|More Today Than Yesterday|1969|More Today Than Yesterday
-B|The Friends of Distinction|Grazin'|1969|Grazing In the Grass; Going In Circles
-B|The Ventures|Hawaii Five-O|1969|Hawaii Five-O
-B|Three Dog Night|Suitable for Framing|1969|Easy to Be Hard
-B|Zager & Evans|In the Year 2525 (Exordium Terminus)|1969|In the Year 2525 (Exordium & Terminus)
+M|Spiral Starecase|More Today Than Yesterday|1969|More Today Than Yesterday
+M|The Friends of Distinction|Grazin'|1969|Grazing In the Grass; Going In Circles
+M|The Ventures|Hawaii Five-O|1969|Hawaii Five-O
+M|Three Dog Night|Suitable for Framing|1969|Easy to Be Hard
+M|Zager & Evans|In the Year 2525 (Exordium Terminus)|1969|In the Year 2525 (Exordium & Terminus)
 
 # --- Gospel & Worship (2026-12): worship, CCM and gospel ---
 # G: easy within its genre only (a medium album everywhere else).
@@ -1562,7 +1562,7 @@ G|Kirk Franklin|Hero|2005|Looking for You; Imagine Me
 G|Kirk Franklin|Hello Fear|2011|I Smile
 G|Kirk Franklin|Losing My Religion|2015|Wanna Be Happy?; 123 Victory
 G|God's Property|God's Property from Kirk Franklin's Nu Nation|1997|Stomp
-B|Mary Mary|Thankful|2000|Shackles (Praise You)
+M|Mary Mary|Thankful|2000|Shackles (Praise You)
 G|Mary Mary|The Sound|2008|God in Me; Get Up
 G|Yolanda Adams|Mountain High... Valley Low|1999|Open My Heart
 G|Donnie McClurkin|Live in London and More...|2000|We Fall Down
