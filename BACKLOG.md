@@ -92,8 +92,12 @@ Not built yet, roughly in order of how much fun they would add.
   learn both: a second pass over what it has with act aliases, then the
   artist's album list. Not found: Bizarrap and Shakira's _Bzrp Music
   Sessions, Vol. 53_; DaBaby's "Pop Dat Thang" (only a club mix); and
-  "FukUMean" and "Golden" count twice (two chart years). Then the 2010s
-  and the 2000s, the same way.
+  "FukUMean" and "Golden" count twice (two chart years). The 2010s
+  followed the same night: 927 of 1,000 chart songs from the script (a
+  top-20 song of its year, or two charting songs with one in the top 40,
+  is easy everywhere; the rest `B`), with 70 left for the same sweep by
+  hand, and seven hits the build did not find on the album the script
+  named. Then the 2000s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
