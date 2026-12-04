@@ -101,6 +101,19 @@ describe('parseSeed', () => {
     expect(() => parseSeed('E**|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('*|A|B|1999|')).toThrow(/line 1/)
   })
+  it('reads B — easy within its decade AND within its genre — as a medium album marked both ways', () => {
+    expect(parseSeed('B|Genre Act|Known To Fans|1994|A Hit\n')).toEqual([
+      {
+        tier: 'medium',
+        decadeEasy: true,
+        genreEasy: true,
+        artist: 'Genre Act',
+        album: 'Known To Fans',
+        year: 1994,
+        hits: ['A Hit'],
+      },
+    ])
+  })
   it('refuses a bad tier, a bad year and a duplicate album', () => {
     expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)

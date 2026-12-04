@@ -78,11 +78,20 @@ Not built yet, roughly in order of how much fun they would add.
   Scott's _Love Remains_, Mary Mary's _Thankful_, Tamela Mann's _Best
   Days_): an album in two groups would be the next step. Year-end Christian
   and Gospel chart lists could feed `seed-from-charts`.
-- **A hit without its album.** A song that charted but has no studio album
-  to match (soundtrack hits, live-album hits, singles; the chart runs list
-  them as skipped) should still be playable in the song games: a seed row
-  marked "songs only", pinned to whatever record carries the song and kept
-  out of Track List and Cover Story. Asked for by the owner on 2026-12-03.
+- **Every charting song playable** (the owner's rule, 2026-12-03: from
+  2000 on, each year's top 100, whatever record carries the song; songs
+  matter more than albums). Songs-only rows (a starred tier) do it:
+  `seed-from-charts` proposes one wherever it used to skip a song. Done for
+  2020–2026 on 2026-12-04: 658 of 701 chart songs. Still missing there: 35
+  the script's search does not find — credits iTunes spells differently
+  (HUNTR/X, mgk), stylised titles (abcdefu, DÁKITI), songs the search
+  returns only covers of — and 8 it took for live takes (one because the
+  album is called _Born Here Live Here Die Here_). The matching wants a
+  second, title-only search and a list of act aliases. Then the 2010s and
+  the 2000s, the same way.
+- **Difficulty per song.** Tiers are per album: every hit on an easy album
+  is asked as an easy song. With songs the main thing, a song's own chart
+  place (the candidates file records it) would rate it better.
 - **A scheduled harvest on a pool branch** (decided by the owner on
   2026-12-03; to do after the first full seed-from-charts run has been
   reviewed and promoted). Year-end pop charts are finite; the wider sources

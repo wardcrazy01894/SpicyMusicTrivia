@@ -32,7 +32,10 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   no household name now. It is built as a medium album marked `de`, and a
   daily for decades the player picked counts it as easy (PLAN §Filtered
   dailies). `G` is the same for a genre: easy within its genre (`ge`), for
-  music with a following of its own — worship songs. A **starred** tier
+  music with a following of its own — worship songs. `B` is both at
+  once, and the usual choice for music its own audience knows and others do
+  not (90s country, 2000s rock radio): easy for whoever picks its decade or
+  its genre. A **starred** tier
   (`E*`, `M*`, `H*`) is a **songs-only row**: a hit that has no album to be
   matched to — it came out as a single, on a soundtrack, a compilation or a
   later edition. The row names whatever iTunes record carries the song and
