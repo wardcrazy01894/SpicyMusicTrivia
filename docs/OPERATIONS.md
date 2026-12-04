@@ -41,6 +41,17 @@ the next time the tab is focused (docs/PLAN.md §Auto-update). To confirm what
 is live: `curl https://spicymusictrivia.com/version.json`
 should print the short hash of `main`.
 
+**Which catalogue is live on which day.** The deploy also publishes
+`catalog-days.json` (docs/PLAN.md §A day's catalogue): a catalogue refresh
+is first played on the UTC day after next from its merge, and the
+catalogues still in use sit beside it in `catalogs/`. To see what is
+scheduled: `curl https://spicymusictrivia.com/catalog-days.json`. The step
+needs the repository's full history (`fetch-depth: 0` in the workflow) and
+fails the deploy if it cannot work the list out. A deploy re-run on a later
+day gives the same dates: they come from when each refresh merged, not from
+when the deploy ran. There is no switch to make a refresh live sooner: that
+is the point.
+
 ## API worker
 
 Deployed **by hand** with wrangler; it never deploys from CI. Live at

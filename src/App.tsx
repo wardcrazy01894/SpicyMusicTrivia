@@ -12,6 +12,11 @@ import {
   puzzleNumber,
 } from './lib/daily'
 import { type Filter, describe, isActive } from './lib/filter'
+import {
+  type CatalogVersion,
+  pickCatalog,
+  readVersions,
+} from './lib/catalogDay'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
 import { isWhole, resumable } from './lib/resume'
@@ -74,8 +79,16 @@ type View =
   | { screen: 'stats' }
 
 export function App() {
-  const [catalog, setCatalog] = useState<Catalog | null>(null)
-  const [loadError, setLoadError] = useState(false)
+  // The catalogue in memory, and the file it came from (catalog.json, or a
+  // day's own: src/lib/catalogDay.ts).
+  const [loaded, setLoaded] = useState<{
+    file: string
+    catalog: Catalog
+  } | null>(null)
+  /** The load (file and try) that failed, if the last one did. */
+  const [failedLoad, setFailedLoad] = useState<string | null>(null)
+  /** Bumped to ask for the catalogue again after a failed load. */
+  const [loadAsk, setLoadAsk] = useState(0)
   const [view, setView] = useState<View>({ screen: 'home' })
   const [identity, setIdentity] = useState<Identity>(loadIdentity)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -121,21 +134,64 @@ export function App() {
     saveIdentity(next)
   }
 
+  // Which catalogue each calendar day is played on (src/lib/catalogDay.ts):
+  // the list a deploy publishes. Tied to the build, like the catalogue. No
+  // list (local dev, a failed fetch) is the newest catalogue, as before.
+  const [versions, setVersions] = useState<CatalogVersion[] | null>(null)
   useEffect(() => {
-    // Tied to the build: a new deploy never reuses an older cached catalogue.
     fetch(
-      `${import.meta.env.BASE_URL}catalog.json?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
+      `${import.meta.env.BASE_URL}catalog-days.json?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
     )
-      .then((r) => {
-        if (!r.ok) throw new Error(`catalog.json: HTTP ${r.status}`)
-        return r.json()
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => {
+        const list = readVersions(raw)
+        // Expected in local dev; on the live site it means the day's lock
+        // is off for this tab (it plays the newest catalogue).
+        if (!list.length)
+          log.warn('data', 'no catalogue list: playing the newest catalogue')
+        setVersions(list)
       })
-      .then(setCatalog)
       .catch((e) => {
-        log.error('data', 'catalogue load failed', { error: String(e) })
-        setLoadError(true)
+        log.warn('data', 'catalogue list load failed', { error: String(e) })
+        setVersions([])
       })
   }, [])
+  // The player's own date, as of the last time the home screen was shown:
+  // a day's catalogue never changes under a game in progress.
+  const [playDate, setPlayDate] = useState(() => getDateKey())
+  const catalogFile = versions ? pickCatalog(versions, playDate) : null
+  const loadKey = `${catalogFile}#${loadAsk}`
+  const loadError = failedLoad === loadKey
+  useEffect(() => {
+    if (!catalogFile) return
+    let live = true
+    // Tied to the build: a new deploy never reuses an older cached catalogue.
+    fetch(
+      `${import.meta.env.BASE_URL}${catalogFile}?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
+    )
+      .then((r) => {
+        if (!r.ok) throw new Error(`${catalogFile}: HTTP ${r.status}`)
+        return r.json()
+      })
+      .then((catalog: Catalog) => {
+        if (live) setLoaded({ file: catalogFile, catalog })
+      })
+      .catch((e) => {
+        log.error('data', 'catalogue load failed', {
+          file: catalogFile,
+          error: String(e),
+        })
+        if (live) setFailedLoad(loadKey)
+      })
+    return () => {
+      live = false
+    }
+  }, [catalogFile, loadKey])
+  // Only ever the catalogue of the day being played: while another day's is
+  // still in memory (the new one on its way, or not to be had) there is no
+  // index, and so no game — a lineup drawn from yesterday's catalogue and
+  // saved under today's date would be the very thing the day's lock forbids.
+  const catalog = loaded && loaded.file === catalogFile ? loaded.catalog : null
   const ix = useMemo(() => (catalog ? buildIndex(catalog) : null), [catalog])
 
   const onHome = view.screen === 'home'
@@ -227,11 +283,15 @@ export function App() {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       setDay(resolveDay(window.location.search, new Date()))
+      setPlayDate(getDateKey())
+      // A catalogue that could not be had is asked for again — and only
+      // then: one that loaded is never fetched twice.
+      if (loadError) setLoadAsk((n) => n + 1)
       setSyncAsk((n) => n + 1)
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [onHome])
+  }, [onHome, loadError])
 
   // Auto-update: learn when a newer build is live (on load, on returning to
   // the tab, every few minutes) and reload onto it — but only from the home
@@ -287,6 +347,8 @@ export function App() {
   const [loading] = useState(loadingLine)
   const goHome = () => {
     setDay(resolveDay(window.location.search, new Date()))
+    setPlayDate(getDateKey())
+    if (loadError) setLoadAsk((n) => n + 1)
     setView({ screen: 'home' })
   }
 
