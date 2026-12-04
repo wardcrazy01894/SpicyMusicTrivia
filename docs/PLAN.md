@@ -287,8 +287,9 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   others' lineups) and their cooldown is what the thinnest kind-and-era cell
   can sustain (`cooldownWindow`).
 - Lineups are computed by walking forward from puzzle #1 (`EPOCH_DATE_KEY`,
-  2026-12-01 — two days before the site opened, so no time zone is ever on a
-  day before it), so the result needs no storage and is identical everywhere. A
+  2026-12-03, the day the site opened — it was the 1st until that night,
+  when the owner asked that opening day be #1; every time zone had reached
+  the 3rd by then), so the result needs no storage and is identical everywhere. A
   dataset guard test simulates a year on the real catalogue.
 
 **Filtered boards** (`lineupFor`) are drawn by the same `selectBoard`, with
