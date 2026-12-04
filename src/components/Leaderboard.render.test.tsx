@@ -412,6 +412,7 @@ describe('Leaderboard', () => {
             'R&B',
             'Country',
             'Other',
+            'Gospel & Worship',
           ],
         }}
       />,

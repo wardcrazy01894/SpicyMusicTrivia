@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react'
-import { type Filter, GENRES, NO_FILTER, isActive, toggle } from '../lib/filter'
+import {
+  type Filter,
+  GENRE_CHOICES,
+  NO_FILTER,
+  isActive,
+  toggle,
+} from '../lib/filter'
 import { decadeLabel } from '../lib/freeplay'
 
 interface Props {
@@ -43,7 +49,7 @@ export function FilterPanel(props: Props) {
       </fieldset>
       <fieldset>
         <legend>Genres</legend>
-        {GENRES.map((g) => (
+        {GENRE_CHOICES.map((g) => (
           <label key={g} className="tick">
             <input
               type="checkbox"

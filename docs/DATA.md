@@ -31,7 +31,8 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   from these two). `D` is easy within its decade: a hit of its time that is
   no household name now. It is built as a medium album marked `de`, and a
   daily for decades the player picked counts it as easy (PLAN §Filtered
-  dailies). Be stricter with `E` the older the album: the official daily
+  dailies). `G` is the same for a genre: easy within its genre (`ge`), for
+  music with a following of its own — worship songs. Be stricter with `E` the older the album: the official daily
   should lean to what people know today. Never shown to players.
 - **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
   It?, and the tracks blacked out at the first stage of Track List.
@@ -436,6 +437,7 @@ One compact row per line. Types in `src/types.ts`.
       "g": "Pop",
       "t": "easy",
       // "de": 1 on a medium album that is easy within its decade (seed tier D)
+      // "ge": 1 on one that is easy within its genre (seed tier G)
       "art": "is1-ssl.mzstatic.com/image/thumb/…/x.jpg", // + "/<n>x<n>bb.jpg"
       "tr": ["Wanna Be Startin' Somethin'", "…"],
       "h": [3, 4, 5], // indexes of the hits in tr

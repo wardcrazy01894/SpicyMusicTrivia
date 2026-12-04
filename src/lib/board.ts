@@ -34,7 +34,7 @@ import {
 export type BoardId = Mode | `${Mode}~${string}`
 
 /** Longer than any canonical id (every decade sanitize allows, six genres). */
-export const MAX_BOARD_ID = 160
+export const MAX_BOARD_ID = 200
 
 /** How a Deep Cuts board is marked. Never rename it (it keys saves). */
 export const DEEP_SUFFIX = 'deep'
