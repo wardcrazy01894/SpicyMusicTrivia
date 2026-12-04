@@ -64,7 +64,7 @@ Not built yet, roughly in order of how much fun they would add.
   LP's track list — it opens with Big Girls Don't Cry and ends with Sherry.
   Worth another look when Apple's catalogue changes.
 - **More Gospel & Worship.** The group came in on 2026-12-03 with 105
-  albums (86 easy within the genre) and a daily for all eight games.
+  albums (88 easy within the genre) and a daily for all eight games.
   Thirteen wanted albums were not matched and are still to pin by hand —
   most are live recordings, which the build's search will not take:
   Elevation Worship's _Here as in Heaven_, _There Is a Cloud_ and _Graves

@@ -463,7 +463,7 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Pop'),
       genre('Rock'),
       genre('Hip-Hop'),
-      // 86 albums easy within the genre, by 46 artists (2026-12).
+      // 88 albums easy within the genre (2026-12).
       genre('Gospel & Worship'),
     ])
       has(f, MODES)

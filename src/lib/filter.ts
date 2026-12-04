@@ -81,7 +81,8 @@ const GENRE_OF: Record<string, Genre> = {
   'Contemporary R&B': 'R&B',
   // Gospel and worship music (2026-12), which was "Other" until it had a
   // group of its own. One album in the live catalogue carried "Christian"
-  // then, a hard one: "Other" had no daily to change.
+  // then, a hard one (The Edwin Hawkins Singers' "Let Us Go Into The House
+  // Of The Lord"): "Other" had no daily to change.
   Christian: 'Gospel & Worship',
   Gospel: 'Gospel & Worship',
   'Christian & Gospel': 'Gospel & Worship',
