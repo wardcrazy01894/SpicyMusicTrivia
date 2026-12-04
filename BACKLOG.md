@@ -112,7 +112,16 @@ Not built yet, roughly in order of how much fun they would add.
   albums the same night), "It's Five O'Clock Somewhere" and
   "Remember When", and the songs iTunes lists with no preview ("Lose
   Control", "Money Maker", "I Know You Want Me", "The Game of Love"...).
-  Then the 1990s, the same way.
+  The 1990s followed before morning, stricter again (about seventy
+  records easy everywhere, the rest `B`). Left out there: copies that were
+  remixes, sped up, re-recorded or by another act ("It Must Have Been
+  Love", "Blame It on the Rain", "How Do I Live", "Never Ever", "Dreams",
+  "Lately", "Jamboree", "Temptation", "The Way That You Love Me", "No, No,
+  No", "Romeo and Juliet"), records the store did not give ("Mentirosa",
+  "More and More", "Wishing on a Star", "Set U Free", "This Is Your Night",
+  "Music of My Heart", "Thank You", "I Still Believe", "Bad Boys", "Sweat",
+  "Swing the Mood"), and the script's own not-found list in its run log.
+  Then the 1980s and the 1970s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
