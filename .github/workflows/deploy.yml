@@ -33,7 +33,9 @@ jobs:
     # A manual run from any other branch must never publish an unmerged tree.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Twice what CI's jobs get: the pull request is the strict gate, and a
+    # slow runner here must not fail what CI passed.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

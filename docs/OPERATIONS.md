@@ -54,6 +54,29 @@ is the point. (2026-12-04 was the one day let through at once, by moving
 `LOCK_START` to the midnight after it and pinning what had been played:
 PLAN §A day's catalogue.)
 
+**A deploy must not fail where the pull request passed.** On 2026-12-04
+two deploys failed at their test gate after PR CI was green: a dataset
+guard that builds every question of the catalogue had grown with it to
+just over its one-minute limit on the deploy's runner, which is slower
+than CI's, and the site stayed two merges behind for half an hour. Three
+things keep that from recurring:
+
+- **CI is the stricter gate.** In PR CI each dataset guard must finish
+  inside `TEST_BUDGET_MS` (30 seconds, set in `ci.yml`), a tenth of the
+  five minutes it is allowed anywhere else (`src/lib/dataset.test.ts`). A
+  guard that has grown slow fails its pull request and says so; the fix is
+  to make it cheaper (that guard went from 27 seconds to 4 by looking only
+  at the nearest albums for wrong answers), never to raise the budget
+  past a tenth of the limit. The deploy job also gets twenty minutes to
+  CI's ten.
+- **CI rehearses the deploy.** After its build, the `build / typecheck /
+lint` job runs the steps `deploy.yml` runs after its own
+  (`scripts/catalog-days.mjs`, the build-id check) on the PR's merged
+  tree. A step added to the deploy belongs in that rehearsal too.
+- **After a merge that changes the catalogue, look.** `gh run list
+--workflow deploy --limit 1`, then `curl
+https://spicymusictrivia.com/version.json` should show `main`'s hash.
+
 ## API worker
 
 Deployed **by hand** with wrangler; it never deploys from CI. Live at
