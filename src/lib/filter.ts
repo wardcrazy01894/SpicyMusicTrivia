@@ -66,6 +66,20 @@ const GENRE_OF: Record<string, Genre> = {
   Motown: 'R&B',
   'Neo-Soul': 'R&B',
   'Contemporary R&B': 'R&B',
+  // The labels the 1960s albums brought (2026-12).
+  'Rock & Roll': 'Rock',
+  'British Invasion': 'Rock',
+  Surf: 'Rock',
+  'Soft Rock': 'Rock',
+  Psychedelic: 'Rock',
+  'Vocal Pop': 'Pop',
+  'French Pop': 'Pop',
+  Britpop: 'Alternative',
+  'Alternative Folk': 'Alternative',
+  'Celtic Folk': 'Alternative',
+  'Doo Wop': 'R&B',
+  Funk: 'R&B',
+  'Traditional Country': 'Country',
 }
 /** The group an iTunes genre belongs to; anything unlisted is "Other". */
 export function genreOf(itunesGenre: string): Genre {

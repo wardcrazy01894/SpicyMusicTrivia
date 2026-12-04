@@ -96,15 +96,16 @@ that repeats within days (the owner's rule, 2026-12-03; it was "never
 yesterday's" before). Otherwise that game's daily button is disabled ("Not
 enough music") and the panel says why; free play still works.
 
-On the catalogue of 2026-12-03 (986 albums) that is: all eight games under
-the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock or Hip-Hop; all but
-Cover Story under the 80s and Country (63 and 66 cover questions); the
-three song games and the three mixed games (Mixtape, Time Machine, Decade
-Roulette) under the 70s, Alternative, R&B and 2020s Pop; the three mixed
-games only under the 60s and fourteen decade-and-genre pairs (70s, 80s,
-90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and 2020s
-Hip-Hop; 2000s and 2010s Alternative; 2020s Country); nothing under any
-other pair or "Other". The
+On the catalogue of 2026-12-03 (1,451 albums, once the 1960s had come in
+from the year-end charts) that is: all eight games under the 60s, the 90s,
+the 2000s, the 2010s, the 2020s, Pop, Rock, Hip-Hop, R&B or Country; all
+but Cover Story under the 80s and 60s Rock; the three song games and the
+three mixed games (Mixtape, Time Machine, Decade Roulette) under the 70s,
+Alternative and 2020s Pop; the three mixed games only under sixteen
+decade-and-genre pairs (60s Pop and R&B; 70s, 80s, 90s and 2000s Rock;
+80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and 2020s Hip-Hop; 2000s and
+2010s Alternative; 2020s Country); nothing under any other pair or
+"Other". The
 dataset guard pins each of those as a floor, and that a daily is on offer
 exactly when its pool passes the rule.
 A filtered daily already started or finished stays open whatever a later
