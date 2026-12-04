@@ -50,7 +50,9 @@ needs the repository's full history (`fetch-depth: 0` in the workflow) and
 fails the deploy if it cannot work the list out. A deploy re-run on a later
 day gives the same dates: they come from when each refresh merged, not from
 when the deploy ran. There is no switch to make a refresh live sooner: that
-is the point.
+is the point. (2026-12-04 was the one day let through at once, by moving
+`LOCK_START` to the midnight after it and pinning what had been played:
+PLAN §A day's catalogue.)
 
 ## API worker
 

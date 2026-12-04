@@ -28,7 +28,8 @@ import {
   selectBoard,
   spareFor,
 } from './daily'
-import { boardId } from './board'
+import { boardId, isBoardId } from './board'
+import { PINNED_LINEUPS, pinnedLineup } from './pins'
 import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { makeCatalog } from '../test/fixture'
 
@@ -1002,5 +1003,72 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
   it('names a date for people', () => {
     expect(longDate('2026-12-10')).toBe('December 10')
     expect(longDate('2027-01-01')).toBe('January 1')
+  })
+})
+
+describe('pinned lineups (a day someone has already played, kept as it was)', () => {
+  const ix = buildIndex(makeCatalog(140, 120))
+  const day = addDays(EPOCH_DATE_KEY, 1)
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const drawn = lineupFor(ix, 'mix', ROCK, day)!
+  // Any five questions the catalogue has that the draw did not pick.
+  const other = ix.pools.clip
+    .filter((it) => !drawn.some((d) => d.key === it.key))
+    .slice(0, 5)
+  const pins = { [`${day}:${boardId('mix', ROCK)}`]: other.map((it) => it.key) }
+
+  it('a pinned board is played on exactly its pinned questions that day', () => {
+    expect(lineupFor(ix, 'mix', ROCK, day, false, pins)).toEqual(other)
+    expect(pinnedLineup(ix, boardId('mix', ROCK), day, pins)).toEqual(other)
+  })
+
+  it('leaves every other day and every other board as drawn', () => {
+    const next = addDays(day, 1)
+    expect(lineupFor(ix, 'mix', ROCK, next, false, pins)).toEqual(
+      lineupFor(ix, 'mix', ROCK, next),
+    )
+    expect(lineupFor(ix, 'clip', ROCK, day, false, pins)).toEqual(
+      lineupFor(ix, 'clip', ROCK, day),
+    )
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, false, pins)).toBe(
+      dailyLineup(ix, 'mix', day),
+    )
+  })
+
+  it('pins the official daily and Deep Cuts by their own board ids', () => {
+    const official = { [`${day}:mix`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, false, official)).toEqual(other)
+    const deep = { [`${day}:mix~deep`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, true, deep)).toEqual(other)
+  })
+
+  it('ignores a pin the catalogue cannot play whole, and draws instead', () => {
+    const broken = {
+      [`${day}:${boardId('mix', ROCK)}`]: [
+        ...other.slice(0, 4).map((it) => it.key),
+        'clip:gone',
+      ],
+    }
+    expect(lineupFor(ix, 'mix', ROCK, day, false, broken)).toEqual(drawn)
+    expect(pinnedLineup(ix, boardId('mix', ROCK), day, broken)).toBeNull()
+  })
+
+  it('the pins in force are well formed: a date, a board, five questions', () => {
+    for (const [key, lineup] of Object.entries(PINNED_LINEUPS)) {
+      const [date, board] = [key.slice(0, 10), key.slice(11)]
+      expect(isValidDateKey(date)).toBe(true)
+      expect(key[10]).toBe(':')
+      expect(isBoardId(board)).toBe(true)
+      expect(lineup).toHaveLength(QUESTIONS_PER_DAY)
+      expect(new Set(lineup).size).toBe(QUESTIONS_PER_DAY)
+    }
+    // The one game finished on 2026-12-04 before that day's catalogue grew.
+    expect(PINNED_LINEUPS['2026-12-04:mix~d2010.2020~gcountry']).toEqual([
+      'clip:s1563946213',
+      'tracks:al904056319',
+      'finish:s1753232053',
+      'lyric:s1689853043',
+      'cover:al1677828191',
+    ])
   })
 })

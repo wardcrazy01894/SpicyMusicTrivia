@@ -28,6 +28,7 @@ import {
 import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
+import { PINNED_LINEUPS, pinnedLineup } from './pins'
 import { buildQuestion } from './question'
 import { matchKey } from './text'
 
@@ -525,5 +526,18 @@ describe('filtered dailies on the real catalogue', () => {
       [2010, 'Hip-Hop'],
     ] as const)
       has({ decades: [d], genres: [g] }, MIXED_GAMES)
+  })
+})
+
+describe('pinned lineups against the real catalogue', () => {
+  it('every pin can be played whole', () => {
+    const ix = buildIndex(
+      JSON.parse(readFileSync('public/catalog.json', 'utf8')) as Catalog,
+    )
+    for (const key of Object.keys(PINNED_LINEUPS)) {
+      const lineup = pinnedLineup(ix, key.slice(11), key.slice(0, 10))
+      expect(lineup, key).not.toBeNull()
+      expect(lineup!.map((it) => it.key)).toEqual(PINNED_LINEUPS[key])
+    }
   })
 })

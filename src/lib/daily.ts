@@ -30,6 +30,7 @@ import { ERAS, KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 import { boardId } from './board'
 import { type Filter, NO_FILTER, canonical, isActive, matches } from './filter'
+import { PINNED_LINEUPS, type Pins, pinnedLineup } from './pins'
 
 export const QUESTIONS_PER_DAY = 5
 /**
@@ -456,6 +457,8 @@ export function dailyAvailable(
  * `deep` asks for the game's Deep Cuts lineup instead (the filter is
  * ignored): null before DEEP_START_DATE_KEY, or when the catalogue has too
  * little medium and hard music.
+ *
+ * A pinned board (pins.ts) is played on its pin, whatever would be drawn.
  */
 export function lineupFor(
   ix: Index,
@@ -463,9 +466,14 @@ export function lineupFor(
   filter: Filter,
   dateKey: string,
   deep = false,
+  pins: Pins = PINNED_LINEUPS,
 ): Item[] | null {
-  if (deep) return deepLineup(ix, mode, dateKey)
   const f = canonical(filter)
+  // A board somebody had already played when its day's catalogue changed is
+  // held to what they were asked (pins.ts).
+  const pinned = pinnedLineup(ix, boardId(mode, f, deep), dateKey, pins)
+  if (pinned) return pinned
+  if (deep) return deepLineup(ix, mode, dateKey)
   if (!isActive(f)) return dailyLineup(ix, mode, dateKey)
   const walk = filteredWalk(ix, mode, f)
   if (!walk.available) return null
