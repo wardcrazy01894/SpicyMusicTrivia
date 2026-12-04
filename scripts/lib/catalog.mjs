@@ -5,7 +5,8 @@
  */
 import { matchKey, normalize } from '../../src/lib/text.ts'
 
-const TIERS = { E: 'easy', M: 'medium', H: 'hard' }
+// D: easy within its decade — a medium album everywhere else (types.ts, `de`).
+const TIERS = { E: 'easy', M: 'medium', H: 'hard', D: 'medium' }
 
 /** data/albums.psv → [{ tier, artist, album, year, hits }]. Throws on a bad row. */
 export function parseSeed(text) {
@@ -21,6 +22,7 @@ export function parseSeed(text) {
       throw new Error(`albums.psv line ${i + 1}: bad row "${line}"`)
     rows.push({
       tier,
+      ...(t === 'D' ? { decadeEasy: true } : {}),
       artist,
       album,
       year: Number(year),

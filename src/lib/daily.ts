@@ -138,6 +138,13 @@ export function eraPlan(mode: Mode, seed: string): (Era | null)[] {
 /** The tier every official and filtered daily is drawn from. */
 const EASY_TIERS: readonly Tier[] = ['easy']
 
+/**
+ * What a filtered board's draw prefers: everything in its pools, which are
+ * narrowed to what is easy under the filter before the draw (a decade-easy
+ * album is a medium one by tier).
+ */
+const FILTERED_TIERS: readonly Tier[] = ['easy', 'medium', 'hard']
+
 /** The share of a game's easy pool the cooldown may lock away at most. */
 export const COOLDOWN_SHARE = 0.6
 
@@ -359,6 +366,22 @@ export const MIN_FILTERED_ARTISTS = 2 * QUESTIONS_PER_DAY
  */
 export const MIN_FILTERED_WINDOW = 7
 
+/**
+ * Is this easy, for a daily under this filter? The easy tier always is. An
+ * album that is easy within its decade (`decadeEasy`: a hit of its time,
+ * no household name now) is too — but only where the player picked decades:
+ * whoever asks for the 60s gets the 60s' own hits. With no decade picked
+ * (the official daily, a genre on its own) it is what its tier says, a
+ * medium one, so those dailies lean to what is known today — and it is in
+ * Deep Cuts. Part of what decides a filtered board's lineup, like `matches`.
+ */
+export function easyUnder(
+  filter: Filter,
+  it: Pick<Item, 'tier' | 'decadeEasy'>,
+): boolean {
+  return it.tier === 'easy' || (it.decadeEasy && filter.decades.length > 0)
+}
+
 function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
   let boards = filteredWalks.get(ix)
   if (!boards) filteredWalks.set(ix, (boards = new Map()))
@@ -371,7 +394,7 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
     const pools = {} as Record<Kind, Item[]>
     for (const kind of KINDS)
       pools[kind] = ix.pools[kind].filter(
-        (it) => it.tier === 'easy' && matches(filter, it),
+        (it) => easyUnder(filter, it) && matches(filter, it),
       )
     const window = filteredWindow(pools, mode)
     const artists = Math.min(
@@ -449,6 +472,9 @@ export function lineupFor(
       // own artists are kept apart.
       new Set(),
       true,
+      // The pools hold only what is easy under this filter (easyUnder),
+      // whatever tier it carries: all of it is what the draw wants.
+      FILTERED_TIERS,
     )
   if (dateKey < EPOCH_DATE_KEY) return draw(dateKey, [])
   const index = puzzleNumber(dateKey) - 1
@@ -626,8 +652,11 @@ export function spareFor(
       for (const it of dayLineups(ix, dateKey)[m]) today.add(it.artist)
 
   const tiers = deep ? DEEP_TIERS : EASY_TIERS
+  // A filtered board's pools are narrowed to what is easy under its filter
+  // already (easyUnder): only the whole catalogue's need the tier check.
   const pool = (walk ? walk.pools : ix.pools)[kind].filter(
-    (it) => tiers.includes(it.tier) && !out.has(it.key),
+    (it) =>
+      (walk && !deep ? true : tiers.includes(it.tier)) && !out.has(it.key),
   )
   const best = (ok: (it: Item) => boolean): Item | undefined => {
     let pick: Item | undefined

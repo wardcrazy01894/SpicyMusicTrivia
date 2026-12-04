@@ -19,8 +19,9 @@ Not built yet, roughly in order of how much fun they would add.
   hand-written row. The seed went from 332 to 986
   albums on 2026-12-03 (502 of them easy), and to 1,449 the same night
   when the 1960s came in from the charts — the first decade of the run,
-  463 albums, 130 of them easy (picked by hand: the script's own tier made
-  easy albums of acts nobody remembers); 16 candidates were dropped as
+  463 albums, 24 of them easy everywhere and 106 easy within the decade
+  only (tier `D`; picked by hand: the script's own tier made easy albums
+  of acts nobody remembers); 16 candidates were dropped as
   compilations or wrong records, and "Sugar, Sugar" and "Build Me Up
   Buttercup" are still wanted on a proper album. Some of the 1960s
   rows are expanded editions, the only ones the store has: track lists of
@@ -35,9 +36,11 @@ Not built yet, roughly in order of how much fun they would add.
   10 artists for Track List or Cover Story (67 questions for any single
   game — some 23 albums for the song games), 14 of each kind for the
   Mixtape and the decade games. Under that rule the 60s, the 90s, the
-  2000s, the 2010s, the 2020s, Pop, Rock, Hip-Hop, R&B and Country have a
-  daily for all eight games. Still short: the 80s (Cover Story), the 70s
-  and Alternative (Track List and Cover Story), and every decade-and-genre
+  2000s, the 2010s, the 2020s, Pop, Rock and Hip-Hop have a
+  daily for all eight games. Still short: the 80s and Country (Cover
+  Story), the 70s, Alternative and R&B (Track List and Cover Story — a
+  genre on its own counts only what is easy everywhere, not the 60s' own
+  hits), and every decade-and-genre
   mix — 60s Rock lacks only Cover Story, 2020s Pop has the song games,
   sixteen more have the three mixed games only (docs/PLAN.md §Filtered
   dailies lists them). Four recent

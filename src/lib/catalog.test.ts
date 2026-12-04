@@ -78,6 +78,7 @@ describe('buildIndex', () => {
       kind: 'tracks',
       id: 'al1000',
       tier: 'easy',
+      decadeEasy: false,
       artist: 'artist-0',
       year: 1970,
       era: 'classic',

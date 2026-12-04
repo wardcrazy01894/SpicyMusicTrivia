@@ -423,6 +423,88 @@ describe('filtered dailies', () => {
   })
 })
 
+describe('easy within its decade (`de`)', () => {
+  // 20 easy artists and 480 others: about eight easy albums a decade — no
+  // decade has a daily — and some hundred medium ones.
+  const plain = () => makeCatalog(500, 20)
+  const marked = () => {
+    const c = plain()
+    for (const al of c.albums) if (al.t === 'medium') al.de = 1
+    return c
+  }
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+  const EIGHTIES: Filter = { decades: [1980], genres: [] }
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const keysOf = (items: readonly { key: string }[] | null) =>
+    items?.map((it) => it.key)
+
+  it('counts as easy in a daily for decades the player picked', () => {
+    const before = buildIndex(plain())
+    const ix = buildIndex(marked())
+    for (const mode of MODES) {
+      expect(dailyAvailable(before, mode, EIGHTIES), mode).toBe(false)
+      expect(dailyAvailable(ix, mode, EIGHTIES), mode).toBe(true)
+    }
+    const asked = [0, 1, 2].flatMap((n) =>
+      lineupFor(ix, 'tracks', EIGHTIES, day(n))!,
+    )
+    for (const it of asked) {
+      expect(it.tier === 'easy' || it.decadeEasy).toBe(true)
+      expect(Math.floor(it.year / 10) * 10).toBe(1980)
+    }
+    expect(asked.some((it) => it.decadeEasy)).toBe(true)
+  })
+
+  it('is drawn like any easy question: the day’s five are by different artists', () => {
+    // One act with a great many easy songs in the decade, as The Beatles
+    // have in the 60s: once the cooldown rests the rest of the easy tier,
+    // the day must not fall back on that act alone.
+    const c = marked()
+    const big = c.albums.filter((al) => al.t === 'easy').slice(0, 30)
+    for (const al of big) {
+      al.a = big[0].a
+      al.y = 1985
+    }
+    const ix = buildIndex(c)
+    for (let n = 0; n < 40; n++) {
+      const lineup = lineupFor(ix, 'clip', EIGHTIES, day(n))!
+      expect(new Set(lineup.map((it) => it.artist)).size, `day ${n}`).toBe(5)
+    }
+  })
+
+  it('changes nothing where no decade is picked: the official daily, a genre, Deep Cuts', () => {
+    const before = buildIndex(plain())
+    const ix = buildIndex(marked())
+    for (const mode of MODES)
+      for (const n of [0, 1, 2]) {
+        expect(keysOf(lineupFor(ix, mode, NO_FILTER, day(n)))).toEqual(
+          keysOf(lineupFor(before, mode, NO_FILTER, day(n))),
+        )
+        expect(keysOf(lineupFor(ix, mode, ROCK, day(n)))).toEqual(
+          keysOf(lineupFor(before, mode, ROCK, day(n))),
+        )
+        const deepDay = addDays(DEEP_START_DATE_KEY, n)
+        expect(keysOf(lineupFor(ix, mode, NO_FILTER, deepDay, true))).toEqual(
+          keysOf(lineupFor(before, mode, NO_FILTER, deepDay, true)),
+        )
+      }
+  })
+
+  it('can be the spare for a question of such a daily', () => {
+    const c = marked()
+    // No easy album in the decade at all: every question is a decade-easy one.
+    for (const al of c.albums)
+      if (al.t === 'easy' && al.y >= 1980 && al.y < 1990) al.y = 1995
+    const ix = buildIndex(c)
+    const lineup = lineupFor(ix, 'tracks', EIGHTIES, day(0))!.map(
+      (it) => it.key,
+    )
+    const spare = spareFor(ix, 'tracks', EIGHTIES, day(0), lineup, 2)
+    expect(spare?.decadeEasy).toBe(true)
+    expect(lineup).not.toContain(spare!.key)
+  })
+})
+
 describe('spareFor (the swap for a question that cannot be asked)', () => {
   // Forty easy Rock artists: every game has a Rock daily (a week of cooldown).
   const make = () => buildIndex(makeCatalog(140, 120))

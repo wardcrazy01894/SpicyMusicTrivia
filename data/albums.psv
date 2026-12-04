@@ -1,6 +1,8 @@
 # The hand-kept seed of SpicyMusicTrivia: one album per line.
 #   tier | artist | album | year | hit songs (separated by ;)
-# tier: E easy (household name), M medium, H hard (deep cut).
+# tier: E easy (household name), M medium, H hard (deep cut), and
+#   D easy within its decade: a hit of its time that is no household name
+#   now. Easy in a daily for decades the player picked; medium anywhere else.
 # The hits are the songs asked in the clip and lyric modes, and the tracks
 # hidden at the first stage of the track-list mode. Everything else (track
 # lists, artwork, previews, genres) is fetched by `npm run build-catalog`
@@ -1010,9 +1012,10 @@ M|Peso Pluma|GÉNESIS|2023|LADY GAGA; LUNA
 H|Wet Leg|Wet Leg|2022|Chaise Longue; Wet Dream
 
 # --- The 1960s, from the year-end charts (2026-12, npm run seed-from-charts) ---
+# D: easy within its decade only (a medium album everywhere else).
 H|Ray Peterson|Presenting Ray Peterson|1958|Tell Laura I Love Her; Missing You
-E|Bobby Darin|That's All|1959|Beyond the Sea
-E|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
+D|Bobby Darin|That's All|1959|Beyond the Sea
+D|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
 M|The Dave Brubeck Quartet|Time Out|1959|Take Five
 H|Connie Francis|Sings Italian Favorites|1959|Mama
 H|Curtis Lee|Presenting Curtis Lee|1959|Pretty Little Angel Eyes
@@ -1024,12 +1027,12 @@ M|Miss Toni Fisher|Presenting Toni Fisher|1959|The Big Hurt
 M|Neil Sedaka|Rock with Sedaka|1959|Calendar Girl; Stairway to Heaven
 M|The Brothers Four|The Brothers Four|1959|Greenfields
 M|The Capris|There's a Moon Out Tonight|1959|There's a Moon Out Tonight
-E|Ben E. King|Spanish Harlem|1960|Spanish Harlem
-E|Brenda Lee|Brenda Lee|1960|I'm Sorry; Sweet Nothin's; That's All You Gotta Do
+D|Ben E. King|Spanish Harlem|1960|Spanish Harlem
+D|Brenda Lee|Brenda Lee|1960|I'm Sorry; Sweet Nothin's; That's All You Gotta Do
 E|Chubby Checker|Twist with Chubby Checker|1960|The Twist
-E|Roy Orbison|Lonely and Blue|1960|Only the Lonely
+D|Roy Orbison|Lonely and Blue|1960|Only the Lonely
 M|The Everly Brothers|A Date With The Everly Brothers|1960|Cathy's Clown
-E|The Ventures|Walk Don't Run|1960|Walk, Don't Run
+D|The Ventures|Walk Don't Run|1960|Walk, Don't Run
 H|Annette Funicello|Italiannette|1960|O dio mio
 H|Bert Kaempfert|Wonderland By Night (Decca Album)|1960|Wonderland By Night (Wunderland bei Nacht)
 H|Bob Luman|Let's Think About Living|1960|Let's Think About Living
@@ -1050,10 +1053,10 @@ M|Marv Johnson|Marvelous Marv Johnson|1960|You Got What It Takes
 M|Neil Sedaka|Circulate|1960|Breaking Up Is Hard to Do
 M|The Hollywood Argyles|Presenting the Hollywood Argyles|1960|Alley Oop
 M|The Platters|Reflections|1960|Harbor Lights
-E|Del Shannon|Runaway with Del Shannon|1961|Runaway
-E|Dion|Runaround Sue|1961|The Wanderer; Runaround Sue
-E|Patsy Cline|Showcase|1961|I Fall To Pieces
-E|The Miracles|Hi ...We're The Miracles|1961|Shop Around
+D|Del Shannon|Runaway with Del Shannon|1961|Runaway
+D|Dion|Runaround Sue|1961|The Wanderer; Runaround Sue
+D|Patsy Cline|Showcase|1961|I Fall To Pieces
+D|The Miracles|Hi ...We're The Miracles|1961|Shop Around
 H|Bobby Darin|Twist With Bobby Darin|1961|You Must Have Been a Beautiful Baby
 H|Brenda Lee|All the Way|1961|Dum Dum
 H|Buzz Clifford|Baby Sittin' with Buzz Clifford|1961|Baby Sittin' Boogie
@@ -1082,9 +1085,9 @@ M|Ricky Nelson|Rick Is 21|1961|Travelin' Man
 M|The Mar-Keys|The Last Night!|1961|Last Night
 M|The Marcels|Blue Moon|1961|Blue Moon
 M|The String-A-Longs|Pick a Hit|1961|Wheels
-E|Booker T. & The M.G.'s|Green Onions|1962|Green Onions
-E|Gene Chandler|The Duke of Earl|1962|Duke of Earl
-E|Sam Cooke|Twistin' the Night Away|1962|Twistin' the Night Away
+D|Booker T. & The M.G.'s|Green Onions|1962|Green Onions
+D|Gene Chandler|The Duke of Earl|1962|Duke of Earl
+D|Sam Cooke|Twistin' the Night Away|1962|Twistin' the Night Away
 H|Al Hirt|Cotton Candy|1962|Cotton Candy
 H|Billy Vaughn and His Orchestra|A Swingin' Safari|1962|A Swingin' Safari
 H|Bobby Darin|Things & Other Things|1962|Things
@@ -1114,17 +1117,17 @@ M|The Highwaymen|Standing Room Only!|1962|Cotton Fields
 M|The Marvelettes|Playboy|1962|Playboy
 M|The Orlons|The Wah-Watusi / South Street|1962|The Wah-Watusi; South Street
 M|Tommy Roe|Sheila|1962|Sheila
-E|Jan & Dean|Surf City (And Other Swingin' Cities)|1963|Surf City
-E|Lesley Gore|I'll Cry If I Want To|1963|It's My Party; Judy's Turn to Cry
-E|Lesley Gore|Lesley Gore Sings of Mixed-Up Hearts|1963|You Don't Own Me
-E|Marvin Gaye|That Stubborn Kinda' Fellow|1963|Pride and Joy
-E|Peter, Paul & Mary|In the Wind|1963|Blowin' In the Wind
-E|Peter, Paul & Mary|Moving|1963|Puff, the Magic Dragon
-E|Roy Orbison|In Dreams|1963|In Dreams
+D|Jan & Dean|Surf City (And Other Swingin' Cities)|1963|Surf City
+D|Lesley Gore|I'll Cry If I Want To|1963|It's My Party; Judy's Turn to Cry
+D|Lesley Gore|Lesley Gore Sings of Mixed-Up Hearts|1963|You Don't Own Me
+D|Marvin Gaye|That Stubborn Kinda' Fellow|1963|Pride and Joy
+D|Peter, Paul & Mary|In the Wind|1963|Blowin' In the Wind
+D|Peter, Paul & Mary|Moving|1963|Puff, the Magic Dragon
+D|Roy Orbison|In Dreams|1963|In Dreams
 E|The Beach Boys|Surfin' USA|1963|Surfin' U.S.A.; Shut Down
 E|The Beatles|Please Please Me|1963|Love Me Do; Please Please Me; Twist and Shout; Do You Want to Know a Secret; I Saw Her Standing There
-E|The Four Seasons|Big Girls Don't Cry and Twelve Others|1963|Walk Like a Man
-E|The Surfaris|Wipe Out|1963|Wipe Out
+D|The Four Seasons|Big Girls Don't Cry and Twelve Others|1963|Walk Like a Man
+D|The Surfaris|Wipe Out|1963|Wipe Out
 H|Allan Sherman|My Son the Nut|1963|Hello Muddah, Hello Fadduh! (A Letter from Camp)
 H|April Stevens|Deep Purple|1963|Deep Purple
 H|Bobby Vee|The Night Has a Thousand Eyes|1963|The Night Has a Thousand Eyes
@@ -1164,20 +1167,20 @@ M|The Miracles|The Fabulous Miracles|1963|You've Really Got a Hold On Me
 M|The Tymes|So Much In Love|1963|So Much In Love; Wonderful! Wonderful!
 M|Tony Bennett|I Wanna Be Around...|1963|I Wanna Be Around
 M|Trini Lopez|Trini Lopez At PJ's|1963|If I Had a Hammer
-E|Barbra Streisand|People|1964|People
-E|Dean Martin|Dream with Dean|1964|Everybody Loves Somebody
-E|Dionne Warwick|Make Way for Dionne Warwick|1964|Walk On By
-E|Dusty Springfield|Stay Awhile / I Only Want To Be With You|1964|Wishin' And Hopin'
-E|Mary Wells|Mary Wells Sings My Guy|1964|My Guy
+D|Barbra Streisand|People|1964|People
+D|Dean Martin|Dream with Dean|1964|Everybody Loves Somebody
+D|Dionne Warwick|Make Way for Dionne Warwick|1964|Walk On By
+D|Dusty Springfield|Stay Awhile / I Only Want To Be With You|1964|Wishin' And Hopin'
+D|Mary Wells|Mary Wells Sings My Guy|1964|My Guy
 E|Roy Orbison|Oh! Pretty Woman|1964|Oh, Pretty Woman; It's Over
-E|The Beach Boys|All Summer Long|1964|I Get Around
+D|The Beach Boys|All Summer Long|1964|I Get Around
 E|The Beatles|Beatles For Sale|1964|Eight Days a Week
-E|The Dave Clark Five|Glad All Over|1964|Glad All Over; Bits and Pieces; Do You Love Me
-E|The Dixie Cups|Chapel of Love|1964|Chapel Of Love
-E|The Drifters|Under the Boardwalk|1964|Under the Boardwalk
-E|The Four Seasons|Rag Doll|1964|Rag Doll; Ronnie
+D|The Dave Clark Five|Glad All Over|1964|Glad All Over; Bits and Pieces; Do You Love Me
+D|The Dixie Cups|Chapel of Love|1964|Chapel Of Love
+D|The Drifters|Under the Boardwalk|1964|Under the Boardwalk
+D|The Four Seasons|Rag Doll|1964|Rag Doll; Ronnie
 E|The Kinks|Kinks|1964|All Day and All of the Night; You Really Got Me
-E|The Trashmen|Surfin' Bird|1964|Surfin' Bird
+D|The Trashmen|Surfin' Bird|1964|Surfin' Bird
 H|Andy Williams|The Wonderful World of Andy Williams|1964|A Fool Never Learns
 H|Bobby Vinton|There! I've Said It Again|1964|There! I've Said It Again
 H|Dean Martin|The Door Is Still Open to My Heart|1964|The Door Is Still Open to My Heart
@@ -1208,22 +1211,22 @@ M|The Honeycombs|The Honeycombs|1964|Have I the Right
 M|The Impressions|Keep On Pushing|1964|Keep On Pushing
 M|The Marketts|Out of Limits!|1964|Out of Limits
 E|Four Tops|Second Album|1965|I Can't Help Myself (Sugar Pie, Honey Bunch); It's the Same Old Song
-E|Marvin Gaye|How Sweet It Is to Be Loved By You|1965|How Sweet It Is (To Be Loved By You)
-E|Sam the Sham & The Pharaohs|Wooly Bully|1965|Wooly Bully
-E|Smokey Robinson & The Miracles|Going to a Go-Go|1965|The Tracks of My Tears; Ooo Baby Baby
+D|Marvin Gaye|How Sweet It Is to Be Loved By You|1965|How Sweet It Is (To Be Loved By You)
+D|Sam the Sham & The Pharaohs|Wooly Bully|1965|Wooly Bully
+D|Smokey Robinson & The Miracles|Going to a Go-Go|1965|The Tracks of My Tears; Ooo Baby Baby
 E|Sonny & Cher|Look At Us|1965|I Got You Babe
-E|The Animals|Animal Tracks|1965|We Gotta Get Out of This Place
-E|The Beach Boys|Beach Boys' Party!|1965|Barbara Ann
-E|The Beach Boys|Summer Days (And Summer Nights!!)|1965|California Girls
-E|The Beach Boys|The Beach Boys Today!|1965|Help Me, Rhonda
-E|The Kinks|Kinda Kinks|1965|Tired of Waiting for You
-E|The Lovin' Spoonful|Do You Believe In Magic|1965|Did You Ever Have to Make Up Your Mind?; Do You Believe In Magic?
-E|The McCoys|Hang On Sloopy|1965|Hang On Sloopy
+D|The Animals|Animal Tracks|1965|We Gotta Get Out of This Place
+D|The Beach Boys|Beach Boys' Party!|1965|Barbara Ann
+D|The Beach Boys|Summer Days (And Summer Nights!!)|1965|California Girls
+D|The Beach Boys|The Beach Boys Today!|1965|Help Me, Rhonda
+D|The Kinks|Kinda Kinks|1965|Tired of Waiting for You
+D|The Lovin' Spoonful|Do You Believe In Magic|1965|Did You Ever Have to Make Up Your Mind?; Do You Believe In Magic?
+D|The McCoys|Hang On Sloopy|1965|Hang On Sloopy
 E|The Righteous Brothers|Just Once In My Life|1965|Unchained Melody; Just Once In My Life
 E|The Righteous Brothers|You've Lost That Lovin' Feelin'|1965|You've Lost That Lovin' Feelin'
 E|The Rolling Stones|Out of Our Heads|1965|(I Can't Get No) Satisfaction; The Last Time
-E|The Zombies|Begin Here|1965|Tell Her No
-E|Tom Jones|Along Came Jones|1965|It's Not Unusual
+D|The Zombies|Begin Here|1965|Tell Her No
+D|Tom Jones|Along Came Jones|1965|It's Not Unusual
 H|Brenda Lee|Too Many Rivers|1965|Too Many Rivers
 H|Cher|All I Really Want to Do|1965|All I Really Want to Do
 H|Del Shannon|1,661 Seconds with Del Shannon|1965|Keep Searchin' (We'll Follow the Sun)
@@ -1250,26 +1253,26 @@ M|The Beau Brummels|Introducing the Beau Brummels|1965|Just a Little; Laugh, Lau
 M|The Dave Clark Five|Catch Us If You Can|1965|Catch Us If You Can
 M|The Moody Blues|The Magnificent Moodies|1965|Go Now!
 M|The Yardbirds|For Your Love|1965|For Your Love
-E|Bob Dylan|Blonde On Blonde|1966|Rainy Day Women #12 & 35
-E|Buffalo Springfield|Buffalo Springfield|1966|For What It's Worth
-E|Cher|The Sonny Side of Chér|1966|Bang Bang (My Baby Shot Me Down)
-E|Donovan|Sunshine Superman|1966|Sunshine Superman
-E|Frank Sinatra|Strangers In the Night|1966|Strangers In the Night
+D|Bob Dylan|Blonde On Blonde|1966|Rainy Day Women #12 & 35
+D|Buffalo Springfield|Buffalo Springfield|1966|For What It's Worth
+D|Cher|The Sonny Side of Chér|1966|Bang Bang (My Baby Shot Me Down)
+D|Donovan|Sunshine Superman|1966|Sunshine Superman
+D|Frank Sinatra|Strangers In the Night|1966|Strangers In the Night
 E|Nancy Sinatra|Boots|1966|These Boots Are Made for Walkin'
-E|Neil Diamond|The Feel Of Neil Diamond|1966|Cherry, Cherry
+D|Neil Diamond|The Feel Of Neil Diamond|1966|Cherry, Cherry
 E|Percy Sledge|When a Man Loves a Woman|1966|When a Man Loves a Woman
 E|Simon & Garfunkel|Parsley, Sage, Rosemary and Thyme|1966|Homeward Bound
-E|Stevie Wonder|Up-Tight|1966|Uptight (Everything's Alright)
-E|The Association|And Then... Along Comes The Association|1966|Cherish; Along Comes Mary
-E|The Bobby Fuller Four|I Fought the Law|1966|I Fought the Law
-E|The Isley Brothers|This Old Heart of Mine|1966|This Old Heart of Mine (Is Weak for You)
-E|The Lovin' Spoonful|Daydream|1966|Daydream
-E|The Lovin' Spoonful|Hums of the Lovin' Spoonful|1966|Summer In the City
-E|The Supremes|I Hear A Symphony|1966|My World Is Empty Without You
+D|Stevie Wonder|Up-Tight|1966|Uptight (Everything's Alright)
+D|The Association|And Then... Along Comes The Association|1966|Cherish; Along Comes Mary
+D|The Bobby Fuller Four|I Fought the Law|1966|I Fought the Law
+D|The Isley Brothers|This Old Heart of Mine|1966|This Old Heart of Mine (Is Weak for You)
+D|The Lovin' Spoonful|Daydream|1966|Daydream
+D|The Lovin' Spoonful|Hums of the Lovin' Spoonful|1966|Summer In the City
+D|The Supremes|I Hear A Symphony|1966|My World Is Empty Without You
 E|The Supremes|The Supremes A' Go-Go|1966|You Can't Hurry Love
-E|The Troggs|From Nowhere|1966|Wild Thing
-E|The Young Rascals|The Young Rascals|1966|Good Lovin'
-E|Wilson Pickett|The Exciting Wilson Pickett|1966|Land of 1000 Dances
+D|The Troggs|From Nowhere|1966|Wild Thing
+D|The Young Rascals|The Young Rascals|1966|Good Lovin'
+D|Wilson Pickett|The Exciting Wilson Pickett|1966|Land of 1000 Dances
 H|Bobby Darin|If I Were a Carpenter|1966|If I Were a Carpenter
 H|Chris Montez|The More I See You|1966|The More I See You
 H|Crispian St. Peters|Follow Me...|1966|The Pied Piper
@@ -1307,29 +1310,29 @@ M|The Standells|Dirty Water|1966|Dirty Water
 M|The T-Bones|No Matter What Shape (Your Stomach's In)|1966|No Matter What Shape (Your Stomach's In)
 M|The Vogues|You're the One|1966|Turn Around Look At Me; Five O’clock World
 M|Tommy James & The Shondells|Hanky Panky|1966|Hanky Panky
-E|Aretha Franklin|Aretha Arrives|1967|Baby, I Love You
-E|Bobbie Gentry|Ode to Billie Joe|1967|Ode to Billie Joe
-E|Four Tops|Reach Out|1967|Bernadette
-E|Frankie Valli|Frankie Valli Solo|1967|Can't Take My Eyes Off You
-E|Jackie Wilson|Higher and Higher|1967|(Your Love Keeps Lifting Me) Higher & Higher
+D|Aretha Franklin|Aretha Arrives|1967|Baby, I Love You
+D|Bobbie Gentry|Ode to Billie Joe|1967|Ode to Billie Joe
+D|Four Tops|Reach Out|1967|Bernadette
+D|Frankie Valli|Frankie Valli Solo|1967|Can't Take My Eyes Off You
+D|Jackie Wilson|Higher and Higher|1967|(Your Love Keeps Lifting Me) Higher & Higher
 E|Marvin Gaye & Tammi Terrell|United|1967|Your Precious Love; Ain't No Mountain High Enough
-E|Neil Diamond|Just For You|1967|Girl, You'll Be A Woman Soon; Thank The Lord For The Night Time
-E|Sam & Dave|Soul Men|1967|Soul Man
-E|Sonny & Cher|In Case You're In Love|1967|The Beat Goes On
-E|Stevie Wonder|I Was Made To Love Her|1967|I Was Made To Love Her
-E|The 5th Dimension|Up, Up and Away|1967|Up-Up and Away
-E|The Association|Insight Out|1967|Windy; Never My Love
-E|The Box Tops|The Letter / Neon Rainbow|1967|The Letter
-E|The Mamas & The Papas|Deliver|1967|Dedicated To the One I Love
+D|Neil Diamond|Just For You|1967|Girl, You'll Be A Woman Soon; Thank The Lord For The Night Time
+D|Sam & Dave|Soul Men|1967|Soul Man
+D|Sonny & Cher|In Case You're In Love|1967|The Beat Goes On
+D|Stevie Wonder|I Was Made To Love Her|1967|I Was Made To Love Her
+D|The 5th Dimension|Up, Up and Away|1967|Up-Up and Away
+D|The Association|Insight Out|1967|Windy; Never My Love
+D|The Box Tops|The Letter / Neon Rainbow|1967|The Letter
+D|The Mamas & The Papas|Deliver|1967|Dedicated To the One I Love
 E|The Monkees|More of the Monkees|1967|I'm a Believer
-E|The Monkees|Pisces, Aquarius, Capricorn & Jones Ltd.|1967|Pleasant Valley Sunday
-E|The Rolling Stones|Between the Buttons|1967|Ruby Tuesday
-E|The Supremes|The Supremes Sing Holland-Dozier-Holland|1967|Love Is Here and Now You're Gone
-E|The Temptations|With A Lot O' Soul|1967|You're My Everything
+D|The Monkees|Pisces, Aquarius, Capricorn & Jones Ltd.|1967|Pleasant Valley Sunday
+D|The Rolling Stones|Between the Buttons|1967|Ruby Tuesday
+D|The Supremes|The Supremes Sing Holland-Dozier-Holland|1967|Love Is Here and Now You're Gone
+D|The Temptations|With A Lot O' Soul|1967|You're My Everything
 E|The Turtles|Happy Together|1967|Happy Together; She'd Rather Be With Me
-E|The Young Rascals|Groovin'|1967|Groovin'; How Can I Be Sure
-E|The Young Rascals|The Rascals: Collections|1967|I've Been Lonely Too Long
-E|Tommy James & The Shondells|I Think We're Alone Now|1967|I Think We're Alone Now; Mirage
+D|The Young Rascals|Groovin'|1967|Groovin'; How Can I Be Sure
+D|The Young Rascals|The Rascals: Collections|1967|I've Been Lonely Too Long
+D|Tommy James & The Shondells|I Think We're Alone Now|1967|I Think We're Alone Now; Mirage
 E|Van Morrison|Blowin' Your Mind!|1967|Brown Eyed Girl
 H|Aaron Neville|Tell It Like It Is|1967|Tell It Like It Is
 H|Booker T. & The M.G.'s|Hip Hug-Her|1967|Groovin'
@@ -1367,23 +1370,23 @@ M|The Lemon Pipers|Green Tambourine|1967|Green Tambourine
 M|The Troggs|Cellophane|1967|Love Is All Around
 M|The Youngbloods|The Youngbloods|1967|Get Together
 E|Aretha Franklin|Aretha Now|1968|I Say a Little Prayer; Think
-E|Bee Gees|Idea|1968|I've Gotta Get a Message to You
-E|Cream|Wheels of Fire|1968|White Room
-E|Creedence Clearwater Revival|Creedence Clearwater Revival|1968|Suzie Q
-E|Diana Ross & The Supremes|Love Child|1968|Love Child
-E|Dionne Warwick|The Valley of the Dolls|1968|Theme from "Valley of the Dolls"; Do You Know the Way to San Jose
-E|Marvin Gaye & Tammi Terrell|You're All I Need|1968|Ain't Nothing Like the Real Thing; You're All I Need to Get By
+D|Bee Gees|Idea|1968|I've Gotta Get a Message to You
+D|Cream|Wheels of Fire|1968|White Room
+D|Creedence Clearwater Revival|Creedence Clearwater Revival|1968|Suzie Q
+D|Diana Ross & The Supremes|Love Child|1968|Love Child
+D|Dionne Warwick|The Valley of the Dolls|1968|Theme from "Valley of the Dolls"; Do You Know the Way to San Jose
+D|Marvin Gaye & Tammi Terrell|You're All I Need|1968|Ain't Nothing Like the Real Thing; You're All I Need to Get By
 E|Marvin Gaye|In the Groove|1968|I Heard It Through the Grapevine
-E|Sly & The Family Stone|Dance To The Music|1968|Dance to the Music
+D|Sly & The Family Stone|Dance To The Music|1968|Dance to the Music
 E|Steppenwolf|Steppenwolf|1968|Born to Be Wild
-E|Steppenwolf|The Second|1968|Magic Carpet Ride
-E|The Doors|Waiting For The Sun|1968|Hello, I Love You
-E|The Guess Who|Wheatfield Soul|1968|These Eyes
-E|The Temptations|Wish It Would Rain|1968|I Wish It Would Rain
-E|Three Dog Night|Three Dog Night|1968|One
-E|Tom Jones|Delilah|1968|Delilah
-E|Tommy James & The Shondells|Crimson & Clover|1968|Crimson and Clover; Crystal Blue Persuasion
-E|Tommy James & The Shondells|Mony Mony|1968|Mony Mony
+D|Steppenwolf|The Second|1968|Magic Carpet Ride
+D|The Doors|Waiting For The Sun|1968|Hello, I Love You
+D|The Guess Who|Wheatfield Soul|1968|These Eyes
+D|The Temptations|Wish It Would Rain|1968|I Wish It Would Rain
+D|Three Dog Night|Three Dog Night|1968|One
+D|Tom Jones|Delilah|1968|Delilah
+D|Tommy James & The Shondells|Crimson & Clover|1968|Crimson and Clover; Crystal Blue Persuasion
+D|Tommy James & The Shondells|Mony Mony|1968|Mony Mony
 H|Booker T. & The M.G.'s|Soul Limbo|1968|Hang 'Em High
 H|Diana Ross & The Supremes & The Temptations|Diana Ross & The Supremes Join The Temptations|1968|I'm Gonna Make You Love Me
 H|Dionne Warwick|Promises, Promises|1968|This Girl's In Love With You
@@ -1428,18 +1431,18 @@ M|The Box Tops|Cry Like a Baby|1968|Cry Like a Baby
 M|The Crazy World of Arthur Brown|The Crazy World of Arthur Brown|1968|Fire
 M|The Delfonics|La La Means I Love You|1968|La-La Means I Love You
 M|The Intruders|Cowboys to Girls|1968|Cowboys to Girls
-E|Blood, Sweat & Tears|Blood, Sweat & Tears|1969|Spinning Wheel; You've Made Me So Very Happy
-E|Bob Dylan|Nashville Skyline|1969|Lay, Lady, Lay
+D|Blood, Sweat & Tears|Blood, Sweat & Tears|1969|Spinning Wheel; You've Made Me So Very Happy
+D|Bob Dylan|Nashville Skyline|1969|Lay, Lady, Lay
 E|Creedence Clearwater Revival|Bayou Country|1969|Proud Mary
-E|Glen Campbell|Galveston|1969|Galveston
-E|Marvin Gaye|M.P.G.|1969|Too Busy Thinking About My Baby; That's the Way Love Is
+D|Glen Campbell|Galveston|1969|Galveston
+D|Marvin Gaye|M.P.G.|1969|Too Busy Thinking About My Baby; That's the Way Love Is
 E|Neil Diamond|Sweet Caroline|1969|Sweet Caroline
-E|Stevie Wonder|My Cherie Amour|1969|My Cherie Amour
-E|The 5th Dimension|The Age of Aquarius|1969|Aquarius/Let the Sunshine In; Wedding Bell Blues
-E|The Doors|The Soft Parade|1969|Touch Me
-E|The Isley Brothers|It's Our Thing|1969|It's Your Thing
-E|The Temptations|Cloud Nine|1969|Runaway Child, Running Wild
-E|The Temptations|Puzzle People|1969|I Can't Get Next to You
+D|Stevie Wonder|My Cherie Amour|1969|My Cherie Amour
+D|The 5th Dimension|The Age of Aquarius|1969|Aquarius/Let the Sunshine In; Wedding Bell Blues
+D|The Doors|The Soft Parade|1969|Touch Me
+D|The Isley Brothers|It's Our Thing|1969|It's Your Thing
+D|The Temptations|Cloud Nine|1969|Runaway Child, Running Wild
+D|The Temptations|Puzzle People|1969|I Can't Get Next to You
 H|1910 Fruitgum Company|Indian Giver|1969|Indian Giver
 H|Crazy Elephant|Crazy Elephant|1969|Gimme Gimme Good Lovin'
 H|Edwin Starr|25 Miles|1969|Twenty Five Miles
