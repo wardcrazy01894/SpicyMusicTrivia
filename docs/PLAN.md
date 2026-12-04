@@ -128,8 +128,8 @@ easy questions where a player has picked their decade or genre.
 
 On the catalogue of 2026-12-04 as the 2020s chart songs left it (the 2010s
 the 2000s and the 1990s came in later that night and the 1980s and 1970s the next morning, and can only have added to this: the
-dataset guard holds each of these as a floor; the catalogue is now 4,665 albums and
-songs-only records, 7,083 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
+dataset guard holds each of these as a floor; the catalogue is now 4,667 albums and
+songs-only records, 7,087 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
 2010s, the 2020s, Pop, Rock, Hip-Hop, Country, Gospel & Worship, 2020s Pop
 or 2020s Country; all but Cover Story under the 80s, Alternative, R&B and
 60s Rock; the three song games and the three mixed games (Mixtape, Time

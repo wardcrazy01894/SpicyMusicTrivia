@@ -149,15 +149,21 @@ Not built yet, roughly in order of how much fun they would add.
   that day; the script should do it itself. A second sweep the same day
   found sixty-six more missing chart songs of 1980-2026 on other records.
   Still missing after it, among the better known: Donna Summer's "She
-  Works Hard for the Money", The Honeydrippers' "Sea of Love", Terence
-  Trent D'Arby's "Wishing Well" and "Sign Your Name", Tesla's "Signs",
+  Works Hard for the Money", The Honeydrippers' "Sea of Love", Tesla's "Signs",
   Alice Deejay's "Better Off Alone", Truth Hurts' "Addictive", Bobby
   Valentino's "Slow Down", David Archuleta's "Crush", Jay Sean's "Do You
   Remember", P!nk's "F**kin' Perfect", Maroon 5's "Makes Me Wonder",
-  Usher's "More", OneRepublic's "Love Runs Out", Lil Baby's "We Paid" and
+  Usher's "More", Lil Baby's "We Paid" and
   "The Bigger Picture", "One Thing Right", "Love Lies", Doechii's
   "Anxiety" — records the store search did not give by name;
-  each wants its album pinned by id.
+  each wants its album pinned by id (a hand search of the store on
+  2026-12-04 found only covers for most of them; "Wishing Well", "Sign
+  Your Name", "Love Runs Out" and "It Must Have Been Love" were found and
+  pinned). The same day acts that sat under two artist credits were put
+  under one (Prince, Paul McCartney & Wings, Ray Parker Jr. & Raydio, Tony
+  Orlando & Dawn, Dr. Hook, Paul Revere & The Raiders, Gloria Estefan &
+  Miami Sound Machine), and "Islands in the Stream" is credited to Kenny
+  Rogers & Dolly Parton.
 - **The medium tier was gone through on 2026-12-04.** Of 639 albums
   that were plain medium (never an easy question, whatever the player
   picked), 416 are now `B` (easy within decade and genre, still medium in
