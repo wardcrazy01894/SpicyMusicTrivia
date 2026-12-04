@@ -31,28 +31,29 @@ real songs. Never mock the unit under test.
 
 ## Docs stay current in the same PR
 
-| Change touches…                                                                 | Update / verify                                    |
-| ------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `src/lib/game.ts` (ladder, points)                                              | PLAN §Game rules, README table, worker MARK_POINTS |
-| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                | PLAN §Game rules (the stage table)                 |
-| `src/lib/lyrics.ts`, `lyricsApi.ts`                                             | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
-| `src/lib/daily.ts`                                                              | PLAN §Daily selection (and §Deep Cuts)             |
-| `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`           | PLAN §Free-play filters                            |
-| `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`              | PLAN §Filtered dailies + §Daily selection + §API   |
-| `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                    | PLAN §Storage                                      |
-| `src/lib/stats.ts`, `Stats.tsx`, `allDailies`                                   | PLAN §Stats                                        |
-| `src/lib/version.ts`, the version-json plugin                                   | PLAN §Auto-update                                  |
-| `worker/*`, `src/lib/api.ts`, `sync.ts`, `prefs.ts`, Leaderboard, AccountDialog | PLAN §API + `worker/README.md` + OPERATIONS        |
-| `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                            | PLAN §Bug reports + OPERATIONS §Bug reports        |
-| `worker/migrations/*`                                                           | OPERATIONS §API worker (run the migration!)        |
-| `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json`         | `docs/DATA.md`; album counts in README             |
-| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                        | PLAN §Bonus track / §Easter eggs                   |
-| `src/types.ts` (`Mode`, `MODES`, labels)                                        | PLAN §The games; worker `BOARDS`                   |
-| `.github/workflows/*`, `scripts/protect-main.sh`                                | OPERATIONS + this file's CI list                   |
-| `vite.config.ts` (`base`), `index.html`, `public/manifest.*`                    | OPERATIONS §Custom domain                          |
-| `.github/dependabot.yml`                                                        | OPERATIONS §Dependency updates                     |
-| `eslint.config.js`                                                              | A comment in the config saying why                 |
-| `package.json` scripts / engines                                                | README + this file's command list                  |
+| Change touches…                                                                     | Update / verify                                    |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `src/lib/game.ts` (ladder, points)                                                  | PLAN §Game rules, README table, worker MARK_POINTS |
+| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                    | PLAN §Game rules (the stage table)                 |
+| `src/lib/lyrics.ts`, `lyricsApi.ts`                                                 | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
+| `src/lib/daily.ts`                                                                  | PLAN §Daily selection (and §Deep Cuts)             |
+| `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`               | PLAN §Free-play filters                            |
+| `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`                  | PLAN §Filtered dailies + §Daily selection + §API   |
+| `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                        | PLAN §Storage                                      |
+| `src/lib/stats.ts`, `Stats.tsx`, `allDailies`                                       | PLAN §Stats                                        |
+| `src/lib/version.ts`, the version-json plugin                                       | PLAN §Auto-update                                  |
+| `src/lib/catalogDay.ts`, `scripts/catalog-days.mjs`, `scripts/lib/catalog-days.mjs` | PLAN §A day's catalogue + OPERATIONS §Live site    |
+| `worker/*`, `src/lib/api.ts`, `sync.ts`, `prefs.ts`, Leaderboard, AccountDialog     | PLAN §API + `worker/README.md` + OPERATIONS        |
+| `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                                | PLAN §Bug reports + OPERATIONS §Bug reports        |
+| `worker/migrations/*`                                                               | OPERATIONS §API worker (run the migration!)        |
+| `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json`             | `docs/DATA.md`; album counts in README             |
+| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                            | PLAN §Bonus track / §Easter eggs                   |
+| `src/types.ts` (`Mode`, `MODES`, labels)                                            | PLAN §The games; worker `BOARDS`                   |
+| `.github/workflows/*`, `scripts/protect-main.sh`                                    | OPERATIONS + this file's CI list                   |
+| `vite.config.ts` (`base`), `index.html`, `public/manifest.*`                        | OPERATIONS §Custom domain                          |
+| `.github/dependabot.yml`                                                            | OPERATIONS §Dependency updates                     |
+| `eslint.config.js`                                                                  | A comment in the config saying why                 |
+| `package.json` scripts / engines                                                    | README + this file's command list                  |
 
 The footer's last line is **"A Spicy Al Software Solution"** — a hard
 requirement, pinned by `src/App.render.test.tsx`.
@@ -101,12 +102,16 @@ requirement, pinned by `src/App.render.test.tsx`.
   `pickOpening` run in every browser; changing them changes which line
   everyone is asked, and may make songs unaskable — rebuild the catalogue in
   the same PR so the `lm` flags match.
-- **Rebuilding the catalogue can change upcoming lineups** (medium and hard
-  albums: the Deep Cuts ones). Fine for future
-  days; avoid merging a rebuild in the middle of a US evening. A game someone
-  has started keeps its own lineup, but adding an easy album can change the
-  lineup of anyone who has not started yet (and so the days after it);
-  removing an album resets a game in progress that was asking about it.
+- **A day's dailies are fixed at the player's midnight.** A catalogue
+  refresh (any change to `public/catalog.json`) can merge at any hour: the
+  deploy publishes it for the UTC day after next, and each browser moves to
+  it at its own midnight (PLAN §A day's catalogue; `planDays`,
+  `pickCatalog`, `LEAD_DAYS`, `LOCK_START` — never shorten the lead or move
+  the lock casually). From its first day it changes upcoming lineups, as a
+  rebuild always has; a game someone has started keeps its own lineup.
+- **Code is not held back.** A change to how days are drawn (`daily.ts`,
+  `filter.ts`, `catalog.ts`, …) takes effect the moment it deploys, for the
+  day in progress too: merge it overnight US time, or give it a start date.
 - **Points live in two places**: `STAGE_POINTS` (client) and `MARK_POINTS`
   (worker). The worker rejects a score that doesn't match its marks.
 - Never ship a regex lookbehind — Safari before 16.4 cannot parse the bundle.

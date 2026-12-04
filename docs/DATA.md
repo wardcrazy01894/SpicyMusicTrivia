@@ -529,5 +529,6 @@ Do it in a PR. Adding albums only adds candidates; removing or re-tiering an
 album can change upcoming lineups (never a game in progress — a started
 daily keeps its own lineup, as long as everything in it is still in the
 catalogue: removing or re-pinning an album resets a game in progress that
-was asking about it). Avoid merging a rebuild in the middle of a US
-evening.
+was asking about it). A rebuild can merge at any hour: the deploy
+publishes it for the UTC day after next, and nobody's day in progress
+changes (PLAN §A day's catalogue).

@@ -345,6 +345,48 @@ question on a later day.
 `?date=YYYY-MM-DD` plays another day as practice: nothing is saved or sent.
 Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
+### A day's catalogue
+
+**A day's dailies are fixed at the player's own midnight.** A catalogue
+refresh never changes the lineups of a day that has begun anywhere: it is
+first played two days later (the owner's rule, in force from 8AM US Eastern
+on 2026-12-04).
+
+- **At deploy** (`scripts/catalog-days.mjs`, run by the deploy workflow;
+  the rule is `planDays` in `scripts/lib/catalog-days.mjs`): every commit
+  that changed `public/catalog.json` is a version, first played on the UTC
+  day after next from its merge (`LEAD_DAYS`). The furthest-ahead time zone
+  is never more than one calendar day ahead of UTC, so that day has begun
+  nowhere when the refresh merges. The build publishes
+  `catalog-days.json` — `{ versions: [{ from, file }] }`, newest first —
+  with the newest version as `catalog.json` and each older one still in
+  use as `catalogs/<from>.json`, read back from git. Kept: every version
+  still waiting for its day somewhere, and the newest one in effect
+  everywhere (UTC−12 included). Two refreshes merged the same UTC day share
+  a first day: only the later is ever played. Nothing is committed — the
+  list is a function of the history and the clock — and the deploy fails
+  rather than publish a list it cannot work out. Commit dates out of order
+  never fail it: a commit is taken to have merged no earlier than anything
+  older, so a refresh can only wait longer. What merged before the
+  lock began (`LOCK_START`) is in effect at once.
+- **In the browser** (`src/lib/catalogDay.ts`, `App.tsx`): the app reads
+  the list and plays the player's own date (`getDateKey`) on the newest
+  version whose day has come (`pickCatalog`). The date is taken when the
+  home screen is shown — never under a game in progress — so at the
+  player's midnight the next visit to the home screen moves on to the
+  catalogue of the new day. Until that catalogue has arrived the home
+  screen shows its loading line and offers no game: nothing is ever drawn
+  from another day's catalogue. If it cannot be had the screen says so, and
+  asks again the next time the tab is shown. A practice day (`?date=`) is
+  played on today's catalogue, not the one of its own date. No list (local
+  dev, a failed fetch) is plain `catalog.json`.
+- **What it does not hold back: code.** A change to how days are drawn
+  (`daily.ts`, `filter.ts`, …) is in effect as soon as it deploys, for the
+  day in progress too. Merge such a change overnight, or give it a start
+  date (CLAUDE.md).
+
+So new music merged on a Friday is first in Sunday's dailies, everywhere.
+
 ## Storage
 
 Everything client-side is in `localStorage` under `smt:v1:`
