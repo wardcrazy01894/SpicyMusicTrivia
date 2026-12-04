@@ -44,7 +44,7 @@ E|Bon Jovi|Slippery When Wet|1986|Livin' on a Prayer; You Give Love a Bad Name; 
 E|Def Leppard|Hysteria|1987|Pour Some Sugar on Me; Love Bites; Hysteria; Armageddon It
 E|Journey|Escape|1981|Don't Stop Believin'; Open Arms; Who's Crying Now
 E|Madonna|Like a Virgin|1984|Like a Virgin; Material Girl; Angel; Dress You Up
-E|Madonna|True Blue|1986|Papa Don't Preach; La Isla Bonita; Open Your Heart; True Blue
+E|Madonna|True Blue|1986|Papa Don't Preach; La Isla Bonita; Open Your Heart; True Blue; Live to Tell
 E|Whitney Houston|Whitney Houston|1985|Greatest Love of All; How Will I Know; Saving All My Love for You; You Give Good Love
 E|Whitney Houston|Whitney|1987|I Wanna Dance with Somebody (Who Loves Me); So Emotional; Didn't We Almost Have It All; Where Do Broken Hearts Go
 E|Alanis Morissette|Jagged Little Pill|1995|You Oughta Know; Ironic; Hand in My Pocket; You Learn
@@ -67,7 +67,7 @@ E|Eminem|The Marshall Mathers LP|2000|The Real Slim Shady; Stan; The Way I Am
 E|Eminem|The Eminem Show|2002|Without Me; Sing for the Moment; Cleanin' Out My Closet; Superman
 M|Eminem|The Slim Shady LP|1999|My Name Is; Guilty Conscience
 E|Dr. Dre|2001|1999|Still D.R.E.; Forgot About Dre; The Next Episode
-M|Dr. Dre|The Chronic|1992|Nuthin' but a "G" Thang; Let Me Ride
+M|Dr. Dre|The Chronic|1992|Nuthin' but a "G" Thang; Let Me Ride; Dre Day
 E|OutKast|Speakerboxxx/The Love Below|2003|Hey Ya!; The Way You Move; Roses
 E|OutKast|Stankonia|2000|Ms. Jackson; So Fresh, So Clean; B.O.B.
 E|Kanye West|The College Dropout|2004|Jesus Walks; Through the Wire; All Falls Down
@@ -220,7 +220,7 @@ M|David Bowie|The Rise and Fall of Ziggy Stardust and the Spiders from Mars|1972
 M|The Who|Who's Next|1971|Baba O'Riley; Won't Get Fooled Again; Behind Blue Eyes
 M|The Doors|The Doors|1967|Light My Fire; Break on Through (To the Other Side); The End
 M|The Jimi Hendrix Experience|Are You Experienced|1967|Purple Haze; Hey Joe; The Wind Cries Mary
-M|Creedence Clearwater Revival|Cosmo's Factory|1970|Lookin' Out My Back Door; Up Around the Bend; Who'll Stop the Rain
+M|Creedence Clearwater Revival|Cosmo's Factory|1970|Lookin' Out My Back Door; Up Around the Bend; Who'll Stop the Rain; Travelin Band
 M|Bob Dylan|Highway 61 Revisited|1965|Like a Rolling Stone; Desolation Row
 M|Boston|Boston|1976|More Than a Feeling; Peace of Mind; Foreplay / Long Time
 M|Meat Loaf|Bat Out of Hell|1977|Paradise by the Dashboard Light; Two Out of Three Ain't Bad; Bat Out of Hell
@@ -278,7 +278,7 @@ M|Hozier|Hozier|2014|Take Me to Church; Cherry Wine; Someone New
 M|Shakira|Laundry Service|2001|Whenever, Wherever; Underneath Your Clothes
 M|Christina Aguilera|Stripped|2002|Beautiful; Dirrty; Fighter; Can't Hold Us Down
 M|ABBA|Arrival|1976|Dancing Queen; Money, Money, Money; Knowing Me, Knowing You
-H|Aretha Franklin|I Never Loved a Man the Way I Love You|1967|Respect; Do Right Woman, Do Right Man
+H|Aretha Franklin|I Never Loved a Man the Way I Love You|1967|Respect; Do Right Woman, Do Right Man; I Never Loved a Man (The Way I Love You)
 H|Joni Mitchell|Blue|1971|A Case of You; River; California
 H|Neil Young|Harvest|1972|Heart of Gold; Old Man
 H|Lynyrd Skynyrd|Second Helping|1974|Sweet Home Alabama
@@ -349,8 +349,8 @@ M|ABBA|Super Trouper|1980|Super Trouper; The Winner Takes It All; Lay All Your L
 M|ABBA|Voulez-Vous|1979|Voulez-Vous; Chiquitita; Does Your Mother Know
 # --- The big expansion (2026-12): more of everything, weighted to what was thin ---
 # The 60s
-E|The Beatles|Rubber Soul|1965|Norwegian Wood (This Bird Has Flown); In My Life; Drive My Car
-E|The Beatles|Revolver|1966|Eleanor Rigby; Yellow Submarine; Here, There and Everywhere
+E|The Beatles|Rubber Soul|1965|Norwegian Wood (This Bird Has Flown); In My Life; Drive My Car; Nowhere Man
+E|The Beatles|Revolver|1966|Eleanor Rigby; Yellow Submarine; Here, There and Everywhere; Got to Get You Into My Life
 E|The Beatles|The Beatles (The White Album)|1968|Back in the U.S.S.R.; While My Guitar Gently Weeps; Blackbird
 E|The Beatles|Help!|1965|Help!; Yesterday; Ticket to Ride
 E|The Beatles|A Hard Day's Night|1964|A Hard Day's Night; Can't Buy Me Love; And I Love Her
@@ -398,7 +398,7 @@ M|Donna Summer|Bad Girls|1979|Hot Stuff; Bad Girls; Dim All The Lights
 M|Bob Marley & The Wailers|Kaya|1978|Is This Love; Sun Is Shining
 E|John Lennon|Imagine|1971|Imagine; Jealous Guy
 E|Paul McCartney & Wings|Band on the Run|1973|Band on the Run; Jet; Let Me Roll It
-M|George Harrison|All Things Must Pass|1970|My Sweet Lord; What Is Life
+M|George Harrison|All Things Must Pass|1970|My Sweet Lord; What Is Life; Isn't It a Pity
 M|Rod Stewart|Every Picture Tells a Story|1971|Maggie May; Reason to Believe
 M|Heart|Dreamboat Annie|1976|Magic Man; Crazy on You
 M|Kiss|Destroyer|1976|Detroit Rock City; Beth; Shout It Out Loud
@@ -426,7 +426,7 @@ M|Deep Purple|Machine Head|1972|Smoke on the Water; Highway Star
 M|Thin Lizzy|Jailbreak|1976|The Boys Are Back in Town; Jailbreak
 M|Kansas|Leftoverture|1976|Carry On Wayward Son
 M|Bob Seger & The Silver Bullet Band|Night Moves|1976|Night Moves; Mainstreet
-M|Bob Seger & The Silver Bullet Band|Stranger in Town|1978|Old Time Rock & Roll; Hollywood Nights; Still the Same
+M|Bob Seger & The Silver Bullet Band|Stranger in Town|1978|Old Time Rock & Roll; Hollywood Nights; Still the Same; We've Got Tonight
 M|Steve Miller Band|Fly Like an Eagle|1976|Fly Like an Eagle; Rock'n Me; Take the Money and Run
 M|Eric Clapton|Slowhand|1977|Wonderful Tonight; Cocaine; Lay Down Sally
 M|Derek & The Dominos|Layla and Other Assorted Love Songs|1970|Layla; Bell Bottom Blues
@@ -757,7 +757,7 @@ B|Crosby, Stills, Nash & Young|Déjà Vu|1970|Teach Your Children; Our House; Wo
 B|The Zombies|Odessey and Oracle|1968|Time of the Season; This Will Be Our Year
 M|Sam Cooke|Ain't That Good News|1964|A Change Is Gonna Come; Another Saturday Night
 E|Elvis Presley|From Elvis in Memphis|1969|In the Ghetto; Suspicious Minds
-E|Bee Gees|Main Course|1975|Jive Talkin'; Nights on Broadway
+E|Bee Gees|Main Course|1975|Jive Talkin'; Nights on Broadway; Fanny (Be Tender with My Love)
 B|Blondie|Eat to the Beat|1979|Dreaming; Atomic
 B|Chicago|Chicago X|1976|If You Leave Me Now; Another Rainy Day in New York City
 E|America|America|1971|A Horse with No Name; I Need You
@@ -1139,7 +1139,7 @@ H|Allan Sherman|My Son the Nut|1963|Hello Muddah, Hello Fadduh! (A Letter from C
 H|April Stevens|Deep Purple|1963|Deep Purple
 H|Bobby Vee|The Night Has a Thousand Eyes|1963|The Night Has a Thousand Eyes
 H|Chubby Checker|Let's Limbo Some More|1963|Twenty Miles
-H|Del Shannon|Little Town Flirt|1963|Little Town Flirt
+H|Del Shannon|Little Town Flirt|1963|Little Town Flirt; Hats off to Larry
 H|Dion|Donna the Prima Donna|1963|Donna the Prima Donna
 H|Doris Troy|Sings Just One Look and Other Memorable Selections|1963|Just One Look
 H|George Hamilton IV|Abilene|1963|Abilene
@@ -1153,11 +1153,11 @@ M|Andy Williams|Days of Wine and Roses|1963|Can't Get Used to Losing You
 M|Barbara Lewis|Hello Stranger|1963|Hello Stranger
 M|Bill Anderson|Still|1963|Still
 M|Bobby Darin|You're the Reason I'm Living|1963|You're the Reason I'm Living
-M|Brenda Lee|..."Let Me Sing"|1963|Losing You
+M|Brenda Lee|..."Let Me Sing"|1963|Losing You; Break It To Me Gently
 M|Dion|Ruby Baby|1963|Ruby Baby
 M|Garnet Mimms & The Enchanters|Cry Baby|1963|Cry Baby
 M|Jackie Wilson|Baby Workout|1963|Baby Workout
-M|Jimmy Soul|If You Wanna Be Happy (Frank Guida Presents)|1963|If You Wanna Be Happy
+M|Jimmy Soul|If You Wanna Be Happy (Frank Guida Presents)|1963|If You Wanna Be Happy; Twistin' Matilda (And the Channel)
 M|Kai Winding|Soul Surfin'|1963|More (Theme From Mondo Cane)
 M|Lonnie Mack|The Wham of That Memphis Man!|1963|Memphis
 M|Lou Christie|Lou Christie|1963|Two Faces Have I
@@ -1184,7 +1184,7 @@ D|The Beach Boys|All Summer Long|1964|I Get Around
 E|The Beatles|Beatles For Sale|1964|Eight Days a Week
 D|The Dave Clark Five|Glad All Over|1964|Glad All Over; Bits and Pieces; Do You Love Me
 D|The Dixie Cups|Chapel of Love|1964|Chapel Of Love
-D|The Drifters|Under the Boardwalk|1964|Under the Boardwalk
+D|The Drifters|Under the Boardwalk|1964|Under the Boardwalk; Up On the Roof
 D|The Four Seasons|Rag Doll|1964|Rag Doll; Ronnie
 E|The Kinks|Kinks|1964|All Day and All of the Night; You Really Got Me
 D|The Trashmen|Surfin' Bird|1964|Surfin' Bird
@@ -1279,7 +1279,7 @@ D|The Supremes|I Hear A Symphony|1966|My World Is Empty Without You
 E|The Supremes|The Supremes A' Go-Go|1966|You Can't Hurry Love
 D|The Troggs|From Nowhere|1966|Wild Thing
 D|The Young Rascals|The Young Rascals|1966|Good Lovin'
-D|Wilson Pickett|The Exciting Wilson Pickett|1966|Land of 1000 Dances
+D|Wilson Pickett|The Exciting Wilson Pickett|1966|Land of 1000 Dances; 634-5789
 H|Bobby Darin|If I Were a Carpenter|1966|If I Were a Carpenter
 H|Chris Montez|The More I See You|1966|The More I See You
 H|Crispian St. Peters|Follow Me...|1966|The Pied Piper
@@ -1319,7 +1319,7 @@ M|The Vogues|You're the One|1966|Turn Around Look At Me; Five O’clock World
 M|Tommy James & The Shondells|Hanky Panky|1966|Hanky Panky
 D|Aretha Franklin|Aretha Arrives|1967|Baby, I Love You
 D|Bobbie Gentry|Ode to Billie Joe|1967|Ode to Billie Joe
-D|Four Tops|Reach Out|1967|Bernadette
+D|Four Tops|Reach Out|1967|Bernadette; Reach Out, I'll Be There
 D|Frankie Valli|Frankie Valli Solo|1967|Can't Take My Eyes Off You
 D|Jackie Wilson|Higher and Higher|1967|(Your Love Keeps Lifting Me) Higher & Higher
 E|Marvin Gaye & Tammi Terrell|United|1967|Your Precious Love; Ain't No Mountain High Enough
@@ -2864,7 +2864,7 @@ B*|Go West|The King of Wishful Thinking|1990|King of Wishful Thinking
 B*|Taylor Dayne|Tell It to My Heart|1990|Love Will Lead You Back; With Every Beat of My Heart; I'll Be Your Shelter
 B*|DNA|RetroSpective: The Best of Suzanne Vega|1990|Tom's Diner
 E|The Proclaimers|Sunshine On Leith|1988|I'm Gonna Be (500 Miles)
-B|Chicago|Chicago 19|1988|What Kind of Man Would I Be?; Look Away
+B|Chicago|Chicago 19|1988|What Kind of Man Would I Be?; Look Away; I Don't Wanna Live Without Your Love
 B|Milli Vanilli|All or Nothing|1988|All or Nothing; Girl You Know It's True; Baby Don't Forget My Number
 B|Melissa Etheridge|Melissa Etheridge|1988|Like the Way I Do
 B*|Stevie B|Love And Emotion|1990|Because I Love You (Postman song)
@@ -2899,7 +2899,7 @@ B*|Rod Stewart|If We Fall In Love Tonight|1993|All for Love; Downtown Train
 B*|Luther Vandross|Love, Luther|1989|Here and Now
 B*|D-Mob|C'Mon and Get My Love (feat. Cathy Dennis) - Single|1989|C'Mon and Get My Love
 B*|Biz Markie|Just a Friend - EP|1989|Just a Friend
-E|C+C Music Factory|Gonna Make You Sweat|1990|Gonna Make You Sweat (Everybody Dance Now)
+E|C+C Music Factory|Gonna Make You Sweat|1990|Gonna Make You Sweat (Everybody Dance Now); Here We Go, Let's Rock & Roll
 E|Sinéad O'Connor|I Do Not Want What I Haven't Got|1990|Nothing Compares 2 U
 B|Bell Biv DeVoe|Poison|1990|Poison; Do Me!
 B|Timmy T|Time After Time|1990|One More Try
@@ -3366,7 +3366,7 @@ B|Smokey Robinson|Where There's Smoke...|1979|Cruisin'
 B|Christopher Cross|Christopher Cross|1979|Ride Like the Wind; Sailing
 B|KC and the Sunshine Band|Do You Wanna Go Party|1979|Please Don't Go
 B|Styx|Cornerstone|1979|Babe
-B|The Commodores|Midnight Magic|1979|Still
+B|The Commodores|Midnight Magic|1979|Still; Sail On
 B|Dr. Hook|Sometimes You Win|1979|Sexy Eyes; Better Love Next Time
 B|Kenny Loggins|Keep the Fire|1979|This Is It
 B|Dan Fogelberg|Phoenix|1979|Longer
@@ -3381,14 +3381,14 @@ B|Shalamar|Big Fun|1979|The Second Time Around
 B|Eagles|The Long Run|1979|Heartache Tonight; I Can't Tell You Why; The Long Run
 B|Rocky Burnette|The Son of Rock and Roll|1979|Tired of Toein' the Line
 B|Herb Alpert|Rise|1979|Rise
-B|Little River Band|First Under The Wire|1979|Cool Change
+B|Little River Band|First Under The Wire|1979|Cool Change; Lonesome Loser
 B|JD Souther|You're Only Lonely|1979|You're Only Lonely
 B|Steve Forbert|Jack Rabbit Slim|1979|Romeo's Tune
 B|Anne Murray|I'll Always Love You|1979|Daydream Believer; Broken Hearted Me
 B|Isaac Hayes|Don't Let Go|1979|Don't Let Go
 B|Nitty Gritty Dirt Band|An American Dream|1979|An American Dream
 B|Pat Benatar|In the Heat of the Night|1979|Heartbreaker
-B|Dionne Warwick|Dionne|1979|Déjà Vu
+B|Dionne Warwick|Dionne|1979|Déjà Vu; I'll Never Love This Way Again
 B|Fleetwood Mac|Tusk|1979|Sara; Tusk
 B|Daryl Hall & John Oates|X-Static|1979|Wait for Me
 B|Neil Diamond|September Morn|1979|September Morn
@@ -3948,7 +3948,7 @@ B*|Joe Cocker|The Anthology|1969|The Letter
 E*|David Bowie|David Bowie (AKA Space Oddity)|1969|Space Oddity
 B|Dawn|Candida|1970|Tie a Yellow Ribbon Round the Ole Oak Tree; Knock Three Times; Candida; Say, Has Anybody Seen My Sweet Gypsy Rose
 E|Three Dog Night|Naturally|1970|Joy to the World; Liar
-E|The Guess Who|American Woman|1970|American Woman
+E|The Guess Who|American Woman|1970|American Woman; No Time
 B|The Osmonds|Osmonds|1970|One Bad Apple
 E|Edwin Starr|War and Peace|1970|War
 B|Diana Ross|Diana Ross (1970)|1970|Ain't No Mountain High Enough
@@ -4016,7 +4016,7 @@ B|Glen Campbell|The Glen Campbell Goodtime Album|1970|It's Only Make Believe
 B|Aretha Franklin|This Girl's In Love With You|1970|Call Me
 B|Perry Como|It's Impossible|1970|It's Impossible
 E*|B.J. Thomas|Raindrops Keep Fallin' on My Head|1970|Raindrops Keep Fallin' on My Head
-B|Sly & The Family Stone|Greatest Hits|1970|Thank You (Falettinme Be Mice Elf Agin)
+B|Sly & The Family Stone|Greatest Hits|1970|Thank You (Falettinme Be Mice Elf Agin); Everyday People; Hot Fun in the Summertime
 B*|The Temptations|Gold|1970|Ball of Confusion (That's What the World Is Today)
 B*|R. Dean Taylor|Indiana Wants Me|1970|Indiana Wants Me
 B*|Chicago|Love Songs|1970|Colour My World
@@ -4658,3 +4658,68 @@ B*|Bonnie Pointer|20th Century Masters - The Millennium Collection: The Best of 
 B*|Wings|WINGS|1979|Goodnight Tonight
 B*|Patrick Hernandez|Patrick Hernandez The Album|1979|Born to Be Alive
 B*|The Babys|Everytime I Think of You - Single|1979|Everytime I Think of You (Radio)
+
+# --- Chart songs of 1980-2026 found by a second sweep (2026-12) ---
+B|Neil Sedaka|In The Pocket|1980|Should've Never Let You Go
+B*|Mickey Gilley|Mickey Gilley - 16 Biggest Hits|1980|Stand By Me
+B*|Michael Martin Murphey|The Best of Michael Martin Murphey|1982|What's Forever For
+B*|Peter Schilling|The Blacklist (Music from the Television Series)|1983|Major Tom (Coming Home)
+B*|John Parr|St. Elmo's Fire (Original Motion Picture Soundtrack)|1985|St. Elmos Fire (Man In Motion)
+B*|The Cars|Moving In Stereo: The Best of The Cars|1985|Tonight She Comes
+B*|Taylor Dayne|Arista Heritage Series: Taylor Dayne|1988|I'll Always Love You; Prove Your Love; Don't Rush Me
+B*|Bobby Brown|The Definitive Collection: Bobby Brown|1989|On Our Own
+B*|Milli Vanilli|Milli Vanilli: Greatest Hits|1989|Blame It On the Rain
+B|Sa-Fire|Sa-Fire|1988|Thinking Of You
+B|Mellow Man Ace|Escape From Havana|1989|Mentirosa
+B*|C+C Music Factory|Super Hits|1990|Things That Make You Go Hmmmm....
+B*|Corina|Freestyle Classics, Vol. 2|1991|Temptation
+B|Seal|Seal [1991]|1991|Crazy
+B*|The Cover Girls|Wishing On a Star|1992|Wishing On a Star (7-inch Edit)
+B*|Inner Circle|Sweat (A La La La La Long)|1993|Bad Boys; Sweat (A La La La La Long)
+B*|Janet Jackson|janet. (Deluxe Edition)|1993|And On And On; 70's Love Groove
+B*|Gabrielle|Dreams Can Come True - Greatest Hits, Vol. 1|1994|Dreams
+B*|Gin Blossoms|Empire Records (Original Motion Picture Soundtrack)|1995|Til I Hear It From You
+B*|Amber|This Is Your Night|1996|This Is Your Night
+B*|Planet Soul|Set U Free|1995|Set U Free (Jack Rokka Radio Edit)
+B*|Seal|Seal: Hits|1996|Fly Like an Eagle
+B|Destiny's Child|Destiny's Child|1997|No, No, No, Pt. 2
+B*|All Saints|Class Of 1998|1997|Never Ever (Radio Edit)
+B*|K.P. & Envyi|Swing My Way - Single|1997|Swing My Way
+B*|Mark Chesnutt|20th Century Masters - The Millennium Collection: The Best of Mark Chesnutt|1999|I Don't Want to Miss a Thing
+B*|Christina Aguilera, Lil' Kim, Mýa & P!nk|Music From Baz Luhrmann's Film Moulin Rouge (Original Motion Picture Soundtrack)|2001|Lady Marmalade
+B|Mary J. Blige|No More Drama (Version 2)|2001|Rainy Dayz
+E*|Alan Jackson|The Essential Alan Jackson|2003|It's Five O'Clock Somewhere
+B*|Alan Jackson|Greatest Hits, Vol. 2|2003|Remember When
+B*|Beyoncé|Check On It (feat. Bun B & Slim Thug) - EP|2005|Check On It
+B*|Taylor Swift|Today Was a Fairytale - Single|2010|Today Was a Fairytale
+B*|Enrique Iglesias|Euphoria (Collector's Edition)|2010|Tonight (I'm Lovin' You)
+B*|Beyoncé|BEYONCÉ (More Only) - EP|2014|7/11
+B*|Maroon 5|Red Pill Blues (Deluxe)|2016|Don't Wanna Know
+B*|Lewis Capaldi|Divinely Uninspired To a Hellish Extent (Extended Edition)|2019|Before You Go
+E*|Lizzo|Coconut Oil - EP|2016|Good as Hell
+B*|Dua Lipa|Future Nostalgia (The Moonlight Edition)|2021|We're Good
+B|Teddy Swims|I've Tried Everything But Therapy (Part 2)|2024|Bad Dreams
+
+B|UB40|Promises and Lies|1993|(I Can't Help) Falling In Love With You
+B|Take That|Nobody Else|1995|Back for Good
+B|LeAnn Rimes|You Light Up My Life: Inspirational Songs|1997|How Do I Live
+B|Mýa|Mýa|1998|It's All About Me
+B|2Pac|R U Still Down? (Remember Me)|1997|Do for Love
+B|David Guetta|One Love|2009|Sexy Bitch
+B|Trey Songz|Passion, Pain & Pleasure|2010|Bottoms Up
+B|A$AP Rocky|LONG.LIVE.A$AP|2013|F**kin' Problems
+B|Justin Timberlake|The 20/20 Experience - 2 of 2|2013|Not a Bad Thing
+B|Chris Brown|X|2014|New Flame
+B|Omarion|Sex Playlist|2014|Post to Be
+B|G-Eazy|When It's Dark Out|2015|Me, Myself & I
+B|NLE Choppa|Cottonwood|2019|Shotta Flow
+B*|Taylor Swift|1989 (Taylor's Version)|2023|Is It Over Now?
+B|Do or Die|Picture This|1996|Po Pimp
+B|Crucial Conflict|The Final Tic|1996|Hay
+B|Lil' Kim|Hard Core|1996|No Time
+B|Foxy Brown|Ill Na Na|1996|I'll Be
+B|DJ Kool|Let Me Clear My Throat|1996|Let Me Clear My Throat
+B|MC Lyte|Bad As I Wanna B|1996|Keep On, Keepin' On
+B|Scarface|The Untouchable|1997|Smile
+B|The Manhattan Transfer|Mecca for Moderns|1981|Boy from New York City
+B|Warren G|Take a Look Over Your Shoulder|1997|I Shot the Sheriff
