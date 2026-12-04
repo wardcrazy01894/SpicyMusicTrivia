@@ -1268,7 +1268,7 @@ D|Frank Sinatra|Strangers In the Night|1966|Strangers In the Night
 E|Nancy Sinatra|Boots|1966|These Boots Are Made for Walkin'
 D|Neil Diamond|The Feel Of Neil Diamond|1966|Cherry, Cherry
 E|Percy Sledge|When a Man Loves a Woman|1966|When a Man Loves a Woman
-E|Simon & Garfunkel|Parsley, Sage, Rosemary and Thyme|1966|Homeward Bound
+E|Simon & Garfunkel|Parsley, Sage, Rosemary and Thyme|1966|Homeward Bound; Scarborough Fair / Canticle
 D|Stevie Wonder|Up-Tight|1966|Uptight (Everything's Alright)
 D|The Association|And Then... Along Comes The Association|1966|Cherish; Along Comes Mary
 D|The Bobby Fuller Four|I Fought the Law|1966|I Fought the Law
@@ -3197,7 +3197,7 @@ B|Van Halen|Balance|1995|Can't Stop Lovin' You
 B*|Whitney Houston|WH1TNEY|1995|Exhale (Shoop Shoop); I Believe in You and Me
 B*|Brandy|Waiting To Exhale (Original Soundtrack Album)|1995|Sittin' Up In My Room
 B*|Bryan Adams|18 Til I Die|1995|Have You Ever Really Loved A Woman?
-E*|Michael Jackson|HIStory - PAST, PRESENT AND FUTURE - BOOK I|1995|You Are Not Alone; -Childhood (Theme from "Free Willy 2")
+E*|Michael Jackson|HIStory - PAST, PRESENT AND FUTURE - BOOK I|1995|You Are Not Alone; -Childhood (Theme from "Free Willy 2"); Scream
 B*|Janet Jackson|Design of a Decade 1986/1996|1995|Runaway
 B*|Vanessa Williams|Pocahontas (Original Motion Picture Soundtrack)|1995|Colors of the Wind (End Title)
 B*|Mary J. Blige|Share My World|1995|Not Gon' Cry
@@ -4095,7 +4095,7 @@ B|Richie Havens|Alarm Clock|1971|Here Comes the Sun
 B|Wadsworth Mansion|Sweet Mary|1971|Sweet Mary
 B|The Hillside Singers|I'd Like to Teach the World to Sing|1971|I'd Like to Teach the World to Sing (In Perfect Harmony)
 B*|Cornelius Brothers & Sister Rose|Heart of Soul: Too Late to Turn Back Now|1971|Treat Her Like a Lady; Too Late to Turn Back Now
-B*|Paul McCartney|RAM (Archive Collection)|1971|Uncle Albert / Admiral Halsey
+B*|Paul McCartney|RAM (Archive Collection)|1971|Uncle Albert / Admiral Halsey; Oh Woman, Oh Why
 B*|Five Man Electrical Band|Absolutely Right - The Best of Five Man Electrical Band|1971|Signs
 B*|Daddy Dewdrop|This Time|1971|Chick-a-boom (Don't Ya Jes' Love It)
 B*|The Fuzz|I Love You for All Seasons (Single Version)|1971|I Love You for All Seasons
@@ -4693,7 +4693,7 @@ B*|Beyoncé|Check On It (feat. Bun B & Slim Thug) - EP|2005|Check On It
 B*|Taylor Swift|Today Was a Fairytale - Single|2010|Today Was a Fairytale
 B*|Enrique Iglesias|Euphoria (Collector's Edition)|2010|Tonight (I'm Lovin' You)
 B*|Beyoncé|BEYONCÉ (More Only) - EP|2014|7/11
-B*|Maroon 5|Red Pill Blues (Deluxe)|2016|Don't Wanna Know
+B*|Maroon 5|Red Pill Blues (Deluxe)|2016|Don't Wanna Know; Cold
 B*|Lewis Capaldi|Divinely Uninspired To a Hellish Extent (Extended Edition)|2019|Before You Go
 E*|Lizzo|Coconut Oil - EP|2016|Good as Hell
 B*|Dua Lipa|Future Nostalgia (The Moonlight Edition)|2021|We're Good
@@ -4768,11 +4768,11 @@ B*|Percy Faith|Tara's Theme from "Gone With the Wind" (And Other Movie Themes)|1
 B*|Jim Reeves|Anthology|1960|He'll Have to Go
 B*|Mark Dinning|The Lovin' Touch|1960|Teen Angel
 E*|Elvis Presley|The Original Elvis Collection|1960|It's Now or Never
-B*|Elvis Presley|Elvis' Golden Records, Vol. 3|1960|Stuck On You
+B*|Elvis Presley|Elvis' Golden Records, Vol. 3|1960|Stuck On You; Surrender; (Marie's the Name Of) His Latest Flame
 B*|Connie Francis|Her Greatest Hits & Finest Performances|1960|Everybody's Somebody's Fool
-B*|Bobby Rydell|Cameo Parkway: The Best of Bobby Rydell, 1959-1964|1960|Wild One
+B*|Bobby Rydell|Cameo Parkway: The Best of Bobby Rydell, 1959-1964|1960|Wild One; Volare; Swingin' School; Good Time Baby; I'll Never Dance Again
 B*|Jack Scott|What In the World's Come Over You (Remastered) - Single|1960|What In the World's Come Over You
-B*|Connie Francis|The Very Best of Connie Francis - Connie's 21 Biggest Hits|1960|My Heart Has a Mind of Its Own
+B*|Connie Francis|The Very Best of Connie Francis - Connie's 21 Biggest Hits|1960|My Heart Has a Mind of Its Own; Among My Souvenirs
 E*|Brian Hyland|Brian Hyland: Greatest Hits|1960|Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini
 M*|Connie Stevens|Sixteen Reasons (Remastered) - Single|1960|Sixteen Reasons
 E*|Paul Anka|Paul Anka: Written in Love|1960|Puppy Love
@@ -4783,7 +4783,7 @@ M*|Sam Cooke|The Man Who Invented Soul|1960|Chain Gang
 M*|The Everly Brothers|The Very Best Of...|1960|Let It Be Me
 M*|Jimmy Clanton|Go Jimmy Go - The Very Best of Jimmy Clanton|1960|Go, Jimmy, Go
 M*|Jack Scott|Capitol Collectors Series: Jack Scott (Remastered)|1960|Burning Bridges
-M*|Steve Lawrence|The Best Of|1960|Pretty Blue Eyes
+M*|Steve Lawrence|The Best Of|1960|Pretty Blue Eyes; Footsteps
 M*|Freddy Cannon|Way Down Yonder In New Orleans (Remastered) - Single|1960|Way Down Yonder In New Orleans
 B*|The Highwaymen|Michael (Remastered) - Single|1961|Michael
 E*|Roy Orbison|The Essential Roy Orbison|1961|Crying
@@ -4792,23 +4792,23 @@ B*|Dee Clark|Rain Drops|1961|Raindrops
 B*|Joe Dowell|The Best of Joe Dowell|1961|Wooden Heart
 B*|Lawrence Welk|Os Grandes Sucessos - 1968|1961|Calcutta
 B*|Roy Orbison|The Ultimate Collection|1961|Running Scared
-B*|The Shirelles|Will You Still Love Me Tomorrow|1961|Dedicated To The One I Love; Soldier Boy
+B*|The Shirelles|Will You Still Love Me Tomorrow|1961|Dedicated To The One I Love; Soldier Boy; Mama Said; Baby It's You; Foolish Little Girl
 E*|The Shirelles|An Evening At Rao's: Songs From An Italian Restaurant|1961|Will You Love Me Tomorrow
 B*|Ferrante & Teicher|All Time Great Movie Themes|1961|Exodus
 B*|Connie Francis|Gold|1961|Where the Boys Are
-E*|Ray Charles|True Genius|1961|Hit the Road Jack
+E*|Ray Charles|True Genius|1961|Hit the Road Jack; One Mint Julep
 B*|Sue Thompson|Sue Thompson: Greatest Hits|1961|Sad Movies (Make Me Cry); Norman
 M*|The Dovells|Cameo Parkway: The Best of The Dovells, 1961-1965|1961|Bristol Stomp
 M*|Brook Benton|The Urban Soul Series - Brook Benton|1961|The Boll Weevil Song
 M*|Dick and Dee Dee|Dick & DeeDee - Their Very Best|1961|The Mountain's High
 M*|Marty Robbins|Marty Robbins' All-Time Greatest Hits|1961|Don't Worry
-M*|Steve Lawrence|That's What Friends Are For|1961|Portrait of My Love
+M*|Steve Lawrence|That's What Friends Are For|1961|Portrait of My Love; Go Away Little Girl
 M*|Barry Mann|Who Put the Bomp - Single|1961|Who Put the Bomp
 M*|Chris Kenner|Full Metal Jacket (Original Motion Picture Soundtrack)|1961|I Like It Like That
 M*|Jørgen Ingmann|Dansk TOP 20 Vol. 8, 1960|1961|Apache
 M*|Linda Scott|The Complete Hits of Linda Scott|1961|Don't Bet Money Honey
 M*|Ferlin Husky|Capitol Collectors Series|1961|Wings of a Dove
-M*|Elvis Presley|The Essential Elvis Presley|1961|Little Sister
+M*|Elvis Presley|The Essential Elvis Presley|1961|Little Sister; Are You Lonesome Tonight?
 E*|Ray Charles|Jazz On the Afternoon|1962|I Can't Stop Loving You
 B*|Bobby Vinton|The Best of Bobby Vinton|1962|Roses Are Red (My Love)
 B*|David Rose|Tease! The Beat of Burlesque|1962|The Stripper
@@ -4827,8 +4827,8 @@ M*|Claudine Clark|Party Lights (Remastered) - Single|1962|Party Lights
 M*|Bent Fabric|Radio Hits, Vol. 4|1962|Alley Cat
 M*|The Isley Brothers|The Essential Isley Brothers|1962|Twist and Shout
 M*|Ace Cannon|28 Golden Classics|1962|Tuff
-B*|Skeeter Davis|The Essential Skeeter Davis|1963|The End of the World
-E*|The Chiffons|Absolutely the Best!|1963|He's So Fine
+B*|Skeeter Davis|The Essential Skeeter Davis|1963|The End of the World; I Can't Stay Mad At You
+E*|The Chiffons|Absolutely the Best!|1963|He's So Fine; One Fine Day
 E*|Bobby Vinton|16 Most Requested|1963|Blue Velvet
 B*|Paul & Paula|Hey Paula - Single|1963|Hey Paula
 B*|Stevie Wonder|Number 1's|1963|Fingertips
@@ -4843,7 +4843,7 @@ M*|The Rooftop Singers|Walk Right In (Remastered) - Single|1963|Walk Right In
 E*|The Ronettes|The Phil Spector Collection|1963|Be My Baby
 M*|Major Lance|The Best of Major Lance: Everybody Loves a Good Time!|1963|The Monkey Time
 M*|Jimmy Gilmer and the Fireballs|Clovis Classics: The Definitive Collection|1963|Sugar Shack
-E*|The Beatles|The Beatles 1962-1966 (The Red Album)|1964|I Want to Hold Your Hand
+E*|The Beatles|The Beatles 1962-1966 (The Red Album)|1964|I Want to Hold Your Hand; We Can Work It Out; Paperback Writer
 E*|The Beatles|Past Masters, Vols. 1 & 2|1964|She Loves You
 E*|Louis Armstrong|Hello, Dolly! (Remastered)|1964|Hello, Dolly!
 B*|J. Frank Wilson and the Cavaliers|Last Kiss - Single|1964|Last Kiss
@@ -4852,14 +4852,14 @@ E*|Martha & The Vandellas|A Collection of 16 Original Big Hits, Vol. 3|1964|Danc
 B*|Billy J. Kramer & The Dakotas|Do You Want To Know A secret|1964|Little Children
 B*|The Ray Charles Singers|Something Special For Young Lovers|1964|Love Me With All Your Heart (Cuando Caliente El Sol)
 M*|The Newbeats|The Best of Newbeats|1964|Bread and Butter
-M*|Gene Pitney|18 All-Time Greatest Hits|1964|It Hurts To Be In Love
+M*|Gene Pitney|18 All-Time Greatest Hits|1964|It Hurts To Be In Love; (The Man Who Shot) Liberty Valance
 M*|The Serendipity Singers|The Best of the Serendipity Singers|1964|Don't Let the Rain Come Down (Crooked Little Man)
 M*|Betty Everett & Jerry Butler|The Iceman|1964|Let It Be Me
 E*|The Animals|The Best of The Animals|1964|House of the Rising Sun
 M*|Ronny & the Daytonas|G.T.O. - Best of the Mala Recordings|1964|G.T.O.
 B*|We Five|You Were On My Mind|1965|You Were On My Mind
 E*|Petula Clark|Lost In You|1965|Downtown
-B*|Herman's Hermits|Their Greatest Hits|1965|Can't You Hear My Heartbeat; Silhouettes
+B*|Herman's Hermits|Their Greatest Hits|1965|Can't You Hear My Heartbeat; Silhouettes; Dandy; I'm Henry the VIII, I Am
 E*|Elvis Presley|How Great Thou Art|1965|Crying in the Chapel
 E*|Roger Miller|The Best of Roger Miller Volume Two: King of the Road|1965|King of the Road
 B*|Jewel Akens|The Birds And The Bees / Georgie Porgie - Single|1965|The Birds And The Bees
@@ -4871,10 +4871,10 @@ M*|The Seekers|The Seekers|1965|I'll Never Find Another You
 E*|Tom Jones|Turbo (Music From the Motion Picture)|1965|What's New Pussycat?
 E*|James Brown|Papa's Got A Brand New Bag|1965|Papa's Got a Brand New Bag
 M*|Wayne Fontana & The Mindbenders|Game of Love - EP|1965|Game of Love
-M*|Petula Clark|Best Of|1965|I Know a Place; My Love
+M*|Petula Clark|Best Of|1965|I Know a Place; My Love; Don't Sleep in the Subway
 M*|The Supremes|More Hits by The Supremes|1965|Back In My Arms Again
 M*|Barbara Lewis|The Complete Atlantic Singles|1965|Baby, I'm Yours
-M*|The Kingsmen|The Best of the Kingsmen|1965|Jolly Green Giant
+M*|The Kingsmen|The Best of the Kingsmen|1965|Jolly Green Giant; Money (That's What I Want); Louie Louie
 B*|Jimmy Ruffin|20th Century Masters - The Millennium Collection: The Best of Jimmy Ruffin|1966|What Becomes of the Brokenhearted
 B*|Lou Christie|Lightnin’ Strikes: The Very Best Of The MGM Recordings|1966|Lightnin' Strikes
 B*|The Mindbenders|20th Century Masters - The Millennium Collection: Wayne Fontana & The Mindbenders|1966|A Groovy Kind of Love
@@ -4882,7 +4882,7 @@ M*|Sandy Posey|Born A Woman|1966|Born A Woman
 M*|The Left Banke|There's Gonna Be a Storm - The Complete Recordings 1966-1969|1966|Walk Away Renee
 M*|The Outsiders|Sixties a Go Go|1966|Time Won't Let Me
 M*|The Hollies|The Essential Collection|1966|Bus Stop
-M*|B.J. Thomas|20 Greatest Hits|1966|I'm So Lonesome I Could Cry
+M*|B.J. Thomas|20 Greatest Hits|1966|I'm So Lonesome I Could Cry; Hooked On A Feeling
 E*|The Temptations|Gettin' Ready|1966|Ain't Too Proud To Beg
 E*|Frank Sinatra & Nancy Sinatra|Nothing But the Best (Remastered)|1967|Somethin' Stupid
 B*|The Music Explosion|Lost Hits of the 60's|1967|Little Bit O' Soul
@@ -4895,13 +4895,13 @@ M*|Martha & The Vandellas|Watchout!|1967|Jimmy Mack
 M*|The Happenings|The Happenings: Their Very Best - EP|1967|I Got Rhythm
 E*|Procol Harum|The Big Chill (Original Motion Picture Soundtrack) [15th Anniversary]|1967|A Whiter Shade of Pale
 M*|The Casinos|20 Great Love Songs #1 Radio Hits|1967|Then You Can Tell Me Goodbye
-E*|The Beatles|The Beatles 1967-1970 (The Blue Album)|1968|Hey Jude
+E*|The Beatles|The Beatles 1967-1970 (The Blue Album)|1968|Hey Jude; Lady Madonna; Revolution
 B*|The Young Rascals|Freedom Suite|1968|People Got to Be Free
 E*|Hugo Montenegro|Music from "The Good, the Bad and the Ugly" & "A Fistful of Dollars" & "For a Few Dollars More"|1968|The Good, the Bad and the Ugly
 B*|Archie Bell & the Drells|The Ultimate R&B Collection|1968|Tighten Up
 B*|Jeannie C. Riley|Harper Valley P.T.A. (Remastered 2022)|1968|Harper Valley P.T.A.
 B*|O. C. Smith|Pop Classics of the 60's|1968|Little Green Apples
-B*|The Grass Roots|20th Century Masters - The Millennium Collection: The Best of the Grass Roots|1968|Midnight Confessions
+B*|The Grass Roots|20th Century Masters - The Millennium Collection: The Best of the Grass Roots|1968|Midnight Confessions; Let's Live for Today
 M*|Cliff Nobles|The Phil-LA of Soul Singles Collection 1968-1972|1968|The Horse
 M*|John Fred & His Playboy Band|Agnes English|1968|Judy in Disguise (with Glasses)
 M*|Merrilee Rush|Dial A Hit|1968|Angel of The Morning
@@ -4910,12 +4910,291 @@ M*|The Young Rascals|Time Peace: The Rascals' Greatest Hits|1968|A Beautiful Mor
 M*|Johnny Nash|The Best of Johnny Nash|1968|Hold Me Tight
 E*|The Archies|Sugar, Sugar - Greatest Hits|1969|Sugar, Sugar
 E*|The Rolling Stones|Honky Tonk Women / You Can't Always Get What You Want - EP|1969|Honky Tonk Women
-B*|Tommy Roe|Tommy Roe: Greatest Hits|1969|Dizzy
+B*|Tommy Roe|Tommy Roe: Greatest Hits|1969|Dizzy; Hooray for Hazel
 B*|Tom Jones|The Best of Tom Jones Country Hits 20th Century Masters the Millennium Collection|1969|I'll Never Fall in Love Again
 E*|The Foundations|Baby Now That I've Found You - EP|1969|Build Me Up Buttercup
 B*|The Cowsills|The Best of the Cowsills|1969|Hair
 B*|Henry Mancini|The Essential Henry Mancini|1969|Love Theme from "Romeo And Juliet"
 B*|Junior Walker & The All Stars|Home Cookin'|1969|What Does It Take (To Win Your Love)
 M*|Oliver|Good Morning Starshine: The Best Of Oliver|1969|Jean
-M*|The Lettermen|All-Time Greatest Hits|1969|Hurt So Bad
+M*|The Lettermen|All-Time Greatest Hits|1969|Hurt So Bad; Goin' Out of My Head / Can't Take My Eyes Off You
 E*|Johnny Cash|At San Quentin (Live)|1969|A Boy Named Sue
+
+# --- Chart songs ranked 41-100 that were still missing (1960-2026): the copy the store has, pinned by hand (2026-12) ---
+M*|Larry Hall|Teen Town USA, Vol. 2|1960|Sandy
+M*|Anita Bryant|Milkshakes & Heartaches: Move Over Darling|1960|Paper Roses
+M*|Larry Verne|Mr. Custer - Single|1960|Mr. Custer
+M*|The Fendermen|Mule Skinner Blues (Remastered) - Single|1960|Mule Skinner Blues
+M*|Hank Locklin|RCA Country Legends: Hank Locklin|1960|Please Help Me, I'm Falling
+M*|Ron Holden|Love You So (Remastered) - Single|1960|Love You So
+M*|Hank Ballard & The Midnighters|Hank Ballard & the Midnighters - Their Very Best - EP|1960|Finger Poppin' Time
+M*|Billy Bland|One More Time: Rarely Heard Hits of the 60's|1960|Let the Little Girl Dance
+M*|Jeanne Black|Heartbreak U.S.A. - Country Songs by Jeanne Black (feat. Janie Black)|1960|He'll Have to Stay
+M*|Ferrante & Teicher|Instrumental Favorites|1960|Theme From "The Apartment"
+M*|Jimmy Charles|Hits Anthology|1960|A Million to One
+M*|Bill Black's Combo|White Silver Sands (Remastered) - Single|1960|White Silver Sands
+M*|The Browns|The Complete Pop & Country Hits|1960|The Old Lamplighter
+M*|The Four Preps|Down By the Station|1960|Down By the Station
+M*|The Little Dippers|Forever (Digitally Remastered) - Single|1960|Forever
+M*|The Safaris & The Phantom's Band|Johnny Otis Presents Eldo Records Featuring Image of a Girl|1960|Image of a Girl
+M*|Brook Benton|Rainy Night in Georgia|1960|Kiddio
+M*|Donnie Brooks|Mission Bell - EP|1960|Mission Bell
+M*|Paul Anka|Paul Anka Sings His Big 10, Vol. 1|1960|It's Time to Cry
+M*|Paul Anka|Put Your Head On My Shoulder: The Very Best Of Paul Anka|1960|My Home Town; Tonight My Love, Tonight
+M*|Ray Charles|Georgia on My Mind (Original Master Recording) - Single|1960|Georgia on My Mind
+M*|Skip & Flip|Goodies Old Is New: Rare Singles From The Golden Age of Rock and Roll|1960|Cherry Pie
+M*|Sam Cooke|21 Love Songs|1960|Wonderful World
+M*|Lloyd Price|Greatest Hits: The Original ABC-Paramount Recordings|1960|Lady Luck
+M*|The Crests|Ten Best Series: The Crests|1960|Step By Step
+M*|Paul Evans|Pecker (Original Motion Picture Soundtrack)|1960|Happy-Go-Lucky-Me
+M*|Ricky Nelson|Greatest Hits|1960|Young Emotions
+M*|Johnny Tillotson|Johnny Tillotson's Best|1960|Poetry In Motion
+M*|Joe Jones|You Talk Too Much - Single|1960|You Talk Too Much
+M*|Johnny and the Hurricanes|The Big Sound of Johnny and the Hurricanes|1960|Beatnik Fly
+M*|The Everly Brothers|The Fabulous Style of the Everly Brothers|1960|When Will I Be Loved
+M*|Guy Mitchell|Guy Mitchell Selected Hits|1960|Heartaches By the Number
+M*|Anita Bryant|My Little Corner Of The World (Digitally Remastered) - Single|1960|My Little Corner Of The World
+M*|Bobby Rydell|Wild One / Little Bitty Girl - Single|1960|Little Bitty Girl
+M*|Barrett Strong|20th Century Masters - The Millennium Collection: The Best of Barrett Strong|1960|Money (That's What I Want)
+M*|Maurice Williams and the Zodiacs|Dirty Dancing (Original Motion Picture Soundtrack)|1960|Stay
+M*|Charlie Rich|The Legendary Sun Classics|1960|Lonely Weekends
+M*|Shep and the Limelites|Doo Wop Classics, Vol. 1|1961|Daddy's Home
+M*|Troy Shondell|This Time - The Best of Troy Shondell|1961|This Time
+M*|Clarence "Frogman" Henry|But I Do (Remastered) - Single|1961|But I Do
+M*|Kokomo|Early Rock & Roll|1961|Asia Minor
+M*|Timi Yuro|Hurt - Single|1961|Hurt
+M*|Ricky Nelson|Greatest Hits [724355380]|1961|Hello Mary Lou; Young World; Fools Rush In
+M*|The Paris Sisters|I Love How You Love Me (Remastered) - Single|1961|I Love How You Love Me
+M*|The Everly Brothers|The Golden Hits of the Everly Brothers|1961|Walk Right Back; Crying In the Rain
+M*|The Lettermen|A Song for Young Love|1961|The Way You Look Tonight
+M*|Adam Wade|Take Good Care of Her - Single|1961|Take Good Care of Her
+M*|The Echoes|Baby Blue - Single|1961|Baby Blue
+M*|Little Caesar & the Romans|Little Caesar and the Romans|1961|Those Oldies But Goodies (Remind Me of You) [1963]
+M*|Chubby Checker|The Best of Chubby Checker: Cameo Parkway 1959-1963|1961|The Fly
+M*|Tony Orlando|Bless You (Remastered) - Single|1961|Bless You
+M*|Linda Scott|여선생 VS 여제자 (Original Motion Picture Soundtrack)|1961|I've told every little star
+M*|Rosie and the Originals|A Thousands Stars|1961|Angel Baby
+M*|Brook Benton|Think Twice - Single|1961|Think Twice
+M*|Lonnie Donegan|Skiffle Hits|1961|Does Your Chewing Gum Lose Its Flavour (On the Bedpost Overnight)?
+M*|Connie Francis|Connie Francis Sings Second Hand Love & Other Hits|1961|Breakin' In A Brand New Broken Heart
+M*|Fats Domino|My Blue Heaven - The Best of Fats Domino, Vol. 1|1961|Let the Four Winds Blow
+M*|Adam Wade|The Writing On the Wall - Single|1961|The Writing On the Wall
+M*|Eddie Hodges|Hit Singles - EP|1961|I'm Gonna Knock on Your Door; (Girls Girls Girls) Made to Love
+M*|Brenda Lee|Brenda, That's All|1961|You Can Depend On Me
+M*|Don Gibson|Sea Of Heartbreak|1961|Sea Of Heartbreak
+M*|Clyde McPhatter|Rock 'N' Roll Early Years, Vol. 4|1962|Lover Please
+M*|Barbara George|I Know (You Don't Love Me No More) [Remastered] - Single|1962|I Know (You Don't Love Me No More)
+M*|Pat Boone|The Gold Collection (Deluxe Version with Commentary)|1962|Speedy Gonzales
+M*|Emilio Pericoli|Emilio Pericoli: Rarity Collection|1962|Al di là
+M*|The Corsairs|Smoky Places (Remastered) - Single|1962|Smoky Places
+M*|Ray Charles|Modern Sounds In Country And Western Music, Vols 1 & 2 (2024 Remaster)|1962|You Don’t Know Me (2024 Remaster); Take These Chains From My Heart (2024 Remaster)
+M*|The Four Seasons|Sherry & 11 Others|1962|Sherry
+M*|Elvis Presley|Blade Runner 2049 (Original Motion Picture Soundtrack)|1962|Can't Help Falling in Love
+M*|Joey Dee and the Starliters|Peppermint Twist - EP|1962|Shout
+M*|Henry Mancini|Breakfast At Tiffany's (Music from the Motion Picture) [Remastered]|1962|Moon River
+M*|Roy Orbison|The Monument Singles Collection|1962|Dream Baby; Mean Woman Blues
+M*|Chris Montez|The Hits|1962|Let's Dance
+M*|Barbara Lynn|To Love or Not to Love|1962|You'll Lose a Good Thing
+M*|The Crystals|The Phil Spector Collection|1962|Uptown; Da Doo Ron Ron
+M*|Brenda Lee|Classic Brenda Lee (The Universal Masters Collection)|1962|Everybody Loves Me but You
+M*|Dickey Lee|Patches (Remastered) - Single|1962|Patches
+M*|Jimmy Clanton|Go, Jimmy Go / Venus in Blue Jeans - Single|1962|Venus in Blue Jeans
+M*|Paul Anka|Nipper's Greatests Hits 60's, Vol. 1|1962|Love Me Warm and Tender
+M*|Larry Finnegan|Dear One: The Old Town Single - Single|1962|Dear One
+M*|James Darren|Teen-Age Triangle|1962|Her Royal Majesty
+M*|Burl Ives|It's Just My Funny Way Of Laughin'|1962|Funny Way Of Laughing
+M*|Billy Joe and the Checkmates|Ace's Golden Age of American Hits, Vol. 1|1962|Percolator
+M*|Gary U.S. Bonds|Twist, Twist Senora (Remastered) - Single|1962|Twist, Twist Senora
+M*|The Ikettes|I'm Blue (Remastered) - Single|1962|I'm Blue
+M*|The Kingston Trio|The Capitol Collector's Series: The Kingston Trio|1962|Where Have All the Flowers Gone?
+M*|Gene Pitney|The Many Sides Of|1962|Town Without Pity
+M*|Ronnie & the Hi-Lites|Teenage Crush: Vintage Us Pop Singles from the President Jukebox|1962|I Wish That We Were Married
+M*|Freddie Scott|Hey Girl - Single|1963|Hey Girl
+M*|Bobby Vinton|Bobby Vinton's Greatest Hits|1963|Blue On Blue
+M*|Bill Pursell|Our Winter Love (Remastered) - Single|1963|Our Winter Love
+M*|The Jaynetts|Sally Go 'Round the Roses (Remastered) - Single|1963|Sally Go 'Round the Roses
+M*|Jan Bradley|Chess Pieces: The Very Best of Chess Records|1963|Mama Didn't Lie
+M*|The Cookies|Essential Ladies Of Doo Wop|1963|Don't Say Nothin' Bad (About My Baby)
+M*|Johnny Cash|The Essential Johnny Cash|1963|Ring of Fire
+M*|Rolf Harris|The Best of Rolf Harris|1963|Tie Me Kangaroo Down Sport
+M*|The Village Stompers|The Original Washington Square|1963|Washington Square
+M*|Al Martino|Capitol Collectors Series|1963|Painted, Tainted Rose; I Love You More and More Every Day (1992 Remaster)
+M*|Sunny & the Sunglows|Carinito|1963|Talk to Me
+M*|Martha and the Vandellas|Motown the Musical – 100 Originals|1963|Come and Get These Memories
+M*|The Impressions|People Get Ready: The Best Of The Impressions Featuring Curtis Mayfield 1961 - 1968|1963|It's All Right
+M*|The Ran-Dells|Martian Hop / Forgive Me Darling (I Have Lied) - Single|1963|Martian Hop
+M*|Bobby Bare|The Essential Bobby Bare|1963|Detroit City
+M*|Johnny Rivers|Greatest Hits|1964|Memphis; The Seventh Son
+M*|Danny Williams|Danny Williams|1964|White On White
+M*|The Rip Chords|Hey Little Cobra|1964|Hey Little Cobra
+M*|Betty Everett|Hands Off!|1964|The Shoop Shoop Song (It's in His Kiss)
+M*|Millie Small|My Boy Lollipop: The Best of Millie Small|1964|My Boy Lollipop
+M*|Major Lance|The Very Best of Major Lance|1964|Um, Um, Um, Um, Um, Um
+M*|Gerry and the Pacemakers|The Best of Gerry & The Pacemakers|1964|Don't Let the Sun Catch You Crying; Ferry Cross the Mersey
+M*|Chad & Jeremy|A Summer Song|1964|A Summer Song
+M*|Stan Getz & Astrud Gilberto|Astrud Gilberto's Finest Hour|1964|The Girl from Ipanema
+M*|The Shangri-Las|Summer Island Fun|1964|Remember (Walkin' In the Sand)
+M*|Bobby Freeman|C'mon and Swim|1964|C'mon and Swim, Pt. 1
+M*|Four Tops|Hitsville USA - The Motown Singles Collection 1959-1971|1964|Baby I Need Your Loving
+M*|Diane Renay|Diane Renay Sings Some Things Old & Some Things New|1964|Navy Blue
+M*|The Bachelors|Number One Hits of the 60's Volume 1|1964|Diane
+M*|Bobby Goldsboro|Summer (The First Time)|1964|See the Funny Little Clown
+M*|The Shangri-Las|20th Century Masters - The Millennium Collection: The Best of The Shangri-Las|1964|Leader of the Pack
+M*|Joe Hinton|The ABC's of Soul, Vol. 1 (Classics From the ABC Records Catalog 1961-1969)|1964|Funny How Time Slips Away
+M*|The Tams|Hey Girl Don't Bother Me: The Best of the Tams|1964|What Kind of Fool (Do You Think I Am)
+M*|The Jelly Beans|Riding In Cars With Boys (Music from the Motion Picture)|1964|I Wanna Love Him So Bad
+M*|Gerry and the Pacemakers|Best of the 60'S|1964|How Do You Do It?
+M*|Jumpin' Gene Simmons|Goin' Back to Memphis|1964|Haunted House
+M*|Jimmy Hughes|The Best of Jimmy Hughes|1964|Steal Away
+M*|Billy J. Kramer & The Dakotas|EMI Legends Rock 'n' Roll Seris - The Definitive Collection|1964|Bad to Me
+M*|Freddie and the Dreamers|The Ultimate Collection|1965|I'm Telling You Now
+M*|Shirley Bassey|Greatest Hits|1965|Goldfinger
+M*|Ian Whitcomb|You Turn Me On! / Mod, Mod Music Hall|1965|You Turn Me On
+M*|Marvin Gaye|A Collection of 16 Big Hits, Vol. 5|1965|I'll Be Doggone
+M*|Sir Douglas Quintet|The Best of the Sir Douglas Quintet (The Crazy Cajun Recordings)|1965|She's About a Mover
+M*|Sam Cooke|Keep Movin' On|1965|Shake
+M*|Herman's Hermits|A Greatest Hits Collection|1965|Wonderful World
+M*|Martha and the Vandellas|Dance Party|1965|Nowhere to Run
+M*|The Yardbirds|Having a Rave Up with the Yardbirds (2015 Remaster)|1965|Heart Full of Soul (2015 Remaster)
+M*|Dickey Lee|Bubble Gum Pop Hits|1965|Laurie (Strange Things Happen)
+M*|Vic Dana|The Complete Hits of Vic Dana|1965|Red Roses for a Blue Lady
+M*|The Fortunes|The Fortunes - Original Hits|1965|You've Got Your Troubles
+M*|Joe Tex|Greatest Hits|1965|Hold What You've Got
+M*|The Strangeloves|I Want Candy: The Best of the Strangeloves|1965|I Want Candy
+M*|Sonny|The Beat Goes On|1965|Laugh At Me
+M*|Roy Head|The Best of Roy Head|1965|Treat Her Right
+M*|The Ad Libs|Rock the Boat, Vol. 2|1965|The Boy from New York City
+M*|The Kinks|Kinda Kinks (Deluxe Edition)|1966|A Well Respected Man
+M*|Bob Lind|Golden Years - 1966|1966|Elusive Butterfly
+M*|Tommy Roe|Dumb Ditties|1966|Sweet Pea
+M*|Johnny Rivers|Bowfinger (Music From the Motion Picture)|1966|Secret Agent Man
+M*|The Rolling Stones|Forty Licks|1966|19th Nervous Breakdown
+M*|The Temptations|50th Anniversary: The Singles Collection 1961-1971|1966|Beauty Is Only Skin Deep
+M*|Robert Parker|The '60s Beat 10 All Time Hit Songs|1966|Barefootin' (New Orleans Mix)
+M*|Ray Conniff Singers|Somewhere My Love (Love Theme from "Dr. Zhivago") And Other Great Hits|1966|Somewhere, My Love (Lara's Theme from "Doctor Zhivago")
+M*|The Marvelettes|20th Century Masters - The Millennium Collection: The Best of the Marvelettes|1966|Don't Mess With Bill
+M*|Dionne Warwick|The Dionne Warwick Collection: Her All-Time Greatest Hits|1966|Message to Michael (Message to Martha)
+M*|James & Bobby Purify|James & Bobby Purify|1966|I'm Your Puppet
+M*|The Shades of Blue|Land of 1000 Dances - Songs of the 60's|1966|Oh How Happy
+M*|Peter and Gordon|The Ultimate Peter and Gordon|1966|Woman
+M*|The Chiffons|The Best of the Chiffons|1966|Sweet Talkin' Guy
+M*|Slim Harpo|Best of Slim Harpo|1966|Baby Scratch My Back
+M*|Mitch Ryder & The Detroit Wheels|Live At Rockpalast 1979 + 2004 (Grugahalle Essen, 06.10.1979 & Burg Satzvey, 27.02.2004)|1966|Devil With a Blue Dress On/good Golly Miss Molly
+M*|Gary Lewis & The Playboys|Legendary Masters Series: Gary Lewis and the Playboys|1966|Green Grass
+M*|The Supremes|20th Century Masters - The Millennium Collection: Best of Diana Ross & The Supremes, Vol. 1|1967|Reflections
+M*|The Hollies|The Hollies at Abbey Road 1966-1970|1967|On a Carousel (1998 Remaster)
+M*|The Tremeloes|Their Very Best - EP|1967|Silence Is Golden
+M*|Scott McKenzie|Trésors 60's|1967|San Francisco (Be Sure to Wear Flowers In Your Hair)
+M*|Herman's Hermits|There's A Kind Of Hush - Single|1967|There's A Kind Of Hush
+M*|Petula Clark|The Ultimate Petula Clark|1967|This Is My Song
+M*|Five Americans|The Best of the Five Americans|1967|Western Union
+M*|The Monkees|The Best of the Monkees|1967|A Little Bit Me, a Little Bit You; Daydream Believer
+M*|The Hollies|Midas Touch - The Very Best of the Hollies|1967|Carrie Anne (1998 Remaster)
+M*|The Spencer Davis Group|Revolutions: The Very Best of Steve Winwood (Deluxe)|1967|Gimme Some Lovin'
+M*|The Hombres|Battle Of The Bands|1967|Let It Out (Let It All Hang Out)
+M*|James Brown|20 All-Time Greatest Hits!|1967|Cold Sweat
+M*|Ray Charles|Genius Loves Company|1967|Here We Go Again
+M*|Sandy Posey|34 Super Oldies|1967|I Take It Back
+M*|The Who|Easy Rider (Original Motion Picture Soundtrack / Deluxe Edition)|1967|I Can See For Miles
+M*|Gene & Debbe|Playboy: The Best of Gene & Debbe|1968|Playboy
+M*|Clarence Carter|The Girl from Soweto|1968|Slip Away
+M*|The O'Kaysions|The Twisted Wheel - Land Of A Thousand Dances (60th Anniversary)|1968|Girl Watcher
+M*|Aretha Franklin|60's Pop Essentials|1968|Since You've Been Gone (Sweet Sweet Baby)
+M*|The Rolling Stones|Through the Past, Darkly (Big Hits Vol. 2)|1968|Jumpin' Jack Flash
+M*|José Feliciano|Nipper's Greatests Hits 60's, Vol. 1|1968|Light My Fire
+M*|People!|Lost Hits of the 60's|1968|I Love You
+M*|Donovan|The Hurdy Gurdy Man|1968|Hurdy Gurdy Man
+M*|Tommy Boyce & Bobby Hart|I Wonder What She's Doing Tonite?|1968|I Wonder What She's Doing Tonight?
+M*|Vanilla Fudge|You Keep Me Hangin' On - Single|1968|You Keep Me Hangin' On
+M*|The Foundations|The Foundations: Their Very Best - EP|1968|Baby, Now That I've Found You
+M*|The Mills Brothers|All Time Greatest Hits|1968|Cab Driver
+M*|James Brown|The Complete James Brown Christmas|1968|Say It Loud - I'm Black And I'm Proud (Pts.1 & 2)
+M*|Manfred Mann|The Very Best of the Fontana Years|1968|The Mighty Quinn
+M*|Big Brother and the Holding Company|Cheap Thrills|1968|Piece of My Heart
+M*|The Box Tops|Best of the Box Top - Soul Deep (Remastered)|1969|Sweet Cream Ladies, Forward March; Soul Deep
+M*|Oliver|The Dish (Music From the Motion Picture)|1969|Good Morning Starshine
+M*|The Grass Roots|Anthology: 1965-1975|1969|I'd Wait A Million Years
+M*|Lou Christie|I'm Gonna Make You Mine|1969|I'm Gonna Make You Mine
+M*|Booker T. & The M.G.'s|Uptight (Soundtrack from the Motion Picture) [Remastered]|1969|Time Is Tight
+M*|James Brown|1969-1970: The Singles, Vol. 6|1969|Mother Popcorn (Pt. 1)
+M*|New Colony Six|Cornerstones of Rock (Soundstage Classic Series)|1969|Things I'd Like to Say
+M*|The Flying Machine|Roll On Down the Highway Hits of the 70s & 80s|1969|Smile a Little Smile for Me
+M*|The Dells|At Their Very Best|1969|Oh What a Night
+M*|Gary Puckett & The Union Gap|Young Girl - The Best of Gary Puckett & The Union Gap|1969|This Girl Is a Woman Now
+M*|Lou Rawls|The Essential Lou Rawls|1969|Your Good Thing (Is About to End)
+M*|Tom Jones|20th Century Masters - The Millennium Collection: The Best of Tom Jones|1969|Love Me Tonight
+M*|David Ruffin|The Complete Motown Singles Vol. 9: 1969|1969|My Whole World Ended (The Moment You Left Me)
+B*|Elvis Presley|Walk a Mile in My Shoes: The Essential '70s Masters|1970|The Wonder of You
+B*|B.J. Thomas|Everybody's Out Of Town|1970|I Just Can't Help Believing
+B*|Hamilton, Joe Frank & Reynolds|Greatest Hits|1971|Don't Pull Your Love
+B*|8th Day|The 8th Day|1971|She's Not Just Another Woman
+B*|Paul Stookey|There Is Love - a Holiday Music Celebration|1971|The Wedding Song (There Is Love)
+B*|Wilson Pickett|Soul & Funk Night Out|1971|Don’t Knock My Love (Part I)
+B*|Godspell Cast|Godspell (The 40th Anniversary Celebration) (Original Off-Broadway Cast / Motion Picture Soundtrack Recordings)|1972|Day by Day (From "Godspell")
+B*|Dr. Hook & The Medicine Show|'70s Greatest Hits|1973|The Cover of "Rolling Stone"
+B*|Henry Gross|One Hit Wanderer|1976|Shannon
+B*|Silver|Silver|1976|Wham Bam Shang-a-Lang
+B*|Engelbert Humperdinck|20th Century Masters - The Millennium Collection: Engelbert Humperdinck|1977|After the Lovin'
+B*|David Dundas|David Dundas|1977|Jeans On
+B*|Dr. Buzzard's Original Savannah Band|The Very Best of Dr. Buzzard's Original Savannah Band|1977|Cherchez la Femme / Se Si Bon
+B*|John Stewart|Airdream Believer|1979|Gold
+B*|England Dan & John Ford Coley|Dr. Heckle & Mr. Jive|1979|Love Is the Answer
+B*|Heart|Greatest Hits / Live|1981|Tell It Like It Is
+B*|Duran Duran|Is There Something I Should Know - Single|1983|Is There Something I Should Know
+B*|Regina|Believe In Me|1986|Baby Love
+B*|Boys Club|I Remember Holding You - Single|1989|I Remember Holding You
+B*|Dino|Romeo (Remixes) - EP|1990|Romeo
+B*|Tesla|Five Man London Jam (Live at Abbey Road Studios, 6/12/19)|1991|Signs
+B*|Captain Hollywood Project|More and More|1993|More and More
+B*|Pearl Jam|Live In Auburn Hills 05.22.2006 (Live)|1996|Long Road
+B*|Lil' Kim|Not Tonight - EP|1997|Not Tonight
+B*|The Blackout All-Stars|Global Basics - Dance Music for the Millennium|1997|I Like It (D'Ambrosio Club Mix)
+B*|Jermaine Dupri|D.J. Mix '99|1998|The Party Continues
+B*|Naughty By Nature|Jamboree (feat. Zhané) - EP|1999|Jamboree
+B*|NSYNC and Gloria Estefan|Music of My Heart (feat. *NSYNC)|1999|Music of My Heart [Pablo Flores Club Mix]
+B*|Son by Four|Son By 4|2000|Purest of Pain (A Puro Dolor) [English Version]
+B*|Mariah Carey|Don't Forget About Us - EP|2006|Don't Forget About Us (Tony Moran & Warren Rigg Dance Floor Anthem)
+B*|Daddy Yankee|Barrio Fino (En Directo)|2006|Rompe [Remix]
+B*|Drake|Forever - Single|2009|Forever
+B*|USHER|More (Club Remixes) - EP|2011|More (RedOne Jimmy Joker Remix)
+B*|Zedd|Clarity (Deluxe Edition)|2014|Stay the Night
+B*|Chris Brown and Tyga|Ayo (Jason Nevins Remix) - Single|2015|Ayo (Jason Nevins Remix)
+B*|Rae Sremmurd|SremmLife 2 (Deluxe)|2017|Swang
+B*|Marshmello and Kane Brown|One Thing Right (Remixes) - EP|2019|One Thing Right (Duke & Jones Remix)
+B*|Lil Baby and 42 Dugg|My Turn (Deluxe)|2020|We Paid
+B*|Lil Baby|My Turn (Deluxe)|2020|The Bigger Picture
+B*|Noah Kahan and Post Malone|Stick Season (We'll All Be Here Forever)|2023|Dial Drunk
+B*|Bizarrap and Shakira|Las Mujeres Ya No Lloran|2023|Bzrp Music Sessions, Vol. 53 (Tiësto Remix)
+B*|Travis Scott|MELTDOWN (feat. Drake) - Single|2023|MELTDOWN
+B*|Tate McRae|SO CLOSE TO WHAT??? (deluxe)|2026|TIT FOR TAT
+B*|DaBaby|POP DAT THANG (Official Remix) [feat. Yung Miami] - Single|2026|POP DAT THANG [Official Remix]
+M*|The Drifters|All-Time Greatest Hits & More (1959-1965)|1961|Please Stay
+M*|Bob Moore|Mexico - Single|1961|Mexico
+M*|Ricky Nelson|Album Seven By Rick (Expanded Edition)|1962|Teenage Idol
+M*|Dick and Dee Dee|Tell Me (Remastered) - Single|1962|Tell Me
+M*|Elvis Presley|Elvis' Gold Records, Vol. 4|1963|(You're The) Devil In Disguise
+M*|Ned Miller|Country Classics|1963|From A Jack To A King
+M*|The Kingston Trio|#16|1963|Reverend Mr. Black
+M*|The Reflections|2024 Release (Just like Romeo and Juliet) - Single|1964|2024 Release (Just like Romeo and Juliet)
+M*|Ricky Nelson|20th Century Masters - The Millennium Collection: The Best of Rick Nelson|1964|For You
+M*|Robert Maxwell|Mad Men, Vol. 1 (Music from the TV Series)|1964|Shangri-La
+B*|Barry White|Dead Presidents, Vol. 1 (Music from the Motion Picture)|1974|Never Gonna Give You Up
+B*|C.J. & Company|USA Disco|1977|Devil's Gun
+B*|Paula Abdul|(It's Just) The Way That You Love Me - EP|1990|(It’s Just) The Way That You Love Me
+B*|Tracie Spencer|Make the Difference|1991|In This House
+B*|B-Rock and the Bizz|Porkin' Beans & Wienes|1997|MyBabyDaddy
+B*|Sylk-E. Fyne|D.J. Mix '99|1998|Romeo And Juliet
+B*|Jo Dee Messina|Jo Dee Messina: Greatest Hits|1999|Lesson In Leavin'
+B*|John Fogerty|The Blue Ridge Rangers|1973|Jambalaya (On The Bayou)
+M*|Jimmy Dean|Let Me Sing My Song|1962|P.T. 109
+B*|Linda Ronstadt|Living In the USA (Remastered)|1979|Ooh Baby Baby
+B*|Pseudo Echo|Radio Hits of the 80s|1987|Funky Town
+B*|Alice Deejay|Better off Alone - Single|2000|Better off Alone
+B*|Bobby Valentino|Slow Down - Single|2005|Slow Down
+M*|Spencer Ross|Tracy's Theme (Digitally Remastered) - Single|1960|Tracy's Theme
+B*|Morris Albert|Breakfast on Pluto|1975|Feelings
+M*|Sam Cooke|The Best of Sam Cooke|1962|Having a Party
+M*|The Searchers|It's the Searchers|1964|Don't Throw Your Love Away
+M*|Bobby Goldsboro|Bobby Goldsboro|1965|Little Things
+B*|Donna Fargo|The Best Of Donna Fargo|1973|Funny Face
+B*|Glenn Medeiros|Nothing's Gonna Change My Love for You|1987|Nothing's Gonna Change My Love for You

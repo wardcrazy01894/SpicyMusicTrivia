@@ -150,11 +150,14 @@ Not built yet, roughly in order of how much fun they would add.
   found sixty-six more missing chart songs of 1980-2026 on other records.
   (The final status of the catalogue is in docs/DATA.md §What is in, and
   what is left out.)
-  **The rule for what is in (the owner's, 2026-12-04):** every song in
-  the top 40 of its year is in the game wherever the store has any copy
-  by the act: the original, or a remix or a re-recording when that is all
-  there is. A song ranked 41-100 that is not in is consciously left out,
-  and is not work to do. For 1970-2026 that is now so: the last
+  **What is in (the owner's aim, 2026-12-04):** every song of every
+  year-end chart is in the game wherever the store has any copy by the
+  act: the original, or a remix or a re-recording when that is all there
+  is. (For a few hours that day the docs said ranks 41-100 were
+  "consciously left out": Claude's cutoff, not the owner's, and undone
+  the same afternoon, when 324 more were added. The 41 the store does
+  not have are listed in DATA, accepted by the owner.) The top 40 came
+  first. For 1970-2026 the last
   thirty-five missing top-40 songs were pinned by hand the same day, nine
   of them as a remix or a re-recording ("Last Dance", "She Works Hard for
   the Money", "Makes Me Wonder", "Love Lies", "Hot Child in the City",
