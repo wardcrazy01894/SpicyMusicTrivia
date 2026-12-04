@@ -74,7 +74,8 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   unavailable right now." No migration is involved (`board` is free text).
   The same goes for a change to which boards exist — filtered dailies
   (`mix~d1980~grock`, `isBoard`) need a worker deployed since they were
-  added, a new genre needs its slug in `GENRE_SLUGS`, and the **Deep Cuts**
+  added, a new genre needs its slug in `GENRE_SLUGS` (as Gospel & Worship,
+  `gospel`, did on 2026-12-03), and the **Deep Cuts**
   boards (`clip~deep`, playable from 2026-12-10) need a worker deployed
   since _they_ were added: redeploy it (`npm run worker:deploy`, no
   migration) before that date, or every Deep Cuts result is refused as an

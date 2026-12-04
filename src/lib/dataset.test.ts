@@ -89,7 +89,8 @@ describe('catalog.json', () => {
       )
     for (const s of catalog.songs) {
       if (s.p !== undefined)
-        expect(s.p, s.n).toMatch(/^AudioPreview[\w./-]+\.m4a$/)
+        // Apple's preview paths: AudioPreview…/…, or Music…/… on older uploads.
+        expect(s.p, s.n).toMatch(/^(AudioPreview|Music)[\w./-]+\.m4a$/)
       if (s.ly !== undefined) {
         expect(Number.isInteger(s.ly) && s.ly > 0).toBe(true)
         expect(s.lm).toMatch(/^(f|o|fo)$/)
@@ -462,6 +463,8 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Pop'),
       genre('Rock'),
       genre('Hip-Hop'),
+      // 88 albums easy within the genre (2026-12).
+      genre('Gospel & Worship'),
     ])
       has(f, MODES)
   })
@@ -481,12 +484,14 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Alternative'),
       genre('R&B'),
       { decades: [2020], genres: ['Pop'] } as Filter,
+      { decades: [2010], genres: ['Gospel & Worship'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])
   })
 
   it('the fuller decade-and-genre mixes have the Mixtape and the decade games', () => {
     for (const [d, g] of [
+      [2000, 'Gospel & Worship'],
       [1960, 'Pop'],
       [1960, 'R&B'],
       [2020, 'Hip-Hop'],

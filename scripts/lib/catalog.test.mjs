@@ -47,6 +47,18 @@ describe('parseSeed', () => {
       },
     ])
   })
+  it('reads G — easy within its genre — as a medium album that says so', () => {
+    expect(parseSeed('G|A Choir|Sunday Best|2011|A Hymn\n')).toEqual([
+      {
+        tier: 'medium',
+        genreEasy: true,
+        artist: 'A Choir',
+        album: 'Sunday Best',
+        year: 2011,
+        hits: ['A Hymn'],
+      },
+    ])
+  })
   it('refuses a bad tier, a bad year and a duplicate album', () => {
     expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)

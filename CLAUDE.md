@@ -88,7 +88,7 @@ requirement, pinned by `src/App.render.test.tsx`.
   (`src/lib/board.ts`: `mix~d1980~grock`) keys a filtered daily's save,
   streak and leaderboard, so never change its spelling, a `GENRE_SLUG`, or
   the order of `GENRES`; and `GENRE_OF`, `matches`, `easyUnder` (and an
-  album's `D` tier in the seed), `MIN_FILTERED_ARTISTS`,
+  album's `D` or `G` tier in the seed), `MIN_FILTERED_ARTISTS`,
   `MIN_FILTERED_WINDOW` and the `spreadArtists` pick order decide those
   boards' lineups the way `kindPlan` decides the official ones.
   `MIN_FILTERED_WINDOW` (a week: nothing repeats within seven days) also

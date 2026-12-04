@@ -42,7 +42,7 @@ All routes are `POST` with JSON:
 optionally followed by a music filter — `~d` and decades, `~g` and genres,
 e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own
 board. The filter must be in its one canonical spelling (decades ascending,
-genres in `GENRE_SLUGS` order, never all seven; `isBoard` in `api-lib.mjs`,
+genres in `GENRE_SLUGS` order, never all eight; `isBoard` in `api-lib.mjs`,
 mirroring `src/lib/board.ts`). Or it is a game's **Deep Cuts** board,
 `<game>~deep` (`clip~deep`) — never with a filter: `mix~deep~d1980` is not a
 board. `/score` refuses a Deep Cuts result dated before
@@ -57,7 +57,7 @@ board, `<game>~deep`, among them) and how many players it has: most players firs
 string[] }` — decades 1900–2100 in tens, genres from `GENRE_NAMES` (the
 client's `GENRES`). `/prefs` saves them for an **account** only (a token that
 is anonymous or unknown gets a 403), stored canonically (decades ascending,
-genres in `GENRE_NAMES` order, no repeats, all seven written as none) in
+genres in `GENRE_NAMES` order, no repeats, all eight written as none) in
 `players.prefs` (migration `0002_prefs.sql`). Anything that is not exactly
 such a filter is a 400. `/me` returns them, or `null` when the account has
 never saved any (always `null` for an anonymous player).

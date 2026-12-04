@@ -374,12 +374,20 @@ export const MIN_FILTERED_WINDOW = 7
  * (the official daily, a genre on its own) it is what its tier says, a
  * medium one, so those dailies lean to what is known today — and it is in
  * Deep Cuts. Part of what decides a filtered board's lineup, like `matches`.
+ *
+ * The same goes for an album that is easy within its genre (`genreEasy`: a
+ * worship song everyone in church knows): easy where the player picked
+ * genres, medium where they did not.
  */
 export function easyUnder(
   filter: Filter,
-  it: Pick<Item, 'tier' | 'decadeEasy'>,
+  it: Pick<Item, 'tier' | 'decadeEasy' | 'genreEasy'>,
 ): boolean {
-  return it.tier === 'easy' || (it.decadeEasy && filter.decades.length > 0)
+  return (
+    it.tier === 'easy' ||
+    (it.decadeEasy && filter.decades.length > 0) ||
+    (it.genreEasy && filter.genres.length > 0)
+  )
 }
 
 function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {

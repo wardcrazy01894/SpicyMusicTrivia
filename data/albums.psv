@@ -3,6 +3,8 @@
 # tier: E easy (household name), M medium, H hard (deep cut), and
 #   D easy within its decade: a hit of its time that is no household name
 #   now. Easy in a daily for decades the player picked; medium anywhere else.
+#   G easy within its genre: known to anyone who picks that genre, no
+#   household name beyond it. Easy in a daily for genres the player picked.
 # The hits are the songs asked in the clip and lyric modes, and the tracks
 # hidden at the first stage of the track-list mode. Everything else (track
 # lists, artwork, previews, genres) is fetched by `npm run build-catalog`
@@ -1476,3 +1478,111 @@ M|The Friends of Distinction|Grazin'|1969|Grazing In the Grass; Going In Circles
 M|The Ventures|Hawaii Five-O|1969|Hawaii Five-O
 M|Three Dog Night|Suitable for Framing|1969|Easy to Be Hard
 M|Zager & Evans|In the Year 2525 (Exordium Terminus)|1969|In the Year 2525 (Exordium & Terminus)
+
+# --- Gospel & Worship (2026-12): worship, CCM and gospel ---
+# G: easy within its genre only (a medium album everywhere else).
+G|Chris Tomlin|Arriving|2004|How Great Is Our God; Holy Is the Lord; Indescribable
+G|Chris Tomlin|See the Morning|2006|Amazing Grace (My Chains Are Gone); Made to Worship
+G|Chris Tomlin|Hello Love|2008|Jesus Messiah; I Will Rise
+G|Chris Tomlin|And If Our God Is for Us...|2010|Our God; I Will Follow
+G|Chris Tomlin|Burning Lights|2013|Whom Shall I Fear (God of Angel Armies); God's Great Dance Floor
+G|Chris Tomlin|Never Lose Sight|2016|Good Good Father; Jesus
+G|Hillsong UNITED|Zion|2013|Oceans (Where Feet May Fail); Relentless
+G|Hillsong UNITED|Empires|2015|Touch the Sky; Even When It Hurts (Praise Song)
+G|Hillsong UNITED|Wonder|2017|So Will I (100 Billion X); Wonder
+G|Hillsong Worship|Let There Be Light|2016|What a Beautiful Name
+G|Hillsong Worship|There Is More|2018|Who You Say I Am
+G|Hillsong Worship|No Other Name|2014|This I Believe (The Creed); Broken Vessels (Amazing Grace)
+G|Hillsong Worship|Cornerstone|2012|Cornerstone
+G|Elevation Worship|LION|2022|Same God; LION
+G|Cory Asbury|Reckless Love|2018|Reckless Love
+G|Lauren Daigle|How Can It Be|2015|How Can It Be; Trust in You; First
+E|Lauren Daigle|Look Up Child|2018|You Say; Rescue; Look Up Child
+M|Lauren Daigle|Lauren Daigle|2023|Thank God I Do
+G|MercyMe|Almost There|2001|I Can Only Imagine
+G|MercyMe|Undone|2004|Here with Me; Homesick
+G|MercyMe|Coming Up to Breathe|2006|So Long Self; Bring the Rain
+G|MercyMe|Welcome to the New|2014|Greater; Flawless
+G|MercyMe|Lifer|2017|Even If
+G|Casting Crowns|Casting Crowns|2003|Who Am I; Voice of Truth; If We Are the Body
+G|Casting Crowns|Lifesong|2005|Praise You in This Storm; Lifesong; Does Anybody Hear Her
+G|Casting Crowns|The Altar and the Door|2007|East to West; Slow Fade
+G|Casting Crowns|Until the Whole World Hears|2009|Until the Whole World Hears; Glorious Day (Living He Loved Me)
+G|Casting Crowns|Thrive|2014|Thrive; Just Be Held
+G|TobyMac|Tonight|2010|City on Our Knees; Get Back Up
+G|TobyMac|Eye on It|2012|Me Without You; Steal My Show
+G|TobyMac|This Is Not a Test|2015|Feel It; Move (Keep Walkin')
+G|dc Talk|Jesus Freak|1995|Jesus Freak; Between You and Me; In the Light
+G|dc Talk|Supernatural|1998|Consume Me; My Friend (So Long)
+G|Newsboys|Take Me to Your Leader|1996|Breakfast; Reality
+G|Newsboys|Born Again|2010|Born Again
+G|Newsboys|God's Not Dead|2011|God's Not Dead (Like a Lion)
+G|Michael W. Smith|Go West Young Man|1990|Place in This World
+G|Michael W. Smith|Worship|2001|Above All; Open the Eyes of My Heart
+E|Amy Grant|Heart in Motion|1991|Baby Baby; Every Heartbeat; That's What Love Is For
+G|Amy Grant|Lead Me On|1988|Lead Me On
+G|Third Day|Wherever You Are|2005|Cry Out to Jesus
+G|Third Day|Revelation|2008|Call My Name; Revelation
+G|Jeremy Camp|Stay|2002|I Still Believe; Walk by Faith
+G|Jeremy Camp|Restored|2004|Take You Back; This Man
+G|Matthew West|Something to Say|2008|You Are Everything; The Motions
+G|Matthew West|Into the Light|2012|Hello, My Name Is
+G|Matt Redman|10,000 Reasons|2011|10,000 Reasons (Bless the Lord)
+G|Phil Wickham|The Ascension|2013|This Is Amazing Grace
+G|Phil Wickham|Living Hope|2018|Living Hope; Great Things
+G|Phil Wickham|Hymn of Heaven|2021|Battle Belongs; House of the Lord; Hymn of Heaven
+G|for KING & COUNTRY|Run Wild. Live Free. Love Strong.|2014|Fix My Eyes; Shoulders
+G|for KING & COUNTRY|Burn the Ships|2018|joy.; God Only Knows; Burn the Ships
+G|for KING & COUNTRY|What Are We Waiting For?|2022|For God Is With Us; Relate
+G|Zach Williams|Chain Breaker|2017|Chain Breaker; Old Church Choir; Fear Is a Liar
+G|Zach Williams|Rescue Story|2019|There Was Jesus; Rescue Story
+G|Brandon Lake|House of Miracles|2020|Gratitude
+G|Brandon Lake|Coat of Many Colors|2023|Praise You Anywhere; Count 'Em
+G|Brandon Lake|King of Hearts|2025|Hard Fought Hallelujah; That's Who I Praise
+G|Anne Wilson|My Jesus|2022|My Jesus; Sunday Sermons
+G|CeCe Winans|Believe for It|2021|Believe for It; Goodness of God
+G|Tauren Wells|Hills and Valleys|2017|Hills and Valleys; Known; When We Pray
+G|Crowder|Neon Steeple|2014|Come As You Are; I Am
+G|Crowder|American Prodigal|2016|Run Devil Run; Forgiven
+G|Big Daddy Weave|Love Come to Life|2012|Redeemed; The Only Name (Yours Will Be)
+G|Danny Gokey|Rise|2017|Rise; Masterpiece
+M|Hillary Scott & The Scott Family|Love Remains|2016|Thy Will
+G|Steven Curtis Chapman|The Great Adventure|1992|The Great Adventure
+G|Steven Curtis Chapman|Speechless|1999|Dive; Speechless
+G|Kari Jobe|Majestic|2014|Forever
+G|We The Kingdom|Holy Water|2020|Holy Water; God So Loved
+G|Maverick City Music|Old Church Basement|2021|Jireh; Wait on You
+G|Kirk Franklin|The Nu Nation Project|1998|Lean on Me; Revolution
+G|Kirk Franklin|Hero|2005|Looking for You; Imagine Me
+G|Kirk Franklin|Hello Fear|2011|I Smile
+G|Kirk Franklin|Losing My Religion|2015|Wanna Be Happy?; 123 Victory
+G|God's Property|God's Property from Kirk Franklin's Nu Nation|1997|Stomp
+M|Mary Mary|Thankful|2000|Shackles (Praise You)
+G|Mary Mary|The Sound|2008|God in Me; Get Up
+G|Yolanda Adams|Mountain High... Valley Low|1999|Open My Heart
+G|Donnie McClurkin|Live in London and More...|2000|We Fall Down
+G|Marvin Sapp|Thirsty|2007|Never Would Have Made It
+G|Fred Hammond|Pages of Life: Chapters I & II|1998|No Weapon
+G|Smokie Norful|I Need You Now|2002|I Need You Now
+G|Hezekiah Walker|Azusa: The Next Generation|2013|Every Praise
+G|Travis Greene|The Hill|2015|Intentional; Made a Way
+M|Tamela Mann|Best Days|2012|Take Me to the King
+G|Forrest Frank|Child of God|2024|Good Day; Always
+G|Francesca Battistelli|My Paper Heart|2008|Free to Be Me; I'm Letting Go
+G|Francesca Battistelli|If We're Honest|2014|Holy Spirit; He Knows My Name
+G|Natalie Grant|Awaken|2005|Held
+G|Jars of Clay|Jars of Clay|1995|Flood; Love Song for a Savior
+G|Audio Adrenaline|Don't Censor Me|1993|Big House
+G|Tenth Avenue North|Over and Underneath|2008|By Your Side; Love Is Here; Hold My Heart
+G|Mandisa|Overcomer|2013|Overcomer
+M|Jordan Feliz|The River|2016|The River
+M|Lecrae|Anomaly|2014|All I Need Is You
+M|Katy Nichole|Jesus Changed My Life|2023|In Jesus Name (God of Possible)
+M|Cody Carnes|Run to the Father|2020|Run to the Father; Nothing Else
+M|Rend Collective|The Art of Celebration|2014|My Lighthouse
+M|Sidewalk Prophets|These Simple Truths|2009|The Words I Would Say
+M|Building 429|Listen to the Sound|2011|Where I Belong
+M|Koryn Hawthorne|Unstoppable|2018|Won't He Do It
+M|Jonathan McReynolds|Make Room|2018|Not Lucky, I'm Loved
+M|Pat Barrett|Pat Barrett|2018|Build My Life
+M|Josh Baldwin|Evidence|2020|Evidence

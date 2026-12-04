@@ -212,7 +212,7 @@ describe('validation', () => {
       'mix~gpop.pop',
       'mix~gpolka',
       'mix~gRock',
-      'mix~gpop.rock.alternative.hiphop.rnb.country.other',
+      'mix~gpop.rock.alternative.hiphop.rnb.country.other.gospel',
       'mix~',
       'mix~d',
       'mix~g',

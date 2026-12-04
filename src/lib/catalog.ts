@@ -17,6 +17,8 @@ export interface Item {
   tier: Tier
   /** Easy within its decade (Album.de): easy where the player picked decades. */
   decadeEasy: boolean
+  /** Easy within its genre (Album.ge): easy where the player picked genres. */
+  genreEasy: boolean
   /** Artist id — a day avoids asking about the same artist twice. */
   artist: string
   /** Release year of the album, and the era it falls in. */
@@ -132,6 +134,7 @@ export function buildIndex(catalog: Catalog): Index {
       id,
       tier: al.t,
       decadeEasy: al.de === 1,
+      genreEasy: al.ge === 1,
       artist: al.a,
       year: al.y,
       era: eraOf(al.y),

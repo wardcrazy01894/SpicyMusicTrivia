@@ -37,8 +37,9 @@ export const GENRE_SLUGS = [
   'rnb',
   'country',
   'other',
+  'gospel',
 ]
-export const MAX_BOARD_ID = 160
+export const MAX_BOARD_ID = 200
 /**
  * A game's Deep Cuts daily is `<game>~deep` — the second daily, drawn from the
  * medium and hard albums. It is never filtered (`mix~deep~d1980` is no
@@ -217,8 +218,9 @@ export const GENRE_NAMES = [
   'R&B',
   'Country',
   'Other',
+  'Gospel & Worship',
 ]
-/** More entries than any real filter has (21 decades, 7 genres). */
+/** More entries than any real filter has (21 decades, 8 genres). */
 export const MAX_PREFS_ITEMS = 32
 
 /**

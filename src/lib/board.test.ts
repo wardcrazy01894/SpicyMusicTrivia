@@ -34,6 +34,13 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
         genres: ['Alternative', 'Country', 'Other'],
       }),
     ).toBe('cover~d1980~galternative.country.other')
+    // A genre added later goes last in the id: the older ids keep their spelling.
+    expect(
+      boardId('mix', { decades: [], genres: ['Gospel & Worship', 'Other'] }),
+    ).toBe('mix~gother.gospel')
+    expect(boardId('clip', { decades: [], genres: ['Gospel & Worship'] })).toBe(
+      'clip~ggospel',
+    )
   })
 
   it('reads its own ids back', () => {
@@ -66,7 +73,7 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
       'mix~grock~d1980',
       'mix~d1980~d1990',
       'mix~x1980',
-      'mix~gpop.rock.alternative.hiphop.rnb.country.other',
+      'mix~gpop.rock.alternative.hiphop.rnb.country.other.gospel',
       ' mix',
       'mix~d1980~grock~',
       'mix~d' + Array(60).fill('1980').join('.'),

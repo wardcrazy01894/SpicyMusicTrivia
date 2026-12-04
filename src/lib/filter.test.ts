@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   GENRES,
+  GENRE_CHOICES,
   NO_FILTER,
   canonical,
   describe as label,
@@ -46,6 +47,22 @@ describe('genres', () => {
     expect(genreOf('Doo Wop')).toBe('R&B')
     expect(genreOf('Funk')).toBe('R&B')
     expect(genreOf('Traditional Country')).toBe('Country')
+    // Gospel and worship music, by every label iTunes files it under.
+    for (const label of [
+      'Christian',
+      'Gospel',
+      'Christian & Gospel',
+      'CCM',
+      'Praise & Worship',
+      'Christian Pop',
+      'Christian Rock',
+      'Christian Rap',
+      'Contemporary Gospel',
+      'Traditional Gospel',
+      'Southern Gospel',
+      'Inspirational',
+    ])
+      expect(genreOf(label), label).toBe('Gospel & Worship')
     expect(genreOf('Easy Listening')).toBe('Other')
     expect(genreOf('Jazz')).toBe('Other')
     expect(genreOf('Something New')).toBe('Other')
@@ -87,6 +104,24 @@ describe('toggle and describe', () => {
       '80s, 2000s · Pop, Rock',
     )
     expect(label({ decades: [], genres: ['Country'] })).toBe('Country')
+    // "Other" reads last, though it is stored before the genre added later.
+    expect(
+      label({ decades: [], genres: ['Other', 'Gospel & Worship', 'Pop'] }),
+    ).toBe('Pop, Gospel & Worship, Other')
+  })
+  it('lists the genres to tick with Other last; stores them with the newest last', () => {
+    expect(GENRES.slice(0, 7)).toEqual([
+      'Pop',
+      'Rock',
+      'Alternative',
+      'Hip-Hop',
+      'R&B',
+      'Country',
+      'Other',
+    ])
+    expect(GENRES[7]).toBe('Gospel & Worship')
+    expect(GENRE_CHOICES[GENRE_CHOICES.length - 1]).toBe('Other')
+    expect([...GENRE_CHOICES].sort()).toEqual([...GENRES].sort())
   })
 })
 

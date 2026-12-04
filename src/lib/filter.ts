@@ -10,7 +10,12 @@
 import type { Item } from './catalog'
 import { decadeLabel } from './freeplay'
 
-/** The handful of genres players pick from (iTunes files albums under ~25). */
+/**
+ * The handful of genres players pick from (iTunes files albums under ~25),
+ * in the order they are STORED: a board id lists its genres in this order,
+ * so a genre added later goes at the end — after "Other" — and no id that
+ * exists changes its spelling.
+ */
 export const GENRES = [
   'Pop',
   'Rock',
@@ -19,8 +24,15 @@ export const GENRES = [
   'R&B',
   'Country',
   'Other',
+  'Gospel & Worship',
 ] as const
 export type Genre = (typeof GENRES)[number]
+
+/** The same genres in the order they are SHOWN: "Other" last. */
+export const GENRE_CHOICES: readonly Genre[] = [
+  ...GENRES.filter((g) => g !== 'Other'),
+  'Other',
+]
 
 /** How a genre is spelled in a board id. Never rename one (it keys saves). */
 export const GENRE_SLUG: Record<Genre, string> = {
@@ -31,6 +43,7 @@ export const GENRE_SLUG: Record<Genre, string> = {
   'R&B': 'rnb',
   Country: 'country',
   Other: 'other',
+  'Gospel & Worship': 'gospel',
 }
 
 const GENRE_OF: Record<string, Genre> = {
@@ -66,6 +79,22 @@ const GENRE_OF: Record<string, Genre> = {
   Motown: 'R&B',
   'Neo-Soul': 'R&B',
   'Contemporary R&B': 'R&B',
+  // Gospel and worship music (2026-12), which was "Other" until it had a
+  // group of its own. One album in the live catalogue carried "Christian"
+  // then, a hard one (The Edwin Hawkins Singers' "Let Us Go Into The House
+  // Of The Lord"): "Other" had no daily to change.
+  Christian: 'Gospel & Worship',
+  Gospel: 'Gospel & Worship',
+  'Christian & Gospel': 'Gospel & Worship',
+  CCM: 'Gospel & Worship',
+  'Praise & Worship': 'Gospel & Worship',
+  'Christian Pop': 'Gospel & Worship',
+  'Christian Rock': 'Gospel & Worship',
+  'Christian Rap': 'Gospel & Worship',
+  'Contemporary Gospel': 'Gospel & Worship',
+  'Traditional Gospel': 'Gospel & Worship',
+  'Southern Gospel': 'Gospel & Worship',
+  Inspirational: 'Gospel & Worship',
   // The labels the 1960s albums brought (2026-12).
   'Rock & Roll': 'Rock',
   'British Invasion': 'Rock',
@@ -134,7 +163,7 @@ export function describe(f: Filter): string {
       .sort((a, b) => a - b)
       .map(decadeLabel)
       .join(', '),
-    GENRES.filter((g) => f.genres.includes(g)).join(', '),
+    GENRE_CHOICES.filter((g) => f.genres.includes(g)).join(', '),
   ]
     .filter(Boolean)
     .join(' · ')

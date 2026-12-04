@@ -505,6 +505,56 @@ describe('easy within its decade (`de`)', () => {
   })
 })
 
+describe('easy within its genre (`ge`)', () => {
+  const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
+  const plain = () => makeCatalog(500, 20)
+  const marked = () => {
+    const c = plain()
+    for (const al of c.albums) if (al.t === 'medium') al.ge = 1
+    return c
+  }
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const EIGHTIES: Filter = { decades: [1980], genres: [] }
+  const keysOf = (items: readonly { key: string }[] | null) =>
+    items?.map((it) => it.key)
+
+  it('counts as easy in a daily for genres the player picked, and is drawn by different artists', () => {
+    const before = buildIndex(plain())
+    const ix = buildIndex(marked())
+    expect(dailyAvailable(before, 'tracks', ROCK)).toBe(false)
+    expect(dailyAvailable(ix, 'tracks', ROCK)).toBe(true)
+    let marks = 0
+    for (let n = 0; n < 10; n++) {
+      const lineup = lineupFor(ix, 'tracks', ROCK, day(n))!
+      for (const it of lineup) {
+        expect(it.genre).toBe('Rock')
+        expect(it.tier === 'easy' || it.genreEasy).toBe(true)
+        if (it.genreEasy) marks++
+      }
+      expect(new Set(lineup.map((it) => it.artist)).size).toBe(5)
+    }
+    expect(marks).toBeGreaterThan(0)
+  })
+
+  it('changes nothing where no genre is picked: the official daily, a decade, Deep Cuts', () => {
+    const before = buildIndex(plain())
+    const ix = buildIndex(marked())
+    for (const mode of MODES)
+      for (const n of [0, 1]) {
+        expect(keysOf(lineupFor(ix, mode, NO_FILTER, day(n)))).toEqual(
+          keysOf(lineupFor(before, mode, NO_FILTER, day(n))),
+        )
+        expect(keysOf(lineupFor(ix, mode, EIGHTIES, day(n)))).toEqual(
+          keysOf(lineupFor(before, mode, EIGHTIES, day(n))),
+        )
+        const deepDay = addDays(DEEP_START_DATE_KEY, n)
+        expect(keysOf(lineupFor(ix, mode, NO_FILTER, deepDay, true))).toEqual(
+          keysOf(lineupFor(before, mode, NO_FILTER, deepDay, true)),
+        )
+      }
+  })
+})
+
 describe('spareFor (the swap for a question that cannot be asked)', () => {
   // Forty easy Rock artists: every game has a Rock daily (a week of cooldown).
   const make = () => buildIndex(makeCatalog(140, 120))

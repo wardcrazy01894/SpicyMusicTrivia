@@ -53,8 +53,11 @@ decades and any genres, ticked in the "Your music" panel on the home screen
 or in any game's free play (`FilterPanel.tsx` — the same panel, the same
 preference). Inside a list it is "any of" (80s or 90s); across the two it is
 "and" (80s or 90s, and Rock). Nothing ticked means everything. Genres are
-seven groups (`GENRES`) folded from the ~30 iTunes uses (`GENRE_OF`);
-anything unlisted is "Other". A label is only added to `GENRE_OF` while no
+eight groups (`GENRES`) folded from the ~30 iTunes uses (`GENRE_OF`);
+anything unlisted is "Other". `GENRES` is the order they are stored in — a
+board id lists its genres in it, so a new group goes at the end, as Gospel
+& Worship did (2026-12) — and `GENRE_CHOICES` the order they are shown in,
+"Other" last. A label is only added to `GENRE_OF` while no
 album in the live catalogue carries it: regrouping an album that is already
 there would change that group's dailies. The preference is remembered (`prefs` in storage — not the
 `filter` key free play used before dailies could be filtered, so nobody was
@@ -106,12 +109,18 @@ known today, and so lean newer (52 easy albums from the 60s against 90
 from the 2020s), and Deep Cuts has the rest. The older the decade, the
 stricter "easy everywhere" is.
 
-On the catalogue of 2026-12-03 (1,449 albums) that is: all eight games
-under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock or
-Hip-Hop; all but Cover Story under the 80s, Country and 60s Rock; the
+**Easy within its genre** is the same idea for a genre with a following of
+its own (seed tier `G`, `ge` in the catalogue): a worship song everyone in
+church knows is easy for a player who picked Gospel & Worship, and a medium
+album for everyone else.
+
+On the catalogue of 2026-12-03 (1,554 albums) that is: all eight games
+under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock,
+Hip-Hop or Gospel & Worship; all but Cover Story under the 80s, Country and 60s Rock; the
 three song games and the three mixed games (Mixtape, Time Machine, Decade
-Roulette) under the 70s, Alternative, R&B and 2020s Pop; the three mixed
-games only under sixteen decade-and-genre pairs (60s Pop and R&B; 70s,
+Roulette) under the 70s, Alternative, R&B, 2020s Pop and 2010s Gospel & Worship; the
+three mixed games only under seventeen decade-and-genre pairs (2000s
+Gospel & Worship; 60s Pop and R&B; 70s,
 80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and
 2020s Hip-Hop; 2000s and 2010s Alternative; 2020s Country); nothing under
 any other pair or "Other". The
@@ -543,7 +552,7 @@ is treated the same way, so the screen never sits waiting on it.
 **Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
 of them), plus one per game and music filter: a game id followed by a
 canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
-writes — order, range, no repeats, at most 160 characters — so one filter
+writes — order, range, no repeats, at most 200 characters — so one filter
 can never be split across two leaderboards). `worker/api.test.mjs` holds the
 two implementations to each other. Any combination gets a board the first
 time someone finishes it; most will be sparse, and that is accepted. And

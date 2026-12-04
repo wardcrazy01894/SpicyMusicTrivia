@@ -26,6 +26,12 @@ export interface Album {
    * the player picked counts it as easy (src/lib/daily.ts).
    */
   de?: 1
+  /**
+   * 1: easy within its genre — known to anyone who picks that genre, no
+   * household name beyond it (worship songs). Medium by tier; a daily for
+   * genres the player picked counts it as easy.
+   */
+  ge?: 1
   /** Artwork URL without "https://" and without the "/<n>x<n>bb.jpg" size. */
   art: string
   /** Track names, in order. */
