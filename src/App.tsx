@@ -260,7 +260,7 @@ export function App() {
       // tick may already be saved and confirmed, so nothing else would stop
       // this older value undoing it. Leave the music to the next sync.
       const outdated = !!r.username && prefsEdits() !== editsAtAsk
-      const music: ReturnType<typeof planPrefs> = outdated
+      const plan: ReturnType<typeof planPrefs> = outdated
         ? { do: 'wait' }
         : planPrefs({
             username: r.username,
@@ -271,18 +271,18 @@ export function App() {
             // The real local day: a started daily is not left behind.
             busy: playingToday(device, getDateKey()),
           })
-      if (music.do === 'adopt' && r.username) {
-        setPrefs(music.prefs)
-        saveFilter(music.prefs)
+      if (plan.do === 'adopt' && r.username) {
+        setPrefs(plan.prefs)
+        saveFilter(plan.prefs)
         savePrefsUnsent(undefined)
         savePrefsOwner(r.username)
-      } else if (music.do === 'upload' && r.username)
-        void pushPrefs(token, r.username, music.prefs)
-      else if (music.do === 'reset') {
+      } else if (plan.do === 'upload' && r.username)
+        void pushPrefs(token, r.username, plan.prefs)
+      else if (plan.do === 'reset') {
         // The account this music belonged to is not signed in here any more.
         const cleared = releasePrefs()
         if (cleared) setPrefs(cleared)
-      } else if (music.do === 'nothing' && r.username && r.prefs !== undefined)
+      } else if (plan.do === 'nothing' && r.username && r.prefs !== undefined)
         // The two agree: the device's music is this account's.
         savePrefsOwner(r.username)
       // The real local day, never a ?date= practice day.
