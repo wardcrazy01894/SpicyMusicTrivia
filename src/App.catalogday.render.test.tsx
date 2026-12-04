@@ -103,6 +103,17 @@ describe('the catalogue of the day', () => {
     await home()
   })
 
+  it('does not fetch a catalogue it already has, however often the tab is shown', async () => {
+    render(<App />)
+    await home()
+    for (let i = 0; i < 3; i++)
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+    await home()
+    expect(asked).toEqual(['catalogs/2026-12-01.json'])
+  })
+
   it('says so when the new day’s catalogue cannot be had, and tries again the next time the tab is shown', async () => {
     render(<App />)
     await home()

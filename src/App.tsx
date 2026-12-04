@@ -284,13 +284,14 @@ export function App() {
       if (document.visibilityState !== 'visible') return
       setDay(resolveDay(window.location.search, new Date()))
       setPlayDate(getDateKey())
-      // A catalogue that could not be had is asked for again.
-      setLoadAsk((n) => n + 1)
+      // A catalogue that could not be had is asked for again — and only
+      // then: one that loaded is never fetched twice.
+      if (loadError) setLoadAsk((n) => n + 1)
       setSyncAsk((n) => n + 1)
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [onHome])
+  }, [onHome, loadError])
 
   // Auto-update: learn when a newer build is live (on load, on returning to
   // the tab, every few minutes) and reload onto it — but only from the home
@@ -347,6 +348,7 @@ export function App() {
   const goHome = () => {
     setDay(resolveDay(window.location.search, new Date()))
     setPlayDate(getDateKey())
+    if (loadError) setLoadAsk((n) => n + 1)
     setView({ screen: 'home' })
   }
 
