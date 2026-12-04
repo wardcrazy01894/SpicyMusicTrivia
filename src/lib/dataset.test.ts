@@ -130,7 +130,10 @@ describe('catalog.json', () => {
     for (const s of catalog.songs)
       if (s.ly !== undefined) expect(pins.lyrics[s.id.slice(1)], s.n).toBe(s.ly)
     for (const al of catalog.albums)
-      expect(Object.values(pins.albums), al.n).toContain(Number(al.id.slice(2)))
+      // The collection: all of a normal id, the digits of a songs-only one.
+      expect(Object.values(pins.albums), al.n).toContain(
+        Number(/^al(\d+)/.exec(al.id)?.[1]),
+      )
   })
 
   it('has a deep enough easy pool for every game', () => {
@@ -167,7 +170,8 @@ describe('catalog.json', () => {
     expect(
       missing(
         ix.albumTitles,
-        catalog.albums.map((al) => al.n),
+        // A songs-only record is never an album to answer with.
+        catalog.albums.filter((al) => !al.so).map((al) => al.n),
       ),
     ).toEqual([])
     expect(
@@ -472,14 +476,19 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Hip-Hop'),
       // 100 albums easy within the genre (2026-12).
       genre('Gospel & Worship'),
+      // With the chart songs of 2020–2026 (2026-12-04).
+      genre('Country'),
+      { decades: [2020], genres: ['Pop'] } as Filter,
+      { decades: [2020], genres: ['Country'] } as Filter,
     ])
       has(f, MODES)
   })
 
-  it('the 80s, Country and 60s Rock have every daily but Cover Story; the 70s, Alternative, R&B and 2020s Pop have the song games and the mixed ones', () => {
+  it('the 80s, Alternative, R&B and 60s Rock have every daily but Cover Story; the 70s and two decade-and-genre mixes have the song games and the mixed ones', () => {
     for (const f of [
       decade(1980),
-      genre('Country'),
+      genre('Alternative'),
+      genre('R&B'),
       { decades: [1960], genres: ['Rock'] } as Filter,
     ])
       has(
@@ -488,10 +497,9 @@ describe('filtered dailies on the real catalogue', () => {
       )
     for (const f of [
       decade(1970),
-      genre('Alternative'),
-      genre('R&B'),
-      { decades: [2020], genres: ['Pop'] } as Filter,
+      { decades: [2010], genres: ['Pop'] } as Filter,
       { decades: [2010], genres: ['Gospel & Worship'] } as Filter,
+      { decades: [2020], genres: ['Hip-Hop'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])
   })

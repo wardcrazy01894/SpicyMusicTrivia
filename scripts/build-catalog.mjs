@@ -187,20 +187,21 @@ let done = 0
 for (const seed of seeds) {
   done++
   const key = seedKey(seed)
-  const found = await findAlbum(seed, pins.albums[key])
-  const head = found?.lookup?.results?.find(
-    (r) => r.wrapperType === 'collection',
-  )
-  const tracks = found?.tracks ?? []
-  // An album has at least five tracks. A songs-only row names whatever
-  // record carries its hit — a one-track single will do — and is always
-  // pinned: no search would settle on a single.
+  // A songs-only row names whatever record carries its hit — a one-track
+  // single will do — and is always pinned: no search would settle on a
+  // single, so none is made.
   if (seed.songsOnly && !pins.albums[key]) {
     problems.push(
       `a songs-only row needs its pin: ${seed.artist} — ${seed.album}`,
     )
     continue
   }
+  const found = await findAlbum(seed, pins.albums[key])
+  const head = found?.lookup?.results?.find(
+    (r) => r.wrapperType === 'collection',
+  )
+  const tracks = found?.tracks ?? []
+  // An album has at least five tracks; a songs-only record, one.
   if (!head || tracks.length < (seed.songsOnly ? 1 : 5)) {
     problems.push(`no iTunes album: ${seed.artist} — ${seed.album}`)
     continue
@@ -210,7 +211,11 @@ for (const seed of seeds) {
   const vouched =
     seed.hits.length === 0 || seed.hits.some((h) => matchHit(h, tracks))
   if (vouched) pins.albums[key] = col.collectionId
-  else problems.push(`none of the hits are on: ${seed.artist} — ${seed.album}`)
+  else {
+    problems.push(`none of the hits are on: ${seed.artist} — ${seed.album}`)
+    // A songs-only record is nothing but its hits: without them, no record.
+    if (seed.songsOnly) continue
+  }
 
   const artistId = slug(seed.artist)
   artists.set(artistId, { id: artistId, n: seed.artist })

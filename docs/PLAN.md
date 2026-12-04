@@ -114,16 +114,26 @@ its own (seed tier `G`, `ge` in the catalogue): a worship song everyone in
 church knows is easy for a player who picked Gospel & Worship, and a medium
 album for everyone else.
 
-On the catalogue of 2026-12-03 (1,567 albums) that is: all eight games
-under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock,
-Hip-Hop or Gospel & Worship; all but Cover Story under the 80s, Country and 60s Rock; the
-three song games and the three mixed games (Mixtape, Time Machine, Decade
-Roulette) under the 70s, Alternative, R&B, 2020s Pop and 2010s Gospel & Worship; the
-three mixed games only under seventeen decade-and-genre pairs (2000s
-Gospel & Worship; 60s Pop and R&B; 70s,
-80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and
-2020s Hip-Hop; 2000s and 2010s Alternative; 2020s Country); nothing under
-any other pair or "Other". The
+**Both at once** (seed tier `B`: `de` and `ge`) is the usual case for music
+known to its own audience and not to everyone — 90s country, 2000s rock
+radio, a rapper's album cuts: easy for whoever picks its decade or its
+genre, medium in the official daily. On 2026-12-04 the albums that had been
+easy since before the charts were read were gone through, and 135 of them
+became `B`; the chart songs of 2020–2026 came in the same day rated by
+chart place (a top-40 song of its year, or an album with two charting
+songs, is easy everywhere; the rest `B`).
+
+On the catalogue of 2026-12-04 (1,845 albums and songs-only records, 3,391
+songs) that is: all eight games under the 60s, the 90s, the 2000s, the
+2010s, the 2020s, Pop, Rock, Hip-Hop, Country, Gospel & Worship, 2020s Pop
+or 2020s Country; all but Cover Story under the 80s, Alternative, R&B and
+60s Rock; the three song games and the three mixed games (Mixtape, Time
+Machine, Decade Roulette) under the 70s, 2010s Pop, 2010s Gospel & Worship
+and 2020s Hip-Hop; the three mixed games only under "Other" and eighteen
+decade-and-genre pairs (2000s Gospel & Worship; 60s Pop and R&B; 70s, 80s,
+90s and 2000s Rock; 80s and 2000s Pop; 90s, 2000s and 2010s Hip-Hop; 2000s,
+2010s and 2020s Alternative; 2010s Country; 2020s R&B); nothing under any
+other pair. The
 dataset guard pins each of those as a floor, and that a daily is on offer
 exactly when its pool passes the rule.
 A filtered daily already started or finished stays open whatever a later
