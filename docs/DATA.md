@@ -72,11 +72,14 @@ recorded still reads: its first hit is at the best place — all that was
 written — and the places of its other hits are unknown; those hits (and
 the old rank, if nothing known is left) stay until a `--replace` run.
 `--replace` writes the file anew, which is what a full run wants — but only
-when the run ends (finished, stopped, Ctrl-C, crashed): until then the file
-it replaces, which may hold a whole earlier run, stays as it is, and the
-checkpoints go to `data/candidates.psv.partial` beside it (gitignored,
-removed at the end). So a `kill -9` an hour into a `--replace` run leaves
-the old file whole and the hour's rows in the `.partial`. A file with a row
+when the run has been through every year it was asked for. Until then, and
+for good if the run is interrupted, crashes, is blocked or stops itself, the
+file it replaces (which may hold a whole earlier run) stays as it is, and
+this run's rows are in `data/candidates.psv.partial` beside it (gitignored;
+the script says so as it exits). Run the same command again to finish —
+what is cached is not asked twice — or move the `.partial` over the file to
+take it as it is. Songs left pending do not hold the replacement back: the
+file's head says what is missing. A file with a row
 the script did not write (edited by hand) is refused, untouched, unless
 `--replace` is given.
 
@@ -95,15 +98,25 @@ to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
   failures in a row — about three hours of waiting — and iTunes is taken
   for blocked: nothing more is asked of it, the rest is answered from the
   cache or left pending. (Wikipedia: 4 tries a year, 9 in a row.)
-- **An empty iTunes answer is not guessed at: the canary is asked.**
-  iTunes answers 200 and "no results" when it has nothing — a song it does
-  not sell, an album that has left the store — and also when it throttles.
-  So when a song search, an album lookup or an artist's album list comes
-  back empty, the script asks iTunes for something known to be there: the
-  record of one album every store has had for years (`CANARY_URL` in
-  `scripts/lib/run.mjs`, one row).
-  - **The canary answers: the empty answer is genuine.** No back-off, no
-    failure counted.
+- **An empty iTunes answer is not guessed at: it is believed only between
+  two good answers.** iTunes answers 200 and "no results" when it has
+  nothing — a song it does not sell, an album that has left the store — and
+  also when it throttles. So when a song search, an album lookup or an
+  artist's album list comes back empty, the script asks iTunes for something
+  known to be there — the canary — **and then asks the question again**.
+  The canary is of the question's own kind, since nothing says iTunes limits
+  searches and lookups alike: a song search is checked against a search for
+  a song every store has (`CANARY_SEARCH_URL` in `scripts/lib/run.mjs`), an
+  album or an artist list against the record of one album (`CANARY_URL`).
+  Both are asked once before anything else: if either does not answer, the
+  run stops there (`STOPPED ASKING: the … canary did not answer…`) rather
+  than find out hours in — it means iTunes is refusing the connection, or
+  the canary itself has left the store.
+  - **The canary answers at once, and the question comes back empty again:
+    the empty answer is genuine.** No back-off, no failure counted. (Asking
+    again is what catches a short spell of throttling that was over by the
+    time the canary was asked.) Each such answer costs two more calls: a few
+    hundred over a whole run.
     - A song search: **"iTunes had nothing"** for the song. It is listed
       apart — not among the songs looked up and found on no album — its
       chart place is not settled, so a merge removes nothing for it, and it
@@ -126,26 +139,13 @@ to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
   - **The canary comes back empty too, or fails: iTunes is throttling.**
     The fetcher backs off as for a refusal (`Retry-After`, then 30 s
     doubling) and asks the canary again; when it answers, the original
-    question is asked again, once, and what comes back then is believed. A
-    canary that stays unanswered through its 4 tries leaves the song
-    **pending**; twelve failures in a row and iTunes is called blocked.
-    Those failures are the canary's own — a song iTunes does not have
-    never counts toward "blocked", however many there are.
-  - **One canary a minute, not one a song** (`CANARY_WINDOW_MS`). An empty
-    song search within 60 seconds of a real answer from iTunes — the
-    canary's, or any answer worth keeping: a search that found the song
-    before, an album — is believed on that answer's word. On a first run
-    most songs are found, so the canary is hardly ever asked; on a rerun,
-    where the cache answers everything except the songs iTunes does not
-    have, those cost one canary a minute between them. That word came
-    _before_ the empty answer, so it is checked: if the next canary finds
-    iTunes throttling, the songs believed since its last real answer are
-    taken back — pending (`iTunes began throttling`), asked on the next
-    run. (What is left is a spell of throttling shorter than the minute and
-    over before the next canary: its songs are reported as "iTunes had
-    nothing" and asked again on every run anyway.) An album lookup and an
-    artist list decide a row and are rarely empty: for those the canary is
-    always asked afresh, after the empty answer.
+    question is asked again, and if that is empty it is checked the same
+    way — up to three times (`CANARY_ROUNDS`), then the song is **pending**
+    (`still empty while iTunes was throttling`). A canary that stays
+    unanswered through its 4 tries leaves the song pending too; twelve
+    failures in a row and iTunes is called blocked. Those failures are the
+    canary's own — a song iTunes does not have never counts toward
+    "blocked", however many there are.
   - The canary obeys `--max-calls` and `--offline` like any other call:
     when it cannot be asked the song is pending, never "nothing".
   - An empty answer an older run left in the cache is not believed: asked

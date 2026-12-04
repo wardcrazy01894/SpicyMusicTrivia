@@ -294,7 +294,7 @@ describe('seed-from-charts, run', () => {
     '# a whole earlier run\n' +
     'M|Somebody Else|Seventies Record|1975|A Song|# 1975 #40; itunes 99; genre Rock; at 1975#40\n'
 
-  it('with --replace keeps the old file until the run ends: a kill -9 leaves it whole, the checkpoints beside it', async () => {
+  it('with --replace keeps the old file until the run has been through every year: a kill -9 leaves it whole, the checkpoints beside it', async () => {
     const got = await interrupted('SIGKILL', { args: ['--replace'], old: OLD })
     expect(got.killedBy).toBe('SIGKILL')
     expect(readFileSync(got.box.out, 'utf8')).toBe(OLD)
@@ -310,12 +310,21 @@ describe('seed-from-charts, run', () => {
     ])
   }, 30_000)
 
-  it('with --replace writes the file anew when the run ends, however it ends, and leaves no checkpoint file', async () => {
+  it('with --replace, a run cut short leaves the old file whole too, and its own rows beside it', async () => {
     const got = await interrupted('SIGINT', { args: ['--replace'], old: OLD })
     expect(got.code).toBe(130)
-    expect(rowsOf(got.box.out)).toEqual([ROW])
-    expect(readFileSync(got.box.out, 'utf8')).toMatch(/^# INCOMPLETE/m)
-    expect(readdirSync(got.box.dir).sort()).toEqual(['out.psv', 'raw'])
+    expect(readFileSync(got.box.out, 'utf8')).toBe(OLD)
+    const partial = `${got.box.out}.partial`
+    expect(rowsOf(partial)).toEqual([ROW])
+    expect(readFileSync(partial, 'utf8')).toMatch(
+      /^# INCOMPLETE: the run was interrupted \(SIGINT\)/m,
+    )
+    expect(got.stdout).toMatch(/was left as it was/)
+    expect(readdirSync(got.box.dir).sort()).toEqual([
+      'out.psv',
+      'out.psv.partial',
+      'raw',
+    ])
   }, 30_000)
 
   it('refuses to take SEED_WIKI_API anywhere but this machine', () => {

@@ -9,7 +9,7 @@
  *
  * An empty answer is what iTunes gives when it has nothing — and when it
  * throttles. Which, is not guessed: iTunes is asked for something known to
- * be there, the canary (`sure`, below).
+ * be there, the canary, and then the question again (`sure`, below).
  */
 import {
   chartPage,
@@ -33,20 +33,23 @@ import { albumLookups, notEmpty } from './lookups.mjs'
 export const MAX_VETTED = 3
 
 /**
- * The canary: the record of an album every store has had for years (the
- * seed's own first easy row; the build pins the same id). It answers with
- * one row, or iTunes is not answering.
+ * The canaries: things every store has had for years. An empty answer is
+ * checked against the canary of its own kind — a search against a search, an
+ * album or an artist list against a lookup — because nothing says iTunes
+ * limits the two alike. The lookup is the seed's own first easy row (the
+ * build pins the same id); the search is that album's best-known song.
  */
 export const CANARY_URL =
   'https://itunes.apple.com/lookup?id=269572838&country=US'
+export const CANARY_SEARCH_URL =
+  'https://itunes.apple.com/search?term=michael+jackson+billie+jean&entity=song&limit=5&country=US'
 
 /**
- * How long a real answer from iTunes — the canary's, or any other that was
- * worth keeping — vouches for the empty song searches that follow it. Songs
- * iTunes does not have come hundreds in a row on a rerun, where the cache
- * answers everything else: they cost one canary a window, not one each.
+ * How many times an answer that stays empty is put to the canary while
+ * iTunes keeps turning out to have been throttling, before the song is left
+ * pending.
  */
-export const CANARY_WINDOW_MS = 60_000
+export const CANARY_ROUNDS = 3
 
 /** What the canary's failure is called, as a song's reason for pending. */
 const throttling = (data) =>
@@ -80,6 +83,10 @@ const message = (e) => String(e?.message ?? e)
  *   onYear(year)   after each year: the checkpoint
  *   wikiApi        where chart pages are asked for (the script's own tests
  *                  point it at a server of theirs)
+ *   preflight      ask both canaries before anything else, and stop there if
+ *                  either is not answered: a canary that has left the store
+ *                  would otherwise make every absent song look like
+ *                  throttling, hours later
  *
  * `run` is everything known so far, live — so it can be written out
  * whenever and however the process ends.
@@ -93,6 +100,7 @@ export function createRun({
   say = () => {},
   onYear = () => {},
   wikiApi = WIKI_API,
+  preflight = false,
 }) {
   const run = {
     /** [{ year, status, why, problems, entries }] */
@@ -146,65 +154,48 @@ export function createRun({
   }
 
   /**
-   * Songs filed under "iTunes had nothing" on the word of an answer that
-   * came BEFORE their empty one. If the next canary finds iTunes throttling,
-   * that word was worth nothing: they go back to pending. A real answer
-   * AFTER them (the fetcher counts those) confirms them instead.
+   * Is iTunes well, for this kind of question ('search', or a lookup)?
+   * `{ again: false }` — the canary answered at once; `{ again: true }` — it
+   * had to be waited for (the fetcher backed off and tried, as for any
+   * refusal, and counts those failures toward "blocked"): iTunes was
+   * throttling; `{ pending: why }` — it is throttling still, or the canary
+   * could not be asked (offline, the call limit).
    */
-  let trusted = []
-  let trustedAt = 0
-  const unconfirmed = () => {
-    if (itunes.state.answered !== trustedAt) trusted = []
-    trustedAt = itunes.state.answered
-    return trusted
-  }
-
-  /**
-   * An answer came back empty: is iTunes well? `{}` — it is, the answer is
-   * genuine; `{ again: true }` — it was throttling and has stopped: ask
-   * again; `{ pending: why }` — it is throttling still (the fetcher backed
-   * off and tried, as for any refusal, and counts the failures toward
-   * "blocked"), or the canary could not be asked (offline, the call limit).
-   *
-   * With `entry`, a song whose search it was, an answer iTunes gave within
-   * CANARY_WINDOW_MS is taken for the canary's. An album or an artist list
-   * decides a row, and is rare: the canary is always asked afresh.
-   */
-  async function canary(entry) {
-    if (entry && itunes.answeredWithin(CANARY_WINDOW_MS)) {
-      unconfirmed().push(entry)
-      return {}
-    }
-    const doubted = unconfirmed()
+  async function canary(kind) {
     const failed = itunes.state.failed
-    const got = await itunes.get(null, CANARY_URL, { retry: throttling })
-    const again = itunes.state.failed > failed
-    if (again && doubted.length) {
-      say(
-        `iTunes is throttling: ${doubted.length} songs it seemed to have nothing for are pending instead`,
-      )
-      run.nothing = run.nothing.filter((e) => !doubted.includes(e))
-      for (const e of doubted)
-        run.pending.push({ entry: e, why: 'iTunes began throttling' })
-    }
-    trusted = []
+    const got = await itunes.get(
+      null,
+      kind === 'search' ? CANARY_SEARCH_URL : CANARY_URL,
+      { retry: throttling },
+    )
     if (got.pending) return { pending: got.pending }
     run.asks.canaries++
-    return { again }
+    return { again: itunes.state.failed > failed }
   }
 
   /**
-   * `ask()`, and when `isEmpty(answer)`, the canary's word on why: the
-   * answer (an empty one is then genuine), the answer to asking once more
-   * when iTunes had been throttling, or `{ pending: why }`.
+   * `ask()`, and when `isEmpty(answer)`, the proof of why. An empty answer
+   * is only believed between two good ones: the canary must answer at once,
+   * and the question, asked again straight after it, must come back empty
+   * again. (A spell of throttling that ended a moment before the canary was
+   * asked would otherwise pass for "iTunes has nothing".) If the canary had
+   * to be waited for, iTunes was throttling: the question is asked again and
+   * its answer checked the same way, up to CANARY_ROUNDS times.
+   *
+   * Every genuinely absent song costs a canary and a second search: a few
+   * hundred extra calls over a whole run, for never mistaking the two.
    */
-  async function sure(ask, isEmpty, entry) {
-    const got = await ask()
-    if (got.pending || !isEmpty(got)) return got
-    const well = await canary(entry)
-    if (well.pending) return well
-    // Asked a second time right after the canary answered: believed as it is.
-    return well.again ? ask() : got
+  async function sure(ask, isEmpty, kind) {
+    let got = await ask()
+    for (let round = 0; ; round++) {
+      if (got.pending || !isEmpty(got)) return got
+      const well = await canary(kind)
+      if (well.pending) return well
+      got = await ask()
+      if (got.pending || !isEmpty(got) || !well.again) return got
+      if (round + 1 >= CANARY_ROUNDS)
+        return { pending: 'still empty while iTunes was throttling' }
+    }
   }
   const noRows = (got) => !rowsOf(got.data).length
   const isGone = (id) => run.gone.some((g) => g.id === id)
@@ -251,7 +242,7 @@ export function createRun({
           { trim: trimSearch, keep: notEmpty },
         ),
       noRows,
-      entry,
+      'search',
     )
     if (search.pending) return search
     if (!search.cached) run.asks.searches++
@@ -366,10 +357,27 @@ export function createRun({
   }
 
   /**
+   * Both canaries, before a single song: false (and run.stopped says why)
+   * when one does not answer. Skipped, as true, when nothing may be asked.
+   */
+  async function canariesAnswer() {
+    for (const kind of ['search', 'lookup']) {
+      const well = await canary(kind)
+      if (!well.pending) continue
+      if (['offline', 'call limit'].includes(well.pending)) return true
+      run.stopped = `the ${kind} canary did not answer before anything was asked (${well.pending}): either iTunes is refusing this connection, or the canary itself has left the store (CANARY_URL / CANARY_SEARCH_URL in scripts/lib/run.mjs)`
+      say(`STOPPED: ${run.stopped}`)
+      return false
+    }
+    return true
+  }
+
+  /**
    * Read `years` in turn; `run` fills as it goes. Never throws; ends early
    * only for run.stopped.
    */
   async function readYears(years) {
+    if (preflight && !(await canariesAnswer())) return
     for (const year of years) {
       let record
       try {

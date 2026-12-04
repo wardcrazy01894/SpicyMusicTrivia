@@ -114,10 +114,6 @@ async function readCache(fs, full) {
  * "error: …" when retry, keep, trim or the cache write threw: that is said
  * at once, not retried, and not counted against the host).
  *
- * `answeredWithin(ms)`: did the host give an answer worth keeping (not one
- * from the cache, not one `keep` turned down) in the last `ms`? For a caller
- * wondering what to make of an answer with nothing in it.
- *
  * `state` is live: calls (URLs asked), answered (answers worth keeping),
  * failed (attempts that failed), failures (in a row), blocked (why, once
  * the host is given up).
@@ -137,7 +133,6 @@ export function createFetcher({
 }) {
   const state = { calls: 0, answered: 0, failed: 0, failures: 0, blocked: null }
   let notBefore = 0
-  let answeredAt = -Infinity
   let host = 'the host'
   const fetched = new Set()
 
@@ -167,8 +162,6 @@ export function createFetcher({
       log(state.blocked)
     }
   }
-
-  const answeredWithin = (ms) => now() - answeredAt < ms
 
   async function get(file, url, { retry, keep, trim } = {}) {
     // The caller's own code, here and below, may throw on an answer of a
@@ -230,7 +223,6 @@ export function createFetcher({
             if (final) {
               state.failures = 0
               state.answered++
-              answeredAt = now()
             }
             return { data: out, cached: false }
           }
@@ -252,5 +244,5 @@ export function createFetcher({
     }
   }
 
-  return { get, peek, put, answeredWithin, state }
+  return { get, peek, put, state }
 }

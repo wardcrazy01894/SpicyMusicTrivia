@@ -10,8 +10,9 @@
  *   --soundtracks     also take a soundtrack credited to the artist
  *   --report          print what the candidates would do to filtered dailies
  *   --replace         write the file anew (default: merge into what it holds);
- *                     the old one stays until the run ends, FILE.partial
- *                     holding the checkpoints meanwhile
+ *                     the old one stays until the run has been through
+ *                     every year (a run cut short leaves it, and its own
+ *                     rows in FILE.partial)
  *   --max-calls N     stop after N iTunes calls; run again to carry on
  *   --offline         cache only, no network        --refresh  ignore the cache
  *   --out FILE        where to write (default data/candidates.psv)
@@ -29,7 +30,8 @@
  * the run goes on; so is a song the script itself trips over; a host that
  * refuses everything is given up on. An empty answer is what iTunes gives
  * when it has nothing and also when it throttles: which, is settled by
- * asking it for something known to be there (the canary, lib/run.mjs) —
+ * asking it for something known to be there, then the question again
+ * (the canaries, lib/run.mjs) —
  * so a song it does not have and an album gone from the store are said to
  * be just that, and throttling is waited out. However the run ends —
  * finished, blocked, crashed, Ctrl-C, or killed outright — the output file
@@ -174,6 +176,7 @@ const { run, readYears, covered } = createRun({
   say,
   onYear: () => void writeOut('running'),
   wikiApi,
+  preflight: true,
 })
 
 const span =
@@ -199,9 +202,14 @@ function standing(ending) {
   return { albums, kept: merged.kept, known, status }
 }
 
-/** Where a `--replace` run keeps its checkpoints: the file it replaces holds
- *  a whole earlier run, and stays until this one has ended. */
+/** Where a `--replace` run keeps what it has: the file it replaces holds a
+ *  whole earlier run, and is only replaced by a run that went through every
+ *  year it was asked for. One that was interrupted, crashed, blocked or
+ *  stopped leaves its rows here and the earlier file as it was. (Songs left
+ *  pending do not hold it back: the file's header says what is missing.) */
 const partial = `${outFile}.partial`
+/** Did the last write go to the real file? */
+let replaced = false
 
 /** Write the output file — synchronously and atomically, so it can be done
  *  from a signal handler and a kill mid-write leaves the old file whole. */
@@ -235,7 +243,9 @@ function writeOut(ending) {
   ])
   const tmp = `${outFile}.${process.pid}.tmp`
   writeFileSync(tmp, text)
-  renameSync(tmp, replace && ending === 'running' ? partial : outFile)
+  replaced =
+    !replace || (ending === 'finished' && !itunes.state.blocked && !run.stopped)
+  renameSync(tmp, replaced ? outFile : partial)
   return { ...now, easy }
 }
 
@@ -247,14 +257,20 @@ function finish(ending, code) {
   let now
   try {
     now = writeOut(ending)
-    if (replace) rmSync(partial, { force: true })
+    if (replace && replaced) rmSync(partial, { force: true })
   } catch (e) {
     console.error(`\nCould not write ${rel}: ${e.message}`)
     process.exit(1)
   }
   const { albums, easy, kept, known, status } = now
+  if (replace && !replaced)
+    console.log(
+      `\nThe run did not get through every year, so ${rel} was left as it was. This run's rows are in ${rel}.partial; ` +
+        `run the same command again to finish (what is cached is not asked twice), ` +
+        `or move that file over ${rel} to take it as it is.`,
+    )
   console.log(
-    `\n${rel}: ${albums.length} candidate albums (${easy} E, ${albums.length - easy} M) ` +
+    `\n${replace && !replaced ? `${rel}.partial` : rel}: ${albums.length} candidate albums (${easy} E, ${albums.length - easy} M) ` +
       `from ${run.songs} charting songs` +
       (kept ? `; ${kept} rows kept from earlier runs` : '') +
       `; ${known.length} more albums are in the seed already.`,

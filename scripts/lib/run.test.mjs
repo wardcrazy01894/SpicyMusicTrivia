@@ -7,8 +7,9 @@ import { describe, expect, it } from 'vitest'
 import { runStatus, songFile } from './charts.mjs'
 import { createFetcher } from './fetcher.mjs'
 import {
+  CANARY_ROUNDS,
+  CANARY_SEARCH_URL,
   CANARY_URL,
-  CANARY_WINDOW_MS,
   SAME_ERROR_STOP,
   createRun,
 } from './run.mjs'
@@ -78,6 +79,7 @@ const ARTIST = {
   results: [{ wrapperType: 'artist', artistId: 55, artistName: ACT }],
 }
 const CANARY = { resultCount: 1, results: [{ wrapperType: 'collection' }] }
+const CANARY_SONG = { resultCount: 1, results: [{ wrapperType: 'track' }] }
 const SONGS = ['Zzyx One', 'Zzyx Two', 'Zzyx Three', 'Zzyx Four', 'Zzyx Five']
 const ALBUM = album(7, [...SONGS, 'Filler A', 'Filler B', 'Filler C'])
 
@@ -88,7 +90,8 @@ const ALBUM = album(7, [...SONGS, 'Filler A', 'Filler B', 'Filler C'])
  *            one from then on)
  *            one from then on); `elseSearch` for any other song
  *   lookup   "7" or "7,8" → body (or a list)        artist   id → body
- *   canary   what the canary gets (or a list): a proper answer, if not said
+ *   canary   what the lookup canary gets (or a list); `searchCanary` the
+ *            search one: a proper answer each, if not said
  * A body that is missing is an HTTP 500.
  *
  * `options`: `files` (path → JSON) is the cache as an older run left it,
@@ -130,6 +133,10 @@ function harness(net, options = {}) {
         /\d{4}/.exec(u.searchParams.get('page'))[0],
         net.charts,
       )
+    if (url === CANARY_SEARCH_URL)
+      return next('canary', 'search', {
+        search: net.searchCanary ?? CANARY_SONG,
+      })
     if (u.pathname === '/search') {
       const term = u.searchParams.get('term')
       const title = Object.keys(net.search ?? {}).find((t) => term.endsWith(t))
@@ -178,6 +185,7 @@ function harness(net, options = {}) {
     seed: options.seed ?? [],
     say: (line) => lines.push(line),
     onYear: options.onYear,
+    preflight: options.preflight,
   })
   const searches = (title) =>
     asked.filter(
@@ -194,6 +202,7 @@ function harness(net, options = {}) {
     lines,
     searches,
     canaries: () => asked.filter((a) => a.url === CANARY_URL),
+    searchCanaries: () => asked.filter((a) => a.url === CANARY_SEARCH_URL),
     lookups: (ids) =>
       count((url) => url.includes(`/lookup?id=${ids}&entity=song`)),
     /** The waits that were a back-off, not the plain gap between calls. */
@@ -243,18 +252,19 @@ describe('a run', () => {
 })
 
 describe('an empty iTunes answer', () => {
-  it('to a song search, while iTunes answers the others, is "iTunes had nothing": no canary, no back-off, not cached', async () => {
+  it('to a song search is "iTunes had nothing" only between two good answers: the search canary answers, and the search, asked again, is empty again', async () => {
     const h = harness({
       ...NET,
       search: { ...NET.search, 'Zzyx Two': EMPTY },
     })
     await h.readYears([1984])
     expect(titles(h.run.nothing)).toEqual(['Zzyx Two'])
-    expect(h.searches('Zzyx Two')).toBe(1)
+    expect(h.searches('Zzyx Two')).toBe(2)
     expect(titles(h.run.picks)).toHaveLength(4)
     expect(h.run.skipped.size).toBe(0)
     expect(h.run.pending).toEqual([])
-    // The answers just before it vouch for iTunes: nothing more is asked.
+    // A search is checked against a search, not against an album lookup.
+    expect(h.searchCanaries()).toHaveLength(1)
     expect(h.canaries()).toEqual([])
     expect(h.backoffs()).toEqual([])
     expect(h.itunes.state.failed).toBe(0)
@@ -264,6 +274,22 @@ describe('an empty iTunes answer', () => {
     ).toHaveLength(4)
     expect(h.status().complete).toBe(false) // 5 of 100 ranks: the chart, not the song
     expect(h.status().lines).toHaveLength(1)
+  })
+
+  it('that was a short spell of throttling — over by the time the canary is asked — is not believed: the search, asked again, finds the song', async () => {
+    const h = harness({
+      ...NET,
+      // Empty once, while every other answer (the canary's too) is fine.
+      search: { ...NET.search, 'Zzyx Two': [EMPTY, found('Zzyx Two')] },
+    })
+    await h.readYears([1984])
+    expect(titles(h.run.picks)).toEqual(SONGS)
+    expect(h.run.nothing).toEqual([])
+    expect(h.run.pending).toEqual([])
+    expect(h.searches('Zzyx Two')).toBe(2)
+    expect(h.searchCanaries()).toHaveLength(1)
+    expect(h.backoffs()).toEqual([])
+    expect(h.covered().size).toBe(5)
   })
 
   it('makes nothing — and no crash — of a search answer of the wrong shape', async () => {
@@ -280,7 +306,7 @@ describe('an empty iTunes answer', () => {
     expect(titles(h.run.picks)).toEqual(['Zzyx One', 'Zzyx Three', 'Zzyx Five'])
   })
 
-  it('on a rerun — the cache answers hundreds of songs, iTunes has nothing for a hundred — asks one canary a window, never backs off, and completes', async () => {
+  it('on a rerun — the cache answers hundreds of songs, iTunes has nothing for a hundred — never backs off, is never called blocked, and completes', async () => {
     const YEARS = [1984, 1985, 1986, 1987]
     const all = Array.from({ length: 400 }, (_, i) => `Zzyx Song ${i + 1}x`)
     const absent = (title) => all.indexOf(title) % 4 === 1
@@ -309,6 +335,7 @@ describe('an empty iTunes answer', () => {
     await h.readYears(YEARS)
     expect(h.itunes.state.blocked).toBe(null)
     expect(h.itunes.state.failed).toBe(0)
+    expect(h.itunes.state.failures).toBe(0)
     expect(h.backoffs()).toEqual([])
     expect(h.run.pending).toEqual([])
     expect(titles(h.run.nothing)).toEqual(all.filter(absent))
@@ -316,11 +343,10 @@ describe('an empty iTunes answer', () => {
     expect(titles(h.run.picks)).toEqual(there)
     expect(h.status()).toMatchObject({ complete: true, lines: [] })
     expect(h.status().notes[0]).toMatch(/^ITUNES HAD NOTHING: 100 songs/)
-    // A hundred searches, a second apart: two windows, two canaries.
-    const at = h.canaries().map((a) => a.at)
-    expect(at).toHaveLength(2)
-    expect(at[1] - at[0]).toBeGreaterThanOrEqual(CANARY_WINDOW_MS)
-    expect(h.run.asks).toMatchObject({ searches: 100, canaries: 2 })
+    // Each absent song: its search, one canary, its search again.
+    expect(h.searchCanaries()).toHaveLength(100)
+    expect(h.run.asks).toMatchObject({ searches: 100, canaries: 100 })
+    expect(h.itunes.state.calls).toBe(300)
   })
 
   it('while the canary comes back empty too is throttling: backed off, asked again, and nothing lost', async () => {
@@ -329,7 +355,7 @@ describe('an empty iTunes answer', () => {
       // iTunes answers "no results" for a while, to everything.
       charts: { 1984: chartOf(['Zzyx Two', 'Zzyx Three']) },
       search: { ...NET.search, 'Zzyx Two': [EMPTY, found('Zzyx Two')] },
-      canary: [EMPTY, EMPTY, CANARY],
+      searchCanary: [EMPTY, EMPTY, CANARY_SONG],
     })
     await h.readYears([1984])
     expect(titles(h.run.picks)).toEqual(['Zzyx Two', 'Zzyx Three'])
@@ -337,40 +363,48 @@ describe('an empty iTunes answer', () => {
     expect(h.run.pending).toEqual([])
     expect(h.covered().size).toBe(2)
     expect(h.searches('Zzyx Two')).toBe(2)
-    expect(h.canaries()).toHaveLength(3)
+    expect(h.searchCanaries()).toHaveLength(3)
     expect(h.backoffs()).toEqual([10_000, 20_000])
     // The failures were the canary's — and its answer cleared them.
     expect(h.itunes.state.failed).toBe(2)
     expect(h.itunes.state.failures).toBe(0)
   })
 
-  it('believed on the word of an earlier answer is taken back when the next canary finds iTunes throttling — unless a real answer came after it', async () => {
-    const many = Array.from({ length: 80 }, (_, i) => `Zzyx Song ${i + 1}x`)
+  it('after throttling is only believed once the canary has answered at once and the search is empty again', async () => {
     const h = harness({
       ...NET,
-      charts: { 1984: chartOf(many) },
-      // iTunes has nothing for the second song, and finds the third. Then
-      // "no results" to everything, a canary included, until it is noticed.
-      search: { [many[0]]: found(many[0]), [many[2]]: found(many[2]) },
-      lookup: { 7: album(7, [many[0], many[2], ...SONGS]) },
-      elseSearch: EMPTY,
-      canary: [EMPTY, CANARY],
+      charts: { 1984: chartOf(['Zzyx Two', 'Zzyx Three']) },
+      // iTunes really has nothing for it — and throttled on top of that.
+      search: { ...NET.search, 'Zzyx Two': EMPTY },
+      searchCanary: [EMPTY, CANARY_SONG],
     })
     await h.readYears([1984])
-    expect(titles(h.run.picks)).toEqual([many[0], many[2]])
-    // Every song between the last real answer and the canary: asked again
-    // next run, not "iTunes had nothing".
-    const back = h.run.pending.length
-    expect(back).toBeGreaterThan(50)
-    expect(titles(h.run.pending)).toEqual(many.slice(3, 3 + back))
-    expect(new Set(h.run.pending.map((p) => p.why))).toEqual(
-      new Set(['iTunes began throttling']),
-    )
-    // The one the canary was asked for was asked again once it answered.
-    expect(titles(h.run.nothing)).toEqual([many[1], ...many.slice(3 + back)])
-    expect(h.searches(many[3 + back])).toBe(2)
+    expect(titles(h.run.nothing)).toEqual(['Zzyx Two'])
+    expect(titles(h.run.picks)).toEqual(['Zzyx Three'])
+    expect(h.run.pending).toEqual([])
+    // Empty; canary (waited for); empty; canary (at once); empty: genuine.
+    expect(h.searches('Zzyx Two')).toBe(3)
+    expect(h.searchCanaries()).toHaveLength(3)
     expect(h.backoffs()).toEqual([10_000])
-    expect(h.status().complete).toBe(false)
+  })
+
+  it(`that stays empty through ${CANARY_ROUNDS} spells of throttling is left pending, not guessed at`, async () => {
+    const h = harness({
+      ...NET,
+      charts: { 1984: chartOf(['Zzyx Two']) },
+      search: { 'Zzyx Two': EMPTY },
+      // Every canary has to be waited for: iTunes keeps throttling.
+      searchCanary: Array.from({ length: CANARY_ROUNDS }).flatMap(() => [
+        EMPTY,
+        CANARY_SONG,
+      ]),
+    })
+    await h.readYears([1984])
+    expect(h.run.nothing).toEqual([])
+    expect(h.run.pending).toMatchObject([
+      { why: 'still empty while iTunes was throttling' },
+    ])
+    expect(h.covered().size).toBe(0)
   })
 
   it('ends in iTunes being called blocked when the canary never answers — the failures are its own', async () => {
@@ -378,13 +412,13 @@ describe('an empty iTunes answer', () => {
     const h = harness({
       charts: { 1984: chartOf(many) },
       elseSearch: EMPTY,
-      canary: EMPTY,
+      searchCanary: EMPTY,
     })
     await h.readYears([1984])
     expect(h.itunes.state.blocked).toMatch(
       /looks blocked: 6 failures in a row, the last throttling/,
     )
-    expect(h.canaries()).toHaveLength(POLICY.blockedAfter)
+    expect(h.searchCanaries()).toHaveLength(POLICY.blockedAfter)
     expect(h.itunes.state.failed).toBe(POLICY.blockedAfter)
     expect(h.run.nothing).toEqual([])
     expect(h.run.pending).toHaveLength(12)
@@ -411,8 +445,10 @@ describe('an empty iTunes answer', () => {
     expect(h.run.gone).toMatchObject([
       { id: 7, album: 'Record 7', entry: { title: 'Zzyx One' } },
     ])
-    expect(h.lookups('7')).toBe(1)
+    // Asked alone, the canary, asked alone again: then gone, for the run.
+    expect(h.lookups('7')).toBe(2)
     expect(h.canaries()).toHaveLength(1)
+    expect(h.searchCanaries()).toEqual([])
     expect(h.backoffs()).toEqual([])
     expect(h.run.pending).toEqual([])
     expect(h.covered().size).toBe(2)
@@ -628,5 +664,42 @@ describe('an exception', () => {
     await h.readYears([1984, 1985])
     expect(h.run.years.map((y) => y.status)).toEqual(['ok', 'ok'])
     expect(h.lines.join('\n')).toMatch(/disk full/)
+  })
+})
+
+describe('before anything is asked', () => {
+  it('both canaries are asked, and a run goes on when they answer', async () => {
+    const h = harness(NET, { preflight: true })
+    await h.readYears([1984])
+    expect(h.asked.slice(0, 2).map((a) => a.url)).toEqual([
+      CANARY_SEARCH_URL,
+      CANARY_URL,
+    ])
+    expect(titles(h.run.picks)).toEqual(SONGS)
+    expect(h.run.stopped).toBe(null)
+  })
+
+  it('a canary that does not answer stops the run there, saying which — not hours later, song by song', async () => {
+    for (const net of [{ searchCanary: EMPTY }, { canary: EMPTY }]) {
+      const h = harness({ ...NET, ...net }, { preflight: true })
+      await h.readYears([1984])
+      expect(h.run.stopped).toMatch(
+        /canary did not answer before anything was asked/,
+      )
+      expect(h.run.stopped).toMatch(net.canary ? /^the lookup/ : /^the search/)
+      expect(h.run.years).toEqual([])
+      expect(h.searches('Zzyx')).toBe(0)
+      expect(h.status().complete).toBe(false)
+    }
+  })
+
+  it('nothing is asked — and nothing stopped — when no call may be made', async () => {
+    for (const fetcher of [{ offline: true }, { maxCalls: 0 }]) {
+      const h = harness(NET, { preflight: true, fetcher })
+      await h.readYears([1984])
+      expect(h.run.stopped).toBe(null)
+      expect(h.searchCanaries()).toEqual([])
+      expect(h.run.years).toHaveLength(1)
+    }
   })
 })

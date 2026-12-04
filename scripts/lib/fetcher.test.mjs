@@ -453,25 +453,6 @@ describe('createFetcher', () => {
     })
   })
 
-  it('says whether the host gave an answer worth keeping lately — the cache and an empty answer are not one', async () => {
-    const fs = memoryFs({ '/raw/c.json': '{"resultCount":3}' })
-    const { fetcher } = harness(
-      [ok({ resultCount: 0 }), ok({ resultCount: 1 }), ok({ resultCount: 0 })],
-      { fs },
-    )
-    const keep = (d) => d.resultCount > 0
-    expect(fetcher.answeredWithin(60_000)).toBe(false)
-    await fetcher.get('c.json', 'https://h.test/c', { keep })
-    await fetcher.get(null, 'https://h.test/a', { keep })
-    expect(fetcher.answeredWithin(60_000)).toBe(false)
-    await fetcher.get(null, 'https://h.test/a', { keep })
-    expect(fetcher.answeredWithin(1)).toBe(true)
-    // The next call comes a gap later: the answer is that much older.
-    await fetcher.get(null, 'https://h.test/a', { keep })
-    expect(fetcher.answeredWithin(POLICY.gapMs)).toBe(false)
-    expect(fetcher.answeredWithin(POLICY.gapMs + 1)).toBe(true)
-  })
-
   it('with refresh, does not peek at what an earlier run left', async () => {
     const fs = memoryFs({ '/raw/a.json': '{"old":true}' })
     const { fetcher } = harness([], { fs, refresh: true })
