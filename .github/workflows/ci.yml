@@ -88,14 +88,14 @@ jobs:
       - name: Install dependencies (locked)
         run: npm ci
 
-      # TEST_BUDGET_MS: each dataset guard must finish in a tenth of its
-      # time limit HERE (src/lib/dataset.test.ts), so a guard that has grown
-      # slow fails the pull request instead of timing out on the deploy's
+      # TEST_BUDGET_SHARE: every test must finish within a tenth of its own
+      # time limit HERE (src/test/budget.ts), so a test that has grown slow
+      # fails the pull request instead of timing out on the deploy's slower
       # runner after the merge. The deploy's gate does not set it.
       - name: Run tests (vitest)
         run: npm test
         env:
-          TEST_BUDGET_MS: '30000'
+          TEST_BUDGET_SHARE: '0.1'
 
   # -------------------------------------------------------------------------
   # Secret scan: catch accidentally committed credentials (API tokens, keys).

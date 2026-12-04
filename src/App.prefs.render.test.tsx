@@ -11,6 +11,12 @@ import {
 } from '@testing-library/react'
 import { makeCatalog } from './test/fixture'
 
+// These wait on real timers (a save is sent a moment after the last
+// change), so each takes a second or two: two minutes' limit keeps them
+// well inside the tenth of it that PR CI allows (src/test/budget.ts), on a
+// runner half as fast as a laptop too.
+vi.setConfig({ testTimeout: 120_000 })
+
 vi.stubEnv('VITE_API_ENDPOINT', 'https://api.test')
 const { App } = await import('./App')
 
