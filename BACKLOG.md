@@ -112,7 +112,7 @@ Not built yet, roughly in order of how much fun they would add.
   albums the same night), "It's Five O'Clock Somewhere" and
   "Remember When", and the songs iTunes lists with no preview ("Lose
   Control", "Money Maker", "I Know You Want Me", "The Game of Love"...).
-  The 1990s followed before morning, stricter again (about seventy
+  The 1990s followed before morning, stricter again (about forty-five
   records easy everywhere, the rest `B`). Left out there: copies that were
   remixes, sped up, re-recorded or by another act ("It Must Have Been
   Love", "Blame It on the Rain", "How Do I Live", "Never Ever", "Dreams",

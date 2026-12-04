@@ -142,7 +142,7 @@ and every answer links to the song on Apple Music. Details in
 [docs/DATA.md](docs/DATA.md).
 
 The album list itself is one hand-kept text file,
-[`data/albums.psv`](data/albums.psv) — **5,195 songs from 3,305 albums and singles by 1,857
+[`data/albums.psv`](data/albums.psv) — **5,192 songs from 3,302 albums and singles by 1,855
 artists**, from _Pet Sounds_ to _Short n' Sweet_. Missing your favourite?
 Look it up on the home screen and ask for it in one tap (a request is
 posted as a public GitHub issue).
