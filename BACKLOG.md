@@ -162,6 +162,15 @@ Not built yet, roughly in order of how much fun they would add.
   Syndicate's "P.A.S.S.I.O.N.", Paperboy's "Ditty", Divine's "Lately",
   Truth Hurts' "Addictive". Elton John has two recordings called "Candle
   in the Wind" in the game on purpose: 1973's and the 1997 one.
+  The 1960s followed the same day by the same rule: 161 top-40 songs
+  were missing ("I Want to Hold Your Hand", "Hey Jude", "Be My Baby",
+  "The House of the Rising Sun", "Sugar, Sugar"...), and 160 were pinned
+  by hand as songs-only rows, on the first good copy the store gave (a
+  best-of or a soundtrack as often as not). Rated by chart place: easy
+  everywhere for the three dozen still heard everywhere, `B` for the
+  rest of each year's top 20, `M` for 21-40. Not in the store by the
+  act: Johnny Rivers' "Poor Side of Town". Johnny Cash's "A Boy Named
+  Sue" is the San Quentin live take, which was the hit.
   Acts that sat under two artist credits were put under one the same day
   (Prince, Paul McCartney & Wings, Ray Parker Jr. & Raydio, Tony Orlando
   & Dawn, Dr. Hook, Paul Revere & The Raiders, Murray Head, Ike & Tina
