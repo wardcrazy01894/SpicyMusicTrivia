@@ -61,14 +61,21 @@ just over its one-minute limit on the deploy's runner, which is slower
 than CI's, and the site stayed two merges behind for half an hour. Three
 things keep that from recurring:
 
-- **CI is the stricter gate.** In PR CI each dataset guard must finish
-  inside `TEST_BUDGET_MS` (30 seconds, set in `ci.yml`), a tenth of the
-  five minutes it is allowed anywhere else (`src/lib/dataset.test.ts`). A
-  guard that has grown slow fails its pull request and says so; the fix is
-  to make it cheaper (that guard went from 27 seconds to 4 by looking only
-  at the nearest albums for wrong answers), never to raise the budget
-  past a tenth of the limit. The deploy job also gets twenty minutes to
-  CI's ten.
+- **CI is the stricter gate.** In PR CI every test must finish within a
+  tenth of its own time limit (`TEST_BUDGET_SHARE`, set in `ci.yml`;
+  `src/test/budget.ts` and `budget.setup.ts`, which run before every test
+  file). The limits: twenty seconds by default (`vite.config.ts`), so two
+  seconds in CI; ten minutes for the dataset guards
+  (`src/lib/dataset.test.ts`), so a minute, where the slowest takes about
+  ten seconds; two minutes for the preferences render tests, which wait
+  on real timers for a second or two. A file's own `beforeEach` and
+  `afterEach` time counts against each test's budget. A test that has
+  grown slow fails its pull request and says so. The fix is to make it
+  cheaper (the guard that stopped the deploys went from 27 seconds to 4 by
+  looking only at the nearest albums for wrong answers), or, for a test
+  that is slow by nature, to give it a deliberate longer limit in its own
+  file: never to raise the share. The deploy job also gets twenty minutes
+  to CI's ten.
 - **CI rehearses the deploy.** After its build, the `build / typecheck /
 lint` job runs the steps `deploy.yml` runs after its own
   (`scripts/catalog-days.mjs`, the build-id check) on the PR's merged

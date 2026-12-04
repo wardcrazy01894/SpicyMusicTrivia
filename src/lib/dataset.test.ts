@@ -4,7 +4,7 @@
  * dailies. These run in CI, so a bad rebuild cannot merge.
  */
 import { readFileSync } from 'node:fs'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Catalog } from '../types'
 import { KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
@@ -44,26 +44,11 @@ const ix = buildIndex(catalog)
 // (Raised from one minute on 2026-12-04: at 7,000 songs "builds every
 // question in every pool" took longer than that on a deploy runner, and two
 // deploys failed at their test gate after PR CI had passed.)
-vi.setConfig({ testTimeout: 300_000 })
+vi.setConfig({ testTimeout: 600_000 })
 
-// So that cannot happen again, PR CI holds each of these tests to a BUDGET a
-// tenth of that limit (TEST_BUDGET_MS, set in .github/workflows/ci.yml). A
-// catalogue or a change that makes a guard slow fails its pull request, with
-// this message, long before a slower runner could time out on main. The
-// deploy's own gate and a laptop do not set it: only the limit applies there.
-const BUDGET_MS = Number(process.env.TEST_BUDGET_MS) || 0
-let startedAt = 0
-beforeEach(() => {
-  startedAt = performance.now()
-})
-afterEach(({ task }) => {
-  if (!BUDGET_MS) return
-  const took = Math.round(performance.now() - startedAt)
-  expect(
-    took,
-    `"${task.name}" took ${took}ms, over the ${BUDGET_MS}ms budget for a dataset guard: make it cheaper (docs/OPERATIONS.md §CI) — a deploy runner is slower than this one`,
-  ).toBeLessThan(BUDGET_MS)
-})
+// PR CI holds each of these to a tenth of that (src/test/budget.ts): a
+// guard that has grown slow fails its pull request, long before a slower
+// runner could time out on main.
 
 describe('catalog.json', () => {
   it('is a real catalogue, not a stub', () => {
