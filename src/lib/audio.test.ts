@@ -36,10 +36,17 @@ describe('canSetVolume', () => {
     expect(
       canSetVolume(remembers, { platform: 'iPad', maxTouchPoints: 5 }),
     ).toBe(false)
+    expect(
+      canSetVolume(remembers, { platform: 'iPod touch', maxTouchPoints: 5 }),
+    ).toBe(false)
     // iPadOS asks for the desktop site: a "Mac" with a touch screen.
     expect(
       canSetVolume(remembers, { platform: 'MacIntel', maxTouchPoints: 5 }),
     ).toBe(false)
+  })
+
+  it('falls back to the read-back where the platform fields are missing', () => {
+    expect(canSetVolume(() => ({ volume: 1 }), {})).toBe(true)
   })
 
   it('is false where setting it throws, or there is no audio at all', () => {

@@ -13,10 +13,11 @@ export interface Platform {
  * asks for the desktop site and calls itself a Mac, but a Mac has no touch
  * screen. Read from `navigator.platform`, not the user agent string.
  */
-function isAppleMobile({ platform, maxTouchPoints }: Platform): boolean {
+function isAppleMobile(nav: Partial<Platform> | undefined): boolean {
+  const platform = nav?.platform ?? ''
   return (
     /^iP(hone|ad|od)/.test(platform) ||
-    (platform === 'MacIntel' && maxTouchPoints > 1)
+    (platform === 'MacIntel' && (nav?.maxTouchPoints ?? 0) > 1)
   )
 }
 
@@ -30,10 +31,13 @@ function isAppleMobile({ platform, maxTouchPoints }: Platform): boolean {
  */
 export function canSetVolume(
   make: () => { volume: number } = () => new Audio(),
-  nav: Platform = navigator,
+  nav?: Partial<Platform>,
 ): boolean {
   try {
-    if (isAppleMobile(nav)) return false
+    // Read here, inside the try: somewhere without `navigator` is no iPhone.
+    const where =
+      nav ?? (typeof navigator === 'undefined' ? undefined : navigator)
+    if (isAppleMobile(where)) return false
     const audio = make()
     audio.volume = 0.5
     return audio.volume === 0.5
