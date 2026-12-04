@@ -148,22 +148,26 @@ Not built yet, roughly in order of how much fun they would add.
   pass, and twenty-three more (mostly from the 1960s and 1970s) later
   that day; the script should do it itself. A second sweep the same day
   found sixty-six more missing chart songs of 1980-2026 on other records.
-  Still missing after it, among the better known: Donna Summer's "She
-  Works Hard for the Money", The Honeydrippers' "Sea of Love", Tesla's "Signs",
-  Alice Deejay's "Better Off Alone", Truth Hurts' "Addictive", Bobby
-  Valentino's "Slow Down", David Archuleta's "Crush", Jay Sean's "Do You
-  Remember", P!nk's "F**kin' Perfect", Maroon 5's "Makes Me Wonder",
-  Usher's "More", Lil Baby's "We Paid" and
-  "The Bigger Picture", "One Thing Right", "Love Lies", Doechii's
-  "Anxiety" — records the store search did not give by name;
-  each wants its album pinned by id (a hand search of the store on
-  2026-12-04 found only covers for most of them; "Wishing Well", "Sign
-  Your Name", "Love Runs Out" and "It Must Have Been Love" were found and
-  pinned). The same day acts that sat under two artist credits were put
-  under one (Prince, Paul McCartney & Wings, Ray Parker Jr. & Raydio, Tony
-  Orlando & Dawn, Dr. Hook, Paul Revere & The Raiders, Gloria Estefan &
-  Miami Sound Machine), and "Islands in the Stream" is credited to Kenny
-  Rogers & Dolly Parton.
+  **The rule for what is in (the owner's, 2026-12-04):** every song in
+  the top 40 of its year is in the game wherever the store has any copy
+  by the act: the original, or a remix or a re-recording when that is all
+  there is. A song ranked 41-100 that is not in is consciously left out,
+  and is not work to do. For 1970-2026 that is now so: the last
+  thirty-five missing top-40 songs were pinned by hand the same day, nine
+  of them as a remix or a re-recording ("Last Dance", "She Works Hard for
+  the Money", "Makes Me Wonder", "Love Lies", "Hot Child in the City",
+  "Makin' It", "Yes, I'm Ready", "Instant Karma!", "Hey Mickey"), and
+  Jodeci's "Lately" as the live take that was the hit. Five top-40 songs
+  the store has no copy of: The Honeydrippers' "Sea of Love", Rythm
+  Syndicate's "P.A.S.S.I.O.N.", Paperboy's "Ditty", Divine's "Lately",
+  Truth Hurts' "Addictive". Elton John has two recordings called "Candle
+  in the Wind" in the game on purpose: 1973's and the 1997 one.
+  Acts that sat under two artist credits were put under one the same day
+  (Prince, Paul McCartney & Wings, Ray Parker Jr. & Raydio, Tony Orlando
+  & Dawn, Dr. Hook, Paul Revere & The Raiders, Murray Head, Ike & Tina
+  Turner; Miami Sound Machine's one row under Gloria Estefan & Miami
+  Sound Machine), and "Islands in the Stream" is credited to Kenny Rogers
+  & Dolly Parton.
 - **The medium tier was gone through on 2026-12-04.** Of 639 albums
   that were plain medium (never an easy question, whatever the player
   picked), 416 are now `B` (easy within decade and genre, still medium in
