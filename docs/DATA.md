@@ -57,7 +57,8 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   famous song on a record nobody knows); `-Title` is one notch below its
   row (a lesser single on a famous album: on an `E` row it is asked like a
   `B` song, easy only for whoever picks its decade or genre; on a `B`, `D`
-  or `G` row plain medium; on an `M` row hard). The album's own questions
+  or `G` row plain medium; on an `M` row hard). A title can therefore not
+  begin with `+` or `-`: a leading one is always read as a mark. The album's own questions
   (Track List, Cover Story) keep the row's tier. The catalogue carries it
   as `t` (and `de`, `ge`) on the song (`songRating`, `Song.t`). First used
   on 2026-12-04, for 140 songs: the lesser hits on albums rated easy for
