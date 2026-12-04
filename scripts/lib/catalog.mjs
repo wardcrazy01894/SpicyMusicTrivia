@@ -18,13 +18,18 @@ export function parseSeed(text) {
     const [t, artist, album, year, hits = ''] = line
       .split('|')
       .map((s) => s.trim())
-    const tier = TIERS[t]
+    // A starred tier (E*, M*, …) is a songs-only row: its hits are played,
+    // the record that carries them is never asked as an album.
+    const songsOnly = /^[A-Z]\*$/.test(t)
+    const letter = songsOnly ? t.slice(0, -1) : t
+    const tier = TIERS[letter]
     if (!tier || !artist || !album || !/^\d{4}$/.test(year ?? ''))
       throw new Error(`albums.psv line ${i + 1}: bad row "${line}"`)
     rows.push({
       tier,
-      ...(t === 'D' ? { decadeEasy: true } : {}),
-      ...(t === 'G' ? { genreEasy: true } : {}),
+      ...(letter === 'D' ? { decadeEasy: true } : {}),
+      ...(letter === 'G' ? { genreEasy: true } : {}),
+      ...(songsOnly ? { songsOnly: true } : {}),
       artist,
       album,
       year: Number(year),

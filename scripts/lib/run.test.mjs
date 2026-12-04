@@ -703,3 +703,129 @@ describe('before anything is asked', () => {
     }
   })
 })
+
+describe('a song with no studio album', () => {
+  /** A search row: the song on a single of its own. */
+  const single = (trackName, collectionId) => ({
+    ...found(trackName, collectionId).results[0],
+    collectionName: `${trackName} - Single`,
+    trackCount: 1,
+  })
+  const search = (...results) => ({ resultCount: results.length, results })
+  const later = (a) => ({
+    ...a,
+    results: a.results.map((r) =>
+      r.wrapperType === 'collection'
+        ? { ...r, releaseDate: '1990-05-01T07:00:00Z' }
+        : r,
+    ),
+  })
+
+  it('becomes a songs-only pick on the record that carries it, for no call but its search', async () => {
+    const h = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': search(single('Zzyx Two', 21)) },
+    })
+    await h.readYears([1984])
+    expect(titles(h.run.picks)).toEqual(SONGS.filter((t) => t !== 'Zzyx Two'))
+    expect(h.run.songsOnly).toEqual([
+      {
+        entry: { year: 1984, rank: 2, title: 'Zzyx Two', artist: ACT },
+        album: {
+          collectionId: 21,
+          artist: ACT,
+          album: 'Zzyx Two - Single',
+          year: 1983,
+          genre: 'Pop',
+          track: 'Zzyx Two',
+        },
+        why: 'single',
+      },
+    ])
+    expect(h.run.skipped.size).toBe(0)
+    expect(h.run.pending).toEqual([])
+    // A settled place, like any other.
+    expect(h.covered().size).toBe(5)
+    expect(h.covered().has('1984#2')).toBe(true)
+    // The same calls as a run without it, less nothing and plus nothing.
+    expect(h.run.asks).toEqual({
+      searches: 5,
+      lookups: 1,
+      artists: 1,
+      canaries: 0,
+      songs: 5,
+    })
+    expect(h.asked.filter((a) => a.url.includes('21'))).toEqual([])
+    expect(h.lines.join('\n')).toMatch(
+      /1984: .*4 matched to an album, 1 songs only/,
+    )
+  })
+
+  it('whose album turns out a reissue becomes songs-only on that very record', async () => {
+    const h = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': found('Zzyx Two', 8) },
+      lookup: {
+        ...NET.lookup,
+        8: later(album(8, ['Zzyx Two', ...SONGS.slice(2), 'Filler A'])),
+      },
+    })
+    await h.readYears([1984])
+    expect(titles(h.run.picks)).toHaveLength(4)
+    expect(h.run.songsOnly).toMatchObject([
+      {
+        entry: { rank: 2, title: 'Zzyx Two' },
+        album: { collectionId: 8, artist: ACT, album: 'Record 8', year: 1983 },
+        why: 'reissue',
+      },
+    ])
+    expect(h.run.skipped.size).toBe(0)
+    expect(h.covered().has('1984#2')).toBe(true)
+  })
+
+  it('is never carried by a record its own lookup says the song is not on, nor by one gone from the store', async () => {
+    const h = harness({
+      ...NET,
+      charts: { 1984: chartOf(SONGS.slice(0, 2)) },
+      search: {
+        'Zzyx One': search(
+          found('Zzyx One', 8).results[0],
+          single('Zzyx One', 21),
+        ),
+        'Zzyx Two': search(
+          found('Zzyx Two', 9).results[0],
+          single('Zzyx Two', 22),
+        ),
+      },
+      lookup: {
+        8: album(8, ['Other A', 'Other B', 'Other C', 'Other D', 'Other E']),
+        9: EMPTY,
+      },
+    })
+    await h.readYears([1984])
+    expect(h.run.picks).toEqual([])
+    expect(h.run.songsOnly.map((s) => [s.album.collectionId, s.why])).toEqual([
+      [21, 'not found'],
+      [22, 'gone from the store'],
+    ])
+  })
+
+  it('and no record that carries the hit itself stays skipped: not found', async () => {
+    const h = harness({
+      ...NET,
+      search: {
+        ...NET.search,
+        'Zzyx Two': found('Somebody Else Entirely', 9),
+        'Zzyx Three': search({
+          ...single('Zzyx Three', 23),
+          trackName: 'Zzyx Three (Live)',
+        }),
+      },
+    })
+    await h.readYears([1984])
+    expect(h.run.songsOnly).toEqual([])
+    expect(titles(h.run.skipped.get('not found'))).toEqual(['Zzyx Two'])
+    expect(titles(h.run.skipped.get('live or tribute'))).toEqual(['Zzyx Three'])
+    expect(h.covered().size).toBe(5)
+  })
+})

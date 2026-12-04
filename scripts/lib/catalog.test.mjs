@@ -59,6 +59,48 @@ describe('parseSeed', () => {
       },
     ])
   })
+  it('reads a starred tier as a songs-only row: its hits are played, the record is no album', () => {
+    expect(
+      parseSeed(
+        'M*|Lone Act|One Song - Single|2021|One Song\nE*|Lone Act|Film Songs|2019|Theme\n',
+      ),
+    ).toEqual([
+      {
+        tier: 'medium',
+        songsOnly: true,
+        artist: 'Lone Act',
+        album: 'One Song - Single',
+        year: 2021,
+        hits: ['One Song'],
+      },
+      {
+        tier: 'easy',
+        songsOnly: true,
+        artist: 'Lone Act',
+        album: 'Film Songs',
+        year: 2019,
+        hits: ['Theme'],
+      },
+    ])
+  })
+  it('reads a starred tier on any of the tiers, and refuses a stray star', () => {
+    expect(parseSeed('M*|An Act|A Hit - Single|1964|A Hit\n')).toEqual([
+      {
+        tier: 'medium',
+        songsOnly: true,
+        artist: 'An Act',
+        album: 'A Hit - Single',
+        year: 1964,
+        hits: ['A Hit'],
+      },
+    ])
+    expect(parseSeed('E*|A|B|1999|x')[0]).toMatchObject({
+      tier: 'easy',
+      songsOnly: true,
+    })
+    expect(() => parseSeed('E**|A|B|1999|')).toThrow(/line 1/)
+    expect(() => parseSeed('*|A|B|1999|')).toThrow(/line 1/)
+  })
   it('refuses a bad tier, a bad year and a duplicate album', () => {
     expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)

@@ -107,6 +107,12 @@ export function createRun({
     years: [],
     /** [{ entry, album }] */
     picks: [],
+    /**
+     * [{ entry, album, why }] songs with no studio album to be had: `album`
+     * is the record that carries the hit (rankAlbums' carrier), `why` the
+     * reason there is no album. They become songs-only rows.
+     */
+    songsOnly: [],
     /** reason → entries */
     skipped: new Map(),
     /** [{ entry, why }] */
@@ -117,7 +123,8 @@ export function createRun({
     gone: [],
     /** why the run gave up before the end, or null */
     stopped: null,
-    /** "year#rank" of every song settled: an album, or a reason for none */
+    /** "year#rank" of every song settled: an album, a record that carries
+     *  it, or a reason for neither */
     settled: new Set(),
     /** chart entries wanted */
     songs: 0,
@@ -223,9 +230,13 @@ export function createRun({
   }
 
   /**
-   * The studio album a charting song is on: `{ album }`, `{ skip: reason }`,
-   * `{ pending: why }`, or `{ nothing: true }` when iTunes has nothing for
-   * the song. A song search names the albums it could be; each one's own
+   * The studio album a charting song is on: `{ album }`; `{ song, why }`
+   * when there is none (`why`: the reason) but the search named a record
+   * that carries the hit itself — a single, a compilation, the reissue that
+   * failed the check: a songs-only row, and no call is made for it;
+   * `{ skip: reason }` when there is not even that; `{ pending: why }`; or
+   * `{ nothing: true }` when iTunes has nothing for the song.
+   * A song search names the albums it could be; each one's own
    * record then says whether it really is a studio album of that time, and
    * its year; the artist's album list says whether it is a reissue. An
    * empty answer to any of the three is put to the canary (`sure`): a song
@@ -248,8 +259,19 @@ export function createRun({
     if (!search.cached) run.asks.searches++
     const results = rowsOf(search.data)
     if (!results.length) return { nothing: true }
-    const { albums, skip } = rankAlbums(entry, results, { soundtracks })
-    if (!albums.length) return { skip }
+    const { albums, skip, carriers } = rankAlbums(entry, results, {
+      soundtracks,
+    })
+    // Records known NOT to carry the song: gone from the store, or without
+    // it on their own track list.
+    const without = new Set()
+    const songOr = (why) => {
+      const song = carriers.find(
+        (c) => !without.has(c.collectionId) && !isGone(c.collectionId),
+      )
+      return song ? { song, why } : { skip: why }
+    }
+    if (!albums.length) return songOr(skip)
     const tops = albums.slice(0, MAX_VETTED)
     // What the cache has first: when the likeliest album is there and passes,
     // the others are never asked for. Otherwise all that is missing, at once.
@@ -274,6 +296,7 @@ export function createRun({
         : { ok: false, reason: GONE }
       if (!vet.ok) {
         why ??= vet.reason
+        if (vet.reason === GONE || vet.reason === 'not found') without.add(id)
         continue
       }
       const chosen = { ...album, year: vet.year }
@@ -309,7 +332,7 @@ export function createRun({
           : settled,
       }
     }
-    return { skip: why }
+    return songOr(why)
   }
 
   /** Put a song's answer where it belongs. */
@@ -320,6 +343,8 @@ export function createRun({
       run.settled.add(placeOf(entry))
       if (got.skip)
         run.skipped.set(got.skip, [...(run.skipped.get(got.skip) ?? []), entry])
+      else if (got.song)
+        run.songsOnly.push({ entry, album: got.song, why: got.why })
       else run.picks.push({ entry, album: got.album })
     }
   }
@@ -401,9 +426,11 @@ export function createRun({
         list.filter((x) => (x.entry ?? x).year === year).length
       const waiting = of(run.pending)
       const none = of(run.nothing)
+      const carried = of(run.songsOnly)
       say(
         `${year}: ${record.entries.length} chart entries, ${wanted.length} songs wanted, ` +
           `${of(run.picks)} matched to an album` +
+          (carried ? `, ${carried} songs only` : '') +
           (waiting ? `, ${waiting} PENDING` : '') +
           (none ? `, ${none} iTunes has nothing for` : '') +
           ` (${itunes.state.calls} iTunes calls so far)`,

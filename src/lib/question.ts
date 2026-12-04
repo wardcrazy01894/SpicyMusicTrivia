@@ -89,7 +89,8 @@ function decoys(
   const taken = new Set([matchKey(right)])
   const scored: { label: string; score: number }[] = []
   for (const other of ix.catalog.albums) {
-    if (other.id === album.id) continue
+    // A songs-only record is never an album (or its artist) to choose from.
+    if (other.id === album.id || other.so === 1) continue
     const distance =
       (other.g === album.g ? 0 : 100) + Math.abs(other.y - album.y)
     for (const l of label(other))

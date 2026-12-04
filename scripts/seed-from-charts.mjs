@@ -42,6 +42,12 @@
  * (SEED_WIKI_API in the environment moves the chart requests to a server on
  * this machine: the script's own tests use it, nothing else should.)
  *
+ * A song with no studio album to be had — iTunes has it as a single, on a
+ * compilation, a soundtrack, a reissue or somebody else's record only — is
+ * proposed all the same, as a SONGS-ONLY row on the record that carries it:
+ * a star after the tier ("M*"), for the build to make the hit playable
+ * without ever asking the record as an album. It costs no call.
+ *
  * Only facts are written out: titles, artists, years, ranks, ids.
  */
 import * as fsp from 'node:fs/promises'
@@ -184,11 +190,24 @@ const span =
     ? `${years[0]}–${years.at(-1)}`
     : years.join(', ')
 
-/** The albums as they stand, and how complete the run is. */
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/**
+ * The rows as they stand — `albums`, and `songs`: the songs-only rows, which
+ * are counted apart everywhere — and how complete the run is.
+ */
 function standing(ending) {
-  const { fresh, known } = dropKnown(groupAlbums(run.picks), seed)
+  const { fresh, known } = dropKnown(
+    groupAlbums([
+      ...run.picks,
+      ...run.songsOnly.map((pick) => ({ ...pick, songsOnly: true })),
+    ]),
+    seed,
+  )
   const merged = mergeCandidates(existing, fresh, covered())
-  const albums = dropKnown(merged.albums, seed).fresh
+  const rows = dropKnown(merged.albums, seed).fresh
+  const albums = rows.filter((a) => !a.songsOnly)
+  const songs = rows.filter((a) => a.songsOnly)
   const status = runStatus({
     years: run.years,
     pending: run.pending,
@@ -199,7 +218,7 @@ function standing(ending) {
     ),
     ending,
   })
-  return { albums, kept: merged.kept, known, status }
+  return { rows, albums, songs, kept: merged.kept, known, status }
 }
 
 /** Where a `--replace` run keeps what it has: the file it replaces holds a
@@ -219,20 +238,25 @@ function writeOut(ending) {
   const flagged = now.albums.filter(
     (a) => a.notes?.length && tierOf({ ...a, notes: [] }) !== tierOf(a),
   ).length
-  const text = formatCandidates(now.albums, [
+  const text = formatCandidates(now.rows, [
     'CANDIDATE albums, found by `npm run seed-from-charts` (docs/DATA.md).',
     'Not the seed: nothing here is in the game. A row is moved to',
     'data/albums.psv by hand, after a look, and only then built.',
     '  tier | artist | album | year | hit songs | # where it comes from',
     `tier: E when a song made the year-end top ${EASY_TOP_RANK} or ${EASY_MIN_HITS}+ songs charted, else M;`,
     'M at most for a row noted "reissue of …" or "repackage? …": look before using it.',
+    'A star after the tier (E*, M*) is a SONGS-ONLY row: no studio album could',
+    'be matched ("songs only: <why>"), so the row names the record that carries',
+    'the hit — a single, a compilation — for the song games alone. The record is',
+    'never asked as an album.',
     'The last field (best year-end rank, the iTunes collection matched, its',
     'genre, "at": the chart place of each hit as year#rank, notes) is ignored',
     'by the build.',
     `Year-end charts read: ${span}` +
       (top === Infinity ? '' : `, top ${top}`) +
       (soundtracks ? ', soundtracks allowed' : '') +
-      `. ${now.albums.length} albums (${easy} E, ${now.albums.length - easy} M)` +
+      `. ${count(now.albums.length, 'album')} (${easy} E, ${now.albums.length - easy} M)` +
+      ` and ${count(now.songs.length, 'songs-only row')}` +
       (now.kept ? `, ${now.kept} of them kept from earlier runs` : '') +
       '.',
     ...(flagged
@@ -262,7 +286,7 @@ function finish(ending, code) {
     console.error(`\nCould not write ${rel}: ${e.message}`)
     process.exit(1)
   }
-  const { albums, easy, kept, known, status } = now
+  const { albums, songs, easy, kept, known, status } = now
   if (replace && !replaced)
     console.log(
       `\nThe run did not get through every year, so ${rel} was left as it was. This run's rows are in ${rel}.partial; ` +
@@ -270,11 +294,21 @@ function finish(ending, code) {
         `or move that file over ${rel} to take it as it is.`,
     )
   console.log(
-    `\n${replace && !replaced ? `${rel}.partial` : rel}: ${albums.length} candidate albums (${easy} E, ${albums.length - easy} M) ` +
+    `\n${replace && !replaced ? `${rel}.partial` : rel}: ${count(albums.length, 'candidate album')} (${easy} E, ${albums.length - easy} M) ` +
+      `and ${count(songs.length, 'songs-only row')} ` +
       `from ${run.songs} charting songs` +
       (kept ? `; ${kept} rows kept from earlier runs` : '') +
       `; ${known.length} more albums are in the seed already.`,
   )
+  if (run.songsOnly.length) {
+    const why = new Map()
+    for (const s of run.songsOnly) why.set(s.why, (why.get(s.why) ?? 0) + 1)
+    console.log(
+      `\nSongs with no studio album, proposed on the record that carries them as songs-only rows: ${run.songsOnly.length}`,
+    )
+    for (const [reason, n] of [...why].sort((a, b) => b[1] - a[1]))
+      console.log(`  ${reason}: ${n}`)
+  }
   if (run.skipped.size) {
     console.log('\nSongs that gave no candidate:')
     for (const [reason, entries] of [...run.skipped].sort(

@@ -374,10 +374,28 @@ const REASONS = [
  * bleeped copy or a later re-release, then the shorter record (a studio
  * album runs shorter than the career-spanning set its name does not give
  * away). The names cannot settle it alone: see vetAlbum.
+ *
+ * And, album or none, `carrier`: the best record that carries THE HIT ITSELF
+ * — what a songs-only row is pinned to when no studio album can be had —
+ * or null; `carriers` is every such record, best first, one a collection.
+ * Among all the rows that match title and act, the turned-down ones too:
+ * an album that passed the checks above (in `albums`' order), then the act's
+ * own single or EP, a soundtrack (whoever it is credited to), the act's own
+ * compilation, another act's album, a various-artists set; within a class
+ * the earliest release, then the lowest id. Never another take (live, remix,
+ * karaoke, re-recorded: what is turned down as 'live or tribute'), and never
+ * a cleaned copy when an original is among them. A carrier is
+ * `{ collectionId, artist, album, year, genre, track }` like an album, but
+ * `artist` is the HIT's act as iTunes writes it on the track (never the
+ * compilation's, or the other act's), `album` is the record's name as it
+ * stands unless it is one of `albums` ("X - Single" is not the album "X"),
+ * and `year` is the SONG's: the track's own, at most the chart's.
  */
 export function rankAlbums(entry, results, { soundtracks = false } = {}) {
   const turnedDown = new Set()
   const scored = []
+  /** Every row with the hit itself on it: { r, cls, released, order }. */
+  const carrying = []
   const lead = leadArtist(entry.artist)
   for (const r of results) {
     if (r.wrapperType !== 'track' || r.kind !== 'song') continue
@@ -405,11 +423,23 @@ export function rankAlbums(entry, results, { soundtracks = false } = {}) {
       (/-\s*(single|ep)\s*$/i.test(name) || (r.trackCount ?? 0) < MIN_TRACKS)
     )
       reason = 'single'
+    const released = Number(String(r.releaseDate ?? '').slice(0, 4)) || null
+    const carries = { r, released, order: 0 }
+    if (reason !== 'live or tribute') carrying.push(carries)
     if (reason) {
       turnedDown.add(reason)
+      carries.cls = SOUNDTRACK.test(name)
+        ? 2
+        : VARIOUS.test(albumArtist)
+          ? 5
+          : !sameAct(lead, albumArtist)
+            ? 4
+            : COMPILATION.test(name)
+              ? 3
+              : 1
       continue
     }
-    const released = Number(String(r.releaseDate ?? '').slice(0, 4)) || null
+    carries.cls = 0
     let score = 0
     if (cleanName(name) !== name.trim()) score += 10
     if (r.collectionExplicitness === 'cleaned') score += 40
@@ -417,19 +447,46 @@ export function rankAlbums(entry, results, { soundtracks = false } = {}) {
       score += 5
     if (artistKey(r.artistName) !== artistKey(entry.artist)) score += 8
     if (released && released > entry.year) score += 15
-    scored.push({ r, score, released, albumArtist })
+    scored.push({ r, score, released, albumArtist, carries })
   }
-  if (!scored.length)
-    return {
-      albums: [],
-      skip: REASONS.find((x) => turnedDown.has(x)) ?? 'not found',
-    }
   scored.sort(
     (a, b) =>
       a.score - b.score ||
       (a.r.trackCount ?? 0) - (b.r.trackCount ?? 0) ||
       a.r.collectionId - b.r.collectionId,
   )
+  scored.forEach((x, i) => (x.carries.order = i))
+  const cleaned = (x) => x.r.collectionExplicitness === 'cleaned'
+  const had = new Set()
+  const carriers = (
+    carrying.some((x) => !cleaned(x))
+      ? carrying.filter((x) => !cleaned(x))
+      : carrying
+  )
+    .sort(
+      (a, b) =>
+        a.cls - b.cls ||
+        a.order - b.order ||
+        (a.released ?? Infinity) - (b.released ?? Infinity) ||
+        a.r.collectionId - b.r.collectionId,
+    )
+    .filter(({ r }) => !had.has(r.collectionId) && had.add(r.collectionId))
+    .map(({ r, cls, released }) => ({
+      collectionId: r.collectionId,
+      artist: leadArtist(r.artistName),
+      album: cls === 0 ? cleanName(r.collectionName) : tidy(r.collectionName),
+      year: Math.min(released ?? entry.year, entry.year),
+      genre: r.primaryGenreName ?? 'Music',
+      track: cleanName(r.trackName),
+    }))
+  const carrier = carriers[0] ?? null
+  if (!scored.length)
+    return {
+      albums: [],
+      skip: REASONS.find((x) => turnedDown.has(x)) ?? 'not found',
+      carrier,
+      carriers,
+    }
   const seen = new Set()
   const albums = []
   for (const { r, released, albumArtist } of scored) {
@@ -446,7 +503,7 @@ export function rankAlbums(entry, results, { soundtracks = false } = {}) {
       track: cleanName(r.trackName),
     })
   }
-  return { albums }
+  return { albums, carrier, carriers }
 }
 
 /** The likeliest album of rankAlbums: `{ album }`, or `{ skip: reason }`. */
@@ -806,6 +863,19 @@ const byPlace = (a, b) =>
   placed(a).rank - placed(b).rank || placed(a).year - placed(b).year
 
 const albumKey = (a) => `${artistKey(a.artist)}|${matchKey(bare(a.album))}`
+/**
+ * What makes two rows one row: an album by its act and title (two editions
+ * are one album), a songs-only row by its collection and act.
+ */
+const rowKey = (a) =>
+  a.songsOnly ? `*${a.collectionId}|${artistKey(a.artist)}` : albumKey(a)
+
+/** How a songs-only row's note starts: "songs only: reissue". */
+const SONGS_ONLY = 'songs only'
+/** The note of a songs-only candidate whose record the seed has (dropKnown). */
+const inSeedNote = (row) =>
+  `in the seed as ${row.songsOnly ? 'a songs-only row' : 'an album'}: add the hit there`
+const IN_SEED_NOTE = /^in the seed as .*: add the hit there$/
 
 /**
  * [{ entry, album }] (a chart entry and what pickAlbum chose for it) →
@@ -813,28 +883,56 @@ const albumKey = (a) => `${artistKey(a.artist)}|${matchKey(bare(a.album))}`
  * album are one album; a song that charted in two years counts once.
  * `places[i]` lists every chart place ("year#rank") that makes `hits[i]` a
  * hit, best first: what a later merge needs to know what it may remove.
+ *
+ * A pick with `songsOnly: true` (its `album` is a carrier of rankAlbums, its
+ * `why` the reason there is no album) makes a songs-only row, `songsOnly:
+ * true` and noted "songs only: <why>": one for each collection and act — two
+ * acts on one compilation are two rows, each under its own name — and never
+ * one with the album of the same name ("X - Single" and "X"). A collection
+ * is never both: when it is some other pick's album, that row stands as an
+ * album row and the song is one more hit on it.
  */
 export function groupAlbums(picks) {
   const byKey = new Map()
   const ordered = [...picks].sort(
     (a, b) => a.entry.rank - b.entry.rank || a.entry.year - b.entry.year,
   )
-  for (const { entry, album } of ordered) {
-    const key = albumKey(album)
+  /** collection → the key of the album row it is, and that row's first pick. */
+  const asAlbum = new Map()
+  const first = new Map()
+  for (const pick of ordered) {
+    if (pick.songsOnly) continue
+    const key = albumKey(pick.album)
+    asAlbum.set(pick.album.collectionId, key)
+    if (!first.has(key)) first.set(key, pick.album)
+  }
+  for (const { entry, album, songsOnly, why } of ordered) {
+    const joins = songsOnly && asAlbum.has(album.collectionId)
+    const alone = songsOnly && !joins
+    const key = joins
+      ? asAlbum.get(album.collectionId)
+      : alone
+        ? rowKey({ ...album, songsOnly })
+        : albumKey(album)
     let group = byKey.get(key)
     if (!group) {
-      const { track: _track, notes: _notes, ...rest } = album
+      const { track: _track, notes: _notes, ...rest } = first.get(key) ?? album
       group = {
         ...rest,
         hits: [],
         places: [],
         bestRank: entry.rank,
         bestYear: entry.year,
+        ...(alone ? { songsOnly: true } : {}),
       }
       byKey.set(key, group)
     }
-    group.year = Math.min(group.year, album.year)
-    for (const note of album.notes ?? [])
+    if (!joins) group.year = Math.min(group.year, album.year)
+    for (const note of alone
+      ? [`${SONGS_ONLY}: ${why}`]
+      : joins
+        ? []
+        : (album.notes ?? []))
       if (!(group.notes ??= []).includes(note)) group.notes.push(note)
     let at = group.hits.findIndex(
       (h) => normalize(h) === normalize(album.track),
@@ -863,19 +961,40 @@ export function tierOf(album) {
     : 'M'
 }
 
-/** Split albums into those the seed lacks and those it already has. */
+/**
+ * Split albums into those the seed lacks and those it already has.
+ *
+ * A songs-only row is never dropped — its hit is not in the seed, or it
+ * would not have been asked about. When the seed has its record (the very
+ * name: the single "X - Single" is not the album "X"), it stays `fresh` with
+ * a note for whoever promotes it: "in the seed as an album: add the hit
+ * there" (or "… as a songs-only row: …").
+ */
 export function dropKnown(albums, seedRows) {
   const fresh = []
   const known = []
   for (const album of albums) {
     const title = matchKey(bare(album.album))
-    const there = seedRows.some(
+    const plain = cleanName(album.album) === album.album.trim()
+    const row = seedRows.find(
       (row) =>
-        matchKey(bare(row.album)) === title &&
+        (album.songsOnly
+          ? matchKey(row.album) === matchKey(album.album) ||
+            (plain && matchKey(bare(row.album)) === title)
+          : matchKey(bare(row.album)) === title) &&
         (sameAct(row.artist, album.artist) ||
           sameAct(album.artist, row.artist)),
     )
-    ;(there ? known : fresh).push(album)
+    if (!album.songsOnly) {
+      ;(row ? known : fresh).push(album)
+      continue
+    }
+    const notes = [
+      ...(album.notes ?? []).filter((n) => !IN_SEED_NOTE.test(n)),
+      ...(row ? [inSeedNote(row)] : []),
+    ]
+    const { notes: _notes, ...rest } = album
+    fresh.push(notes.length ? { ...rest, notes } : rest)
   }
   return { fresh, known }
 }
@@ -894,6 +1013,9 @@ const note = (s) => field(s).replace(/;/g, ',')
  * word a hit, `+` between the places of a song that charted twice, `?` for
  * a place an older file did not record), and any notes ("reissue of …",
  * see settleEdition).
+ *
+ * A songs-only row has a star after its tier ("M*", the tier being tierOf's
+ * as for an album) and says why in its notes ("songs only: single").
  */
 export function formatCandidates(albums, header = []) {
   const rows = [...albums]
@@ -907,7 +1029,7 @@ export function formatCandidates(albums, header = []) {
       const hits = a.hits.map((h) => field(h).replace(/;/g, ','))
       const more = hits.length > 1 ? `, ${hits.length} charting songs` : ''
       return [
-        tierOf(a),
+        tierOf(a) + (a.songsOnly ? '*' : ''),
         field(a.artist),
         field(a.album),
         a.year,
@@ -951,7 +1073,7 @@ export function parseCandidates(text) {
     const [tier, artist, album, year, hits, ...rest] = line.split('|')
     const from = PROVENANCE.exec(rest.join('|').trim())
     if (
-      !/^[EM]$/.test(tier) ||
+      !/^[EM]\*?$/.test(tier) ||
       !artist ||
       !album ||
       !/^\d{4}$/.test(year) ||
@@ -983,6 +1105,7 @@ export function parseCandidates(text) {
       places,
       bestRank: Number(from[2]),
       bestYear: Number(from[1]),
+      ...(tier.endsWith('*') ? { songsOnly: true } : {}),
       ...(notes.length ? { notes } : {}),
     })
   })
@@ -1004,7 +1127,7 @@ export function parseCandidates(text) {
  * that stand. `kept` counts old rows this run had no row for.
  */
 export function mergeCandidates(existing, fresh, covered) {
-  const byKey = new Map(fresh.map((a) => [albumKey(a), a]))
+  const byKey = new Map(fresh.map((a) => [rowKey(a), a]))
   let kept = 0
   for (const old of existing) {
     const hits = []
@@ -1015,7 +1138,7 @@ export function mergeCandidates(existing, fresh, covered) {
       hits.push({ hit, places: stand })
     })
     if (!hits.length) continue
-    const key = albumKey(old)
+    const key = rowKey(old)
     const now = byKey.get(key)
     if (!now) kept++
     ;(now?.hits ?? []).forEach((hit, i) => {
@@ -1091,6 +1214,8 @@ export function cellReport(candidates, existing, { genreOf, genres, need }) {
     }
   }
   for (const c of candidates) {
+    // A songs-only row is no album: it adds to no album count.
+    if (c.songsOnly) continue
     const easy = tierOf(c) === 'E'
     for (const key of cellsOf(c)) {
       const cell = at(key)

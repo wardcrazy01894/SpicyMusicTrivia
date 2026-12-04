@@ -382,7 +382,7 @@ describe('rankAlbums', () => {
   it('gives the reason when there is none', () => {
     expect(
       rankAlbums(ENTRY, [song({ collectionName: 'Greatest Hits' })]),
-    ).toEqual({ albums: [], skip: 'compilation' })
+    ).toMatchObject({ albums: [], skip: 'compilation' })
   })
 })
 
@@ -853,7 +853,7 @@ describe('rankAlbums: the featured act', () => {
           collectionId: 32,
         }),
       ]),
-    ).toEqual({ albums: [], skip: "another act's album" })
+    ).toMatchObject({ albums: [], skip: "another act's album" })
   })
   it("still takes the lead act's album, guests on the track or not", () => {
     const got = rankAlbums(feat, [
@@ -1676,5 +1676,351 @@ describe('runStatus', () => {
       'STOPPED ASKING: itunes.apple.com looks blocked: 12 failures in a row, the last HTTP 403.',
       'PENDING: 3 songs were not looked up (HTTP 403: 2, call limit: 1) — 1984: 1, 1985: 2. Run it again: only these are asked.',
     ])
+  })
+})
+
+describe('rankAlbums: a carrier for the hit itself', () => {
+  const SINGLE = {
+    collectionName: 'Glass Rivers - Single',
+    trackCount: 2,
+    collectionId: 41,
+  }
+  const NOW = {
+    collectionName: 'Now 84',
+    collectionArtistName: 'Various Artists',
+    collectionId: 42,
+    releaseDate: '1999-06-01T07:00:00Z',
+  }
+  const FILM = {
+    collectionName: 'Boat Movie (Original Motion Picture Soundtrack)',
+    collectionArtistName: 'Various Artists',
+    collectionId: 43,
+  }
+  const BEST = { collectionName: 'The Best of Mara Vell', collectionId: 44 }
+  const OTHER = {
+    collectionArtistName: 'DJ Oatmeal',
+    collectionName: 'Porridge',
+    collectionId: 45,
+  }
+  const carrierOf = (rows) => rankAlbums(ENTRY, rows.map(song)).carrier
+
+  it('is the single, when the song is found only as a single — under its own name', () => {
+    const got = rankAlbums(ENTRY, [song(SINGLE)])
+    expect(got).toMatchObject({ albums: [], skip: 'single' })
+    expect(got.carrier).toEqual({
+      collectionId: 41,
+      artist: 'Mara Vell',
+      album: 'Glass Rivers - Single',
+      year: 1983,
+      genre: 'Pop',
+      track: 'Glass Rivers',
+    })
+  })
+
+  it("is a various-artists compilation when that is all there is: the hit's act, the song's year", () => {
+    expect(carrierOf([NOW])).toEqual({
+      collectionId: 42,
+      artist: 'Mara Vell',
+      album: 'Now 84',
+      // The compilation came out in 1999; the song charted in 1984.
+      year: 1984,
+      genre: 'Pop',
+      track: 'Glass Rivers',
+    })
+    expect(
+      carrierOf([{ ...NOW, releaseDate: '1983-02-01T07:00:00Z' }]).year,
+    ).toBe(1983)
+  })
+
+  it('is a soundtrack when that is all there is', () => {
+    expect(carrierOf([FILM])).toMatchObject({
+      collectionId: 43,
+      artist: 'Mara Vell',
+      album: 'Boat Movie (Original Motion Picture Soundtrack)',
+    })
+  })
+
+  it("is a guest's album when that is all there is, under the lead act's name", () => {
+    const feat = { ...ENTRY, artist: 'Mara Vell featuring DJ Oatmeal' }
+    const got = rankAlbums(feat, [song(OTHER)])
+    expect(got.skip).toBe("another act's album")
+    expect(got.carrier).toMatchObject({
+      collectionId: 45,
+      artist: 'Mara Vell',
+      album: 'Porridge',
+    })
+  })
+
+  it('is never a live take, a remix, a karaoke or a re-recorded one', () => {
+    const got = rankAlbums(
+      ENTRY,
+      [
+        { trackName: 'Glass Rivers (Live)' },
+        { trackName: 'Glass Rivers (Club Remix)' },
+        { collectionName: 'Karaoke Hits of Mara Vell' },
+        { collectionName: 'Riverbed (Live)' },
+        { collectionName: 'Glass Rivers (Re-Recorded) - Single' },
+        { trackName: 'Glass Rivers (Instrumental)', ...SINGLE },
+      ].map(song),
+    )
+    expect(got.skip).toBe('live or tribute')
+    expect(got.carrier).toBeNull()
+    expect(got.carriers).toEqual([])
+    expect(rankAlbums(ENTRY, []).carrier).toBeNull()
+  })
+
+  it('is the album that passed the name checks, before anything else', () => {
+    const got = rankAlbums(
+      ENTRY,
+      [
+        SINGLE,
+        NOW,
+        { collectionId: 7 },
+        { collectionId: 8, trackCount: 30 },
+      ].map(song),
+    )
+    expect(got.albums[0].collectionId).toBe(7)
+    expect(got.carrier.collectionId).toBe(7)
+    expect(got.carrier.album).toBe('Riverbed')
+    expect(got.carriers.map((c) => c.collectionId)).toEqual([7, 8, 41, 42])
+  })
+
+  it("prefers the act's single to a soundtrack, that to the act's compilation, that to another act's album, that to a various-artists set", () => {
+    const all = [NOW, OTHER, BEST, FILM, SINGLE]
+    expect(carrierOf(all).collectionId).toBe(41)
+    expect(carrierOf(all.slice(0, 4)).collectionId).toBe(43)
+    expect(carrierOf(all.slice(0, 3)).collectionId).toBe(44)
+    expect(carrierOf(all.slice(0, 2)).collectionId).toBe(45)
+    expect(
+      rankAlbums(ENTRY, all.map(song)).carriers.map((c) => c.collectionId),
+    ).toEqual([41, 43, 44, 45, 42])
+  })
+
+  it('takes the earliest release within a class, then the lowest id', () => {
+    const sets = [
+      { ...NOW, collectionId: 60 },
+      { ...NOW, collectionId: 61, releaseDate: '1990-01-01T07:00:00Z' },
+      { ...NOW, collectionId: 59, releaseDate: '1990-01-01T07:00:00Z' },
+    ]
+    expect(carrierOf(sets).collectionId).toBe(59)
+  })
+
+  it('never takes a cleaned copy when an original is there', () => {
+    expect(
+      carrierOf([
+        { ...SINGLE, collectionId: 40, collectionExplicitness: 'cleaned' },
+        { ...NOW, collectionExplicitness: 'explicit' },
+      ]).collectionId,
+    ).toBe(42)
+    expect(
+      carrierOf([{ ...SINGLE, collectionExplicitness: 'cleaned' }])
+        .collectionId,
+    ).toBe(41)
+  })
+
+  it("names the act as iTunes writes it on the track, never the record's", () => {
+    expect(
+      carrierOf([{ ...NOW, artistName: 'Mara Vell feat. DJ Oatmeal' }]).artist,
+    ).toBe('Mara Vell')
+  })
+})
+
+describe('songs-only rows', () => {
+  const songPick = (rank, title, album = {}, why = 'single', year = 1984) => ({
+    ...pick(
+      rank,
+      title,
+      { collectionId: 41, album: `${title} - Single`, ...album },
+      year,
+    ),
+    songsOnly: true,
+    why,
+  })
+  const NOW = { collectionId: 50, album: 'Now 84' }
+
+  it('groups a songs-only pick by its collection, and says why', () => {
+    const rows = groupAlbums([
+      songPick(30, 'Low Tide', NOW),
+      songPick(3, 'Glass Rivers', NOW, 'reissue'),
+      songPick(9, 'Paper Moon'),
+      pick(12, 'Other Song'),
+    ])
+    expect(rows).toEqual([
+      {
+        collectionId: 50,
+        artist: 'Mara Vell',
+        album: 'Now 84',
+        year: 1983,
+        genre: 'Pop',
+        hits: ['Glass Rivers', 'Low Tide'],
+        places: [['1984#3'], ['1984#30']],
+        bestRank: 3,
+        bestYear: 1984,
+        songsOnly: true,
+        notes: ['songs only: reissue', 'songs only: single'],
+      },
+      expect.objectContaining({
+        collectionId: 41,
+        album: 'Paper Moon - Single',
+        songsOnly: true,
+        notes: ['songs only: single'],
+      }),
+      expect.objectContaining({ collectionId: 7, album: 'Riverbed' }),
+    ])
+    expect(rows[2].songsOnly).toBeUndefined()
+  })
+
+  it('never mixes the two: a vetted album wins, and the song is one more hit on it', () => {
+    const rows = groupAlbums([
+      // The better-placed song is the songs-only one: the row is the album's
+      // all the same.
+      songPick(2, 'Low Tide', {
+        collectionId: 7,
+        album: 'Riverbed (Whatever)',
+        year: 1980,
+      }),
+      pick(40, 'Glass Rivers'),
+    ])
+    expect(rows).toEqual([
+      {
+        collectionId: 7,
+        artist: 'Mara Vell',
+        album: 'Riverbed',
+        year: 1983,
+        genre: 'Pop',
+        hits: ['Low Tide', 'Glass Rivers'],
+        places: [['1984#2'], ['1984#40']],
+        bestRank: 2,
+        bestYear: 1984,
+      },
+    ])
+  })
+
+  it('keeps a single apart from the album of the same name, and two acts on one compilation apart', () => {
+    const rows = groupAlbums([
+      songPick(3, 'Riverbed'),
+      pick(8, 'Glass Rivers'),
+      songPick(20, 'Low Tide', NOW),
+      songPick(21, 'Ferry', { ...NOW, artist: 'Quiet Harbors' }),
+    ])
+    expect(rows.map((r) => [r.artist, r.album, Boolean(r.songsOnly)])).toEqual([
+      ['Mara Vell', 'Riverbed - Single', true],
+      ['Mara Vell', 'Riverbed', false],
+      ['Mara Vell', 'Now 84', true],
+      ['Quiet Harbors', 'Now 84', true],
+    ])
+  })
+
+  const rows = groupAlbums([
+    songPick(30, 'Low Tide', NOW, 'compilation'),
+    songPick(3, 'Riverbed'),
+    pick(12, 'Glass Rivers'),
+  ])
+  const text = formatCandidates(rows)
+
+  it('are written with a star after the tier, and read back', () => {
+    expect(text.split('\n').filter(Boolean)).toEqual([
+      'E*|Mara Vell|Riverbed - Single|1983|Riverbed|# 1984 #3; itunes 41; genre Pop; at 1984#3; songs only: single',
+      'M|Mara Vell|Riverbed|1983|Glass Rivers|# 1984 #12; itunes 7; genre Pop; at 1984#12',
+      'M*|Mara Vell|Now 84|1983|Low Tide|# 1984 #30; itunes 50; genre Pop; at 1984#30; songs only: compilation',
+    ])
+    const back = parseCandidates(text)
+    expect(back).toHaveLength(3)
+    expect(back).toEqual(expect.arrayContaining(rows))
+    expect(formatCandidates(back)).toBe(text)
+  })
+
+  it('are read by the seed parser as songs-only rows', () => {
+    expect(parseSeed(text).map((r) => [r.tier, r.songsOnly])).toEqual([
+      ['easy', true],
+      ['medium', undefined],
+      ['medium', true],
+    ])
+  })
+
+  it('merge like any row, the single never into the album of the same name', () => {
+    const old = parseCandidates(text)
+    const now = groupAlbums([
+      songPick(50, 'Riverbed', {}, 'single', 1985),
+      songPick(60, 'Low Tide', NOW, 'compilation', 1985),
+    ])
+    const { albums, kept } = mergeCandidates(
+      old,
+      now,
+      new Set(['1985#50', '1985#60']),
+    )
+    expect(kept).toBe(1)
+    expect(
+      albums
+        .map((a) => [a.album, Boolean(a.songsOnly), a.places])
+        .sort((a, b) => a[0].localeCompare(b[0])),
+    ).toEqual([
+      ['Now 84', true, [['1984#30', '1985#60']]],
+      ['Riverbed', false, [['1984#12']]],
+      ['Riverbed - Single', true, [['1984#3', '1985#50']]],
+    ])
+    expect(formatCandidates(albums)).toMatch(
+      /^E\*\|Mara Vell\|Riverbed - Single\|/m,
+    )
+    // A run that settles every place of a songs-only row anew drops it.
+    expect(
+      mergeCandidates(old, [], new Set(['1984#3', '1984#30'])).albums,
+    ).toEqual([expect.objectContaining({ album: 'Riverbed' })])
+  })
+
+  it('stay candidates when the seed has the record, with a note for whoever promotes them', () => {
+    const seed = parseSeed(
+      'E|Mara Vell|Riverbed|1983|Glass Rivers\nM*|Mara Vell|Now 84|1983|Something\nM|Mara Vell|Paper Moon|1983|\n',
+    )
+    const all = groupAlbums([
+      songPick(
+        3,
+        'Low Tide',
+        { collectionId: 8, album: 'Riverbed' },
+        'reissue',
+      ),
+      pick(12, 'Glass Rivers'),
+      songPick(30, 'Low Tide', NOW),
+      // The single of a title track is not the album of that name.
+      songPick(31, 'Paper Moon'),
+    ])
+    const { fresh, known } = dropKnown(all, seed)
+    expect(known.map((a) => a.collectionId)).toEqual([7])
+    expect(fresh.map((a) => [a.album, a.notes])).toEqual([
+      [
+        'Riverbed',
+        ['songs only: reissue', 'in the seed as an album: add the hit there'],
+      ],
+      [
+        'Now 84',
+        [
+          'songs only: single',
+          'in the seed as a songs-only row: add the hit there',
+        ],
+      ],
+      ['Paper Moon - Single', ['songs only: single']],
+    ])
+    // Said once, however often the file is read and written again; and gone
+    // with the seed row.
+    expect(dropKnown(fresh, seed).fresh).toEqual(fresh)
+    expect(parseCandidates(formatCandidates(fresh))).toEqual(
+      expect.arrayContaining(fresh),
+    )
+    expect(dropKnown(fresh, []).fresh.map((a) => a.notes)).toEqual([
+      ['songs only: reissue'],
+      ['songs only: single'],
+      ['songs only: single'],
+    ])
+  })
+
+  it('add nothing to the album counts of the report', () => {
+    const NEED = { single: 4, mixed: 2, artists: 2 }
+    const starred = rows.filter((r) => r.songsOnly)
+    expect(cellReport(starred, [], { genreOf, need: NEED })).toEqual([])
+    expect(
+      cellReport(rows, [], { genreOf, need: NEED }).find(
+        (r) => r.decade === 1980 && r.genre === 'Pop',
+      ),
+    ).toMatchObject({ easy: 0, medium: 1 })
   })
 })

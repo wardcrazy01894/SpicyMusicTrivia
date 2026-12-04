@@ -59,13 +59,20 @@ describe('catalog.json', () => {
       expect(a.n).not.toBe('')
     }
     for (const al of catalog.albums) {
-      expect(al.id).toMatch(/^al\d+$/)
+      // "al" + the iTunes collection — and, for a songs-only record, the
+      // artist it is for (two acts' hits can sit on one compilation).
+      expect(al.id).toMatch(al.so ? /^al\d+-[a-z0-9-]+$/ : /^al\d+$/)
       expect(ix.artist.has(al.a), `${al.n}: artist`).toBe(true)
       expect(al.y).toBeGreaterThanOrEqual(1950)
       expect(al.y).toBeLessThanOrEqual(new Date().getFullYear() + 1)
       expect(['easy', 'medium', 'hard']).toContain(al.t)
       expect(al.g).not.toBe('')
-      expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(5)
+      // An album has at least five tracks; a songs-only record lists its
+      // hits only, and every one of them is a hit.
+      expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(
+        al.so ? 1 : 5,
+      )
+      if (al.so) expect(al.h, `${al.n}: hits`).toEqual(al.tr.map((_, i) => i))
       expect(al.tr.length).toBeLessThanOrEqual(40)
       for (const i of al.h) expect(al.tr[i], `${al.n}: hit ${i}`).toBeTruthy()
       // Unique track names (the list is also the autocomplete source).

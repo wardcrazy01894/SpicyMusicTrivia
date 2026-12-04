@@ -50,6 +50,11 @@ describe('crates and eras', () => {
     c.albums.forEach((al, i) => (al.y = i < 25 ? 1985 : i < 50 ? 2003 : 1971))
     expect(decades(buildIndex(c))).toEqual([1970, 1980, 2000])
     expect(decades(buildIndex(c), 11)).toEqual([1980, 2000])
+    // A songs-only record is no album: it does not count toward a crate.
+    c.albums.forEach((al, i) => {
+      if (i >= 50) al.so = 1
+    })
+    expect(decades(buildIndex(c))).toEqual([1980, 2000])
     expect([1960, 1990, 2000, 2020].map(decadeLabel)).toEqual([
       '60s',
       '90s',

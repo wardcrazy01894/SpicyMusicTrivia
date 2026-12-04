@@ -142,7 +142,8 @@ export function buildIndex(catalog: Catalog): Index {
     })
   for (const al of catalog.albums) {
     const by = artist.get(al.a)
-    if (!by) continue
+    // A songs-only record is no album: only its songs are asked (below).
+    if (!by || al.so === 1) continue
     if (al.tr.length - hiddenTracks(al).size >= MIN_VISIBLE_TRACKS)
       add('tracks', al.id, al)
     if (al.art && !isSelfTitled(al, by)) add('cover', al.id, al)
@@ -161,7 +162,7 @@ export function buildIndex(catalog: Catalog): Index {
     artist,
     album,
     song,
-    albumTitles: unique(catalog.albums.map((a) => a.n)),
+    albumTitles: unique(catalog.albums.filter((a) => !a.so).map((a) => a.n)),
     artistNames: unique(catalog.artists.map((a) => a.n)),
     // Every track that is a song, plus every song that is asked (a hit is
     // an answer whatever it is called).
@@ -181,6 +182,7 @@ export function artUrl(album: Album, size: number): string {
 
 /** The album (or one song on it) on Apple Music. */
 export function appleUrl(album: Album, song?: Song): string {
-  const base = `https://music.apple.com/us/album/${album.id.slice(2)}`
+  // "al" + the collection — and, on a songs-only record, "-" + its artist.
+  const base = `https://music.apple.com/us/album/${/^al(\d+)/.exec(album.id)?.[1] ?? ''}`
   return song ? `${base}?i=${song.id.slice(1)}` : base
 }

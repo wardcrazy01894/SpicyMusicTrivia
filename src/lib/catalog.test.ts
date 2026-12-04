@@ -87,6 +87,23 @@ describe('buildIndex', () => {
     })
     expect(ix.item.get('clip:s5000')?.artist).toBe('artist-0')
   })
+  it('a songs-only record (`so`) gives its songs to the song games and is never an album', () => {
+    const c = makeCatalog(6, 4)
+    const single = c.albums[0]
+    single.so = 1
+    const got = buildIndex(c)
+    for (const kind of ['tracks', 'cover'] as const)
+      expect(got.pools[kind].some((it) => it.id === single.id)).toBe(false)
+    const songs = c.songs.filter((s) => s.al === single.id).map((s) => s.id)
+    expect(songs).toHaveLength(3)
+    for (const kind of ['clip', 'finish', 'lyric'] as const)
+      for (const id of songs)
+        expect(got.item.has(`${kind}:${id}`), `${kind}:${id}`).toBe(true)
+    // Not a title the album box suggests; its songs still are song titles.
+    expect(got.albumTitles).not.toContain(single.n)
+    expect(got.albumTitles).toHaveLength(11)
+    expect(got.songTitles).toContain(c.songs.find((s) => s.al === single.id)!.n)
+  })
   it('keeps songs without a clip or lyrics out of those pools', () => {
     const c = makeCatalog(6, 4)
     delete c.songs[0].p
@@ -192,6 +209,12 @@ describe('links', () => {
     )
     expect(appleUrl(a)).toBe('https://music.apple.com/us/album/269572838')
     expect(appleUrl(a, { id: 's42', n: 'x', al: a.id })).toBe(
+      'https://music.apple.com/us/album/269572838?i=42',
+    )
+    // A songs-only record's id carries its artist: the link is the record's.
+    const so = { ...a, id: 'al269572838-some-act', so: 1 as const }
+    expect(appleUrl(so)).toBe('https://music.apple.com/us/album/269572838')
+    expect(appleUrl(so, { id: 's42', n: 'x', al: so.id })).toBe(
       'https://music.apple.com/us/album/269572838?i=42',
     )
   })

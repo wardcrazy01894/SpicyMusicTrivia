@@ -44,6 +44,18 @@ describe('buildQuestion', () => {
     expect(isRight(q, 'Amber Nights Vol 2')).toBe(false)
   })
 
+  it('never offers a songs-only record as an album', () => {
+    const c = makeCatalog(40, 30)
+    // Every album but the one asked about and three others is songs-only.
+    const keep = new Set(['al1000', 'al1010', 'al1020', 'al1030'])
+    for (const al of c.albums) if (!keep.has(al.id)) al.so = 1
+    const q = buildQuestion(buildIndex(c), 'tracks:al1000')!
+    const titles = new Map(c.albums.map((al) => [al.n, al]))
+    expect(q.choices).toHaveLength(4)
+    for (const choice of q.choices)
+      expect(titles.get(choice)?.so).toBeUndefined()
+  })
+
   it('asks the artist for a cover and for "who sang it"', () => {
     const cover = buildQuestion(ix, 'cover:al1000')!
     expect(cover.answer).toBe('The Ambers')

@@ -37,6 +37,8 @@ export function nextFreeItem(
 export function decades(ix: Index, min = 10): number[] {
   const count = new Map<number, number>()
   for (const al of ix.catalog.albums) {
+    // A songs-only record is no album.
+    if (al.so === 1) continue
     const d = Math.floor(al.y / 10) * 10
     count.set(d, (count.get(d) ?? 0) + 1)
   }
