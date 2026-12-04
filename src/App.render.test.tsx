@@ -580,7 +580,7 @@ describe('filtered dailies', () => {
       )
     }
     expect(
-      screen.getByRole('heading', { name: /Track List · Rock #10/ }),
+      screen.getByRole('heading', { name: /Track List · Rock #8/ }),
     ).toBeTruthy()
 
     // Its own save and streak; the game's own daily has not been touched.
@@ -889,7 +889,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
       )
     }
     expect(
-      screen.getByRole('heading', { name: /Track List · Deep Cuts #10/ }),
+      screen.getByRole('heading', { name: /Track List · Deep Cuts #8/ }),
     ).toBeTruthy()
 
     const saved = JSON.parse(

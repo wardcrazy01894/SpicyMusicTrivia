@@ -33,10 +33,12 @@ import { type Filter, NO_FILTER, canonical, isActive, matches } from './filter'
 
 export const QUESTIONS_PER_DAY = 5
 /**
- * Puzzle #1. Two days before the site opened (2026-12-03), so that no player
- * in any time zone could ever be on a day before it.
+ * Puzzle #1: the day the site opened. (It was 2026-12-01 until the night of
+ * the 3rd, when the owner asked that opening day be #1; by the time that
+ * change deployed no time zone was on a day before the 3rd any more.) Never
+ * move it again: every lineup is drawn by walking forward from it.
  */
-export const EPOCH_DATE_KEY = '2026-12-01'
+export const EPOCH_DATE_KEY = '2026-12-03'
 export const COOLDOWN_DAYS = 30
 
 export function addDays(dateKey: string, n: number): string {
