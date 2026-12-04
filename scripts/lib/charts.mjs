@@ -9,6 +9,7 @@
  */
 import { matchKey, normalize } from '../../src/lib/text.ts'
 import { NOT_THE_ALBUM, bare, cleanName, slug } from './catalog.mjs'
+import { actKey, sameAct, sameTitle } from './match.mjs'
 
 /**
  * The tier rule. An album is easy (E) when one of its songs finished its
@@ -302,31 +303,22 @@ export function songFile(entry) {
   return `itunes/song-search-${slug(leadArtist(entry.artist))}--${slug(entry.title)}.json`
 }
 
-const artistKey = (name) => matchKey(leadArtist(name)).replace(/^the /, '')
-/** Whole words of `inner` appear, in order and together, in `outer`. */
-const hasWords = (outer, inner) =>
-  inner !== '' && ` ${outer} `.includes(` ${inner} `)
-
 /**
- * Is an iTunes artist name the act a credit names? The same name, one of a
- * joint credit ("A and B" ↔ "A"), or the act under a longer name ("A" ↔
- * "A & The Band"). Whole words only: "Yes" is not "Yesterday's Men".
+ * What to ask the iTunes song search for a chart entry's TITLE alone
+ * (`attribute=songTerm`): the search of last resort, when the act and the
+ * title together found no record that carries the song.
  */
-function sameAct(credit, itunesName) {
-  const lead = artistKey(credit)
-  const whole = matchKey(credit).replace(/^the /, '')
-  const theirs = artistKey(itunesName)
-  return hasWords(whole, theirs) || hasWords(theirs, lead)
+export function titleTerm(entry) {
+  return tidy(cleanName(entry.title).replace(/[()[\]]/g, ' '))
 }
 
-/** The same song title, give or take edition noise and a subtitle. */
-function sameTitle(a, b) {
-  const x = cleanName(a)
-  const y = cleanName(b)
-  return (
-    normalize(x) === normalize(y) || matchKey(bare(x)) === matchKey(bare(y))
-  )
+/** The cache file of that search, under data/raw/. */
+export function titleFile(entry) {
+  return `itunes/title-search-${slug(titleTerm(entry))}.json`
 }
+
+/** An act's key: rows are keyed by it (match.mjs). */
+const artistKey = actKey
 
 /** Is the chart's song a hit of a seed row by that act already? */
 export function inSeed(entry, seedRows) {
@@ -504,6 +496,124 @@ export function rankAlbums(entry, results, { soundtracks = false } = {}) {
     })
   }
   return { albums, carrier, carriers }
+}
+
+/** Somebody else's rendering, or no song at all: never a copy of the hit. */
+const NOT_A_COPY =
+  /\b(karaoke|tributes?|originally performed|made famous|in the style of|lullab\w*|instrumentals?|backing tracks?|cover versions?)\b/i
+const LIVE = /\b(live|in concert|unplugged)\b/i
+/** Takes that are the act's own but not the record that charted. */
+const TAKES = [
+  ['re-recording', /\bre-?record(ed|ings?)?\b|\b(new|\d{4}) version\b/i],
+  ['remix', /\bremix(es|ed)?\b|\brework(ed)?\b/i],
+  // "Mono Mix", "Single Mix": the record itself, as it was pressed.
+  ['remix', /\b(?!(?:mono|stereo|single|album|original) mix\b)\w+ mix\b/i],
+  ['edit', /\bedit\b/i],
+  ['another take', /\b(acoustic|demo|alternate|stripped)\b/i],
+]
+const A_TAKE = {
+  remix: 'a remix',
+  edit: 'an edit',
+  're-recording': 'a re-recording',
+  'another take': 'another take',
+  live: 'a live take',
+}
+
+/**
+ * The best copy of a charting song BY THE ACT among iTunes song-search
+ * results — a search by title, when no album and no record of the usual
+ * search carries it: `{ copy, take, why }`, or null when there is none.
+ *
+ * Kept: a song with that title (sameTitle) whose artist is the act
+ * (sameAct). Dropped: karaoke, a tribute, "originally performed by", a
+ * lullaby or instrumental version — in the track's, the record's or either
+ * artist's name (a word of the song's own title apart: "Lullaby" is a
+ * song). Then, in this order: a plain studio copy (`take` 'studio'); a
+ * remix, an edit, a re-recording or another take, when that is all there
+ * is; a live take only last. Within one kind: an original before a bleeped
+ * copy, the act's own record before somebody else's or a various-artists
+ * set, the earliest release, the lowest id.
+ *
+ * `copy` is a carrier as rankAlbums gives one (the record's name as it
+ * stands, the hit's act, the song's year: at most the chart's), and `why`
+ * what its songs-only row says of it: "found by title", and what kind of
+ * take it is when it is not the plain one. `without`: collection ids known
+ * not to carry the song.
+ */
+export function pickCopy(entry, results, { without = new Set() } = {}) {
+  // A name without the song's own title: "Live and Learn" is not live.
+  const title = new RegExp(
+    (bare(entry.title) || cleanName(entry.title)).replace(
+      /[.*+?^${}()|[\]\\]/g,
+      '\\$&',
+    ),
+    'gi',
+  )
+  const apart = (s) => String(s ?? '').replace(title, ' ')
+  const found = []
+  for (const r of results) {
+    if (r.wrapperType !== 'track' || r.kind !== 'song') continue
+    if (!r.trackName || !r.collectionName || !r.collectionId) continue
+    if (without.has(r.collectionId)) continue
+    if (!sameTitle(r.trackName, entry.title)) continue
+    if (!sameAct(entry.artist, r.artistName ?? '')) continue
+    const names = [r.trackName, r.collectionName].map(apart).join(' / ')
+    const albumArtist = r.collectionArtistName ?? r.artistName
+    // The song's own title is no mark against its track ("Lullaby" is a
+    // song), nor against a record named after the song (its single); any
+    // other record's name is read as it stands ("Karaoke Hits Vol 1").
+    const record = sameTitle(cleanName(r.collectionName), entry.title)
+      ? apart(r.collectionName)
+      : r.collectionName
+    if (
+      [apart(r.trackName), record, r.artistName, albumArtist].some((s) =>
+        NOT_A_COPY.test(s),
+      )
+    )
+      continue
+    const take = LIVE.test(names)
+      ? 'live'
+      : (TAKES.find(([, test]) => test.test(names))?.[0] ?? 'studio')
+    found.push({
+      r,
+      take,
+      cls: take === 'studio' ? 0 : take === 'live' ? 2 : 1,
+      // The act alone before a credit it shares.
+      joint: actKey(r.artistName ?? '') === actKey(entry.artist) ? 0 : 1,
+      cleaned: r.collectionExplicitness === 'cleaned' ? 1 : 0,
+      others:
+        !VARIOUS.test(albumArtist) && sameAct(entry.artist, albumArtist)
+          ? 0
+          : 1,
+      released: yearOfRow(r),
+    })
+  }
+  if (!found.length) return null
+  found.sort(
+    (a, b) =>
+      a.cls - b.cls ||
+      a.joint - b.joint ||
+      a.cleaned - b.cleaned ||
+      a.others - b.others ||
+      (a.released ?? Infinity) - (b.released ?? Infinity) ||
+      a.r.collectionId - b.r.collectionId,
+  )
+  const [{ r, take, released }] = found
+  return {
+    copy: {
+      collectionId: r.collectionId,
+      artist: leadArtist(r.artistName),
+      album: tidy(r.collectionName),
+      year: Math.min(released ?? entry.year, entry.year),
+      genre: r.primaryGenreName ?? 'Music',
+      track: cleanName(r.trackName),
+    },
+    take,
+    why:
+      take === 'studio'
+        ? 'found by title'
+        : `found by title, ${A_TAKE[take]} (no ${take === 'live' ? 'studio' : 'plain'} copy in the store)`,
+  }
 }
 
 /** The likeliest album of rankAlbums: `{ album }`, or `{ skip: reason }`. */
@@ -974,17 +1084,7 @@ export function dropKnown(albums, seedRows) {
   const fresh = []
   const known = []
   for (const album of albums) {
-    const title = matchKey(bare(album.album))
-    const plain = cleanName(album.album) === album.album.trim()
-    const row = seedRows.find(
-      (row) =>
-        (album.songsOnly
-          ? matchKey(row.album) === matchKey(album.album) ||
-            (plain && matchKey(bare(row.album)) === title)
-          : matchKey(bare(row.album)) === title) &&
-        (sameAct(row.artist, album.artist) ||
-          sameAct(album.artist, row.artist)),
-    )
+    const row = seedRowOf(album, seedRows)
     if (!album.songsOnly) {
       ;(row ? known : fresh).push(album)
       continue
@@ -999,10 +1099,97 @@ export function dropKnown(albums, seedRows) {
   return { fresh, known }
 }
 
+/**
+ * The seed row an album (or a songs-only row's record) is, or undefined: by
+ * act and title, however the names are dressed — but a songs-only row's
+ * record by its very name (the single "X - Single" is not the album "X").
+ */
+function seedRowOf(album, seedRows) {
+  const title = matchKey(bare(album.album))
+  const plain = cleanName(album.album) === album.album.trim()
+  return seedRows.find(
+    (row) =>
+      (album.songsOnly
+        ? matchKey(row.album) === matchKey(album.album) ||
+          (plain && matchKey(bare(row.album)) === title)
+        : matchKey(bare(row.album)) === title) &&
+      (sameAct(row.artist, album.artist) || sameAct(album.artist, row.artist)),
+  )
+}
+
+/**
+ * The charting songs to ADD to rows the seed already has: an album the seed
+ * has (dropKnown's `known`) is no candidate, but a song of it that charted
+ * and is not among its row's hits is never asked in the song games — so it
+ * is named, for a person to add to that row. (The seed is never edited by
+ * the script.) The same for a songs-only row whose record the seed has.
+ *
+ * `albums` is every row a run knows (groupAlbums', and a merged file's);
+ * the answer is [{ artist, album, hit, places }] — the SEED row's artist
+ * and album as it writes them, the hit as the store names it, its chart
+ * places best first — one a song, best place first. A seed hit is compared
+ * by its plain name (parseSeed keeps a "+" or "-" mark apart).
+ */
+export function hitsToAdd(albums, seedRows) {
+  const byKey = new Map()
+  for (const album of albums) {
+    const row = seedRowOf(album, seedRows)
+    if (!row) continue
+    album.hits.forEach((hit, i) => {
+      if (row.hits.some((had) => sameTitle(had, hit))) return
+      const key = `${seedRows.indexOf(row)}|${normalize(hit)}`
+      const add = byKey.get(key) ?? {
+        artist: row.artist,
+        album: row.album,
+        hit,
+        places: [],
+      }
+      for (const place of album.places?.[i] ?? [])
+        if (!add.places.includes(place)) add.places.push(place)
+      byKey.set(key, add)
+    })
+  }
+  const adds = [...byKey.values()]
+  for (const add of adds) add.places.sort(byPlace)
+  const best = (add) => add.places[0] ?? '9999#999'
+  return adds.sort((a, b) => byPlace(best(a), best(b)))
+}
+
 /** A value that cannot break the row: no field or hit separators. */
 const field = (s) => tidy(s.replace(/\|/g, '/'))
 /** A provenance note: no separators of its own list either. */
 const note = (s) => field(s).replace(/;/g, ',')
+
+/** How the section of hitsToAdd is headed, in the file and in the summary. */
+export const HITS_TO_ADD = 'hits to add to rows already in the seed'
+/** A skip reason, and the section it heads: the title search found none. */
+export const NO_COPY = 'no copy by the act in the store'
+
+/**
+ * hitsToAdd's answer as the lines a person works from — a heading with the
+ * count, then "  Artist | Album: Title (1984 #3)" a song — or no lines.
+ */
+export function hitsToAddLines(adds) {
+  if (!adds.length) return []
+  return [
+    `${HITS_TO_ADD}: ${adds.length}`,
+    ...adds.map(({ artist, album, hit, places }) => {
+      const at = places.map((p) => p.replace('#', ' #')).join(', ')
+      return `  ${field(artist)} | ${field(album)}: ${field(hit)}${at ? ` (${at})` : ''}`
+    }),
+  ]
+}
+
+/** The songs with no copy by the act (chart entries), one a line. */
+export function noCopyLines(entries) {
+  if (!entries.length) return []
+  return [
+    `${NO_COPY}: ${entries.length}`,
+    ...entries.map(
+      (e) => `  ${e.year} #${e.rank} ${field(e.artist)} — ${field(e.title)}`,
+    ),
+  ]
+}
 
 /**
  * Candidate rows in the seed's format, oldest first, under `header` (comment

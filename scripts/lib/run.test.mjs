@@ -4,7 +4,7 @@
  * Every act, song and album here is invented.
  */
 import { describe, expect, it } from 'vitest'
-import { runStatus, songFile } from './charts.mjs'
+import { NO_COPY, runStatus, songFile, titleFile } from './charts.mjs'
 import { createFetcher } from './fetcher.mjs'
 import {
   CANARY_ROUNDS,
@@ -89,6 +89,9 @@ const ALBUM = album(7, [...SONGS, 'Filler A', 'Filler B', 'Filler C'])
  *   search   song title → body, or a list of bodies given in turn (the last
  *            one from then on)
  *            one from then on); `elseSearch` for any other song
+ *   titles   song title → body (or a list): the search by title alone, the
+ *            last resort; `elseTitle` for any other song (if not said:
+ *            the store has no song of that title)
  *   lookup   "7" or "7,8" → body (or a list)        artist   id → body
  *   canary   what the lookup canary gets (or a list); `searchCanary` the
  *            search one: a proper answer each, if not said
@@ -139,6 +142,12 @@ function harness(net, options = {}) {
       })
     if (u.pathname === '/search') {
       const term = u.searchParams.get('term')
+      if (u.searchParams.get('attribute') === 'songTerm')
+        return term in (net.titles ?? {})
+          ? next('title', term, net.titles)
+          : 'elseTitle' in net
+            ? net.elseTitle
+            : EMPTY
       const title = Object.keys(net.search ?? {}).find((t) => term.endsWith(t))
       return title === undefined
         ? net.elseSearch
@@ -187,11 +196,14 @@ function harness(net, options = {}) {
     onYear: options.onYear,
     preflight: options.preflight,
   })
-  const searches = (title) =>
+  const searchesOf = (byTitle) => (title) =>
     asked.filter(
       (a) =>
-        a.url.includes('/search?') && decodeURIComponent(a.url).includes(title),
+        a.url.includes('/search?') &&
+        a.url.includes('attribute=songTerm') === byTitle &&
+        decodeURIComponent(a.url).includes(title),
     ).length
+  const searches = searchesOf(false)
   const count = (test) => asked.filter((a) => test(a.url)).length
   return {
     ...made,
@@ -201,6 +213,8 @@ function harness(net, options = {}) {
     files,
     lines,
     searches,
+    /** How many times a song was searched for by its title alone. */
+    titleSearches: searchesOf(true),
     canaries: () => asked.filter((a) => a.url === CANARY_URL),
     searchCanaries: () => asked.filter((a) => a.url === CANARY_SEARCH_URL),
     lookups: (ids) =>
@@ -245,6 +259,7 @@ describe('a run', () => {
       lookups: 1,
       artists: 1,
       canaries: 0,
+      titles: 0,
       songs: 5,
     })
     expect(years).toEqual([1984])
@@ -343,10 +358,15 @@ describe('an empty iTunes answer', () => {
     expect(titles(h.run.picks)).toEqual(there)
     expect(h.status()).toMatchObject({ complete: true, lines: [] })
     expect(h.status().notes[0]).toMatch(/^ITUNES HAD NOTHING: 100 songs/)
-    // Each absent song: its search, one canary, its search again.
+    // Each absent song: its search, one canary, its search again — and the
+    // search by title, which has no canary of its own.
     expect(h.searchCanaries()).toHaveLength(100)
-    expect(h.run.asks).toMatchObject({ searches: 100, canaries: 100 })
-    expect(h.itunes.state.calls).toBe(300)
+    expect(h.run.asks).toMatchObject({
+      searches: 100,
+      canaries: 100,
+      titles: 100,
+    })
+    expect(h.itunes.state.calls).toBe(400)
   })
 
   it('while the canary comes back empty too is throttling: backed off, asked again, and nothing lost', async () => {
@@ -460,7 +480,7 @@ describe('an empty iTunes answer', () => {
     )
   })
 
-  it('to the lookup of a song\'s only album — its record without its tracks counts — settles the song as "gone from the store"', async () => {
+  it("to the lookup of a song's only album — its record without its tracks counts — is an album gone from the store: the song is searched for by title, and settled", async () => {
     const bare = { resultCount: 1, results: [ALBUM.results[0]] }
     const h = harness({
       ...NET,
@@ -469,9 +489,10 @@ describe('an empty iTunes answer', () => {
     })
     await h.readYears([1984])
     expect(h.run.picks).toEqual([])
-    expect(titles(h.run.skipped.get('gone from the store'))).toEqual([
-      'Zzyx One',
-    ])
+    expect(h.run.gone.map((g) => g.id)).toEqual([7])
+    // The one copy the searches name is on the record that is gone.
+    expect(titles(h.run.skipped.get(NO_COPY))).toEqual(['Zzyx One'])
+    expect(h.titleSearches('Zzyx One')).toBe(2)
     expect(h.covered().has('1984#1')).toBe(true)
     expect(h.files.has('/raw/itunes/album-7.json')).toBe(false)
   })
@@ -753,6 +774,7 @@ describe('a song with no studio album', () => {
       lookups: 1,
       artists: 1,
       canaries: 0,
+      titles: 0,
       songs: 5,
     })
     expect(h.asked.filter((a) => a.url.includes('21'))).toEqual([])
@@ -810,7 +832,7 @@ describe('a song with no studio album', () => {
     ])
   })
 
-  it('and no record that carries the hit itself stays skipped: not found', async () => {
+  it('and no record that carries the hit itself goes to the search by title: another take if the act has one, else "no copy by the act"', async () => {
     const h = harness({
       ...NET,
       search: {
@@ -823,9 +845,174 @@ describe('a song with no studio album', () => {
       },
     })
     await h.readYears([1984])
-    expect(h.run.songsOnly).toEqual([])
-    expect(titles(h.run.skipped.get('not found'))).toEqual(['Zzyx Two'])
-    expect(titles(h.run.skipped.get('live or tribute'))).toEqual(['Zzyx Three'])
+    expect(h.run.songsOnly.map((s) => [s.album.collectionId, s.why])).toEqual([
+      [23, 'found by title, a live take (no studio copy in the store)'],
+    ])
+    expect(titles(h.run.skipped.get(NO_COPY))).toEqual(['Zzyx Two'])
+    expect(h.run.skipped.size).toBe(1)
     expect(h.covered().size).toBe(5)
+  })
+})
+
+describe('a song no album and no record was found for', () => {
+  const OTHERS = {
+    resultCount: 1,
+    results: [{ ...found('Zzyx Two').results[0], artistName: 'Somebody Else' }],
+  }
+  /** A copy of `trackName` by the act on record `collectionId`. */
+  const copy = (trackName, collectionId, more = {}) => ({
+    ...found(trackName, collectionId).results[0],
+    ...more,
+  })
+  const answer = (...results) => ({ resultCount: results.length, results })
+  const two = (h) => h.run.songsOnly.find((s) => s.entry.title === 'Zzyx Two')
+
+  it('is searched for by its title, and proposed on the copy by the act: a songs-only row pinned to that record', async () => {
+    const h = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': OTHERS },
+      titles: {
+        'Zzyx Two': answer(
+          copy('Zzyx Two', 40, { artistName: 'A Karaoke Band' }),
+          copy('Zzyx Two (Live)', 41),
+          copy('Zzyx Two', 42, { collectionName: 'Qvarn Harbors Gold' }),
+        ),
+      },
+    })
+    await h.readYears([1984])
+    expect(two(h)).toEqual({
+      entry: { year: 1984, rank: 2, title: 'Zzyx Two', artist: ACT },
+      album: {
+        collectionId: 42,
+        artist: ACT,
+        album: 'Qvarn Harbors Gold',
+        year: 1983,
+        genre: 'Pop',
+        track: 'Zzyx Two',
+      },
+      why: 'found by title',
+    })
+    expect(h.run.skipped.size).toBe(0)
+    expect(h.covered().has('1984#2')).toBe(true)
+    expect(h.titleSearches('Zzyx Two')).toBe(1)
+    expect(h.titleSearches('Zzyx One')).toBe(0)
+    expect(h.run.asks).toMatchObject({ searches: 5, titles: 1 })
+    // By title alone, two hundred at once, and kept like any other search.
+    const url = new URL(
+      h.asked.find((a) => a.url.includes('attribute=songTerm')).url,
+    )
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      term: 'Zzyx Two',
+      entity: 'song',
+      attribute: 'songTerm',
+      limit: '200',
+      country: 'US',
+    })
+    const file = '/raw/' + titleFile({ title: 'Zzyx Two' })
+    expect(JSON.parse(h.files.get(file)).resultCount).toBe(3)
+  })
+
+  it('takes another take when that is all there is, a live one last — and the row says so', async () => {
+    const h = harness({
+      ...NET,
+      // The usual search names a live take only: no album, no record.
+      search: {
+        ...NET.search,
+        'Zzyx Two': answer(copy('Zzyx Two (Live)', 41)),
+        'Zzyx Four': answer(copy('Zzyx Four (Live)', 43)),
+      },
+      titles: { 'Zzyx Four': answer(copy('Zzyx Four (Club Remix)', 44)) },
+    })
+    await h.readYears([1984])
+    // Nothing by title: the live take the first search named is the copy.
+    expect(two(h)).toMatchObject({
+      album: { collectionId: 41, track: 'Zzyx Two' },
+      why: 'found by title, a live take (no studio copy in the store)',
+    })
+    expect(h.run.songsOnly[1]).toMatchObject({
+      album: { collectionId: 44, track: 'Zzyx Four' },
+      why: 'found by title, a remix (no plain copy in the store)',
+    })
+    expect(h.run.skipped.size).toBe(0)
+  })
+
+  it('with no copy by the act is listed as just that, and settled', async () => {
+    const h = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': OTHERS, 'Zzyx Four': OTHERS },
+      // One title the store has by others only, one it has not at all.
+      titles: { 'Zzyx Two': OTHERS },
+    })
+    await h.readYears([1984])
+    expect(titles(h.run.skipped.get(NO_COPY))).toEqual([
+      'Zzyx Two',
+      'Zzyx Four',
+    ])
+    expect(h.run.skipped.size).toBe(1)
+    expect(h.run.songsOnly).toEqual([])
+    expect(h.run.nothing).toEqual([])
+    expect(h.covered().has('1984#2')).toBe(true)
+    // An empty answer by title is believed like any other: the canary, and
+    // the question again.
+    expect(h.titleSearches('Zzyx Two')).toBe(1)
+    expect(h.titleSearches('Zzyx Four')).toBe(2)
+    expect(h.searchCanaries()).toHaveLength(1)
+  })
+
+  it('when iTunes has nothing for the song is searched for by title too, at the cost of one call: found, or "iTunes had nothing" as before', async () => {
+    const h = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': EMPTY, 'Zzyx Four': EMPTY },
+      titles: { 'Zzyx Two': answer(copy('Zzyx Two', 42)) },
+    })
+    await h.readYears([1984])
+    expect(two(h)).toMatchObject({ album: { collectionId: 42 } })
+    expect(titles(h.run.nothing)).toEqual(['Zzyx Four'])
+    expect(h.covered().has('1984#2')).toBe(true)
+    expect(h.covered().has('1984#4')).toBe(false)
+    expect(h.titleSearches('Zzyx Four')).toBe(1)
+    // One canary a song for the usual search; none for the one by title.
+    expect(h.searchCanaries()).toHaveLength(2)
+  })
+
+  it('is pending when the search by title is refused, or may not be made', async () => {
+    const refused = harness({
+      ...NET,
+      search: { ...NET.search, 'Zzyx Two': OTHERS },
+      elseTitle: undefined,
+    })
+    await refused.readYears([1984])
+    expect(titles(refused.run.pending)).toEqual(['Zzyx Two'])
+    expect(refused.run.skipped.size).toBe(0)
+    expect(refused.covered().has('1984#2')).toBe(false)
+
+    const offline = harness(
+      { ...NET, search: { ...NET.search, 'Zzyx Two': OTHERS } },
+      {
+        fetcher: { offline: true },
+        files: {
+          '/raw/charts/wikipedia-1984.json': NET.charts[1984],
+          ['/raw/' + songFile({ title: 'Zzyx Two', artist: ACT })]: OTHERS,
+        },
+      },
+    )
+    await offline.readYears([1984])
+    expect(
+      offline.run.pending.find((p) => p.entry.title === 'Zzyx Two'),
+    ).toMatchObject({ why: 'offline' })
+  })
+
+  it('passes over a record the run has learned does not carry the song', async () => {
+    const h = harness({
+      ...NET,
+      // The search names album 8 for the song; album 8's own record lacks it.
+      search: { ...NET.search, 'Zzyx Two': found('Zzyx Two', 8) },
+      lookup: { ...NET.lookup, 8: album(8, ['A', 'B', 'C', 'D', 'E', 'F']) },
+      titles: {
+        'Zzyx Two': answer(copy('Zzyx Two', 8), copy('Zzyx Two', 45)),
+      },
+    })
+    await h.readYears([1984])
+    expect(two(h)).toMatchObject({ album: { collectionId: 45 } })
   })
 })

@@ -88,9 +88,12 @@ Not built yet, roughly in order of how much fun they would add.
   Machine Gun Kelly, an album called _Born Here Live Here Die Here_ taken
   for a live one), and through each artist's own album list where the
   search returns only covers or a censored copy under another name
-  ("abcdefu" as "abc (nicer)", "fukumean" as "umean"). The script should
-  learn both: a second pass over what it has with act aliases, then the
-  artist's album list. Not found: Bizarrap and Shakira's _Bzrp Music
+  ("abcdefu" as "abc (nicer)", "fukumean" as "umean"). The script has
+  since learned the first (2026-12-04: the looser match of acts and titles
+  in `scripts/lib/match.mjs`, and a search by title for a song no record
+  was found for — docs/DATA.md §Candidates from the charts); reading the
+  artist's own album list for a song filed under another name is still
+  to do. Not found: Bizarrap and Shakira's _Bzrp Music
   Sessions, Vol. 53_; DaBaby's "Pop Dat Thang" (only a club mix); and
   "FukUMean" and "Golden" count twice (two chart years). The 2010s
   followed the same night: 927 of 1,000 chart songs from the script (a
@@ -139,14 +142,19 @@ Not built yet, roughly in order of how much fun they would add.
   Wonder of You", "I Just Can't Help Believing"), records the store did
   not give ("Instant Karma!", "Don't Knock My Love", "Funny Face", "Love
   Is the Answer"), and the script's own not-found list in its run log.
-- **`seed-from-charts` should add a charting song to its album's row.**
-  When a chart song's album is already in the seed the script reports
-  "already in the seed" and moves on, even when the song is not among that
-  row's hits, so it is never asked in the song games. On 2026-12-04, 258
+- **`seed-from-charts` proposes a charting song for its album's row**
+  (done 2026-12-04; it used not to). When a chart song's album was
+  already in the seed the script counted the album as "in the seed
+  already" and moved on, even when the song was not among that row's
+  hits, so it was never asked in the song games. On 2026-12-04, 258
   such songs from 1980-2026 ("End of the Road", "Old Town Road", "E.T.",
   "She Bop", "Human Nature"...) were added to their rows by a one-off
   pass, and twenty-three more (mostly from the 1960s and 1970s) later
-  that day; the script should do it itself. A second sweep the same day
+  that day. The script now names them itself, under "hits to add to rows
+  already in the seed" (the seed is still edited by hand), matches acts
+  and titles as forgivingly as that pass did, and searches by title for a
+  song no record was found for — so next year's chart should need no hand
+  work (docs/DATA.md §Candidates from the charts). A second sweep the same day
   found sixty-six more missing chart songs of 1980-2026 on other records.
   (The final status of the catalogue is in docs/DATA.md §What is in, and
   what is left out.)

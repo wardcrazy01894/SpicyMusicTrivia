@@ -111,6 +111,8 @@ const WHOLE = {
     9,
     'Elsewhere',
   ),
+  // Nor does a search by its title find a copy by the act.
+  'itunes/title-search-zzyx-ferry.json': found('Zzyx Ferry', 9, 'Elsewhere'),
   'itunes/album-7.json': album(7, ['Zzyx Lanterns', 'Zzyx Rivers', ...FILLER]),
   'itunes/artist-55.json': {
     resultCount: 1,
@@ -134,7 +136,15 @@ describe('seed-from-charts, run', () => {
     // in the file and on the console, and the run must not exit 0.
     expect(text).toMatch(/^# CHART LOOKS WRONG, 1984: 3 of 100 ranks read/m)
     expect(got.stdout).toMatch(/CHART LOOKS WRONG/)
-    expect(got.stdout).toMatch(/not found: 1/)
+    // The song nobody has a copy of is named, on the console and in the file.
+    expect(got.stdout).toMatch(
+      /\nno copy by the act in the store: 1\n {2}1984 #3 Wumpet Vell — Zzyx Ferry\n/,
+    )
+    expect(text).toMatch(
+      /^# no copy by the act in the store: 1\n# {3}1984 #3 Wumpet Vell — Zzyx Ferry$/m,
+    )
+    expect(got.stdout).not.toMatch(/hits to add/)
+    expect(text).not.toMatch(/hits to add/)
     expect(got.status).toBe(1)
     // Nothing is left behind next to the output or in the cache.
     expect(readdirSync(box.dir).sort()).toEqual(['out.psv', 'raw'])
@@ -174,6 +184,61 @@ describe('seed-from-charts, run', () => {
     // Run again over its own file: the row is read, merged and written the same.
     runScript(box, '--years', '1984')
     expect(rowsOf(box.out)).toEqual([ROW, STARRED])
+  })
+
+  it('proposes the hit for a row already in the seed that lacks it: a section of its own, never a row', () => {
+    const box = sandbox(WHOLE)
+    const seed = path.join(box.dir, 'seed.psv')
+    // The album is a seed row, with one of its two charting songs (marked).
+    writeFileSync(seed, 'E|The Qvarn Harbors|Harborlight|1983|+Zzyx Lanterns\n')
+    const got = runScript(box, '--years', '1984', '--seed', seed)
+    const text = readFileSync(box.out, 'utf8')
+    expect(rowsOf(box.out)).toEqual([])
+    expect(text).toMatch(
+      /^# hits to add to rows already in the seed: 1\n# {3}The Qvarn Harbors \| Harborlight: Zzyx Rivers \(1984 #2\)$/m,
+    )
+    expect(got.stdout).toMatch(
+      /\nhits to add to rows already in the seed: 1\n {2}The Qvarn Harbors \| Harborlight: Zzyx Rivers \(1984 #2\)\n/,
+    )
+    expect(got.stdout).toMatch(/already in the seed: 1\n/)
+    // The seed itself is never written to.
+    expect(readFileSync(seed, 'utf8')).toBe(
+      'E|The Qvarn Harbors|Harborlight|1983|+Zzyx Lanterns\n',
+    )
+    // Once the hit is on its row there is nothing left to say.
+    writeFileSync(
+      seed,
+      'E|The Qvarn Harbors|Harborlight|1983|+Zzyx Lanterns; -Zzyx Rivers\n',
+    )
+    const again = runScript(box, '--years', '1984', '--seed', seed)
+    expect(again.stdout).not.toMatch(/hits to add/)
+    expect(readFileSync(box.out, 'utf8')).not.toMatch(/hits to add/)
+  })
+
+  it('finds a song no album was found for by its title: a songs-only row pinned to the copy by the act', () => {
+    const box = sandbox({
+      ...WHOLE,
+      'itunes/title-search-zzyx-ferry.json': {
+        resultCount: 2,
+        results: [
+          found('Zzyx Ferry', 9, 'Elsewhere').results[0],
+          {
+            ...found('Zzyx Ferry (Live)', 12, 'Vell in Concert').results[0],
+            artistName: 'Wumpet Vell',
+          },
+        ],
+      },
+    })
+    const got = runScript(box, '--years', '1984')
+    expect(rowsOf(box.out)).toEqual([
+      ROW,
+      'E*|Wumpet Vell|Vell in Concert|1983|Zzyx Ferry|# 1984 #3; itunes 12; genre Pop; at 1984#3; songs only: found by title, a live take (no studio copy in the store)',
+    ])
+    expect(got.stdout).toMatch(
+      /songs-only rows: 1\n\s+found by title, a live take \(no studio copy in the store\): 1/,
+    )
+    expect(got.stdout).not.toMatch(/no copy by the act/)
+    expect(parseCandidates(readFileSync(box.out, 'utf8'))).toHaveLength(2)
   })
 
   it('leaves a song it could not look up pending, writes the rest, exits 1', () => {
