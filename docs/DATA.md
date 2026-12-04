@@ -617,49 +617,106 @@ changes (PLAN §A day's catalogue).
 
 ## What is in, and what is left out (final as of 2026-12-04)
 
-The catalogue was closed on 2026-12-04 against one rule, the owner's:
+The catalogue was closed on 2026-12-04 against the owner's aim: **every
+song of every year-end Hot 100, 1960–2026, is in the game wherever the
+store has any copy by the act** — the original, or a remix, an edit or a
+re-recording when that is all there is, and a live take when it was the
+hit or the only copy. Albums come in with their songs; there is no album
+list of its own to complete.
 
-- **In:** every song in the **top 40** of a year-end Hot 100, 1960–2026,
-  wherever the store has any copy by the act — the original, or a remix or
-  a re-recording when that is all there is (and the live take when that was
-  the hit).
-- **Consciously left out:** a song ranked **41–100** that is not already
-  in. These are not gaps and not work to do. Most are in anyway, because
-  the chart runs brought in whatever they found.
-- **Albums** come in with their songs; there is no album list of its own
-  to complete.
+(An earlier version of this section, the same day, called songs ranked
+41–100 "consciously left out" under "the owner's rule". That cutoff was
+Claude's reading of "high in the charts", not the owner's; the owner
+corrected it and the remaining songs were added.)
 
-Where that leaves each decade (7,282 songs; 6,732 chart entries, a song
+Where that leaves each decade (7,606 songs; 6,732 chart entries, a song
 that charted in two years counted twice):
 
-| Decade | Chart songs in | Top 40 not in | Ranked 41–100, left out |
-| ------ | -------------- | ------------- | ----------------------- |
-| 1960s  | 735 of 1,001   | 1             | 265                     |
-| 1970s  | 981 of 1,006   | 0             | 25                      |
-| 1980s  | 986 of 1,000   | 1             | 13                      |
-| 1990s  | 989 of 1,024   | 3             | 32                      |
-| 2000s  | 988 of 1,000   | 1             | 11                      |
-| 2010s  | 990 of 1,000   | 0             | 10                      |
-| 2020s  | 692 of 701     | 0             | 9                       |
+| Decade | Chart entries in | Not in |
+| ------ | ---------------- | ------ |
+| 1960s  | 997 of 1,001     | 4      |
+| 1970s  | 1,003 of 1,006   | 3      |
+| 1980s  | 992 of 1,000     | 8      |
+| 1990s  | 1,004 of 1,024   | 20     |
+| 2000s  | 996 of 1,000     | 4      |
+| 2010s  | 997 of 1,000     | 3      |
+| 2020s  | 701 of 701       | 0      |
 
-The six top-40 songs not in are the ones the store has no copy of by the
-act (searched by title and through the act's own records):
+### The songs left out: the owner's decision, 2026-12-04
 
-| Year | Rank | Song                               |
-| ---- | ---- | ---------------------------------- |
-| 1966 | 18   | Johnny Rivers, "Poor Side of Town" |
-| 1985 | 34   | The Honeydrippers, "Sea of Love"   |
-| 1991 | 40   | Rythm Syndicate, "P.A.S.S.I.O.N."  |
-| 1993 | 24   | Paperboy, "Ditty"                  |
-| 1999 | 31   | Divine, "Lately"                   |
-| 2002 | 40   | Truth Hurts, "Addictive"           |
+These 41 songs (42 chart entries) have no usable copy by the act in the
+store: a title search, a search by act and title, and a search with other
+spellings of the title each gave nothing, only covers, karaoke versions or
+other songs of the same name. The owner looked the list over and accepted
+it. They are left out on purpose; if the store gains one, add a songs-only
+row and pin it.
 
-If the store gains one of them, add a songs-only row and pin it. The
-left-out column is a ceiling: it comes from matching chart titles to
-catalogue titles, and a song in under a different spelling of its title
-can still be counted there (four top-40 songs were, and are counted as in
-above: "Hey Mickey", UB40's "(I Can't Help) Falling in Love With You",
-"Stutter", "Sexy Can I").
+| Year      | Rank   | Song                                                             |
+| --------- | ------ | ---------------------------------------------------------------- |
+| 1963      | 65     | Johnny Mathis, "What Will Mary Say"                              |
+| 1963      | 91     | The Dartells, "Hot Pastrami"                                     |
+| 1966      | 18     | Johnny Rivers, "Poor Side of Town"                               |
+| 1967      | 92     | Bill Cosby, "Little Ole Man (Uptight, Everything's Alright)"     |
+| 1971      | 68     | Freddie Hart, "Easy Loving"                                      |
+| 1971      | 87     | The Buoys, "Timothy"                                             |
+| 1977      | 49     | Johnny Rivers, "Swayin' to the Music (Slow Dancing)"             |
+| 1980      | 99     | Joe Walsh, "All Night Long"                                      |
+| 1981      | 50     | Franke and the Knockouts, "Sweetheart"                           |
+| 1981      | 93     | The Beach Boys, "The Beach Boys Medley"                          |
+| 1981      | 96     | Gary Wright, "Really Wanna Know You"                             |
+| 1982      | 97     | Greg Guidry, "Goin' Down"                                        |
+| 1985      | 34     | The Honeydrippers, "Sea of Love"                                 |
+| 1986      | 92     | Paul McCartney, "Spies Like Us"                                  |
+| 1989      | 98     | Ann Wilson and Robin Zander, "Surrender to Me"                   |
+| 1990      | 69     | Tyler Collins, "Girls Nite Out"                                  |
+| 1990      | 95     | A'me Lorain, "Whole Wide World"                                  |
+| 1990      | 97     | Jive Bunny and the Mastermixers, "Swing the Mood"                |
+| 1991      | 40     | Rythm Syndicate, "P.A.S.S.I.O.N."                                |
+| 1991      | 61     | The KLF, "3 a.m. Eternal"                                        |
+| 1991      | 98     | Salt-N-Pepa, "Do You Want Me"                                    |
+| 1992      | 86     | The KLF, "Justified and Ancient"                                 |
+| 1993      | 24     | Paperboy, "Ditty"                                                |
+| 1994      | 55     | Domino, "Getto Jam"                                              |
+| 1995      | 53     | Dr. Dre, "Keep Their Heads Ringin'"                              |
+| 1995      | 76     | 20 Fingers featuring Gillette, "Short Dick Man"                  |
+| 1995      | 84     | AZ, "Sugar Hill" (an instrumental only)                          |
+| 1995      | 96     | N II U, "I Miss You"                                             |
+| 1996      | 57     | Busta Rhymes, "Everything Remains Raw"                           |
+| 1996      | 66     | Adam Clayton and Larry Mullen, "Theme from Mission: Impossible"  |
+| 1997      | 58     | Magoo and Timbaland, "Up Jumps da Boogie"                        |
+| 1997      | 72     | Various Artists, "ESPN Presents The Jock Jam"                    |
+| 1997      | 92     | Mr. President, "Coco Jamboo"                                     |
+| 1998–1999 | 61, 31 | Divine, "Lately"                                                 |
+| 2002      | 40     | Truth Hurts featuring Rakim, "Addictive"                         |
+| 2002      | 44     | Ja Rule featuring Ashanti, Charli Baltimore and Vita, "Down 4 U" |
+| 2005      | 49     | Trillville featuring Cutty, "Some Cut"                           |
+| 2008      | 76     | David Archuleta, "Crush"                                         |
+| 2010      | 53     | Jay Sean featuring Sean Paul and Lil Jon, "Do You Remember"      |
+| 2012      | 92     | Cash Out, "Cashin' Out"                                          |
+| 2016      | 97     | Future, "Wicked"                                                 |
+
+In the game on a copy that is not the plain original, because it was the
+only one by the act: live takes of Mitch Ryder's "Devil with a Blue Dress
+On", New Colony Six's "Things I'd Like to Say", Pearl Jam's "Long Road",
+Daddy Yankee's "Rompe", Tesla's "Signs" (a later live take than the hit's)
+and Johnny Rivers' "Memphis" and "The Seventh Son" (his hits were live
+recordings); re-recordings such as The Reflections' "(Just Like) Romeo and
+Juliet" (2024) and Ray Charles' "Here We Go Again" (the 2004 duet with
+Norah Jones); and some forty remixes and edits across the decades. Tracie
+Spencer's "This House" is in as the store titles it, "In This House". "Oh
+Woman, Oh Why" is in as the other side of Paul McCartney's "Another Day".
+Four of the songs added last have no preview clip, so they are asked in
+the lyric games only: Jimmy Charles' "A Million to One", The Echoes'
+"Baby Blue", James Darren's "Her Royal Majesty", Sandy Posey's "I Take It
+Back".
+
+The counts come from matching chart titles to catalogue titles; thirteen
+entries the matcher could not pair are in under another spelling or
+credit ("Hey Mickey"; UB40's "(I Can't Help) Falling in Love With You";
+"Tracy's Theme" under Spencer Ross; "Jambalaya" under John Fogerty; "Ooh
+Baby Baby"; "I'm Henry the VIII, I Am"; "Big Things Poppin'"; "Sensual
+Seduction"; "The Party Continues" under Jermaine Dupri; "Stutter"; "Sexy
+Can I"; "Slide"; "Free") and are counted as in.
 
 **After this, the catalogue changes only for new music:** a new year's
-chart (the same rule), and whatever the owner asks for by name.
+chart, and whatever the owner asks for by name.
