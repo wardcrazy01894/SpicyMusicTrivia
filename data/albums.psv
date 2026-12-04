@@ -14,10 +14,10 @@
 # hidden at the first stage of the track-list mode. Everything else (track
 # lists, artwork, previews, genres) is fetched by `npm run build-catalog`
 # (docs/DATA.md). Lines starting with # are comments.
-E|Michael Jackson|Thriller|1982|Billie Jean; Beat It; Thriller
-E|Michael Jackson|Bad|1987|Bad; Smooth Criminal; Man in the Mirror; The Way You Make Me Feel
-E|Michael Jackson|Off the Wall|1979|Don't Stop 'Til You Get Enough; Rock with You; Off the Wall
-M|Michael Jackson|Dangerous|1991|Black or White; Remember the Time; Heal the World
+E|Michael Jackson|Thriller|1982|Billie Jean; Beat It; Thriller; The Girl Is Mine; Wanna Be Startin' Somethin'; Human Nature
+E|Michael Jackson|Bad|1987|Bad; Smooth Criminal; Man in the Mirror; The Way You Make Me Feel; I Just Can't Stop Loving You; Dirty Diana
+E|Michael Jackson|Off the Wall|1979|Don't Stop 'Til You Get Enough; Rock with You; Off the Wall; She's Out of My Life
+M|Michael Jackson|Dangerous|1991|Black or White; Remember the Time; Heal the World; In the Closet; Will You Be There
 E|The Beatles|Abbey Road|1969|Come Together; Here Comes the Sun; Something
 E|The Beatles|Sgt. Pepper's Lonely Hearts Club Band|1967|With a Little Help from My Friends; Lucy in the Sky with Diamonds; A Day in the Life
 E|The Beatles|Let It Be|1970|Let It Be; Get Back; The Long and Winding Road
@@ -32,7 +32,7 @@ E|Eagles|Hotel California|1976|Hotel California; New Kid in Town; Life in the Fa
 E|Guns N' Roses|Appetite for Destruction|1987|Sweet Child O' Mine; Welcome to the Jungle; Paradise City
 E|Prince|Purple Rain|1984|Purple Rain; When Doves Cry; Let's Go Crazy
 M|Prince|1999|1982|1999; Little Red Corvette
-E|Bruce Springsteen|Born in the U.S.A.|1984|Born in the U.S.A.; Dancing in the Dark; Glory Days
+E|Bruce Springsteen|Born in the U.S.A.|1984|Born in the U.S.A.; Dancing in the Dark; Glory Days; Cover Me; I'm On Fire
 E|Bruce Springsteen|Born to Run|1975|Born to Run; Thunder Road
 E|Queen|A Night at the Opera|1975|Bohemian Rhapsody; You're My Best Friend
 E|Queen|News of the World|1977|We Will Rock You; We Are the Champions
@@ -41,12 +41,12 @@ E|Led Zeppelin|Led Zeppelin IV|1971|Stairway to Heaven; Black Dog; Rock and Roll
 E|U2|The Joshua Tree|1987|With or Without You; I Still Haven't Found What I'm Looking For; Where the Streets Have No Name
 M|U2|Achtung Baby|1991|One; Mysterious Ways
 E|Bon Jovi|Slippery When Wet|1986|Livin' on a Prayer; You Give Love a Bad Name; Wanted Dead or Alive
-E|Def Leppard|Hysteria|1987|Pour Some Sugar on Me; Love Bites; Hysteria
+E|Def Leppard|Hysteria|1987|Pour Some Sugar on Me; Love Bites; Hysteria; Armageddon It
 E|Journey|Escape|1981|Don't Stop Believin'; Open Arms; Who's Crying Now
-E|Madonna|Like a Virgin|1984|Like a Virgin; Material Girl
-E|Madonna|True Blue|1986|Papa Don't Preach; La Isla Bonita; Open Your Heart
-E|Whitney Houston|Whitney Houston|1985|Greatest Love of All; How Will I Know; Saving All My Love for You
-E|Whitney Houston|Whitney|1987|I Wanna Dance with Somebody (Who Loves Me); So Emotional
+E|Madonna|Like a Virgin|1984|Like a Virgin; Material Girl; Angel; Dress You Up
+E|Madonna|True Blue|1986|Papa Don't Preach; La Isla Bonita; Open Your Heart; True Blue
+E|Whitney Houston|Whitney Houston|1985|Greatest Love of All; How Will I Know; Saving All My Love for You; You Give Good Love
+E|Whitney Houston|Whitney|1987|I Wanna Dance with Somebody (Who Loves Me); So Emotional; Didn't We Almost Have It All; Where Do Broken Hearts Go
 E|Alanis Morissette|Jagged Little Pill|1995|You Oughta Know; Ironic; Hand in My Pocket; You Learn
 E|Green Day|Dookie|1994|Basket Case; When I Come Around; Longview
 E|Green Day|American Idiot|2004|American Idiot; Boulevard of Broken Dreams; Wake Me Up When September Ends; Holiday
@@ -57,14 +57,14 @@ E|Metallica|Metallica|1991|Enter Sandman; Nothing Else Matters; The Unforgiven
 M|Metallica|Master of Puppets|1986|Master of Puppets; Battery
 E|Pearl Jam|Ten|1991|Alive; Even Flow; Jeremy
 E|No Doubt|Tragic Kingdom|1995|Don't Speak; Just a Girl; Spiderwebs
-E|Backstreet Boys|Millennium|1999|I Want It That Way; Larger Than Life
-E|*NSYNC|No Strings Attached|2000|Bye Bye Bye; It's Gonna Be Me
-E|Britney Spears|...Baby One More Time|1999|...Baby One More Time; (You Drive Me) Crazy; Sometimes
+E|Backstreet Boys|Millennium|1999|I Want It That Way; Larger Than Life; Show Me the Meaning of Being Lonely
+E|*NSYNC|No Strings Attached|2000|Bye Bye Bye; It's Gonna Be Me; This I Promise You
+E|Britney Spears|...Baby One More Time|1999|...Baby One More Time; (You Drive Me) Crazy; Sometimes; From the Bottom of My Broken Heart
 E|Britney Spears|Oops!... I Did It Again|2000|Oops!... I Did It Again; Lucky; Stronger
 E|Spice Girls|Spice|1996|Wannabe; Say You'll Be There; 2 Become 1
-E|Shania Twain|Come On Over|1997|Man! I Feel Like a Woman!; That Don't Impress Me Much; You're Still the One
+E|Shania Twain|Come On Over|1997|Man! I Feel Like a Woman!; That Don't Impress Me Much; You're Still the One; From This Moment On
 E|Eminem|The Marshall Mathers LP|2000|The Real Slim Shady; Stan; The Way I Am
-E|Eminem|The Eminem Show|2002|Without Me; Sing for the Moment; Cleanin' Out My Closet
+E|Eminem|The Eminem Show|2002|Without Me; Sing for the Moment; Cleanin' Out My Closet; Superman
 M|Eminem|The Slim Shady LP|1999|My Name Is; Guilty Conscience
 E|Dr. Dre|2001|1999|Still D.R.E.; Forgot About Dre; The Next Episode
 M|Dr. Dre|The Chronic|1992|Nuthin' but a "G" Thang; Let Me Ride
@@ -75,56 +75,56 @@ E|Kanye West|Graduation|2007|Stronger; Good Life; Flashing Lights
 E|Kanye West|My Beautiful Dark Twisted Fantasy|2010|POWER; Runaway; All of the Lights
 M|Kanye West|808s & Heartbreak|2008|Heartless; Love Lockdown
 B|JAY-Z|The Blueprint|2001|Izzo (H.O.V.A.); Girls, Girls, Girls; Takeover
-M|JAY-Z|The Black Album|2003|99 Problems; Dirt Off Your Shoulder; Encore
-E|50 Cent|Get Rich or Die Tryin'|2003|In da Club; 21 Questions; P.I.M.P.
-E|The Notorious B.I.G.|Ready to Die|1994|Juicy; Big Poppa
-E|Usher|Confessions|2004|Yeah!; Burn; Confessions Part II
-E|Beyoncé|Dangerously in Love|2003|Crazy in Love; Baby Boy
+M|JAY-Z|The Black Album|2003|99 Problems; Dirt Off Your Shoulder; Encore; Change Clothes
+E|50 Cent|Get Rich or Die Tryin'|2003|In da Club; 21 Questions; P.I.M.P.; Wanksta
+E|The Notorious B.I.G.|Ready to Die|1994|Juicy; Big Poppa; Warning
+E|Usher|Confessions|2004|Yeah!; Burn; Confessions Part II; Caught Up
+E|Beyoncé|Dangerously in Love|2003|Crazy in Love; Baby Boy; Naughty Girl; Me, Myself and I
 E|Beyoncé|Lemonade|2016|Formation; Hold Up; Sorry
-E|Beyoncé|I Am...Sasha Fierce|2008|Single Ladies (Put a Ring on It); Halo; If I Were a Boy
+E|Beyoncé|I Am...Sasha Fierce|2008|Single Ladies (Put a Ring on It); Halo; If I Were a Boy; Sweet Dreams; Diva
 M|Beyoncé|BEYONCÉ|2013|Drunk in Love; XO; Partition
 E|Beyoncé|RENAISSANCE|2022|BREAK MY SOUL; CUFF IT
 E|Destiny's Child|The Writing's on the Wall|1999|Say My Name; Bills, Bills, Bills; Jumpin', Jumpin'
 E|Alicia Keys|Songs in A Minor|2001|Fallin'; A Woman's Worth
 E|Lauryn Hill|The Miseducation of Lauryn Hill|1998|Doo Wop (That Thing); Ex-Factor; Everything Is Everything
-E|TLC|CrazySexyCool|1994|Waterfalls; Creep; Red Light Special
+E|TLC|CrazySexyCool|1994|Waterfalls; Creep; Red Light Special; Diggin' On You
 E|Mariah Carey|Daydream|1995|Fantasy; Always Be My Baby; One Sweet Day
 E|Mariah Carey|The Emancipation of Mimi|2005|We Belong Together; Shake It Off; It's Like That
-E|Justin Timberlake|FutureSex/LoveSounds|2006|SexyBack; My Love; What Goes Around... Comes Around; LoveStoned
-E|Justin Timberlake|Justified|2002|Cry Me a River; Rock Your Body; Señorita
+E|Justin Timberlake|FutureSex/LoveSounds|2006|SexyBack; My Love; What Goes Around... Comes Around; LoveStoned; Summer Love
+E|Justin Timberlake|Justified|2002|Cry Me a River; Rock Your Body; Señorita; Like I Love You
 E|Amy Winehouse|Back to Black|2006|Rehab; Back to Black; You Know I'm No Good
-E|Adele|21|2011|Rolling in the Deep; Someone Like You; Set Fire to the Rain
-E|Adele|25|2015|Hello; When We Were Young; Send My Love (To Your New Lover)
+E|Adele|21|2011|Rolling in the Deep; Someone Like You; Set Fire to the Rain; Rumour Has It
+E|Adele|25|2015|Hello; When We Were Young; Send My Love (To Your New Lover); Water Under the Bridge
 M|Adele|19|2008|Chasing Pavements; Make You Feel My Love
-E|Taylor Swift|Fearless|2008|Love Story; You Belong with Me; Fifteen
-E|Taylor Swift|1989|2014|Shake It Off; Blank Space; Style; Bad Blood
-E|Taylor Swift|Red|2012|We Are Never Ever Getting Back Together; I Knew You Were Trouble; 22
+E|Taylor Swift|Fearless|2008|Love Story; You Belong with Me; Fifteen; White Horse
+E|Taylor Swift|1989|2014|Shake It Off; Blank Space; Style; Bad Blood; Wildest Dreams
+E|Taylor Swift|Red|2012|We Are Never Ever Getting Back Together; I Knew You Were Trouble; 22; All Too Well
 E|Taylor Swift|folklore|2020|cardigan; exile; august
 E|Taylor Swift|Midnights|2022|Anti-Hero; Lavender Haze; Karma
-E|Taylor Swift|Lover|2019|Cruel Summer; Lover; You Need to Calm Down
+E|Taylor Swift|Lover|2019|Cruel Summer; Lover; You Need to Calm Down; ME!
 M|Taylor Swift|Speak Now|2010|Mine; Back to December; Mean
-E|Lady Gaga|The Fame|2008|Just Dance; Poker Face; Paparazzi
-M|Lady Gaga|Born This Way|2011|Born This Way; The Edge of Glory; Judas
-E|Katy Perry|Teenage Dream|2010|Teenage Dream; Firework; California Gurls; Last Friday Night (T.G.I.F.)
-E|Rihanna|Good Girl Gone Bad|2007|Umbrella; Don't Stop the Music; Shut Up and Drive
-E|Rihanna|Loud|2010|Only Girl (In the World); What's My Name?; S&M
+E|Lady Gaga|The Fame|2008|Just Dance; Poker Face; Paparazzi; LoveGame
+M|Lady Gaga|Born This Way|2011|Born This Way; The Edge of Glory; Judas; Yoü And I; Bloody Mary
+E|Katy Perry|Teenage Dream|2010|Teenage Dream; Firework; California Gurls; Last Friday Night (T.G.I.F.); E.T.; The One That Got Away
+E|Rihanna|Good Girl Gone Bad|2007|Umbrella; Don't Stop the Music; Shut Up and Drive; Hate That I Love You
+E|Rihanna|Loud|2010|Only Girl (In the World); What's My Name?; S&M; Cheers (Drink to That)
 M|Rihanna|ANTI|2016|Work; Needed Me; Love on the Brain
 E|Bruno Mars|Doo-Wops & Hooligans|2010|Just the Way You Are; Grenade; The Lazy Song
-E|Bruno Mars|24K Magic|2016|24K Magic; That's What I Like; Versace on the Floor
+E|Bruno Mars|24K Magic|2016|24K Magic; That's What I Like; Versace on the Floor; Finesse
 E|Ed Sheeran|÷ (Divide)|2017|Shape of You; Perfect; Castle on the Hill
-M|Ed Sheeran|x (Multiply)|2014|Thinking Out Loud; Photograph; Sing
-E|Drake|Take Care|2011|Headlines; Take Care; Marvins Room
-E|Drake|Views|2016|One Dance; Hotline Bling; Controlla
+M|Ed Sheeran|x (Multiply)|2014|Thinking Out Loud; Photograph; Sing; Don't
+E|Drake|Take Care|2011|Headlines; Take Care; Marvins Room; The Motto
+E|Drake|Views|2016|One Dance; Hotline Bling; Controlla; Too Good; Pop Style
 E|Kendrick Lamar|good kid, m.A.A.d city|2012|Swimming Pools (Drank); Money Trees; Poetic Justice
-E|Kendrick Lamar|DAMN.|2017|HUMBLE.; DNA.; LOVE.
+E|Kendrick Lamar|DAMN.|2017|HUMBLE.; DNA.; LOVE.; LOYALTY.
 M|Kendrick Lamar|To Pimp a Butterfly|2015|Alright; King Kunta; i
 E|The Weeknd|After Hours|2020|Blinding Lights; Save Your Tears; Heartless
 E|The Weeknd|Starboy|2016|Starboy; I Feel It Coming; Die for You
 E|Billie Eilish|WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?|2019|bad guy; bury a friend; when the party's over
-E|Billie Eilish|HIT ME HARD AND SOFT|2024|BIRDS OF A FEATHER; LUNCH; CHIHIRO
-E|Olivia Rodrigo|SOUR|2021|drivers license; good 4 u; deja vu
+E|Billie Eilish|HIT ME HARD AND SOFT|2024|BIRDS OF A FEATHER; LUNCH; CHIHIRO; WILDFLOWER
+E|Olivia Rodrigo|SOUR|2021|drivers license; good 4 u; deja vu; traitor
 E|Olivia Rodrigo|GUTS|2023|vampire; bad idea right?; get him back!
-E|Dua Lipa|Future Nostalgia|2020|Don't Start Now; Levitating; Physical
+E|Dua Lipa|Future Nostalgia|2020|Don't Start Now; Levitating; Physical; Break My Heart
 E|Harry Styles|Harry's House|2022|As It Was; Late Night Talking; Music for a Sushi Restaurant
 E|Harry Styles|Fine Line|2019|Watermelon Sugar; Adore You; Lights Up
 E|Coldplay|A Rush of Blood to the Head|2002|Clocks; The Scientist; In My Place
@@ -132,7 +132,7 @@ E|Coldplay|Parachutes|2000|Yellow; Trouble
 E|Coldplay|Viva la Vida or Death and All His Friends|2008|Viva la Vida; Violet Hill
 E|The Killers|Hot Fuss|2004|Mr. Brightside; Somebody Told Me; All These Things That I've Done
 E|Linkin Park|Hybrid Theory|2000|In the End; Crawling; One Step Closer
-E|Linkin Park|Meteora|2003|Numb; Somewhere I Belong; Faint
+E|Linkin Park|Meteora|2003|Numb; Somewhere I Belong; Faint; Breaking the Habit
 E|blink-182|Enema of the State|1999|All the Small Things; What's My Age Again?; Adam's Song
 E|Foo Fighters|The Colour and the Shape|1997|Everlong; My Hero; Monkey Wrench
 B|Radiohead|OK Computer|1997|Karma Police; Paranoid Android; No Surprises
@@ -154,28 +154,28 @@ E|Tom Petty|Full Moon Fever|1989|Free Fallin'; I Won't Back Down; Runnin' Down a
 H|Tom Petty and the Heartbreakers|Damn the Torpedoes|1979|Refugee; Don't Do Me Like That
 E|Van Halen|1984|1984|Jump; Panama; Hot for Teacher
 E|Dire Straits|Brothers in Arms|1985|Money for Nothing; Walk of Life; So Far Away
-E|Phil Collins|No Jacket Required|1985|Sussudio; One More Night
-E|Cyndi Lauper|She's So Unusual|1983|Girls Just Want to Have Fun; Time After Time
+E|Phil Collins|No Jacket Required|1985|Sussudio; One More Night; Don't Lose My Number; Take Me Home
+E|Cyndi Lauper|She's So Unusual|1983|Girls Just Want to Have Fun; Time After Time; She Bop; All Through the Night
 M|Chris Stapleton|Traveller|2015|Tennessee Whiskey; Traveller; Fire Away
 E|Morgan Wallen|Dangerous: The Double Album|2021|Wasted on You; Sand in My Boots; More Than My Hometown
 E|Luke Combs|This One's for You|2017|Hurricane; When It Rains It Pours; One Number Away
-M|Carrie Underwood|Some Hearts|2005|Before He Cheats; Jesus, Take the Wheel
+M|Carrie Underwood|Some Hearts|2005|Before He Cheats; Jesus, Take the Wheel; Inside Your Heaven
 M|Kacey Musgraves|Golden Hour|2018|Slow Burn; Rainbow; High Horse
 E|Zach Bryan|American Heartbreak|2022|Something in the Orange
 M|The Chicks|Wide Open Spaces|1998|Wide Open Spaces; There's Your Trouble
 E|Post Malone|beerbongs & bentleys|2018|rockstar; Psycho; Better Now
-E|Post Malone|Hollywood's Bleeding|2019|Circles; Sunflower; Wow.
+E|Post Malone|Hollywood's Bleeding|2019|Circles; Sunflower; Wow.; Goodbyes
 E|Travis Scott|ASTROWORLD|2018|SICKO MODE; STARGAZING; YOSEMITE
-E|SZA|SOS|2022|Kill Bill; Snooze; Nobody Gets Me
+E|SZA|SOS|2022|Kill Bill; Snooze; Nobody Gets Me; Good Days; I Hate U; Shirt
 M|SZA|Ctrl|2017|Love Galore; The Weekend; Broken Clocks
 E|Lorde|Pure Heroine|2013|Royals; Team; Tennis Court
 H|Lorde|Melodrama|2017|Green Light; Perfect Places
 E|Lana Del Rey|Born to Die|2012|Video Games; Summertime Sadness; Born to Die
-E|Sam Smith|In the Lonely Hour|2014|Stay with Me; I'm Not the Only One
+E|Sam Smith|In the Lonely Hour|2014|Stay with Me; I'm Not the Only One; Lay Me Down
 E|Ariana Grande|thank u, next|2019|thank u, next; 7 rings; break up with your girlfriend, i'm bored
 M|Ariana Grande|Dangerous Woman|2016|Into You; Side to Side; Dangerous Woman
 E|Justin Bieber|Purpose|2015|Sorry; Love Yourself; What Do You Mean?
-E|Miley Cyrus|Bangerz|2013|Wrecking Ball; We Can't Stop
+E|Miley Cyrus|Bangerz|2013|Wrecking Ball; We Can't Stop; Adore You
 E|Imagine Dragons|Night Visions|2012|Radioactive; Demons; It's Time
 E|Maroon 5|Songs About Jane|2002|This Love; She Will Be Loved; Harder to Breathe
 E|Fall Out Boy|From Under the Cork Tree|2005|Sugar, We're Goin Down; Dance, Dance
@@ -183,12 +183,12 @@ E|My Chemical Romance|The Black Parade|2006|Welcome to the Black Parade; Teenage
 E|Paramore|Riot!|2007|Misery Business; That's What You Get; crushcrushcrush
 M|Panic! At the Disco|A Fever You Can't Sweat Out|2005|I Write Sins Not Tragedies
 E|Avril Lavigne|Let Go|2002|Complicated; Sk8er Boi; I'm with You
-E|Kelly Clarkson|Breakaway|2004|Since U Been Gone; Because of You; Behind These Hazel Eyes
+E|Kelly Clarkson|Breakaway|2004|Since U Been Gone; Because of You; Behind These Hazel Eyes; Breakaway; Walk Away
 E|P!nk|M!ssundaztood|2001|Get the Party Started; Just Like a Pill; Don't Let Me Get Me
 E|Gwen Stefani|Love. Angel. Music. Baby.|2004|Hollaback Girl; Rich Girl; Cool
-E|Nelly|Country Grammar|2000|Ride wit Me; E.I.
+E|Nelly|Country Grammar|2000|Ride wit Me; E.I.; Country Grammar (Hot Shit)
 M|Missy Elliott|Under Construction|2002|Work It; Gossip Folks
-E|Black Eyed Peas|THE E.N.D.|2009|I Gotta Feeling; Boom Boom Pow; Meet Me Halfway; Imma Be
+E|Black Eyed Peas|THE E.N.D.|2009|I Gotta Feeling; Boom Boom Pow; Meet Me Halfway; Imma Be; Rock That Body
 E|Daft Punk|Discovery|2001|One More Time; Harder, Better, Faster, Stronger; Digital Love
 E|Daft Punk|Random Access Memories|2013|Get Lucky; Instant Crush; Lose Yourself to Dance
 E|Gorillaz|Demon Days|2005|Feel Good Inc.; DARE; Dirty Harry
@@ -202,7 +202,7 @@ M|Tyler, The Creator|IGOR|2019|EARFQUAKE; NEW MAGIC WAND
 M|Childish Gambino|"Awaken, My Love!"|2016|Redbone; Me and Your Mama
 M|Mac Miller|Swimming|2018|Self Care; Come Back to Earth
 M|J. Cole|2014 Forest Hills Drive|2014|No Role Modelz; Wet Dreamz; G.O.M.D.
-M|Lil Wayne|Tha Carter III|2008|Lollipop; A Milli; Got Money
+M|Lil Wayne|Tha Carter III|2008|Lollipop; A Milli; Got Money; Mrs. Officer
 M|Nas|Illmatic|1994|N.Y. State of Mind; The World Is Yours; It Ain't Hard to Tell
 H|A Tribe Called Quest|The Low End Theory|1991|Scenario; Check the Rhime; Jazz (We've Got)
 M|Wu-Tang Clan|Enter the Wu-Tang (36 Chambers)|1993|C.R.E.A.M.; Protect Ya Neck; Method Man
@@ -211,11 +211,11 @@ M|Snoop Dogg|Doggystyle|1993|Gin and Juice; Who Am I (What's My Name)?
 E|Beastie Boys|Licensed to Ill|1986|Fight for Your Right; No Sleep till Brooklyn; Brass Monkey
 M|Run-DMC|Raising Hell|1986|Walk This Way; It's Tricky
 E|Fugees|The Score|1996|Killing Me Softly with His Song; Ready or Not; Fu-Gee-La
-M|Janet Jackson|Rhythm Nation 1814|1989|Rhythm Nation; Escapade; Miss You Much
-M|Janet Jackson|Control|1986|Nasty; What Have You Done for Me Lately; When I Think of You
-E|George Michael|Faith|1987|Faith; Father Figure; One More Try; Monkey
+M|Janet Jackson|Rhythm Nation 1814|1989|Rhythm Nation; Escapade; Miss You Much; Alright; Come Back to Me; Black Cat; Love Will Never Do (Without You)
+M|Janet Jackson|Control|1986|Nasty; What Have You Done for Me Lately; When I Think of You; Control; Let's Wait Awhile
+E|George Michael|Faith|1987|Faith; Father Figure; One More Try; Monkey; Kissing a Fool
 M|Tina Turner|Private Dancer|1984|What's Love Got to Do with It; Private Dancer; Better Be Good to Me
-M|Lionel Richie|Can't Slow Down|1983|All Night Long (All Night); Hello; Stuck on You
+M|Lionel Richie|Can't Slow Down|1983|All Night Long (All Night); Hello; Stuck on You; Running With the Night; Penny Lover
 M|David Bowie|The Rise and Fall of Ziggy Stardust and the Spiders from Mars|1972|Starman; Ziggy Stardust; Suffragette City
 M|The Who|Who's Next|1971|Baba O'Riley; Won't Get Fooled Again; Behind Blue Eyes
 M|The Doors|The Doors|1967|Light My Fire; Break on Through (To the Other Side); The End
@@ -242,13 +242,13 @@ M|The Smashing Pumpkins|Mellon Collie and the Infinite Sadness|1995|1979; Tonigh
 M|Rage Against the Machine|Rage Against the Machine|1992|Killing in the Name; Bullet in the Head
 M|Sublime|Sublime|1996|What I Got; Santeria; Wrong Way
 M|Third Eye Blind|Third Eye Blind|1997|Semi-Charmed Life; Jumper; How's It Going to Be
-M|Matchbox Twenty|Yourself or Someone Like You|1996|3 AM; Push; Real World
-M|The Goo Goo Dolls|Dizzy Up the Girl|1998|Iris; Slide; Black Balloon
-M|Hootie & The Blowfish|Cracked Rear View|1994|Only Wanna Be with You; Hold My Hand; Let Her Cry
+M|Matchbox Twenty|Yourself or Someone Like You|1996|3 AM; Push; Real World; Back 2 Good
+M|The Goo Goo Dolls|Dizzy Up the Girl|1998|Iris; Slide; Black Balloon; Broadway
+M|Hootie & The Blowfish|Cracked Rear View|1994|Only Wanna Be with You; Hold My Hand; Let Her Cry; Time
 M|Counting Crows|August and Everything After|1993|Mr. Jones; Round Here
 M|Dave Matthews Band|Crash|1996|Crash into Me; Too Much; So Much to Say
 M|Sheryl Crow|Tuesday Night Music Club|1993|All I Wanna Do; Strong Enough
-M|Céline Dion|Falling into You|1996|Because You Loved Me; It's All Coming Back to Me Now
+M|Céline Dion|Falling into You|1996|Because You Loved Me; It's All Coming Back to Me Now; All By Myself
 M|Santana|Supernatural|1999|Smooth; Maria Maria
 M|Creed|Human Clay|1999|Higher; With Arms Wide Open
 M|Nickelback|Silver Side Up|2001|How You Remind Me; Too Bad
@@ -266,37 +266,37 @@ M|The Black Keys|El Camino|2011|Lonely Boy; Gold on the Ceiling
 M|Kings of Leon|Only by the Night|2008|Use Somebody; Sex on Fire
 E|twenty one pilots|Blurryface|2015|Stressed Out; Ride; Tear in My Heart
 M|Lizzo|Cuz I Love You|2019|Juice; Tempo
-E|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know
-E|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule; Efecto; Party
-M|Cardi B|Invasion of Privacy|2018|Bodak Yellow; I Like It; Be Careful
+E|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know; You Right; Get Into It (Yuh)
+E|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule; Efecto; Party; Después de la Playa; Ojitos Lindos
+M|Cardi B|Invasion of Privacy|2018|Bodak Yellow; I Like It; Be Careful; Bartier Cardi
 M|Nicki Minaj|Pink Friday|2010|Super Bass; Moment 4 Life; Right Thru Me
 H|Chance the Rapper|Coloring Book|2016|No Problem; Same Drugs
-E|Sabrina Carpenter|Short n' Sweet|2024|Espresso; Please Please Please; Taste
+E|Sabrina Carpenter|Short n' Sweet|2024|Espresso; Please Please Please; Taste; Bed Chem
 E|Chappell Roan|The Rise and Fall of a Midwest Princess|2023|HOT TO GO!; Pink Pony Club; Red Wine Supernova
 E|Noah Kahan|Stick Season|2022|Stick Season; Northern Attitude
 M|Hozier|Hozier|2014|Take Me to Church; Cherry Wine; Someone New
 M|Shakira|Laundry Service|2001|Whenever, Wherever; Underneath Your Clothes
-M|Christina Aguilera|Stripped|2002|Beautiful; Dirrty; Fighter
+M|Christina Aguilera|Stripped|2002|Beautiful; Dirrty; Fighter; Can't Hold Us Down
 M|ABBA|Arrival|1976|Dancing Queen; Money, Money, Money; Knowing Me, Knowing You
 H|Aretha Franklin|I Never Loved a Man the Way I Love You|1967|Respect; Do Right Woman, Do Right Man
 H|Joni Mitchell|Blue|1971|A Case of You; River; California
 H|Neil Young|Harvest|1972|Heart of Gold; Old Man
 H|Lynyrd Skynyrd|Second Helping|1974|Sweet Home Alabama
 M|Aerosmith|Toys in the Attic|1975|Walk This Way; Sweet Emotion
-H|Aerosmith|Pump|1989|Janie's Got a Gun; Love in an Elevator
+H|Aerosmith|Pump|1989|Janie's Got a Gun; Love in an Elevator; What It Takes
 M|ZZ Top|Eliminator|1983|Sharp Dressed Man; Legs; Gimme All Your Lovin'
 M|Black Sabbath|Paranoid|1970|Paranoid; Iron Man; War Pigs
-H|Mötley Crüe|Dr. Feelgood|1989|Kickstart My Heart; Dr. Feelgood
+H|Mötley Crüe|Dr. Feelgood|1989|Kickstart My Heart; Dr. Feelgood; Without You
 M|Paul Simon|Graceland|1986|You Can Call Me Al; Graceland; Diamonds on the Soles of Her Shoes
-H|Peter Gabriel|So|1986|Sledgehammer; In Your Eyes
+H|Peter Gabriel|So|1986|Sledgehammer; In Your Eyes; Big Time
 M|Tears for Fears|Songs from the Big Chair|1985|Everybody Wants to Rule the World; Shout; Head over Heels
 M|a-ha|Hunting High and Low|1985|Take On Me
 M|Duran Duran|Rio|1982|Hungry Like the Wolf; Rio
-M|INXS|Kick|1987|Need You Tonight; New Sensation; Never Tear Us Apart
+M|INXS|Kick|1987|Need You Tonight; New Sensation; Never Tear Us Apart; Devil Inside
 M|The Cars|The Cars|1978|Just What I Needed; My Best Friend's Girl; Good Times Roll
 M|Blondie|Parallel Lines|1978|Heart of Glass; One Way or Another
 H|Foreigner|4|1981|Waiting for a Girl Like You; Juke Box Hero; Urgent
-M|Toto|Toto IV|1982|Africa; Rosanna
+M|Toto|Toto IV|1982|Africa; Rosanna; I Won't Hold You Back
 M|Huey Lewis & The News|Sports|1983|The Heart of Rock & Roll; I Want a New Drug; If This Is It
 H|Nine Inch Nails|The Downward Spiral|1994|Closer; Hurt
 H|Beck|Odelay|1996|Where It's At; Devils Haircut
@@ -310,15 +310,15 @@ H|Yeah Yeah Yeahs|Fever to Tell|2003|Maps
 H|LCD Soundsystem|Sound of Silver|2007|All My Friends; Someone Great
 M|Kid Cudi|Man on the Moon: The End of Day|2009|Day 'n' Nite; Pursuit of Happiness
 M|Juice WRLD|Goodbye & Good Riddance|2018|Lucid Dreams; All Girls Are the Same
-M|Macklemore & Ryan Lewis|The Heist|2012|Thrift Shop; Can't Hold Us; Same Love
+M|Macklemore & Ryan Lewis|The Heist|2012|Thrift Shop; Can't Hold Us; Same Love; White Walls
 M|fun.|Some Nights|2012|We Are Young; Some Nights; Carry On
 M|Carly Rae Jepsen|Kiss|2012|Call Me Maybe; This Kiss
 M|One Direction|Up All Night|2011|What Makes You Beautiful; One Thing
-M|Kesha|Animal|2010|TiK ToK; Your Love Is My Drug
+M|Kesha|Animal|2010|TiK ToK; Your Love Is My Drug; Take It Off
 H|Phoebe Bridgers|Punisher|2020|Kyoto; I Know the End
 M|Tracy Chapman|Tracy Chapman|1988|Fast Car; Talkin' Bout a Revolution
 H|Sade|Diamond Life|1984|Smooth Operator; Your Love Is King
-M|Boyz II Men|II|1994|I'll Make Love to You; On Bended Knee; Water Runs Dry
+M|Boyz II Men|II|1994|I'll Make Love to You; On Bended Knee; Water Runs Dry; Thank You
 H|Johnny Cash|American IV: The Man Comes Around|2002|Hurt; The Man Comes Around
 H|Miles Davis|Kind of Blue|1959|So What; Blue in Green
 M|Sia|1000 Forms of Fear|2014|Chandelier; Elastic Heart
@@ -394,7 +394,7 @@ E|AC/DC|Highway to Hell|1979|Highway to Hell; Girls Got Rhythm
 M|Lynyrd Skynyrd|(Pronounced 'Lĕh-'nérd 'Skin-'nérd)|1973|Free Bird; Simple Man; Tuesday's Gone
 M|Earth, Wind & Fire|I Am|1979|Boogie Wonderland; After the Love Has Gone
 M|Earth, Wind & Fire|That's the Way of the World|1975|Shining Star; That's the Way of the World
-M|Donna Summer|Bad Girls|1979|Hot Stuff; Bad Girls
+M|Donna Summer|Bad Girls|1979|Hot Stuff; Bad Girls; Dim All The Lights
 M|Bob Marley & The Wailers|Kaya|1978|Is This Love; Sun Is Shining
 E|John Lennon|Imagine|1971|Imagine; Jealous Guy
 E|Paul McCartney & Wings|Band on the Run|1973|Band on the Run; Jet; Let Me Roll It
@@ -436,30 +436,30 @@ E|Madonna|Madonna|1983|Holiday; Lucky Star; Borderline
 E|Madonna|Like a Prayer|1989|Like a Prayer; Express Yourself; Cherish
 E|U2|War|1983|Sunday Bloody Sunday; New Year's Day
 M|U2|The Unforgettable Fire|1984|Pride (In the Name of Love); Bad
-E|Bon Jovi|New Jersey|1988|Bad Medicine; I'll Be There for You; Born to Be My Baby
+E|Bon Jovi|New Jersey|1988|Bad Medicine; I'll Be There for You; Born to Be My Baby; Lay Your Hands On Me
 B|Def Leppard|Pyromania|1983|Photograph; Rock of Ages; Foolin'
 E|Billy Joel|Glass Houses|1980|You May Be Right; It's Still Rock and Roll to Me
-E|Billy Joel|An Innocent Man|1983|Uptown Girl; Tell Her About It; The Longest Time
+E|Billy Joel|An Innocent Man|1983|Uptown Girl; Tell Her About It; The Longest Time; An Innocent Man
 E|David Bowie|Let's Dance|1983|Let's Dance; Modern Love; China Girl
 E|The Rolling Stones|Tattoo You|1981|Start Me Up; Waiting on a Friend
 M|The Police|Zenyatta Mondatta|1980|Don't Stand So Close to Me; De Do Do Do, De Da Da Da
 M|The Police|Ghost in the Machine|1981|Every Little Thing She Does Is Magic
-E|Wham!|Make It Big|1984|Wake Me Up Before You Go-Go; Careless Whisper; Everything She Wants
-M|Culture Club|Colour by Numbers|1983|Karma Chameleon; Church of the Poison Mind
+E|Wham!|Make It Big|1984|Wake Me Up Before You Go-Go; Careless Whisper; Everything She Wants; Freedom
+M|Culture Club|Colour by Numbers|1983|Karma Chameleon; Church of the Poison Mind; Miss Me Blind
 E|Eurythmics|Sweet Dreams (Are Made of This)|1983|Sweet Dreams (Are Made of This); Love Is a Stranger
 M|Pat Benatar|Crimes of Passion|1980|Hit Me with Your Best Shot; Treat Me Right
 E|Joan Jett & The Blackhearts|I Love Rock 'n Roll|1981|I Love Rock 'n Roll; Crimson and Clover
 M|The Go-Go's|Beauty and the Beat|1981|We Got the Beat; Our Lips Are Sealed
 M|Survivor|Eye of the Tiger|1982|Eye of the Tiger
 E|Bryan Adams|Reckless|1984|Summer of '69; Heaven; Run to You
-M|Daryl Hall & John Oates|Private Eyes|1981|Private Eyes; I Can't Go for That (No Can Do)
-M|Daryl Hall & John Oates|H2O|1982|Maneater; One on One
+M|Daryl Hall & John Oates|Private Eyes|1981|Private Eyes; I Can't Go for That (No Can Do); Did It In A Minute
+M|Daryl Hall & John Oates|H2O|1982|Maneater; One on One; Family Man
 E|Phil Collins|Face Value|1981|In the Air Tonight; I Missed Again
-M|Phil Collins|...But Seriously|1989|Another Day in Paradise; I Wish It Would Rain Down
-M|Genesis|Invisible Touch|1986|Invisible Touch; Land of Confusion; Tonight, Tonight, Tonight
-M|Paula Abdul|Forever Your Girl|1988|Straight Up; Opposites Attract; Forever Your Girl
-M|Bobby Brown|Don't Be Cruel|1988|My Prerogative; Every Little Step
-M|New Kids on the Block|Hangin' Tough|1988|You Got It (The Right Stuff); Hangin' Tough; Please Don't Go Girl
+M|Phil Collins|...But Seriously|1989|Another Day in Paradise; I Wish It Would Rain Down; Do You Remember?; Something Happened on the Way to Heaven
+M|Genesis|Invisible Touch|1986|Invisible Touch; Land of Confusion; Tonight, Tonight, Tonight; Throwing It All Away; In Too Deep
+M|Paula Abdul|Forever Your Girl|1988|Straight Up; Opposites Attract; Forever Your Girl; Cold Hearted
+M|Bobby Brown|Don't Be Cruel|1988|My Prerogative; Every Little Step; Don't Be Cruel; Roni; Rock Wit'cha
+M|New Kids on the Block|Hangin' Tough|1988|You Got It (The Right Stuff); Hangin' Tough; Please Don't Go Girl; I'll Be Loving You (Forever); Cover Girl
 M|Metallica|...And Justice for All|1988|One
 M|Metallica|Ride the Lightning|1984|For Whom the Bell Tolls; Fade to Black
 M|Poison|Open Up and Say... Ahh!|1988|Every Rose Has Its Thorn; Nothin' but a Good Time
@@ -475,7 +475,7 @@ M|R.E.M.|Document|1987|It's the End of the World as We Know It (And I Feel Fine)
 H|Pixies|Doolittle|1989|Here Comes Your Man; Monkey Gone to Heaven
 M|The B-52's|Cosmic Thing|1989|Love Shack; Roam
 M|Billy Idol|Rebel Yell|1983|Rebel Yell; Eyes Without a Face
-M|Stevie Nicks|Bella Donna|1981|Edge of Seventeen; Stop Draggin' My Heart Around
+M|Stevie Nicks|Bella Donna|1981|Edge of Seventeen; Stop Draggin' My Heart Around; Leather and Lace
 M|Don Henley|Building the Perfect Beast|1984|The Boys of Summer; All She Wants to Do Is Dance
 M|Rush|Moving Pictures|1981|Tom Sawyer; Limelight
 M|Journey|Frontiers|1983|Separate Ways (Worlds Apart); Faithfully
@@ -484,7 +484,7 @@ M|Prince|Sign o' the Times|1987|Sign o' the Times; U Got the Look; If I Was Your
 E|Guns N' Roses|Use Your Illusion I|1991|November Rain; Don't Cry; Live and Let Die
 M|Guns N' Roses|Use Your Illusion II|1991|You Could Be Mine; Knockin' on Heaven's Door; Civil War
 M|AC/DC|The Razors Edge|1990|Thunderstruck; Moneytalks
-E|MC Hammer|Please Hammer Don't Hurt 'Em|1990|U Can't Touch This; Pray
+E|MC Hammer|Please Hammer Don't Hurt 'Em|1990|U Can't Touch This; Pray; Have You Seen Her
 E|Vanilla Ice|To the Extreme|1990|Ice Ice Baby; Play That Funky Music
 M|Pearl Jam|Vs.|1993|Daughter; Go
 M|Green Day|Nimrod|1997|Good Riddance (Time of Your Life); Hitchin' a Ride
@@ -493,19 +493,19 @@ M|Blur|Blur|1997|Song 2; Beetlebum
 M|The Verve|Urban Hymns|1997|Bitter Sweet Symphony; The Drugs Don't Work; Lucky Man
 E|The Cranberries|Everybody Else Is Doing It, So Why Can't We?|1993|Linger; Dreams
 E|The Cranberries|No Need to Argue|1994|Zombie; Ode to My Family
-E|Mariah Carey|Music Box|1993|Hero; Dreamlover; Without You
+E|Mariah Carey|Music Box|1993|Hero; Dreamlover; Without You; Never Forget You; Anytime You Need a Friend
 M|Mariah Carey|Butterfly|1997|Honey; My All
 M|Whitney Houston|The Bodyguard (Original Soundtrack Album)|1992|I Will Always Love You; I'm Every Woman; I Have Nothing
 E|Céline Dion|Let's Talk About Love|1997|My Heart Will Go On; The Reason
-M|Toni Braxton|Secrets|1996|Un-Break My Heart; You're Makin' Me High
-M|Boyz II Men|Cooleyhighharmony|1991|Motownphilly; It's So Hard to Say Goodbye to Yesterday
-M|Janet Jackson|janet.|1993|That's the Way Love Goes; Again; If
-E|Backstreet Boys|Backstreet's Back|1997|Everybody (Backstreet's Back); As Long as You Love Me
+M|Toni Braxton|Secrets|1996|Un-Break My Heart; You're Makin' Me High; Let It Flow; I Don't Want To; I Love Me Some Him
+M|Boyz II Men|Cooleyhighharmony|1991|Motownphilly; It's So Hard to Say Goodbye to Yesterday; End of the Road; Uhh Ahh; In the Still of the Nite (I'll Remember)
+M|Janet Jackson|janet.|1993|That's the Way Love Goes; Again; If; Any Time, Any Place; Because of Love; You Want This
+E|Backstreet Boys|Backstreet's Back|1997|Everybody (Backstreet's Back); As Long as You Love Me; All I Have to Give
 M|*NSYNC|*NSYNC|1997|Tearin' Up My Heart; I Want You Back
-E|Christina Aguilera|Christina Aguilera|1999|Genie in a Bottle; What a Girl Wants; Come On Over (All I Want Is You)
+E|Christina Aguilera|Christina Aguilera|1999|Genie in a Bottle; What a Girl Wants; Come On Over (All I Want Is You); Come on over Baby (All I Want Is You); I Turn to You
 E|Ricky Martin|Ricky Martin|1999|Livin' la Vida Loca; She's All I Ever Had
 M|Jennifer Lopez|On the 6|1999|If You Had My Love; Waiting for Tonight; Let's Get Loud
-M|Hanson|Middle of Nowhere|1997|MMMBop; Where's the Love
+M|Hanson|Middle of Nowhere|1997|MMMBop; Where's the Love; I Will Come to You
 M|Aqua|Aquarium|1997|Barbie Girl; Doctor Jones
 M|Savage Garden|Savage Garden|1997|Truly Madly Deeply; I Want You; To the Moon and Back
 M|Sheryl Crow|Sheryl Crow|1996|If It Makes You Happy; Everyday Is a Winding Road
@@ -525,13 +525,13 @@ M|Barenaked Ladies|Stunt|1998|One Week; It's All Been Done
 M|Semisonic|Feeling Strangely Fine|1998|Closing Time; Secret Smile
 M|Lenny Kravitz|Are You Gonna Go My Way|1993|Are You Gonna Go My Way; Believe
 M|Lenny Kravitz|5|1998|Fly Away; I Belong to You
-M|Aerosmith|Get a Grip|1993|Cryin'; Crazy; Livin' on the Edge
+M|Aerosmith|Get a Grip|1993|Cryin'; Crazy; Livin' on the Edge; Amazing
 M|Foo Fighters|There Is Nothing Left to Lose|1999|Learn to Fly; Breakout
 M|Beastie Boys|Ill Communication|1994|Sabotage; Sure Shot
 M|Beastie Boys|Hello Nasty|1998|Intergalactic; Body Movin'
-M|2Pac|Me Against the World|1995|Dear Mama; So Many Tears
+M|2Pac|Me Against the World|1995|Dear Mama; So Many Tears; Old School
 E|The Notorious B.I.G.|Life After Death|1997|Hypnotize; Mo Money Mo Problems; Sky's the Limit
-M|Puff Daddy & The Family|No Way Out|1997|I'll Be Missing You; Can't Nobody Hold Me Down; It's All About the Benjamins
+M|Puff Daddy & The Family|No Way Out|1997|I'll Be Missing You; Can't Nobody Hold Me Down; It's All About the Benjamins; Been Around the World; Victory
 E|Will Smith|Big Willie Style|1997|Gettin' Jiggy wit It; Miami; Men in Black
 E|Coolio|Gangsta's Paradise|1995|Gangsta's Paradise; 1, 2, 3, 4 (Sumpin' New)
 M|Cypress Hill|Black Sunday|1993|Insane in the Brain
@@ -539,8 +539,8 @@ M|Warren G|Regulate... G Funk Era|1994|Regulate; This D.J.
 M|Bone Thugs-N-Harmony|E. 1999 Eternal|1995|Tha Crossroads; 1st of tha Month
 M|DMX|It's Dark and Hell Is Hot|1998|Ruff Ryders' Anthem; Get at Me Dog
 M|DMX|...And Then There Was X|1999|Party Up (Up in Here); What's My Name?
-M|Brandy|Never Say Never|1998|The Boy Is Mine; Have You Ever?
-M|En Vogue|Funky Divas|1992|My Lovin' (You're Never Gonna Get It); Free Your Mind
+M|Brandy|Never Say Never|1998|The Boy Is Mine; Have You Ever?; Almost Doesn't Count
+M|En Vogue|Funky Divas|1992|My Lovin' (You're Never Gonna Get It); Free Your Mind; Giving Him Something He Can Feel; Give It Up, Turn It Loose
 E|TLC|FanMail|1999|No Scrubs; Unpretty
 H|Erykah Badu|Baduizm|1997|On & On; Next Lifetime
 M|Usher|My Way|1997|You Make Me Wanna...; Nice & Slow; My Way
@@ -560,11 +560,11 @@ E|Destiny's Child|Survivor|2001|Survivor; Bootylicious; Independent Women, Pt. 1
 M|Mary J. Blige|No More Drama|2001|Family Affair; No More Drama
 M|Mary J. Blige|The Breakthrough|2005|Be Without You; Enough Cryin
 M|Usher|8701|2001|U Remind Me; U Got It Bad; U Don't Have to Call
-E|Alicia Keys|The Diary of Alicia Keys|2003|If I Ain't Got You; You Don't Know My Name
+E|Alicia Keys|The Diary of Alicia Keys|2003|If I Ain't Got You; You Don't Know My Name; Diary; Karma
 M|Alicia Keys|As I Am|2007|No One; Like You'll Never See Me Again
 M|Ne-Yo|Because of You|2007|Because of You; Do You
 M|Ne-Yo|Year of the Gentleman|2008|Closer; Miss Independent; Mad
-M|Rihanna|Rated R|2009|Rude Boy; Russian Roulette
+M|Rihanna|Rated R|2009|Rude Boy; Russian Roulette; Hard
 M|Beyoncé|B'Day|2006|Irreplaceable; Déjà Vu
 E|Coldplay|X&Y|2005|Fix You; Speed of Sound; Talk
 M|The Killers|Sam's Town|2006|When You Were Young; Read My Mind
@@ -579,9 +579,9 @@ M|P!nk|I'm Not Dead|2006|Who Knew; U + Ur Hand; Stupid Girls
 M|P!nk|Funhouse|2008|So What; Sober; Please Don't Leave Me
 E|Nelly Furtado|Loose|2006|Promiscuous; Say It Right; Maneater
 M|Nelly Furtado|Whoa, Nelly!|2000|I'm Like a Bird; Turn Off the Light
-M|Fergie|The Dutchess|2006|Fergalicious; Big Girls Don't Cry; Glamorous
+M|Fergie|The Dutchess|2006|Fergalicious; Big Girls Don't Cry; Glamorous; London Bridge; Clumsy
 M|Black Eyed Peas|Elephunk|2003|Where Is the Love?; Shut Up; Hey Mama
-M|Black Eyed Peas|Monkey Business|2005|Don't Phunk with My Heart; My Humps; Pump It
+M|Black Eyed Peas|Monkey Business|2005|Don't Phunk with My Heart; My Humps; Pump It; Don't Lie
 M|Britney Spears|Britney|2001|I'm a Slave 4 U; Overprotected
 E|Britney Spears|In the Zone|2003|Toxic; Everytime; Me Against the Music
 M|Britney Spears|Blackout|2007|Gimme More; Piece of Me
@@ -596,8 +596,8 @@ M|Keane|Hopes and Fears|2004|Somewhere Only We Know; Everybody's Changing
 M|Natasha Bedingfield|Unwritten|2004|Unwritten; These Words
 M|Vanessa Carlton|Be Not Nobody|2002|A Thousand Miles; Ordinary Day
 M|Michelle Branch|The Spirit Room|2001|Everywhere; All You Wanted
-E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; Far Away
-M|3 Doors Down|The Better Life|2000|Kryptonite; Loser
+E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; Far Away; Savin' Me; If Everyone Cared
+M|3 Doors Down|The Better Life|2000|Kryptonite; Loser; Be Like That
 M|Lifehouse|No Name Face|2000|Hanging by a Moment; Sick Cycle Carousel
 M|Hoobastank|The Reason|2003|The Reason; Same Direction
 M|The All-American Rejects|Move Along|2005|Move Along; Dirty Little Secret; It Ends Tonight
@@ -610,15 +610,15 @@ M|Queens of the Stone Age|Songs for the Deaf|2002|No One Knows; Go with the Flow
 M|Audioslave|Audioslave|2002|Like a Stone; Cochise
 M|Jet|Get Born|2003|Are You Gonna Be My Girl; Look What You've Done
 M|Gnarls Barkley|St. Elsewhere|2006|Crazy; Smiley Faces
-E|Nelly|Nellyville|2002|Hot in Herre; Dilemma
+E|Nelly|Nellyville|2002|Hot in Herre; Dilemma; Air Force Ones
 M|Eminem|Encore|2004|Just Lose It; Mockingbird; Like Toy Soldiers
-M|50 Cent|The Massacre|2005|Candy Shop; Just a Lil Bit
+M|50 Cent|The Massacre|2005|Candy Shop; Just a Lil Bit; Disco Inferno; Outta Control
 E|Kanye West|Late Registration|2005|Gold Digger; Touch the Sky; Heard 'Em Say
-E|JAY-Z|The Blueprint 3|2009|Empire State of Mind; Run This Town
-M|T.I.|Paper Trail|2008|Live Your Life; Whatever You Like
+E|JAY-Z|The Blueprint 3|2009|Empire State of Mind; Run This Town; Young Forever
+M|T.I.|Paper Trail|2008|Live Your Life; Whatever You Like; Dead and Gone
 M|Akon|Konvicted|2006|Smack That; Don't Matter; I Wanna Love You
 M|T-Pain|Epiphany|2007|Buy U a Drank (Shawty Snappin'); Bartender
-M|Sean Paul|Dutty Rock|2002|Get Busy; Like Glue
+M|Sean Paul|Dutty Rock|2002|Get Busy; Like Glue; I'm Still in Love with You
 M|Shakira|Oral Fixation, Vol. 2|2005|Hips Don't Lie; Don't Bother
 M|Michael Bublé|It's Time|2005|Home; Feeling Good
 E|Lady Gaga|The Fame Monster|2009|Bad Romance; Telephone; Alejandro
@@ -626,25 +626,25 @@ M|Katy Perry|One of the Boys|2008|I Kissed a Girl; Hot n Cold; Waking Up in Vega
 M|Arctic Monkeys|Whatever People Say I Am, That's What I'm Not|2006|I Bet You Look Good on the Dancefloor; When the Sun Goes Down
 # The 2010s
 E|Bruno Mars|Unorthodox Jukebox|2012|Locked Out of Heaven; When I Was Your Man; Treasure
-E|The Weeknd|Beauty Behind the Madness|2015|Can't Feel My Face; The Hills; Earned It
+E|The Weeknd|Beauty Behind the Madness|2015|Can't Feel My Face; The Hills; Earned It; In the Night
 M|Khalid|American Teen|2017|Location; Young Dumb & Broke
 H|Miguel|Kaleidoscope Dream|2012|Adorn; How Many Drinks?
 M|John Legend|Love in the Future|2013|All of Me; Made to Love
 M|Beyoncé|4|2011|Love On Top; Run the World (Girls); Best Thing I Never Had
-M|Rihanna|Talk That Talk|2011|We Found Love; Where Have You Been
-M|Rihanna|Unapologetic|2012|Diamonds; Stay
+M|Rihanna|Talk That Talk|2011|We Found Love; Where Have You Been; Birthday Cake; You da One
+M|Rihanna|Unapologetic|2012|Diamonds; Stay; Pour It Up
 M|Coldplay|Mylo Xyloto|2011|Paradise; Every Teardrop Is a Waterfall
 M|Coldplay|A Head Full of Dreams|2015|Adventure of a Lifetime; Hymn for the Weekend
 M|Panic! At the Disco|Death of a Bachelor|2016|Victorious; Death of a Bachelor; Emperor's New Clothes
-M|Panic! At the Disco|Pray for the Wicked|2018|High Hopes; Say Amen (Saturday Night)
+M|Panic! At the Disco|Pray for the Wicked|2018|High Hopes; Say Amen (Saturday Night); Hey Look Ma, I Made It
 M|Paramore|Paramore|2013|Still Into You; Ain't It Fun
 M|Kelly Clarkson|Stronger|2011|Stronger (What Doesn't Kill You); Mr. Know It All
-M|Maroon 5|Overexposed|2012|Payphone; One More Night; Daylight
+M|Maroon 5|Overexposed|2012|Payphone; One More Night; Daylight; Love Somebody
 M|Maroon 5|V|2014|Maps; Animals; Sugar
 M|Eminem|Recovery|2010|Love the Way You Lie; Not Afraid
 M|Drake|Thank Me Later|2010|Find Your Love; Over
 M|Drake|Nothing Was the Same|2013|Started from the Bottom; Hold On, We're Going Home
-E|Drake|Scorpion|2018|God's Plan; In My Feelings; Nice for What
+E|Drake|Scorpion|2018|God's Plan; In My Feelings; Nice for What; Nonstop; I'm Upset
 E|Katy Perry|PRISM|2013|Roar; Dark Horse; Birthday
 M|Jonas Brothers|Happiness Begins|2019|Sucker; Only Human
 M|One Direction|Take Me Home|2012|Live While We're Young; Little Things; Kiss You
@@ -660,12 +660,12 @@ M|Harry Styles|Harry Styles|2017|Sign of the Times; Kiwi
 M|Doja Cat|Hot Pink|2019|Say So; Juicy; Streets
 M|Tyler, The Creator|Flower Boy|2017|See You Again; 911 / Mr. Lonely
 M|Post Malone|Stoney|2016|Congratulations; White Iverson; I Fall Apart
-M|Migos|Culture|2017|Bad and Boujee; T-Shirt
+M|Migos|Culture|2017|Bad and Boujee; T-Shirt; Slippery
 M|Lil Uzi Vert|Luv Is Rage 2|2017|XO Tour Llif3; The Way Life Goes
-M|Pitbull|Planet Pit|2011|Give Me Everything; Rain Over Me
+M|Pitbull|Planet Pit|2011|Give Me Everything; Rain Over Me; Hey Baby (Drop It to the Floor); International Love
 M|LMFAO|Sorry for Party Rocking|2011|Party Rock Anthem; Sexy and I Know It
-M|David Guetta|Nothing but the Beat|2011|Titanium; Without You; Turn Me On
-M|Calvin Harris|18 Months|2012|Feel So Close; Sweet Nothing; We Found Love
+M|David Guetta|Nothing but the Beat|2011|Titanium; Without You; Turn Me On; Where Them Girls At
+M|Calvin Harris|18 Months|2012|Feel So Close; Sweet Nothing; We Found Love; Let's Go
 M|The Chainsmokers|Memories...Do Not Open|2017|Something Just Like This; Paris
 E|Imagine Dragons|Evolve|2017|Believer; Thunder; Whatever It Takes
 M|Fall Out Boy|Save Rock and Roll|2013|My Songs Know What You Did in the Dark (Light Em Up); The Phoenix
@@ -676,20 +676,20 @@ M|Of Monsters and Men|My Head Is an Animal|2011|Little Talks; Mountain Sound
 M|Gotye|Making Mirrors|2011|Somebody That I Used to Know; Eyes Wide Open
 H|Lana Del Rey|Ultraviolence|2014|West Coast; Brooklyn Baby
 M|Pharrell Williams|G I R L|2014|Happy; Marilyn Monroe
-M|Meghan Trainor|Title|2015|All About That Bass; Lips Are Movin; Dear Future Husband
+M|Meghan Trainor|Title|2015|All About That Bass; Lips Are Movin; Dear Future Husband; Like I'm Gonna Lose You
 M|Justin Timberlake|The 20/20 Experience|2013|Mirrors; Suit & Tie
-M|Halsey|Manic|2020|Without Me; Graveyard
+M|Halsey|Manic|2020|Without Me; Graveyard; You should be sad
 # The 2020s
 E|Adele|30|2021|Easy on Me; Oh My God
 E|Ariana Grande|Positions|2020|positions; 34+35; pov
 E|Ariana Grande|eternal sunshine|2024|we can't be friends (wait for your love); yes, and?
 E|Billie Eilish|Happier Than Ever|2021|Happier Than Ever; Therefore I Am; Your Power
 E|Taylor Swift|evermore|2020|willow; champagne problems
-E|Taylor Swift|THE TORTURED POETS DEPARTMENT|2024|Fortnight; I Can Do It With a Broken Heart
+E|Taylor Swift|THE TORTURED POETS DEPARTMENT|2024|Fortnight; I Can Do It With a Broken Heart; Down Bad
 E|Miley Cyrus|Endless Summer Vacation|2023|Flowers; Jaded
 M|Miley Cyrus|Plastic Hearts|2020|Midnight Sky; Prisoner
 M|Selena Gomez|Rare|2020|Lose You to Love Me; Rare
-E|Justin Bieber|Justice|2021|Peaches; Holy; Ghost
+E|Justin Bieber|Justice|2021|Peaches; Holy; Ghost; Lonely; Anyone
 E|Silk Sonic|An Evening with Silk Sonic|2021|Leave the Door Open; Smokin Out the Window; Skate
 E|Lizzo|Special|2022|About Damn Time; 2 Be Loved (Am I Ready)
 E|The Weeknd|Dawn FM|2022|Take My Breath; Out of Time; Sacrifice
@@ -698,7 +698,7 @@ E|Dua Lipa|Radical Optimism|2024|Houdini; Training Season; Illusion
 E|Lady Gaga|Chromatica|2020|Rain on Me; Stupid Love
 E|Lady Gaga|MAYHEM|2025|Abracadabra; Die with a Smile; Disease
 E|Travis Scott|UTOPIA|2023|FE!N; I KNOW ?
-E|Kendrick Lamar|GNX|2024|luther; tv off; squabble up
+E|Kendrick Lamar|GNX|2024|luther; tv off; squabble up; peekaboo
 E|Charli xcx|BRAT|2024|360; Apple; Von dutch
 E|Benson Boone|Fireworks & Rollerblades|2024|Beautiful Things; Slow It Down
 E|Teddy Swims|I've Tried Everything but Therapy (Part 1)|2023|Lose Control; The Door
@@ -721,7 +721,7 @@ B|The Chicks|Fly|1999|Cowboy Take Me Away; Goodbye Earl; Ready to Run
 E|Tim McGraw|Live Like You Were Dying|2004|Live Like You Were Dying; Back When
 M|Tim McGraw|Not a Moment Too Soon|1994|Don't Take the Girl; Indian Outlaw
 E|Faith Hill|Breathe|1999|Breathe; The Way You Love Me
-M|Kenny Chesney|When the Sun Goes Down|2004|When the Sun Goes Down; There Goes My Life
+M|Kenny Chesney|When the Sun Goes Down|2004|When the Sun Goes Down; There Goes My Life; I Go Back
 M|Keith Urban|Be Here|2004|Days Go By
 E|Rascal Flatts|Feels Like Today|2004|Bless the Broken Road; Fast Cars and Freedom
 E|Lady A|Need You Now|2010|Need You Now; American Honey
@@ -730,8 +730,8 @@ B|Luke Bryan|Crash My Party|2013|Play It Again; That's My Kind of Night; Crash M
 B|Blake Shelton|Red River Blue|2011|Honey Bee; God Gave Me You
 M|Miranda Lambert|Revolution|2009|The House That Built Me; White Liar
 E|Zac Brown Band|The Foundation|2008|Chicken Fried; Toes; Whatever It Is
-E|Morgan Wallen|One Thing at a Time|2023|Last Night; Thinkin' Bout Me; You Proof
-E|Luke Combs|Gettin' Old|2023|Fast Car; Love You Anyway
+E|Morgan Wallen|One Thing at a Time|2023|Last Night; Thinkin' Bout Me; You Proof; Thought You Should Know; One Thing At A Time; Everything I Love; Ain’t That Some; I Wrote The Book; Cowgirls
+E|Luke Combs|Gettin' Old|2023|Fast Car; Love You Anyway; Where the Wild Things Are
 E|Zach Bryan|Zach Bryan|2023|I Remember Everything; Hey Driver
 M|Sam Hunt|Montevallo|2014|Take Your Time; House Party; Leave the Night On
 M|Thomas Rhett|Tangled Up|2015|Die a Happy Man; T-Shirt
@@ -779,13 +779,13 @@ E|Belinda Carlisle|Heaven on Earth|1987|Heaven Is a Place on Earth; I Get Weak; 
 E|Men at Work|Business as Usual|1981|Down Under; Who Can It Be Now?
 E|The Human League|Dare|1981|Don't You Want Me; Love Action (I Believe in Love)
 E|Soft Cell|Non-Stop Erotic Cabaret|1981|Tainted Love; Bedsitter
-E|Olivia Newton-John|Physical|1981|Physical; Make a Move on Me
+E|Olivia Newton-John|Physical|1981|Physical; Make a Move on Me; Twist Of Fate
 M|Kim Carnes|Mistaken Identity|1981|Bette Davis Eyes; Draw of the Cards
 E|Billy Ocean|Suddenly|1984|Caribbean Queen (No More Love on the Run); Loverboy; Suddenly
 E|Richard Marx|Repeat Offender|1989|Right Here Waiting; Satisfied; Angelia
 B|Kylie Minogue|Kylie|1988|I Should Be So Lucky; The Loco-Motion
-E|Lionel Richie|Dancing on the Ceiling|1986|Dancing on the Ceiling; Say You, Say Me
-B|Stevie Wonder|Hotter Than July|1980|Master Blaster (Jammin'); Happy Birthday; Lately
+E|Lionel Richie|Dancing on the Ceiling|1986|Dancing on the Ceiling; Say You, Say Me; Love Will Conquer All; Ballerina Girl
+B|Stevie Wonder|Hotter Than July|1980|Master Blaster (Jammin'); Happy Birthday; Lately; I Ain't Gonna Stand for It
 E|Diana Ross|Diana|1980|Upside Down; I'm Coming Out
 E|Chaka Khan|I Feel for You|1984|I Feel for You; Through the Fire
 B|Luther Vandross|Never Too Much|1981|Never Too Much; A House Is Not a Home
@@ -809,11 +809,11 @@ B|Reba McEntire|Whoever's in New England|1986|Whoever's in New England; Little R
 M|Hank Williams, Jr.|Major Moves|1984|All My Rowdy Friends Are Coming Over Tonight; Attitude Adjustment
 # 90s
 E|Ace of Base|The Sign|1993|The Sign; All That She Wants; Don't Turn Around
-B|Mariah Carey|Mariah Carey|1990|Vision of Love; Someday; Love Takes Time
+B|Mariah Carey|Mariah Carey|1990|Vision of Love; Someday; Love Takes Time; I Don't Wanna Cry
 B|Robbie Williams|Life Thru a Lens|1997|Angels; Let Me Entertain You
 E|Seal|Seal|1994|Kiss from a Rose; Prayer for the Dying; Don't Cry
-B|Paula Abdul|Spellbound|1991|Rush Rush; The Promise of a New Day
-E|Wilson Phillips|Wilson Phillips|1990|Hold On; Release Me; You're in Love
+B|Paula Abdul|Spellbound|1991|Rush Rush; The Promise of a New Day; Blowing Kisses in the Wind
+E|Wilson Phillips|Wilson Phillips|1990|Hold On; Release Me; You're in Love; Impulsive
 B|Counting Crows|Recovering the Satellites|1996|A Long December; Angels of the Silences
 B|Aerosmith|Nine Lives|1997|Pink; Falling in Love (Is Hard on the Knees)
 B|Bon Jovi|Keep the Faith|1992|Keep the Faith; Bed of Roses; In These Arms
@@ -836,17 +836,17 @@ E|Naughty by Nature|Naughty by Nature|1991|O.P.P.; Everything's Gonna Be Alright
 E|Kris Kross|Totally Krossed Out|1992|Jump; Warm It Up
 E|Sir Mix-a-Lot|Mack Daddy|1992|Baby Got Back; One Time's Got No Case
 E|House of Pain|House of Pain|1992|Jump Around; Shamrocks and Shenanigans
-B|Busta Rhymes|When Disaster Strikes...|1997|Put Your Hands Where My Eyes Could See; Dangerous
-B|Mase|Harlem World|1997|Feel So Good; What You Want
+B|Busta Rhymes|When Disaster Strikes...|1997|Put Your Hands Where My Eyes Could See; Dangerous; Turn It Up
+B|Mase|Harlem World|1997|Feel So Good; What You Want; Lookin' at Me
 E|Juvenile|400 Degreez|1998|Back That Azz Up; Ha
 E|Ice Cube|The Predator|1992|It Was a Good Day; Check Yo Self
 E|Montell Jordan|This Is How We Do It|1995|This Is How We Do It; Somethin' 4 da Honeyz
 B|Boyz II Men|Evolution|1997|4 Seasons of Loneliness; A Song for Mama
-E|Whitney Houston|My Love Is Your Love|1998|My Love Is Your Love; It's Not Right but It's Okay; Heartbreak Hotel
-B|Brandy|Brandy|1994|I Wanna Be Down; Baby
+E|Whitney Houston|My Love Is Your Love|1998|My Love Is Your Love; It's Not Right but It's Okay; Heartbreak Hotel; When You Believe (from The Prince of Egypt)
+B|Brandy|Brandy|1994|I Wanna Be Down; Baby; Brokenhearted; Best Friend
 B|Monica|The Boy Is Mine|1998|The First Night; Angel of Mine; For You I Will
-B|Aaliyah|One in a Million|1996|One in a Million; If Your Girl Only Knew; 4 Page Letter
-B|SWV|It's About Time|1992|Weak; Right Here; I'm So into You
+B|Aaliyah|One in a Million|1996|One in a Million; If Your Girl Only Knew; 4 Page Letter; The One I Gave My Heart To
+B|SWV|It's About Time|1992|Weak; Right Here; I'm So into You; Anything
 E|Blackstreet|Another Level|1996|No Diggity; Don't Leave Me
 E|Ginuwine|Ginuwine... The Bachelor|1996|Pony; Tell Me Do U Wanna
 M|K-Ci & JoJo|Love Always|1997|All My Life; Last Night's Letter
@@ -858,7 +858,7 @@ E|Faith Hill|Faith|1998|This Kiss; Let Me Let Go
 M|Deana Carter|Did I Shave My Legs for This?|1996|Strawberry Wine; We Danced Anyway
 B|Reba McEntire|For My Broken Heart|1991|For My Broken Heart; Is There Life Out There
 B|Vince Gill|I Still Believe in You|1992|I Still Believe in You; Don't Let Our Love Start Slippin' Away
-E|Lonestar|Lonely Grill|1999|Amazed; Smile
+E|Lonestar|Lonely Grill|1999|Amazed; Smile; What About Now
 B|Toby Keith|Toby Keith|1993|Should've Been a Cowboy; Wish I Didn't Know Now
 B|Martina McBride|Evolution|1997|A Broken Wing; Wrong Again
 M|Clint Black|Killin' Time|1989|Killin' Time; A Better Man
@@ -872,7 +872,7 @@ E|Papa Roach|Infest|2000|Last Resort; Broken Home
 B|Limp Bizkit|Chocolate Starfish and the Hot Dog Flavored Water|2000|Rollin' (Air Raid Vehicle); My Way; Take a Look Around
 E|Disturbed|The Sickness|2000|Down with the Sickness; Stupify
 B|Creed|Weathered|2001|My Sacrifice; One Last Breath
-B|Daughtry|Daughtry|2006|It's Not Over; Home; Over You
+B|Daughtry|Daughtry|2006|It's Not Over; Home; Over You; Feels Like Tonight
 E|The Darkness|Permission to Land|2003|I Believe in a Thing Called Love; Growing on Me
 B|Three Days Grace|One-X|2006|Animal I Have Become; Pain; Never Too Late
 B|Switchfoot|The Beautiful Letdown|2003|Meant to Live; Dare You to Move
@@ -888,15 +888,15 @@ E|Chamillionaire|The Sound of Revenge|2005|Ridin'; Turn It Up
 B|Lil Jon & The East Side Boyz|Crunk Juice|2004|What U Gon' Do; Lovers and Friends
 E|Ja Rule|Pain Is Love|2001|Always on Time; Livin' It Up
 M|Fat Joe|Jealous Ones Still Envy (J.O.S.E.)|2001|What's Luv?; We Thuggin'
-E|Flo Rida|Mail on Sunday|2008|Low; Elevator
+E|Flo Rida|Mail on Sunday|2008|Low; Elevator; In the Ayer
 B|Ciara|Goodies|2004|Goodies; Oh; One, Two Step
-B|Chris Brown|Chris Brown|2005|Run It!; Yo (Excuse Me Miss)
+B|Chris Brown|Chris Brown|2005|Run It!; Yo (Excuse Me Miss); Gimme That; Say Goodbye
 M|Mario|Turning Point|2004|Let Me Love You; How Could You
-M|Keyshia Cole|Just Like You|2007|Let It Go; I Remember
+M|Keyshia Cole|Just Like You|2007|Let It Go; I Remember; Heaven Sent
 B|John Legend|Once Again|2006|Save Room; Heaven
 B|Jennifer Hudson|Jennifer Hudson|2008|Spotlight; If This Isn't Love
 E|Leona Lewis|Spirit|2007|Bleeding Love; Better in Time
-E|Jordin Sparks|Jordin Sparks|2007|Tattoo; No Air
+E|Jordin Sparks|Jordin Sparks|2007|Tattoo; No Air; One Step At a Time
 B|Brad Paisley|Time Well Wasted|2005|Alcohol; When I Get Where I'm Going; The World
 B|Kenny Chesney|No Shoes, No Shirt, No Problems|2002|The Good Stuff; Young; No Shoes, No Shirt, No Problems
 B|Sugarland|Enjoy the Ride|2006|Stay; Settlin'; Want To
@@ -924,11 +924,11 @@ B|J. Cole|KOD|2018|KOD; ATM
 B|Future|DS2|2015|Where Ya At; Stick Talk
 B|21 Savage|i am > i was|2018|a lot; monster
 B|Lil Baby|My Turn|2020|Woah; Sum 2 Prove; Emotionally Scarred
-E|Megan Thee Stallion|Good News|2020|Body; Savage Remix
+E|Megan Thee Stallion|Good News|2020|Body; Savage Remix; Cry Baby
 E|Jack Harlow|Come Home the Kids Miss You|2022|First Class; Nail Tech
 E|Roddy Ricch|Please Excuse Me for Being Antisocial|2019|The Box; High Fashion
 B|DaBaby|KIRK|2019|BOP
-E|Pop Smoke|Shoot for the Stars Aim for the Moon|2020|For the Night; What You Know Bout Love; Mood Swings
+E|Pop Smoke|Shoot for the Stars Aim for the Moon|2020|For the Night; What You Know Bout Love; Mood Swings; The Woo
 B|Chris Brown|F.A.M.E.|2011|Look at Me Now; Yeah 3x; She Ain't You
 B|Miguel|Wildheart|2015|Coffee; Waves
 M|H.E.R.|H.E.R.|2017|Focus; Best Part
@@ -936,20 +936,20 @@ E|Ella Mai|Ella Mai|2018|Boo'd Up; Trip
 B|Daniel Caesar|Freudian|2017|Get You; Best Part
 B|Summer Walker|Over It|2019|Playing Games; Come Thru
 M|Giveon|Give or Take|2022|For Tonight; Lie Again
-B|Jason Aldean|My Kinda Party|2010|Dirt Road Anthem; My Kinda Party; Don't You Wanna Stay
+B|Jason Aldean|My Kinda Party|2010|Dirt Road Anthem; My Kinda Party; Don't You Wanna Stay; Fly Over States
 B|Eric Church|Chief|2011|Springsteen; Drink in My Hand
 B|Thomas Rhett|Life Changes|2017|Marry Me; Unforgettable; Craving You
-E|Dan + Shay|Dan + Shay|2018|Tequila; Speechless
+E|Dan + Shay|Dan + Shay|2018|Tequila; Speechless; All To Myself
 B|Kane Brown|Experiment|2018|Good as You; Lose It; Homesick
 B|Maren Morris|HERO|2016|My Church; 80s Mercedes
 M|Old Dominion|Happy Endings|2017|No Such Thing as a Broken Heart; Written in the Sand
 M|Cole Swindell|You Should Be Here|2016|You Should Be Here; Middle of a Memory
-B|Bailey Zimmerman|Religiously. The Album.|2023|Rock and a Hard Place; Fall in Love
+B|Bailey Zimmerman|Religiously. The Album.|2023|Rock and a Hard Place; Fall in Love; Religiously; Where It Ends
 E|Jelly Roll|Beautifully Broken|2024|I Am Not Okay; Liar
-E|Morgan Wallen|I'm the Problem|2025|I'm the Problem; Love Somebody
-B|Luke Combs|Growin' Up|2022|The Kind of Love We Make; Going, Going, Gone
+E|Morgan Wallen|I'm the Problem|2025|I'm the Problem; Love Somebody; Lies Lies Lies; Just In Case; What I Want; I Got Better; Smile; I Ain't Comin' Back; 20 Cigarettes; Superman; Don't We
+B|Luke Combs|Growin' Up|2022|The Kind of Love We Make; Going, Going, Gone; Doin' This
 E|Sabrina Carpenter|Man's Best Friend|2025|Manchild; Tears; When Did You Get Hot?
-E|Tate McRae|So Close to What|2025|Sports car; It's ok I'm ok
+E|Tate McRae|So Close to What|2025|Sports car; It's ok I'm ok; Revolving door
 E|Benson Boone|American Heart|2025|Mystical Magical; Sorry I'm Here for Someone Else
 M|Doechii|Alligator Bites Never Heal|2024|DENIAL IS A RIVER; NISSAN ALTIMA
 M|Lola Young|This Wasn't Meant for You Anyway|2024|Messy; Conceited
@@ -963,19 +963,19 @@ E|Bad Bunny|DeBÍ TiRAR MáS FOToS|2025|DtMF; BAILE INoLVIDABLE; NUEVAYoL; EoO
 B|Bad Bunny|nadie sabe lo que va a pasar mañana|2023|MONACO; PERRO NEGRO; WHERE SHE GOES
 E|Drake|Certified Lover Boy|2021|Way 2 Sexy; Knife Talk; Girls Want Girls
 B|Drake|Honestly, Nevermind|2022|Jimmy Cooks; Sticky; Massive
-E|Drake|For All the Dogs|2023|First Person Shooter; IDGAF; Slime You Out
+E|Drake|For All the Dogs|2023|First Person Shooter; IDGAF; Slime You Out; Rich Baby Daddy
 E|Drake & 21 Savage|Her Loss|2022|Rich Flex; Spin Bout U
 B|Kanye West|Donda|2021|Hurricane; Moon; Off the Grid
 B|Kendrick Lamar|Mr. Morale & The Big Steppers|2022|N95; Die Hard; Silent Hill
 B|J. Cole|The Off-Season|2021|m y . l i f e; a m a r i; p r i d e . i s . t h e . d e v i l
 B|Tyler, The Creator|CALL ME IF YOU GET LOST|2021|WUSYANAME; LUMBERJACK
-E|Tyler, The Creator|CHROMAKOPIA|2024|Sticky; NOID; St. Chroma
+E|Tyler, The Creator|CHROMAKOPIA|2024|Sticky; NOID; St. Chroma; Like Him
 E|Future|I NEVER LIKED YOU|2022|WAIT FOR U; PUFFIN ON ZOOTIEZ
 E|Future & Metro Boomin|WE DON'T TRUST YOU|2024|Like That; Type Shit
 E|Metro Boomin|HEROES & VILLAINS|2022|Creepin'; Superhero (Heroes & Villains); Trance
 B|Lil Uzi Vert|Eternal Atake|2020|Futsal Shuffle 2020; That Way
 B|Juice WRLD|Legends Never Die|2020|Wishing Well; Come & Go; Righteous
-M|Lil Durk|7220|2022|AHHH HA; What Happened to Virgil
+M|Lil Durk|7220|2022|AHHH HA; What Happened to Virgil; Broadway Girls
 M|Polo G|Hall of Fame|2021|RAPSTAR; GNF (OKOKOK)
 M|GloRilla|GLORIOUS|2024|TGIF; WHATCHU KNO ABOUT ME
 M|Latto|777|2022|Big Energy; Wheelie
@@ -990,7 +990,7 @@ B|Megan Moroney|Am I Okay?|2024|Am I Okay?; No Caller ID
 M|Parker McCollum|Gold Chain Cowboy|2021|Pretty Heart; To Be Loved by You
 M|Carly Pearce|29: Written in Stone|2021|What He Didn't Do; Never Wanted to Be That Girl
 M|HARDY|the mockingbird & THE CROW|2023|wait in the truck; TRUCK BED
-E|Taylor Swift|The Life of a Showgirl|2025|The Fate of Ophelia; Opalite
+E|Taylor Swift|The Life of a Showgirl|2025|The Fate of Ophelia; Opalite; Elizabeth Taylor
 B|Justin Bieber|Changes|2020|Yummy; Intentions; Forever
 M|Justin Bieber|SWAG|2025|DAISIES; YUKON
 E|Ed Sheeran|= (Equals)|2021|Bad Habits; Shivers; Overpass Graffiti
@@ -1009,7 +1009,7 @@ M|Paramore|This Is Why|2023|This Is Why; The News
 M|Foo Fighters|But Here We Are|2023|Rescued; Under You
 M|twenty one pilots|Scaled and Icy|2021|Shy Away; Saturday
 M|twenty one pilots|Clancy|2024|Overcompensate; Next Semester
-M|Olivia Dean|The Art of Loving|2025|Man I Need; Nice to Each Other
+M|Olivia Dean|The Art of Loving|2025|Man I Need; Nice to Each Other; So Easy (To Fall In Love); A Couple Minutes
 M|sombr|I Barely Know Her|2025|back to friends; undressed
 M|Tate McRae|i used to think i could fly|2022|she's all i wanna be; chaotic
 M|Hozier|Unreal Unearth|2023|Eat Your Young; Francesca
@@ -1524,7 +1524,7 @@ G|Newsboys|Born Again|2010|Born Again
 G|Newsboys|God's Not Dead|2011|God's Not Dead (Like a Lion)
 G|Michael W. Smith|Go West Young Man|1990|Place in This World
 G|Michael W. Smith|Worship|2001|Above All; Open the Eyes of My Heart
-E|Amy Grant|Heart in Motion|1991|Baby Baby; Every Heartbeat; That's What Love Is For
+E|Amy Grant|Heart in Motion|1991|Baby Baby; Every Heartbeat; That's What Love Is For; Good for Me; I Will Remember You
 G|Amy Grant|Lead Me On|1988|Lead Me On
 G|Third Day|Wherever You Are|2005|Cry Out to Jesus
 G|Third Day|Revelation|2008|Call My Name; Revelation
@@ -1622,21 +1622,21 @@ B|Mac Miller|The Divine Feminine|2016|Cinderella
 B|Zara Larsson|So Good|2017|Lush Life
 B|Måneskin|Chosen|2017|Beggin'
 E|Dominic Fike|Don't Forget About Me, Demos|2018|Babydoll
-E|Morgan Wallen|If I Know Me|2018|Chasin' You
+E|Morgan Wallen|If I Know Me|2018|Chasin' You; Whiskey Glasses
 B|SHAED|MELT|2018|Trampoline
 E|Nat "King" Cole|The Christmas Song|2018|The Christmas Song (Merry Christmas To You)
 E*|SAINt JHN|Roses - Single|2018|Roses
 E|Chris Brown|Indigo (Extended)|2019|Under the Influence; No Guidance
-E|Luke Combs|What You See Ain't Always What You Get|2019|Forever After All
-B|Mustard|Perfect Ten|2019|Ballin’
+E|Luke Combs|What You See Ain't Always What You Get|2019|Forever After All; Lovin' on You; Better Together
+B|Mustard|Perfect Ten|2019|Ballin’; Pure Water
 B|Lil Mosey|Certified Hitmaker|2019|Blueberry Faygo
 E|Camila Cabello|Romance|2019|My Oh My; Señorita
 B|Old Dominion|Old Dominion|2019|One Man Band
 B|Jason Aldean|9|2019|Got What I Got
 B|Surfaces|Where the Light Is|2019|Sunday Best
-B|Juice WRLD|Death Race For Love|2019|Bandit
-B|Lil Nas X|7|2019|Panini
-B|Young Thug|So Much Fun|2019|Hot
+B|Juice WRLD|Death Race For Love|2019|Bandit; Robbery
+B|Lil Nas X|7|2019|Panini; Old Town Road
+B|Young Thug|So Much Fun|2019|Hot; The London
 B|Pop Smoke|Meet The Woo|2019|Dior
 B|Miranda Lambert|Wildcard|2019|Bluebird
 E*|Maren Morris & Hozier|The Bones - Single|2019|The Bones
@@ -2072,7 +2072,7 @@ E|Capital Cities|In A Tidal Wave of Mystery|2013|Safe and Sound
 B|Ariana Grande|Yours Truly|2013|The Way
 B|Selena Gomez|Stars Dance|2013|Come & Get It
 B|Lady Gaga|ARTPOP|2013|Applause
-B|Ellie Goulding|Halcyon|2013|Burn
+B|Ellie Goulding|Halcyon|2013|Burn; I Need Your Love
 B|Lil Wayne|I Am Not a Human Being II|2013|Love Me
 B|Aloe Blacc|Lift Your Spirit|2013|The Man
 B|J. Cole|Born Sinner|2013|Power Trip
@@ -2407,9 +2407,9 @@ B|Marc Anthony|Marc Anthony|1999|You Sang to Me; I Need to Know
 B|Montell Jordan|Get It On...Tonite|1999|Get It On Tonite
 B|Macy Gray|On How Life Is|1999|I Try
 E|Crazy Town|The Gift of Game|1999|Butterfly
-B|Blaque|Blaque|1999|Bring It All to Me
+B|Blaque|Blaque|1999|Bring It All to Me; 808
 B|Moby|Play: The Complete Recordings|1999|South Side
-B|Enrique Iglesias|Enrique|1999|Be with You
+B|Enrique Iglesias|Enrique|1999|Be with You; Bailamos
 B|Mariah Carey|Rainbow|1999|Thank God I Found You; Heartbreaker
 E|Eiffel 65|Europop|1999|Blue (Da Ba Dee)
 B|Sting|Brand New Day|1999|Desert Rose
@@ -2419,9 +2419,9 @@ B|Donell Jones|Where I Wanna Be|1999|U Know What's Up; Where I Wanna Be
 B|soulDecision|No One Does It Better|1999|Faded
 B|Westlife|Westlife|1999|Swear It Again
 B|Toby Keith|How Do You Like Me Now?!|1999|How Do You Like Me Now?!; You Shouldn't Kiss Me Like This
-B|Tim McGraw|A Place in the Sun|1999|My Best Friend
+B|Tim McGraw|A Place in the Sun|1999|My Best Friend; Please Remember Me
 B|Eve 6|Horrorscope|1999|Here's to the Night
-B|LFO|Lfo|1999|Girl On TV
+B|LFO|Lfo|1999|Girl On TV; Summer Girls
 B*|Céline Dion|All the Way...A Decade of Song|1999|That's the Way It Is
 B|Joe|My Name Is Joe|2000|I Wanna Know; Stutter
 B|The Calling|Camino Palmero|2000|Wherever You Will Go
@@ -2864,8 +2864,8 @@ B*|Go West|The King of Wishful Thinking|1990|King of Wishful Thinking
 B*|Taylor Dayne|Tell It to My Heart|1990|Love Will Lead You Back; With Every Beat of My Heart; I'll Be Your Shelter
 B*|DNA|RetroSpective: The Best of Suzanne Vega|1990|Tom's Diner
 E|The Proclaimers|Sunshine On Leith|1988|I'm Gonna Be (500 Miles)
-B|Chicago|Chicago 19|1988|What Kind of Man Would I Be?
-B|Milli Vanilli|All or Nothing|1988|All or Nothing
+B|Chicago|Chicago 19|1988|What Kind of Man Would I Be?; Look Away
+B|Milli Vanilli|All or Nothing|1988|All or Nothing; Girl You Know It's True; Baby Don't Forget My Number
 B|Melissa Etheridge|Melissa Etheridge|1988|Like the Way I Do
 B*|Stevie B|Love And Emotion|1990|Because I Love You (Postman song)
 B*|Roxette|Look Sharp! 30th Anniversary Edition|1988|Dangerous; The Look; Listen To Your Heart
@@ -2879,19 +2879,19 @@ B|Jane Child|Jane Child|1989|Don't Wanna Fall In Love
 B|Seduction|Nothing Matters Without Love|1989|Two to Make It Right
 B|James Ingram|It's Real|1989|I Don't Have the Heart
 B|Tommy Page|Paintings In My Mind|1989|I'll Be Your Everything
-B|Jody Watley|Larger Than Life|1989|Everything
-B|Soul II Soul|Keep On Movin'|1989|Back to Life
+B|Jody Watley|Larger Than Life|1989|Everything; Real Love
+B|Soul II Soul|Keep On Movin'|1989|Back to Life; Keep On Movin'
 B|Michel'le|Michel'le|1989|No More Lies
 B|After 7|After 7|1989|Ready or Not; Can't Stop
 B|Lou Gramm|Long Hard Look|1989|Just Between You and Me
 B|Tesla|The Great Radio Controversy|1989|Love Song
-B|Bad English|Bad English|1989|Price of Love
+B|Bad English|Bad English|1989|Price of Love; When I See You Smile
 B|UB40|Labour of Love II|1989|The Way You Do the Things You Do; Here I Am (Come and Take Me)
-B|Skid Row|Skid Row|1989|I Remember You
+B|Skid Row|Skid Row|1989|I Remember You; 18 And Life
 B|Faith No More|The Real Thing|1989|Epic
-B|Cher|Heart of Stone|1989|Just Like Jesse James
+B|Cher|Heart of Stone|1989|Just Like Jesse James; If I Could Turn Back Time; After All (Love Theme from "Chances Are")
 E|Chris Isaak|Heart Shaped World|1989|Wicked Game
-B|Babyface|Tender Lover|1989|Whip Appeal
+B|Babyface|Tender Lover|1989|Whip Appeal; It's No Crime
 B|The Cover Girls|We Can't Go Wrong|1989|We Can't Go Wrong
 B|New Kids On the Block|Merry, Merry Christmas|1989|This One's for the Children
 B|Kiss|Hot In the Shade|1989|Forever
@@ -2970,7 +2970,7 @@ B|Natural Selection|Natural Selection|1991|Do Anything
 B|Rod Stewart|Vagabond Heart|1991|Have I Told You Lately; Rhythm of My Heart; The Motown Song
 B|Gloria Estefan|Into the Light|1991|Coming Out of the Dark
 B|Lenny Kravitz|Mama Said|1991|It Ain't Over 'Til It's Over
-B|Tevin Campbell|T.E.V.I.N.|1991|Tell Me What You Want Me to do
+B|Tevin Campbell|T.E.V.I.N.|1991|Tell Me What You Want Me to do; Round and Round
 E|DJ Jazzy Jeff & The Fresh Prince|Homebase|1991|Summertime
 B|P.M. Dawn|Of the Heart, Of the Soul and of the Cross: The Utopian Experience|1991|Set Adrift On Memory Bliss
 B|MC Hammer|Too Legit to Quit|1991|2 Legit 2 Quit
@@ -3036,7 +3036,7 @@ B|Michael Bolton|Timeless (The Classics)|1992|To Love Somebody
 B|Go West|Indian Summer|1992|Faithful
 B|Charles & Eddie|Duophonic|1992|Would I Lie To You?
 B|Das EFX|Dead Serious|1992|They Want EFX
-B|Taylor Dayne|Soul Dancing|1992|Can't Get Enough of Your Love
+B|Taylor Dayne|Soul Dancing|1992|Can't Get Enough of Your Love; Tell It to My Heart
 E*|Eric Clapton|Rush (Music from the Motion Picture Soundtrack)|1992|Tears In Heaven
 B*|Madonna|Something to Remember|1992|I'll Remember (Theme from the Motion Picture "With Honors"); This Used to Be My Playground; You'll See; Crazy for You
 B*|Duice|Harsh Times (Original Motion Picture Soundtrack)|1992|Dazzey Duks
@@ -3072,7 +3072,7 @@ B|Melissa Etheridge|Yes I Am|1993|Come To My Window; I'm the Only One; If I Want
 B|95 South|Quad City Knock|1993|Whoot, There It Is
 B|Naughty By Nature|19Naughtyiii|1993|Hip Hop Hooray
 B|Aaron Hall|The Truth|1993|I Miss You
-B|Xscape|Hummin' Comin' at 'Cha|1993|Understanding
+B|Xscape|Hummin' Comin' at 'Cha|1993|Understanding; Just Kickin' It
 B|BoDeans|Go Slow Down|1993|Closer to Free
 B|Jeremy Jordan|Try My Love|1993|The Right Kind of Love
 B|DJ Jazzy Jeff & The Fresh Prince|Code Red|1993|Boom! Shake the Room
@@ -3221,7 +3221,7 @@ B|Babyface|The Day|1996|Every Time I Close My Eyes
 B|No Mercy|No Mercy|1996|Where Do You Go
 B|Dru Hill|Dru Hill|1996|In My Bed; Never Make a Promise
 B|SWV|New Beginning|1996|You're the One
-B|112|112|1996|Cupid
+B|112|112|1996|Cupid; Only You
 B|Shawn Colvin|A Few Small Repairs|1996|Sunny Came Home
 B|New Edition|Home Again|1996|I'm Still In Love With You; Hit Me Off
 B|Total|Total|1996|Kissin' You; No One Else; Can't You See
@@ -3312,7 +3312,7 @@ B|Tatyana Ali|Kiss the Sky|1998|Daydreamin'
 B|Faith Evans|Keep the Faith|1998|Love Like This; All Night Long
 B|Jesse Powell|'Bout It|1998|You
 B|LeAnn Rimes|Sittin' On Top of the World|1998|Looking Through Your Eyes (From the 'Quest for Camelot' Motion Picture)
-B|Total|Kima, Keisha & Pam|1998|Trippin'
+B|Total|Kima, Keisha & Pam|1998|Trippin'; What About Us
 B|Ace of Base|Cruel Summer|1998|Cruel Summer
 B|Dru Hill|Enter the Dru|1998|These Are the Times
 B|Pras|Ghetto Supastar|1998|Ghetto Supastar (That Is What You Are)
@@ -3345,7 +3345,7 @@ B|Eric Benét|can I spend my life with you?|1999|Spend My Life with You
 B|Chanté Moore|This Moment Is Mine|1999|Chante's Got a Man
 B|LEN|You Can't Stop The Bum Rush|1999|Steal My Sunshine
 B|Ginuwine|100% Ginuwine|1999|So Anxious
-B|Case|Personal Conversation|1999|Faded Pictures
+B|Case|Personal Conversation|1999|Faded Pictures; Happily Ever After
 B|Kenny Chesney|Everywhere We Go|1999|How Forever Feels
 B|Joey McIntyre|Stay the Same|1999|Stay the Same
 B|Puff Daddy|Forever|1999|Satisfy You
@@ -3586,7 +3586,7 @@ B|Paul McCartney|Pipes Of Peace|1983|Say Say Say
 B|Yes|90125|1983|Owner of a Lonely Heart
 B|Duran Duran|Seven and the Ragged Tiger|1983|The Reflex; Union of the Snake; New Moon On Monday
 B|Sergio Mendes|Sergio Mendes|1983|Never Gonna Let You Go
-B|The Pointer Sisters|Break Out|1983|Jump (For My Love); Neutron Dance; Automatic
+B|The Pointer Sisters|Break Out|1983|Jump (For My Love); Neutron Dance; Automatic; I'm So Excited
 B|The Romantics|In Heat|1983|Talking In Your Sleep
 B|Greg Kihn Band|Kihnspiracy|1983|Jeopardy
 B|Thomas Dolby|Blinded By Science|1983|She Blinded Me With Science

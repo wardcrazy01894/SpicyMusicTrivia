@@ -127,9 +127,17 @@ Not built yet, roughly in order of how much fun they would add.
   ("Major Tom (Coming Home)", "Baby Love" by Regina, "Yes, I'm Ready",
   "Stand by Me" by Mickey Gilley, "I Remember Holding You", "St. Elmo's
   Fire (Man in Motion)", "Tonight She Comes", "Mickey" (the store's
-  single plays its Spanish version first)), "Chariots of Fire" (its track is called
+  single plays its Spanish version first), "Chariots of Fire" (its track is called
   "Titles"), and the nineteen in the script's not-found list.
   Then the 1970s, the same way.
+- **`seed-from-charts` should add a charting song to its album's row.**
+  When a chart song's album is already in the seed the script reports
+  "already in the seed" and moves on, even when the song is not among that
+  row's hits, so it is never asked in the song games. On 2026-12-04, 258
+  such songs from 1980-2026 ("End of the Road", "Old Town Road", "E.T.",
+  "She Bop", "Human Nature"...) were added to their rows by a one-off
+  pass; the script should do it itself, and the same pass is owed for the
+  1960s and 1970s.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
