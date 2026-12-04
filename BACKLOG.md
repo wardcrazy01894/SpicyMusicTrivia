@@ -126,8 +126,8 @@ Not built yet, roughly in order of how much fun they would add.
   was a re-recording, a live take or another language, or had no preview
   ("Major Tom (Coming Home)", "Baby Love" by Regina, "Yes, I'm Ready",
   "Stand by Me" by Mickey Gilley, "I Remember Holding You", "St. Elmo's
-  Fire (Man in Motion)", "Don't Talk to Strangers", "A Love Bizarre",
-  "Tonight She Comes"), "Chariots of Fire" (its track is called
+  Fire (Man in Motion)", "Tonight She Comes", "Mickey" (the store's
+  single plays its Spanish version first)), "Chariots of Fire" (its track is called
   "Titles"), and the nineteen in the script's not-found list.
   Then the 1970s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
