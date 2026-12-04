@@ -484,7 +484,7 @@ describe('filtered dailies on the real catalogue', () => {
       has(f, MODES)
   })
 
-  it('the 80s, Country and 60s Rock have every daily but Cover Story; the 70s, Alternative, R&B and 2020s Pop have the song games and the mixed ones', () => {
+  it('the 80s, Alternative, R&B and 60s Rock have every daily but Cover Story; the 70s and two decade-and-genre mixes have the song games and the mixed ones', () => {
     for (const f of [
       decade(1980),
       genre('Alternative'),
@@ -497,10 +497,9 @@ describe('filtered dailies on the real catalogue', () => {
       )
     for (const f of [
       decade(1970),
-      genre('Alternative'),
-      genre('R&B'),
-      { decades: [2020], genres: ['Pop'] } as Filter,
+      { decades: [2010], genres: ['Pop'] } as Filter,
       { decades: [2010], genres: ['Gospel & Worship'] } as Filter,
+      { decades: [2020], genres: ['Hip-Hop'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])
   })

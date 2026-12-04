@@ -123,7 +123,7 @@ became `B`; the chart songs of 2020–2026 came in the same day rated by
 chart place (a top-40 song of its year, or an album with two charting
 songs, is easy everywhere; the rest `B`).
 
-On the catalogue of 2026-12-04 (1,846 albums and songs-only records, 3,392
+On the catalogue of 2026-12-04 (1,845 albums and songs-only records, 3,391
 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
 2010s, the 2020s, Pop, Rock, Hip-Hop, Country, Gospel & Worship, 2020s Pop
 or 2020s Country; all but Cover Story under the 80s, Alternative, R&B and
