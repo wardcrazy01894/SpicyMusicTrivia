@@ -244,6 +244,39 @@ describe('pickCopy', () => {
     })
   })
 
+  it('never takes an act whose longer name only contains the act', () => {
+    expect(
+      pickCopy(ENTRY, [
+        song({ artistName: 'The Mara Vell Singers' }),
+        song({ artistName: 'Mara Vell Experience' }),
+        song({ artistName: 'Vell' }),
+      ]),
+    ).toBeNull()
+  })
+
+  it('prefers the act alone to a joint credit, kind for kind', () => {
+    const got = pickCopy(ENTRY, [
+      song({ artistName: 'Mara Vell & Odo Brandt', collectionId: 1 }),
+      song({ artistName: 'Mara Vell', collectionId: 2 }),
+    ])
+    expect(got.copy.collectionId).toBe(2)
+  })
+
+  it('a record named for karaoke or tribute is no copy, even of a song called that', () => {
+    const entry = { ...ENTRY, title: 'Karaoke' }
+    expect(
+      pickCopy(entry, [
+        song({ trackName: 'Karaoke', collectionName: 'Karaoke Hits Vol 1' }),
+      ]),
+    ).toBeNull()
+    // ...but its own single or album, named after the song, is.
+    expect(
+      pickCopy(entry, [
+        song({ trackName: 'Karaoke', collectionName: 'Karaoke - Single' }),
+      ]),
+    ).not.toBeNull()
+  })
+
   it('matches act and title forgivingly', () => {
     const got = pickCopy(
       { ...ENTRY, title: 'Glass Rivers Part II', artist: 'P!nk & Odo Brandt' },

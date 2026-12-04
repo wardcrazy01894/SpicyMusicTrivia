@@ -559,7 +559,17 @@ export function pickCopy(entry, results, { without = new Set() } = {}) {
     if (!sameAct(entry.artist, r.artistName ?? '')) continue
     const names = [r.trackName, r.collectionName].map(apart).join(' / ')
     const albumArtist = r.collectionArtistName ?? r.artistName
-    if ([names, r.artistName, albumArtist].some((s) => NOT_A_COPY.test(s)))
+    // The song's own title is no mark against its track ("Lullaby" is a
+    // song), nor against a record named after the song (its single); any
+    // other record's name is read as it stands ("Karaoke Hits Vol 1").
+    const record = sameTitle(cleanName(r.collectionName), entry.title)
+      ? apart(r.collectionName)
+      : r.collectionName
+    if (
+      [apart(r.trackName), record, r.artistName, albumArtist].some((s) =>
+        NOT_A_COPY.test(s),
+      )
+    )
       continue
     const take = LIVE.test(names)
       ? 'live'
@@ -568,6 +578,8 @@ export function pickCopy(entry, results, { without = new Set() } = {}) {
       r,
       take,
       cls: take === 'studio' ? 0 : take === 'live' ? 2 : 1,
+      // The act alone before a credit it shares.
+      joint: actKey(r.artistName ?? '') === actKey(entry.artist) ? 0 : 1,
       cleaned: r.collectionExplicitness === 'cleaned' ? 1 : 0,
       others:
         !VARIOUS.test(albumArtist) && sameAct(entry.artist, albumArtist)
@@ -580,6 +592,7 @@ export function pickCopy(entry, results, { without = new Set() } = {}) {
   found.sort(
     (a, b) =>
       a.cls - b.cls ||
+      a.joint - b.joint ||
       a.cleaned - b.cleaned ||
       a.others - b.others ||
       (a.released ?? Infinity) - (b.released ?? Infinity) ||

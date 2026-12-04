@@ -53,23 +53,23 @@ export function actKey(name) {
   return actsOf(lead).join(' and ') || lead.toLowerCase().trim()
 }
 
-/** Whole words of `inner` appear, in order and together, in `outer`. */
-const hasWords = (outer, inner) =>
-  inner !== '' && ` ${outer} `.includes(` ${inner} `)
-
 /**
  * Is a store (or seed) artist name the act a chart credit names?
  *
  *   - the same name, however it is spelled (`actKey`);
- *   - one act of a joint credit, whichever ("A and B" ↔ "A", ↔ "B": a duet
- *     the store credits to one of the two);
- *   - the act under a longer name ("A" ↔ "A & The Band");
- *   - two joint credits that lead with the same act ("A with B" ↔ "A & C").
+ *   - one act of a joint credit ("A and B" ↔ "A", ↔ "B": a duet the store
+ *     credits to one of the two) — the lead always, another only by a name
+ *     of two words or more: one word after an "&" is as likely the rest of
+ *     a band's name ("Earth, Wind & Fire" is not "Fire");
+ *   - the act with others joined on ("A" ↔ "A & The Band"), and two joint
+ *     credits that lead with the same act ("A with B" ↔ "A & C").
  *
- * Whole words only — "Yes" is not "Yesterday's Men" — and whole names only
- * for one act of a credit: the "Simon" of "Simon & Garfunkel" is not "Paul
- * Simon", "Johnny Rivers" is not an act called "Johnny", and a shared first
- * name ("Johnny Rivers", "Johnny Reid") is nothing at all.
+ * Whole names only, never a name that merely contains the act's: "Pink" is
+ * not "Pink Floyd", "Ray Charles" is not "The Ray Charles Singers", "Yes"
+ * is not "Yesterday's Men"; the "Simon" of "Simon & Garfunkel" is not "Paul
+ * Simon", and a shared first name ("Johnny Rivers", "Johnny Reid") is
+ * nothing at all. A tribute act named after the act it copies is so kept
+ * out by its own name.
  */
 export function sameAct(credit, storeName) {
   const ours = actsOf(credit)
@@ -78,15 +78,18 @@ export function sameAct(credit, storeName) {
     const a = credit.toLowerCase().trim()
     return a !== '' && a === storeName.toLowerCase().trim()
   }
-  const lead = actKey(credit)
   const their = actKey(storeName)
-  // Their name is ours, or some of our acts, whole: never a word of one.
+  // Their name is ours, or a run of our acts, whole: the lead, several of
+  // them, or one that is more than a single word.
   const among = ours.some((_, from) =>
     ours.some(
-      (_, to) => to >= from && ours.slice(from, to + 1).join(' and ') === their,
+      (_, to) =>
+        to >= from &&
+        ours.slice(from, to + 1).join(' and ') === their &&
+        (from === 0 || to > from || ours[from].includes(' ')),
     ),
   )
-  return among || hasWords(their, lead) || ours[0] === theirs[0]
+  return among || ours[0] === theirs[0]
 }
 
 const NUMBERS = [
@@ -176,8 +179,9 @@ export const MIN_RUN = 3
 
 /**
  * `short` is a run of at least MIN_RUN whole words — and at least half —
- * of `long`, a title with a parenthetical: "(I Can't Help) Falling in Love
- * With You" is "Can't Help Falling in Love".
+ * of `long`, a title with a parenthetical, and not of the parenthetical
+ * alone: "(I Can't Help) Falling in Love With You" is "Can't Help Falling
+ * in Love".
  */
 function runOf(long, short) {
   const clean = cleanName(long)
@@ -185,7 +189,14 @@ function runOf(long, short) {
   const all = words(clean)
   const run = words(cleanName(short))
   const n = run.split(' ').length
-  return n >= MIN_RUN && n * 2 >= all.split(' ').length && hasWords(all, run)
+  const within = (outer) => run !== '' && ` ${outer} `.includes(` ${run} `)
+  // A run that lies wholly inside the parenthetical is that aside's words,
+  // not the title's: "Let It Be (Let It Be Me Now)" is not "Let It Be Me".
+  const asides = [...clean.matchAll(/[([]([^)\]]*)[)\]]/g)].map((m) =>
+    words(m[1]),
+  )
+  if (asides.some(within)) return false
+  return n >= MIN_RUN && n * 2 >= all.split(' ').length && within(all)
 }
 
 /**

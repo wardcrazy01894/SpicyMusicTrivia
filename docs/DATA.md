@@ -386,7 +386,9 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    **`no copy by the act in the store`** and named, one a line, in the
    summary and at the head of the file (the old reasons — `not found`,
    `live or tribute`, `gone from the store` — are in the run's log, where
-   it says why it went searching by title). If the title search comes back
+   it says why it went searching by title). The search answers with at
+   most 200 songs, so for a very common title the act's own copy can fall
+   outside it: "no copy" means none among those. If the title search comes back
    empty it is put to the canary like any other empty answer — except
    after a first search already proved empty: then the song is "iTunes had
    nothing" either way, and is asked again next run.
@@ -426,8 +428,12 @@ Forgiving on spelling, never on identity.
   HUNTR/X = Huntrix, Ricky Nelson = Rick Nelson — add to it when the store
   renames somebody). A joint credit — "A featuring B", "A & B", "A and
   B", "A with B" — leads with A: it matches A alone, a duet the store
-  credits to either one, A under a longer name ("A & The Band"), and
-  another joint credit that leads with A. Whole names only: "Johnny
+  credits to either one (the second act only by a name of two words or
+  more: one word after an "&" is as likely the rest of a band's name, and
+  "Earth, Wind & Fire" is not "Fire"), A with others joined on ("A & The
+  Band"), and another joint credit that leads with A. Whole names only,
+  never a name that merely contains the act's: "Pink" is not "Pink
+  Floyd", "Ray Charles" is not "The Ray Charles Singers", "Johnny
   Rivers" is not "Johnny Reid", nor an act called "Johnny"; the "Simon"
   of "Simon & Garfunkel" is not "Paul Simon". An act is compared with the
   store's artist, never with a track name (the act Truth Hurts is not the
@@ -541,9 +547,9 @@ unflagged. An artist's album list stops at 200 records, so a very prolific
 act's original can go unseen. A bonus track of a later edition can put a
 single on an album it was never on (_Philadelphia Freedom_). A
 compilation whose tracks all carry one date and whose name gives nothing
-away would pass. An artist is matched by whole words, so a tribute act
-whose name contains the artist's could slip through if its record is not
-called a tribute. Double A-sides give two songs with one rank. The looser
+away would pass. An artist is matched by whole name, so a tribute act
+that takes the artist's name exactly could slip through if its record is
+not called a tribute; one named "The X Experience" cannot. Double A-sides give two songs with one rank. The looser
 match has its own price: a title with a parenthetical matches a shorter
 title that is a run of its words, "A/B" matches a song called just A, and
 two joint credits that lead with the same act are one act — so look twice

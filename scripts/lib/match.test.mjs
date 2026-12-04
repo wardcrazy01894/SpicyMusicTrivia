@@ -42,9 +42,10 @@ describe('sameAct', () => {
     // a duet credited to one act in the store — either of them
     ['Mara Vell & Odo Brandt', 'Odo Brandt'],
     ['Mara Vell with Odo Brandt', 'Odo Brandt'],
-    // the act under a longer name
+    // the act with others joined on
     ['Mara Vell', 'Mara Vell & The Tin Orchard'],
-    ['Tin Orchard', 'The Tin Orchard Band'],
+    ['Pink', 'P!nk & Nate Ruess'],
+    ['Khalid & Normani', 'Khalid'],
   ])('%s is %s', (credit, store) => {
     expect(sameAct(credit, store)).toBe(true)
   })
@@ -61,6 +62,22 @@ describe('sameAct', () => {
     // the first act of one credit is not a namesake's surname
     ['Simon & Garfunkel', 'Paul Simon'],
     ['Hall & Oates', 'Tom T. Hall'],
+    // a longer name that begins or ends with the act's is another act
+    ['Tin Orchard', 'The Tin Orchard Band'],
+    ['Pink', 'Pink Floyd'],
+    ['Prince', 'Prince Royce'],
+    ['Drake', 'Nick Drake'],
+    ['Future', 'Chronic Future'],
+    ['Yes', 'Yes Yes Yes'],
+    ['Chicago', 'Chicago Symphony Orchestra'],
+    ['Ray Charles', 'The Ray Charles Singers'],
+    ['Mara Vell', 'The Mara Vell Experience'],
+    // one word of a band's name is not the band
+    ['Earth, Wind & Fire', 'Fire'],
+    ['Mumford & Sons', 'Sons'],
+    ['Brooks & Dunn', 'Dunn'],
+    ['Katrina and the Waves', 'Waves'],
+    ['Crosby, Stills & Nash', 'Nash'],
     // a guest's own record is not the lead's
     ['Mara Vell featuring DJ Oatmeal', 'DJ Oatmeal & Friends'],
     ['T.I.', 'Tia'],
@@ -150,6 +167,9 @@ describe('sameTitle', () => {
     ['Falling in Love With You Again Tonight', 'Falling in Love With You'],
     ['', 'Paper Lanterns'],
     ['÷', '×'],
+    // a run that lies wholly inside the parenthetical is another song
+    ['Let It Be (Let It Be Me Now)', 'Let It Be Me'],
+    ['Hold On (Hold On To Me Now Please)', 'Hold On To Me Now'],
   ])('%s is not %s', (a, b) => {
     expect(sameTitle(a, b)).toBe(false)
   })
