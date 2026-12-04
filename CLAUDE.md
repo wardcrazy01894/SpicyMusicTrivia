@@ -37,6 +37,7 @@ real songs. Never mock the unit under test.
 | `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                    | PLAN §Game rules (the stage table)                 |
 | `src/lib/lyrics.ts`, `lyricsApi.ts`                                                 | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
 | `src/lib/daily.ts`                                                                  | PLAN §Daily selection (and §Deep Cuts)             |
+| `src/lib/pins.ts`                                                                   | PLAN §A day's catalogue                            |
 | `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`               | PLAN §Free-play filters                            |
 | `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`                  | PLAN §Filtered dailies + §Daily selection + §API   |
 | `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                        | PLAN §Storage                                      |
@@ -109,6 +110,11 @@ requirement, pinned by `src/App.render.test.tsx`.
   `pickCatalog`, `LEAD_DAYS`, `LOCK_START` — never shorten the lead or move
   the lock casually). From its first day it changes upcoming lineups, as a
   rebuild always has; a game someone has started keeps its own lineup.
+  The lock begins at midnight US Eastern after 2026-12-04: that one day's
+  refreshes were let through at once, with the boards already played that
+  day held to their questions in `PINNED_LINEUPS` (`src/lib/pins.ts`) —
+  which decides puzzles like the list above: never edit a pin whose day has
+  been played.
 - **Code is not held back.** A change to how days are drawn (`daily.ts`,
   `filter.ts`, `catalog.ts`, …) takes effect the moment it deploys, for the
   day in progress too: merge it overnight US time, or give it a start date.
