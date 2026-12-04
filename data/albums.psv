@@ -267,7 +267,7 @@ M|Kings of Leon|Only by the Night|2008|Use Somebody; Sex on Fire
 E|twenty one pilots|Blurryface|2015|Stressed Out; Ride; Tear in My Heart
 M|Lizzo|Cuz I Love You|2019|Juice; Tempo
 E|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know
-E|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule
+E|Bad Bunny|Un Verano Sin Ti|2022|Tití Me Preguntó; Me Porto Bonito; Moscow Mule; Efecto; Party
 M|Cardi B|Invasion of Privacy|2018|Bodak Yellow; I Like It; Be Careful
 M|Nicki Minaj|Pink Friday|2010|Super Bass; Moment 4 Life; Right Thru Me
 H|Chance the Rapper|Coloring Book|2016|No Problem; Same Drugs
@@ -959,8 +959,8 @@ E|John Mellencamp|American Fool|1982|Jack & Diane; Hurts So Good
 E|ROSÉ|rosie|2024|APT.; toxic till the end; number one girl
 E|JAY-Z|Vol. 2... Hard Knock Life|1998|Hard Knock Life (Ghetto Anthem); Can I Get A...
 # --- The 2020s (2026-12): current music should never be the thin decade ---
-E|Bad Bunny|DeBÍ TiRAR MáS FOToS|2025|DtMF; BAILE INoLVIDABLE; NUEVAYoL
-B|Bad Bunny|nadie sabe lo que va a pasar mañana|2023|MONACO; PERRO NEGRO
+E|Bad Bunny|DeBÍ TiRAR MáS FOToS|2025|DtMF; BAILE INoLVIDABLE; NUEVAYoL; EoO
+B|Bad Bunny|nadie sabe lo que va a pasar mañana|2023|MONACO; PERRO NEGRO; WHERE SHE GOES
 E|Drake|Certified Lover Boy|2021|Way 2 Sexy; Knife Talk; Girls Want Girls
 B|Drake|Honestly, Nevermind|2022|Jimmy Cooks; Sticky; Massive
 E|Drake|For All the Dogs|2023|First Person Shooter; IDGAF; Slime You Out
@@ -1015,7 +1015,7 @@ M|Tate McRae|i used to think i could fly|2022|she's all i wanna be; chaotic
 M|Hozier|Unreal Unearth|2023|Eat Your Young; Francesca
 M|Laufey|Bewitched|2023|From the Start; Bewitched
 M|KAROL G|MAÑANA SERÁ BONITO|2023|TQG; PROVENZA
-M|Peso Pluma|GÉNESIS|2023|LADY GAGA; LUNA
+M|Peso Pluma|GÉNESIS|2023|LADY GAGA; LUNA; PRC
 H|Wet Leg|Wet Leg|2022|Chaise Longue; Wet Dream
 
 # --- The 1960s, from the year-end charts (2026-12, npm run seed-from-charts) ---
@@ -1885,3 +1885,35 @@ B*|Noah Kahan|The Great Divide: The Last Of The Bugs|2026|Orbiter
 B*|Temper City|Self Aware - Single|2026|Self Aware
 B*|Teddy Swims|UGLY|2026|Mr. Know It All
 B*|Shakira & Burna Boy|Dai Dai - Single|2026|Dai Dai
+
+# --- The 2020s chart songs the script's search missed (2026-12): found by hand ---
+E*|Carolina Gaitán|Encanto (Original Motion Picture Soundtrack)|2021|We Don't Talk About Bruno
+B*|Jason Aldean|30 Number One Hits|2023|Try That In A Small Town
+E*|Jawsh 685|Savage Love (Laxed - Siren Beat) - Single|2020|Savage Love (Laxed - Siren Beat)
+B*|Kane Brown|Mixtape, Vol. 1 - EP|2020|Be Like That
+E|Machine Gun Kelly|Tickets To My Downfall|2020|my ex's best friend; bloody valentine
+B|Keith Urban|THE SPEED OF NOW, Pt. 1|2020|One Too Many
+E*|Kanye West & Ty Dolla $ign|CARNIVAL PACK|2024|CARNIVAL
+E|HUNTR/X|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Golden; How It's Done; What It Sounds Like; Takedown
+E*|Saja Boys|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Your Idol; Soda Pop
+B*|Rumi & Jinu|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Free
+B|Luke Bryan|Born Here Live Here Die Here|2020|One Margarita
+B|Internet Money|B4 The Storm|2020|Lemonade
+B|Jhené Aiko|Chilombo|2020|P*$$Y Fairy (OTW)
+E|Bad Bunny|EL ÚLTIMO TOUR DEL MUNDO|2020|DÁKITI
+B*|Bad Bunny|Yonaguni - Single|2021|Yonaguni
+B*|Rauw Alejandro|Todo De Ti - Single|2021|Todo De Ti
+E*|GAYLE|abcdefu (feat. Royal & the Serpent) - Single|2021|abcdefu
+B*|Doja Cat|Vegas - Single|2022|Vegas
+B*|Becky G|MAMIII - Single|2022|MAMIII
+B*|FloyyMenor|Gata Only - Single|2024|Gata Only
+B*|Kendrick Lamar|euphoria - Single|2024|euphoria
+B*|Óscar Maydon|Tu Boda - Single|2024|Tu Boda
+B|Playboi Carti|MUSIC|2025|RATHER LIE
+B*|Don Toliver|Love Sick (Deluxe)|2023|No Pole
+E*|Bella Kay|iloveitiloveitiloveit - Single|2026|iloveitiloveitiloveit
+B*|StaySolidRocky|Party Girl - Single|2020|Party Girl
+B|YNW Melly|Melly vs. Melvin|2019|Suicidal
+E*|Gunna|fukumean - EP|2023|fukumean
+B*|4Batz|act ii: date @ 8 - Single|2024|act ii: date @ 8
+B*|Rod Wave|Heart on Ice - Single|2019|Heart on Ice
