@@ -469,10 +469,25 @@ export function lineupFor(
   pins: Pins = PINNED_LINEUPS,
 ): Item[] | null {
   const f = canonical(filter)
+  // The day is drawn first, pin or no pin: the draw walks the board's
+  // history up to the day, which a swap on that day rests (spareFor), and a
+  // board with no daily has none whatever is pinned.
+  const drawn = drawLineup(ix, mode, f, dateKey, deep)
   // A board somebody had already played when its day's catalogue changed is
   // held to what they were asked (pins.ts).
-  const pinned = pinnedLineup(ix, boardId(mode, f, deep), dateKey, pins)
-  if (pinned) return pinned
+  return (
+    drawn && (pinnedLineup(ix, boardId(mode, f, deep), dateKey, pins) ?? drawn)
+  )
+}
+
+/** lineupFor's draw: the day's lineup as the catalogue gives it. */
+function drawLineup(
+  ix: Index,
+  mode: Mode,
+  f: Filter,
+  dateKey: string,
+  deep: boolean,
+): Item[] | null {
   if (deep) return deepLineup(ix, mode, dateKey)
   if (!isActive(f)) return dailyLineup(ix, mode, dateKey)
   const walk = filteredWalk(ix, mode, f)
@@ -620,9 +635,10 @@ export function spareFor(
   lineup: readonly string[],
   slot: number,
   deep = false,
+  pins: Pins = PINNED_LINEUPS,
 ): Item | null {
   const f = deep ? NO_FILTER : canonical(filter)
-  const drawn = lineupFor(ix, mode, f, dateKey, deep)
+  const drawn = lineupFor(ix, mode, f, dateKey, deep, pins)
   if (!drawn) return null
   // A board drawn on its own (filtered, or Deep Cuts) — or the official one.
   const walk = deep
@@ -667,7 +683,8 @@ export function spareFor(
   const today = new Set(mine)
   if (!walk)
     for (const m of MODES)
-      for (const it of dayLineups(ix, dateKey)[m]) today.add(it.artist)
+      for (const it of lineupFor(ix, m, NO_FILTER, dateKey, false, pins) ?? [])
+        today.add(it.artist)
 
   const tiers = deep ? DEEP_TIERS : EASY_TIERS
   // A filtered board's pools are narrowed to what is easy under its filter

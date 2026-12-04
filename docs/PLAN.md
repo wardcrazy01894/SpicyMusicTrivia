@@ -391,8 +391,16 @@ Eastern after 2026-12-04).
   questions they were asked. `PINNED_LINEUPS` holds those lineups, as
   `<date>:<board id>` → five question keys, worked out on the catalogue the
   game was played on; `lineupFor` plays a pinned board on its pin and draws
-  everything else as always. A pin the catalogue cannot play whole is
-  ignored (a dataset guard fails first). Pins are for that day only: never
+  everything else as always, and a swap (`spareFor`) on a pinned board
+  keeps apart from the pin. A pin the catalogue cannot play whole is
+  ignored (a dataset guard fails first), as is one for a board with no
+  daily. The days after rest what the draw would have asked, not the pin,
+  so a pinned question can return within the week. Players whose calendar
+  was already on 2026-12-05 while that day's refreshes were still merging
+  are covered the same way: before each merge the `scores` table is read
+  for every date from 2026-12-04 on, and each board with a result is
+  pinned first. A game finished in the minutes between that check and the
+  deploy is the gap that remains. Pins are for that day only: never
   add one to change a puzzle, and never edit one whose day has been played.
 - **In the browser** (`src/lib/catalogDay.ts`, `App.tsx`): the app reads
   the list and plays the player's own date (`getDateKey`) on the newest

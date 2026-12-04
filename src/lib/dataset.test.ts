@@ -29,6 +29,7 @@ import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
 import { PINNED_LINEUPS, pinnedLineup } from './pins'
+import { parseBoard } from './board'
 import { buildQuestion } from './question'
 import { matchKey } from './text'
 
@@ -538,6 +539,17 @@ describe('pinned lineups against the real catalogue', () => {
       const lineup = pinnedLineup(ix, key.slice(11), key.slice(0, 10))
       expect(lineup, key).not.toBeNull()
       expect(lineup!.map((it) => it.key)).toEqual(PINNED_LINEUPS[key])
+      // ...and is what the game itself plays: the board still has a daily.
+      const board = parseBoard(key.slice(11))!
+      expect(
+        lineupFor(
+          ix,
+          board.mode,
+          board.filter,
+          key.slice(0, 10),
+          !!board.deep,
+        )!.map((it) => it.key),
+      ).toEqual(PINNED_LINEUPS[key])
     }
   })
 })

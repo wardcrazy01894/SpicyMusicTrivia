@@ -1038,8 +1038,13 @@ describe('pinned lineups (a day someone has already played, kept as it was)', ()
   it('pins the official daily and Deep Cuts by their own board ids', () => {
     const official = { [`${day}:mix`]: other.map((it) => it.key) }
     expect(lineupFor(ix, 'mix', NO_FILTER, day, false, official)).toEqual(other)
-    const deep = { [`${day}:mix~deep`]: other.map((it) => it.key) }
-    expect(lineupFor(ix, 'mix', NO_FILTER, day, true, deep)).toEqual(other)
+    // Deep Cuts has no daily before its first day: nothing to pin there.
+    const early = { [`${day}:mix~deep`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, true, early)).toBeNull()
+    const open = DEEP_START_DATE_KEY
+    expect(lineupFor(ix, 'mix', NO_FILTER, open, true)).not.toBeNull()
+    const deep = { [`${open}:mix~deep`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, open, true, deep)).toEqual(other)
   })
 
   it('ignores a pin the catalogue cannot play whole, and draws instead', () => {
@@ -1051,6 +1056,72 @@ describe('pinned lineups (a day someone has already played, kept as it was)', ()
     }
     expect(lineupFor(ix, 'mix', ROCK, day, false, broken)).toEqual(drawn)
     expect(pinnedLineup(ix, boardId('mix', ROCK), day, broken)).toBeNull()
+  })
+
+  it('a swap on a pinned board rests the same week whoever asks first', () => {
+    // Three weeks of pinned days, each with a week of history behind it.
+    const days = Array.from({ length: 21 }, (_, n) =>
+      addDays(EPOCH_DATE_KEY, 10 + n),
+    )
+    const manyPins = Object.fromEntries(
+      days.map((d) => [
+        `${d}:${boardId('mix', ROCK)}`,
+        other.map((it) => it.key),
+      ]),
+    )
+    const lineup = other.map((it) => it.key)
+    // One index is asked for the swaps cold; the other has walked past them.
+    const cold = buildIndex(makeCatalog(140, 120))
+    const warm = buildIndex(makeCatalog(140, 120))
+    lineupFor(warm, 'mix', ROCK, addDays(EPOCH_DATE_KEY, 40))
+    for (const d of days) {
+      const week = new Set<string>()
+      for (let n = 1; n <= MIN_FILTERED_WINDOW; n++)
+        for (const it of lineupFor(warm, 'mix', ROCK, addDays(d, -n))!)
+          week.add(it.key)
+      for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
+        const a = spareFor(cold, 'mix', ROCK, d, lineup, slot, false, manyPins)!
+        const b = spareFor(warm, 'mix', ROCK, d, lineup, slot, false, manyPins)!
+        expect(a.key).toBe(b.key)
+        expect(week.has(a.key)).toBe(false)
+        expect(lineup).not.toContain(a.key)
+      }
+    }
+  })
+
+  it('a board with no daily has none, pinned or not', () => {
+    const NONE: Filter = { decades: [1950], genres: [] }
+    expect(dailyAvailable(ix, 'mix', NONE)).toBe(false)
+    const forced = {
+      [`${day}:${boardId('mix', NONE)}`]: other.map((it) => it.key),
+    }
+    expect(lineupFor(ix, 'mix', NONE, day, false, forced)).toBeNull()
+  })
+
+  it("a swap on a pinned official board keeps apart from the pinned artists of the day's other games", () => {
+    const lineup = dailyLineup(ix, 'clip', day).map((it) => it.key)
+    const plain = spareFor(ix, 'clip', NO_FILTER, day, lineup, 0)!
+    // Pin another game of the day onto the artist the swap would have used.
+    const same = ix.pools.tracks.filter((it) => it.artist === plain.artist)
+    const rest = ix.pools.tracks.filter((it) => it.artist !== plain.artist)
+    const tracksPin = {
+      [`${day}:tracks`]: [...same.slice(0, 1), ...rest.slice(0, 4)].map(
+        (it) => it.key,
+      ),
+    }
+    if (same.length) {
+      const swapped = spareFor(
+        ix,
+        'clip',
+        NO_FILTER,
+        day,
+        lineup,
+        0,
+        false,
+        tracksPin,
+      )!
+      expect(swapped.artist).not.toBe(plain.artist)
+    }
   })
 
   it('the pins in force are well formed: a date, a board, five questions', () => {
