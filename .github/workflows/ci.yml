@@ -23,6 +23,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The deploy rehearsal below reads the catalogue's history.
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -52,6 +55,19 @@ jobs:
       - name: Build (vite)
         run: npm run build
 
+      # Deploy rehearsal: the steps deploy.yml runs after its build, on this
+      # pull request's merged tree, so a deploy cannot fail at a step no pull
+      # request ever ran. Keep the two files' steps the same.
+      - name: Rehearse the deploy (the catalogue of each day, the build id)
+        run: |
+          node scripts/catalog-days.mjs dist
+          cat dist/catalog-days.json
+          cat dist/version.json
+          if grep -q '"hash":"dev"' dist/version.json; then
+            echo "::error::build id is 'dev' — auto-update would be disabled"
+            exit 1
+          fi
+
   # -------------------------------------------------------------------------
   # Unit + render tests, the worker's SQL tests and the dataset guards.
   # -------------------------------------------------------------------------
@@ -72,8 +88,14 @@ jobs:
       - name: Install dependencies (locked)
         run: npm ci
 
+      # TEST_BUDGET_MS: each dataset guard must finish in a tenth of its
+      # time limit HERE (src/lib/dataset.test.ts), so a guard that has grown
+      # slow fails the pull request instead of timing out on the deploy's
+      # runner after the merge. The deploy's gate does not set it.
       - name: Run tests (vitest)
         run: npm test
+        env:
+          TEST_BUDGET_MS: '30000'
 
   # -------------------------------------------------------------------------
   # Secret scan: catch accidentally committed credentials (API tokens, keys).

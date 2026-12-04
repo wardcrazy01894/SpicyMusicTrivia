@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { KINDS } from '../types'
 import { buildIndex } from './catalog'
+import { hashString } from './daily'
 import { pickFinish } from './lyrics'
 import { buildQuestion, isRight, recapLabel, withFinish } from './question'
 import { FAKE_LYRICS, makeCatalog } from '../test/fixture'
@@ -132,5 +133,24 @@ describe('a tapped choice gets no slack', () => {
     expect(isRight(q, 'nights')).toBe(true)
     expect(isRight(q, 'light', true)).toBe(false)
     expect(isRight(q, 'night', true)).toBe(true)
+  })
+})
+
+describe('the choices of every question (they decide puzzles: never change them)', () => {
+  // decoys() is written for speed (the dataset guard builds every question
+  // of the real catalogue); this pins what it must go on answering. The
+  // digest is of every question's choices, in order, on two fixtures.
+  const digest = (albums: number, artists: number) => {
+    const big = buildIndex(makeCatalog(albums, artists))
+    let all = ''
+    for (const kind of KINDS)
+      for (const item of big.pools[kind])
+        all += `${item.key}=${buildQuestion(big, item.key)!.choices.join('|')}\n`
+    return [all.length, hashString(all)]
+  }
+
+  it('are what they have always been', () => {
+    expect(digest(30, 20)).toEqual([36004, 165163350])
+    expect(digest(140, 120)).toEqual([187596, 2983625793])
   })
 })

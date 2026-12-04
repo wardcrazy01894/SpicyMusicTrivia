@@ -78,6 +78,16 @@ function ordered(key: string, options: string[]): string[] {
 /**
  * Three believable wrong answers: labels of other albums, nearest first —
  * same genre, then close in time — with the day's hash breaking ties.
+ *
+ * Nearness comes in buckets (eight years wide, another genre a hundred
+ * years away), shuffled inside by the hash, so the options differ per
+ * question instead of always being the same neighbours. Only the nearest
+ * buckets are ever looked into: three answers are nearly always found in
+ * the first, and labelling, hashing and sorting the whole catalogue for
+ * each question made the dataset guard (every question of the real
+ * catalogue) too slow to deploy on (2026-12-04). The answers are exactly
+ * those of sorting everything by (bucket, hash, label): question.test.ts
+ * pins them.
  */
 function decoys(
   ix: Index,
@@ -86,29 +96,32 @@ function decoys(
   right: string,
   label: (a: Album) => string[],
 ): string[] {
-  const taken = new Set([matchKey(right)])
-  const scored: { label: string; score: number }[] = []
+  const buckets = new Map<number, Album[]>()
   for (const other of ix.catalog.albums) {
     // A songs-only record is never an album (or its artist) to choose from.
     if (other.id === album.id || other.so === 1) continue
     const distance =
       (other.g === album.g ? 0 : 100) + Math.abs(other.y - album.y)
-    for (const l of label(other))
-      scored.push({
-        label: l,
-        // Buckets of nearness, shuffled inside by the hash, so the options
-        // differ per question instead of always being the same neighbours.
-        score: Math.floor(distance / 8) * 1e10 + hashString(`${key}|${l}`),
-      })
+    const bucket = Math.floor(distance / 8)
+    const list = buckets.get(bucket)
+    if (list) list.push(other)
+    else buckets.set(bucket, [other])
   }
-  scored.sort((a, b) => a.score - b.score || (a.label < b.label ? -1 : 1))
+  const taken = new Set([matchKey(right)])
   const out: string[] = []
-  for (const s of scored) {
-    const k = matchKey(s.label)
-    if (taken.has(k)) continue
-    taken.add(k)
-    out.push(s.label)
-    if (out.length === 3) break
+  for (const bucket of [...buckets.keys()].sort((a, b) => a - b)) {
+    const scored: { label: string; score: number }[] = []
+    for (const other of buckets.get(bucket)!)
+      for (const l of label(other))
+        scored.push({ label: l, score: hashString(`${key}|${l}`) })
+    scored.sort((a, b) => a.score - b.score || (a.label < b.label ? -1 : 1))
+    for (const s of scored) {
+      const k = matchKey(s.label)
+      if (taken.has(k)) continue
+      taken.add(k)
+      out.push(s.label)
+      if (out.length === 3) return out
+    }
   }
   return out
 }

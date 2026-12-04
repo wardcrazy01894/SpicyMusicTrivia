@@ -11,8 +11,12 @@ changes get made.
 - **All changes land via a Pull Request — never push directly to `main`.**
 - Every PR runs these CI checks (required, strict, enforced for admins):
   - **build / typecheck / lint** — `npm ci`, `tsc` (app + worker), `eslint`,
-    `prettier --check`, `vite build`.
-  - **test** — `vitest run` (unit, render, worker SQL, dataset guards).
+    `prettier --check`, `vite build`, then a **deploy rehearsal**: the steps
+    `deploy.yml` runs after its build (`scripts/catalog-days.mjs`, the build
+    id), on the PR's merged tree. Add a step to the deploy → add it here.
+  - **test** — `vitest run` (unit, render, worker SQL, dataset guards), with
+    `TEST_BUDGET_MS`: a dataset guard that takes over 30 seconds fails the
+    PR (its limit on the deploy's slower runner is five minutes).
   - **secret scan** — gitleaks over the branch history.
 - Squash merge; branches delete on merge. Conversation resolution required.
   0 required approvals (solo repo — CI is the gate). Re-apply or audit with
