@@ -596,3 +596,52 @@ catalogue: removing or re-pinning an album resets a game in progress that
 was asking about it). A rebuild can merge at any hour: the deploy
 publishes it for the UTC day after next, and nobody's day in progress
 changes (PLAN §A day's catalogue).
+
+## What is in, and what is left out (final as of 2026-12-04)
+
+The catalogue was closed on 2026-12-04 against one rule, the owner's:
+
+- **In:** every song in the **top 40** of a year-end Hot 100, 1960–2026,
+  wherever the store has any copy by the act — the original, or a remix or
+  a re-recording when that is all there is (and the live take when that was
+  the hit).
+- **Consciously left out:** a song ranked **41–100** that is not already
+  in. These are not gaps and not work to do. Most are in anyway, because
+  the chart runs brought in whatever they found.
+- **Albums** come in with their songs; there is no album list of its own
+  to complete.
+
+Where that leaves each decade (7,282 songs; 6,732 chart entries, a song
+that charted in two years counted twice):
+
+| Decade | Chart songs in | Top 40 not in | Ranked 41–100, left out |
+| ------ | -------------- | ------------- | ----------------------- |
+| 1960s  | 735 of 1,001   | 1             | 265                     |
+| 1970s  | 981 of 1,006   | 0             | 25                      |
+| 1980s  | 986 of 1,000   | 1             | 13                      |
+| 1990s  | 989 of 1,024   | 3             | 32                      |
+| 2000s  | 988 of 1,000   | 1             | 11                      |
+| 2010s  | 990 of 1,000   | 0             | 10                      |
+| 2020s  | 692 of 701     | 0             | 9                       |
+
+The six top-40 songs not in are the ones the store has no copy of by the
+act (searched by title and through the act's own records):
+
+| Year | Rank | Song                               |
+| ---- | ---- | ---------------------------------- |
+| 1966 | 18   | Johnny Rivers, "Poor Side of Town" |
+| 1985 | 34   | The Honeydrippers, "Sea of Love"   |
+| 1991 | 40   | Rythm Syndicate, "P.A.S.S.I.O.N."  |
+| 1993 | 24   | Paperboy, "Ditty"                  |
+| 1999 | 31   | Divine, "Lately"                   |
+| 2002 | 40   | Truth Hurts, "Addictive"           |
+
+If the store gains one of them, add a songs-only row and pin it. The
+left-out column is a ceiling: it comes from matching chart titles to
+catalogue titles, and a song in under a different spelling of its title
+can still be counted there (four top-40 songs were, and are counted as in
+above: "Hey Mickey", UB40's "(I Can't Help) Falling in Love With You",
+"Stutter", "Sexy Can I").
+
+**After this, the catalogue changes only for new music:** a new year's
+chart (the same rule), and whatever the owner asks for by name.
