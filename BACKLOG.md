@@ -145,15 +145,30 @@ Not built yet, roughly in order of how much fun they would add.
   row's hits, so it is never asked in the song games. On 2026-12-04, 258
   such songs from 1980-2026 ("End of the Road", "Old Town Road", "E.T.",
   "She Bop", "Human Nature"...) were added to their rows by a one-off
-  pass, and nineteen from the 1960s and 1970s later that day; the script
-  should do it itself. A second sweep the same day found seventy more
-  missing chart songs of 1980-2026 on other records. Still missing after
-  it, among the better known: "She Works Hard for the Money", "Sea of
-  Love", "Wishing Well", "Sign Your Name", "Signs", "Better Off Alone",
-  "Addictive", "Slow Down", "Crush", "Do You Remember", "F**kin' Perfect",
-  "Makes Me Wonder", "More", "Love Runs Out", "We Paid", "The Bigger
-  Picture", "One Thing Right", "Love Lies", "Anxiety" — records the
-  store search did not give by name; each wants its album pinned by id.
+  pass, and twenty-three more (mostly from the 1960s and 1970s) later
+  that day; the script should do it itself. A second sweep the same day
+  found sixty-six more missing chart songs of 1980-2026 on other records.
+  Still missing after it, among the better known: Donna Summer's "She
+  Works Hard for the Money", The Honeydrippers' "Sea of Love", Terence
+  Trent D'Arby's "Wishing Well" and "Sign Your Name", Tesla's "Signs",
+  Alice Deejay's "Better Off Alone", Truth Hurts' "Addictive", Bobby
+  Valentino's "Slow Down", David Archuleta's "Crush", Jay Sean's "Do You
+  Remember", P!nk's "F**kin' Perfect", Maroon 5's "Makes Me Wonder",
+  Usher's "More", OneRepublic's "Love Runs Out", Lil Baby's "We Paid" and
+  "The Bigger Picture", "One Thing Right", "Love Lies", Doechii's
+  "Anxiety" — records the store search did not give by name;
+  each wants its album pinned by id.
+- **The medium tier was gone through on 2026-12-04.** Of 639 albums
+  that were plain medium (never an easy question, whatever the player
+  picked), 416 are now `B` (easy within decade and genre, still medium in
+  the official daily): albums from 1970 on with a listed hit on a
+  year-end chart, and about a hundred staples of their genre or decade
+  picked by hand. 223 stay `M`: the 1960s one-hit records (a chart place
+  then does not make a record known now; only the decade's big acts were
+  moved), recent albums without a hit, and the gospel rows, which have
+  their own rating. Worth a second look by ear, since the chart rule is
+  blunt: `B` also makes an album's Track List and Cover Story questions
+  easy, which a single hit does not earn.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
