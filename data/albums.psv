@@ -5,6 +5,9 @@
 #   now. Easy in a daily for decades the player picked; medium anywhere else.
 #   G easy within its genre: known to anyone who picks that genre, no
 #   household name beyond it. Easy in a daily for genres the player picked.
+#   A star after the tier (E*, M*, H*) is a songs-only row: a hit with no
+#   album to match. The row names the record that carries it (a single, a
+#   soundtrack, a compilation); its hits are played, the record is no album.
 # The hits are the songs asked in the clip and lyric modes, and the tracks
 # hidden at the first stage of the track-list mode. Everything else (track
 # lists, artwork, previews, genres) is fetched by `npm run build-catalog`

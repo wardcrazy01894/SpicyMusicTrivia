@@ -41,7 +41,8 @@ export function searchAlbums(ix: Index, query: string): AlbumHit[] {
   const found: { hit: AlbumHit; tier: number; at: number }[] = []
   for (const al of ix.catalog.albums) {
     const by = ix.artist.get(al.a)
-    if (!by) continue
+    // A songs-only record is not an album that is "in the game".
+    if (!by || al.so === 1) continue
     const title = byTitle.get(matchKey(al.n))
     const artist = byArtist.get(matchKey(by.n))
     let tier: number

@@ -32,7 +32,15 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   no household name now. It is built as a medium album marked `de`, and a
   daily for decades the player picked counts it as easy (PLAN §Filtered
   dailies). `G` is the same for a genre: easy within its genre (`ge`), for
-  music with a following of its own — worship songs. Be stricter with `E` the older the album: the official daily
+  music with a following of its own — worship songs. A **starred** tier
+  (`E*`, `M*`, `H*`) is a **songs-only row**: a hit that has no album to be
+  matched to — it came out as a single, on a soundtrack, a compilation or a
+  later edition. The row names whatever iTunes record carries the song and
+  is pinned to it; its hits are asked in the three song games, and the
+  record is never asked as an album, suggested as one or offered as a wrong
+  answer (`so` in the catalogue). Its year is the SONG's. The rule (the
+  owner's, 2026-12-03): every charting song iTunes carries is playable,
+  with or without its album. Be stricter with `E` the older the album: the official daily
   should lean to what people know today. Never shown to players.
 - **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
   It?, and the tracks blacked out at the first stage of Track List.
@@ -438,6 +446,8 @@ One compact row per line. Types in `src/types.ts`.
       "t": "easy",
       // "de": 1 on a medium album that is easy within its decade (seed tier D)
       // "ge": 1 on one that is easy within its genre (seed tier G)
+      // "so": 1 on a songs-only record (a starred tier): id "al<collection>-<artist>",
+      //   "tr" holds its hits only
       "art": "is1-ssl.mzstatic.com/image/thumb/…/x.jpg", // + "/<n>x<n>bb.jpg"
       "tr": ["Wanna Be Startin' Somethin'", "…"],
       "h": [3, 4, 5], // indexes of the hits in tr

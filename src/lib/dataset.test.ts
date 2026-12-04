@@ -59,7 +59,9 @@ describe('catalog.json', () => {
       expect(a.n).not.toBe('')
     }
     for (const al of catalog.albums) {
-      expect(al.id).toMatch(/^al\d+$/)
+      // "al" + the iTunes collection — and, for a songs-only record, the
+      // artist it is for (two acts' hits can sit on one compilation).
+      expect(al.id).toMatch(al.so ? /^al\d+-[a-z0-9-]+$/ : /^al\d+$/)
       expect(ix.artist.has(al.a), `${al.n}: artist`).toBe(true)
       expect(al.y).toBeGreaterThanOrEqual(1950)
       expect(al.y).toBeLessThanOrEqual(new Date().getFullYear() + 1)

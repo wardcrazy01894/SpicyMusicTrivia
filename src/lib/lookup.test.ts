@@ -62,6 +62,13 @@ describe('searchAlbums', () => {
       'year',
     ])
   })
+  it('does not call a songs-only record an album in the game', () => {
+    const catalog = makeCatalog(2, 2)
+    catalog.albums[0].so = 1
+    expect(
+      searchAlbums(buildIndex(catalog), 'amber').map((h) => h.title),
+    ).toEqual(['Amber Nights Vol 2'])
+  })
   it('skips an album whose artist is missing from the catalogue', () => {
     const catalog = makeCatalog(2, 2)
     catalog.albums[0].a = 'nobody'

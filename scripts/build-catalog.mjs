@@ -205,7 +205,13 @@ for (const seed of seeds) {
 
   const artistId = slug(seed.artist)
   artists.set(artistId, { id: artistId, n: seed.artist })
-  const albumId = `al${col.collectionId}`
+  // A songs-only row is not the record it is pinned to: two acts' hits can
+  // sit on one compilation, and a real album row may name the same record.
+  // Its id is its own (the artist's slug keeps it apart), and it lists its
+  // hits only.
+  const albumId = seed.songsOnly
+    ? `al${col.collectionId}-${artistId}`
+    : `al${col.collectionId}`
   const hitIndexes = []
   for (const hit of seed.hits) {
     const track = matchHit(hit, tracks)
@@ -244,9 +250,19 @@ for (const seed of seeds) {
     t: seed.tier,
     ...(seed.decadeEasy ? { de: 1 } : {}),
     ...(seed.genreEasy ? { ge: 1 } : {}),
+    ...(seed.songsOnly ? { so: 1 } : {}),
     art: artworkBase(head.artworkUrl100).replace(/^https:\/\//, ''),
-    tr: tracks.map((t) => t.name),
-    h: [...new Set(hitIndexes)].sort((a, b) => a - b),
+    ...(seed.songsOnly
+      ? {
+          tr: [...new Set(hitIndexes)]
+            .sort((a, b) => a - b)
+            .map((i) => tracks[i].name),
+          h: [...new Set(hitIndexes)].map((_, i) => i),
+        }
+      : {
+          tr: tracks.map((t) => t.name),
+          h: [...new Set(hitIndexes)].sort((a, b) => a - b),
+        }),
   })
   if (done % 20 === 0) console.log(`  ${done}/${seeds.length} albums…`)
 }

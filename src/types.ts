@@ -32,6 +32,14 @@ export interface Album {
    * genres the player picked counts it as easy.
    */
   ge?: 1
+  /**
+   * 1: a songs-only record — whatever carries a hit that has no album to
+   * be matched to (a single, a soundtrack, a compilation, a reissue). Its
+   * songs are asked in the song games; it is never asked as an album
+   * (Track List, Cover Story), suggested as one or offered as a wrong
+   * answer, and `tr` holds its hits only.
+   */
+  so?: 1
   /** Artwork URL without "https://" and without the "/<n>x<n>bb.jpg" size. */
   art: string
   /** Track names, in order. */
