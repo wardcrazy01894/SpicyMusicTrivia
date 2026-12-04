@@ -108,7 +108,7 @@ Not built yet, roughly in order of how much fun they would add.
   top of each year; the rest `B`). Still to find by hand there: the script's
   "not found" list in its run (Son by Four, Alice Deejay, "Addictive",
   "Frontin'", "Makes Me Wonder", "Lady Marmalade", "Slow Down", "Some Cut",
-  "Crush", "Down 4 U"; some twenty others were added by hand with their
+  "Crush", "Down 4 U", "Rompe" (only a live copy); sixteen others were added by hand with their
   albums the same night), "It's Five O'Clock Somewhere" and
   "Remember When", and the songs iTunes lists with no preview ("Lose
   Control", "Money Maker", "I Know You Want Me", "The Game of Love"...).
