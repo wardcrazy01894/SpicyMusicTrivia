@@ -82,13 +82,18 @@ Not built yet, roughly in order of how much fun they would add.
   2000 on, each year's top 100, whatever record carries the song; songs
   matter more than albums). Songs-only rows (a starred tier) do it:
   `seed-from-charts` proposes one wherever it used to skip a song. Done for
-  2020–2026 on 2026-12-04: 658 of 701 chart songs. Still missing there: 35
-  the script's search does not find — credits iTunes spells differently
-  (HUNTR/X, mgk), stylised titles (abcdefu, DÁKITI), songs the search
-  returns only covers of — and 8 it took for live takes (one because the
-  album is called _Born Here Live Here Die Here_). The matching wants a
-  second, title-only search and a list of act aliases. Then the 2010s and
-  the 2000s, the same way.
+  2020–2026 on 2026-12-04: 697 of 701 chart songs. The script found 658;
+  39 more were found by hand — in the search results and album records
+  already cached, read with a looser match (HUNTR/X for Huntrix, mgk for
+  Machine Gun Kelly, an album called _Born Here Live Here Die Here_ taken
+  for a live one), and through each artist's own album list where the
+  search returns only covers or a censored copy under another name
+  ("abcdefu" as "abc (nicer)", "fukumean" as "umean"). The script should
+  learn both: a second pass over what it has with act aliases, then the
+  artist's album list. Not found: Bizarrap and Shakira's _Bzrp Music
+  Sessions, Vol. 53_; DaBaby's "Pop Dat Thang" (only a club mix); and
+  "FukUMean" and "Golden" count twice (two chart years). Then the 2010s
+  and the 2000s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
