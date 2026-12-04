@@ -96,7 +96,7 @@ that repeats within days (the owner's rule, 2026-12-03; it was "never
 yesterday's" before). Otherwise that game's daily button is disabled ("Not
 enough music") and the panel says why; free play still works.
 
-On the catalogue of 2026-12-03 (1,451 albums, once the 1960s had come in
+On the catalogue of 2026-12-03 (1,449 albums, once the 1960s had come in
 from the year-end charts) that is: all eight games under the 60s, the 90s,
 the 2000s, the 2010s, the 2020s, Pop, Rock, Hip-Hop, R&B or Country; all
 but Cover Story under the 80s and 60s Rock; the three song games and the

@@ -17,12 +17,18 @@ Not built yet, roughly in order of how much fun they would add.
   and 2014: 20 albums). Soundtrack hits and songs that first
   came out on a greatest-hits record are skipped and listed, for a
   hand-written row. The seed went from 332 to 986
-  albums on 2026-12-03 (502 of them easy), and to 1,451 the same night
+  albums on 2026-12-03 (502 of them easy), and to 1,449 the same night
   when the 1960s came in from the charts — the first decade of the run,
-  465 albums, 132 of them easy (picked by hand: the script's own tier made
-  easy albums of acts nobody remembers); 14 candidates were dropped as
+  463 albums, 130 of them easy (picked by hand: the script's own tier made
+  easy albums of acts nobody remembers); 16 candidates were dropped as
   compilations or wrong records, and "Sugar, Sugar" and "Build Me Up
-  Buttercup" are still wanted on a proper album. The run goes on a decade
+  Buttercup" are still wanted on a proper album. Some of the 1960s
+  rows are expanded editions, the only ones the store has: track lists of
+  30 or more (Johnny Preston's _Rock_, _Rock with Sedaka_, The Marcels'
+  _Blue Moon_, The Searchers' _Needles & Pins_) and bonus tracks that
+  repeat a song from the act's other album (Neil Diamond's _Just For You_,
+  The Dave Clark Five's _American Tour_) — see "Expanded editions" below.
+  The run goes on a decade
   at a time, newest first, each decade its own PR. A filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much: **67 easy albums** by
