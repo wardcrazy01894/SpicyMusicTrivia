@@ -82,6 +82,22 @@ describe('parseSeed', () => {
         hits: ['Theme'],
       },
     ])
+  })
+  it('reads a starred tier on any of the tiers, and refuses a stray star', () => {
+    expect(parseSeed('M*|An Act|A Hit - Single|1964|A Hit\n')).toEqual([
+      {
+        tier: 'medium',
+        songsOnly: true,
+        artist: 'An Act',
+        album: 'A Hit - Single',
+        year: 1964,
+        hits: ['A Hit'],
+      },
+    ])
+    expect(parseSeed('E*|A|B|1999|x')[0]).toMatchObject({
+      tier: 'easy',
+      songsOnly: true,
+    })
     expect(() => parseSeed('E**|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('*|A|B|1999|')).toThrow(/line 1/)
   })

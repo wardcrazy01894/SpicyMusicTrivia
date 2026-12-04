@@ -294,9 +294,38 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    - an earlier edition under the same title, at most two years back
      (_Break Out (1983 Version)_): the row takes **its** year, with the
      note `year from an earlier edition (itunes <id>)`.
-5. Songs are grouped into albums (two editions are one album); the album's
-   hits are its charting songs, best rank first. Albums the seed already
-   has are dropped.
+5. **No studio album? The song is proposed all the same, as a songs-only
+   row.** Every charting song iTunes carries should end up playable. So
+   when step 2 leaves no album, or every album fails step 3, the song goes
+   to the record that carries **the hit itself** (`carrier`, in
+   `rankAlbums`) — chosen from the search already made, so it costs no
+   call. Every record the search named with that title by that act counts,
+   the ones turned down above included; in this order: an album that
+   passed the name checks (so a song whose album failed step 3 as a
+   reissue, a compilation or a single stays on **that record**), the act's
+   own single or EP, a soundtrack (whoever it is credited to), the act's
+   own compilation, another act's album, a various-artists set; within one
+   kind the earliest release, then the lowest id. Never another take —
+   live, remix, karaoke, instrumental, acoustic, demo, re-recorded, a
+   tribute — and never a bleeped copy when an original is there. A record
+   the run has learned does not carry the song (gone from the store, or
+   its own track list lacks it) is passed over for the next. The row's
+   artist is the **hit's** act as iTunes writes it on the track, never the
+   compilation's or the other act's; its album is the record's name as it
+   stands (`Some Hit - Single`: a single is not the album of that name);
+   its year is the **song's** — the track's own date, at most the chart
+   year — not the compilation's. Only a song with no such record is still
+   listed under "Songs that gave no candidate" (`not found`,
+   `live or tribute`, `gone from the store`).
+6. Songs are grouped into rows: albums by act and title (two editions are
+   one album), songs-only rows by collection and act (two acts on one
+   compilation are two rows, each under its own name). The hits are the
+   charting songs, best rank first. A collection is never both: if it is
+   some song's vetted album, a songs-only pick for it is just one more hit
+   on that album row. Albums the seed already has are dropped; a songs-only
+   row is not — its hit is not in the seed — and when the seed has that
+   very record it says so: `in the seed as an album: add the hit there`
+   (or `… as a songs-only row: …`).
 
 **The tier rule.** `E` when one of the album's songs finished a year in the
 year-end top 10 (`EASY_TOP_RANK`) or at least two of its songs made a
@@ -304,30 +333,46 @@ year-end chart (`EASY_MIN_HITS`); otherwise `M`. Never `H`. A row noted
 `reissue of …` or `repackage? …` is `M` at most, whatever its hit: it is
 not a new studio album until a person says so. It is a first
 guess: "easy" means a household name, and a chart cannot see that an act is
-forgotten, or that a famous album had one modest single.
+forgotten, or that a famous album had one modest single. A songs-only row
+is tiered by the same rule, on its own songs.
 
 **The file.** Seed rows with one more field, which the seed parser ignores:
 
 ```
 E|Some Artist|Some Album|1984|Big Hit; Other Hit|# 1984 #3, 2 charting songs; itunes 123456789; genre Pop; at 1984#3+1985#88 1984#40
 M|Some Artist|Some Album: Encore|1984|Late Hit|# 1985 #2; itunes 123456790; genre Pop; at 1985#2; reissue of Some Album
+M*|Other Artist|One Hit - Single|1984|One Hit|# 1984 #61; itunes 123456791; genre Pop; at 1984#61; songs only: single
 ```
+
+A **star after the tier** (`E*`, `M*`) marks a songs-only row: the build
+pins it to that iTunes collection and makes its hits playable in the three
+song games; the record itself is never asked as an album. Its last note
+says why there is no album — `songs only: single`, `compilation`,
+`soundtrack`, `reissue`, `another act's album`… The seed parser reads the
+star (`songsOnly`), and the file reads back, merges and is rewritten with
+it like any other row.
 
 — the best year-end rank and its year, how many songs charted, the iTunes
 collection the row was matched to, its iTunes genre, `at` — the chart
 place of each hit as `year#rank`, one word a hit in the hits' order, `+`
 between the places of a song that charted in two years, `?` for a place an
 older file did not record: what a merge goes by — and any notes. Above
-the rows, comment lines say which charts were read, how many songs iTunes
-had nothing for, and whether the run was complete.
+the rows, comment lines say which charts were read, how many albums and —
+apart — how many songs-only rows there are
+(`212 albums (150 E, 62 M) and 148 songs-only rows`), how many songs iTunes
+had nothing for, and whether the run was complete. The run's summary
+counts them apart the same way, and the songs-only picks by reason.
 
 **From candidate to seed row** — by hand, in a reviewed PR:
 
 1. Read the row. Is it the album you would name for that song? Is the tier
-   right? The run's summary lists every song that gave no candidate and
-   why: a soundtrack hit or a song that first came out on a greatest-hits
-   record is worth a hand-written row — and so, perhaps, is one iTunes had
-   nothing for.
+   right? A starred row is worth a second look: is there a studio album
+   after all (write that row instead), and if it is noted
+   `in the seed as …`, add the hit to the seed's row rather than a second
+   one. The run's summary lists every song that gave no candidate and
+   why — those have no record carrying the hit at all (or only another
+   take of it); one iTunes had nothing for may be worth a hand-written
+   row.
 2. Move the row into `data/albums.psv` (the last field may stay or go).
 3. To hold the build to the same edition, put the `itunes` number in
    `data/pins.json` under the row's key (§Pins) — otherwise the build
@@ -339,7 +384,8 @@ and genre) that gets a candidate, the easy albums it has in the live
 catalogue, what the candidates would add, and whether that newly reaches
 the depth a filtered daily needs (`MIN_FILTERED_WINDOW`,
 `MIN_FILTERED_ARTISTS`: 67 easy albums by 10 artists, or 14 for the mixed
-games). It counts albums only — the build's own numbers decide.
+games). It counts albums only — a songs-only row adds to no album count —
+and the build's own numbers decide.
 
 **Cost.** iTunes allows about 20 calls a minute; the script makes one
 every 4.2 seconds, one at a time. A song already in the seed costs nothing.

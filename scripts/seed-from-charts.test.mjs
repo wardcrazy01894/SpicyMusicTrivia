@@ -140,6 +140,42 @@ describe('seed-from-charts, run', () => {
     expect(readdirSync(box.dir).sort()).toEqual(['out.psv', 'raw'])
   })
 
+  it('proposes a songs-only row for a song found on no studio album, counted apart', () => {
+    const box = sandbox({
+      ...WHOLE,
+      'itunes/song-search-wumpet-vell--zzyx-ferry.json': {
+        resultCount: 1,
+        results: [
+          {
+            ...found('Zzyx Ferry', 9, 'Zzyx Ferry - Single').results[0],
+            artistName: 'Wumpet Vell',
+            trackCount: 1,
+          },
+        ],
+      },
+    })
+    const got = runScript(box, '--years', '1984', '--report')
+    const text = readFileSync(box.out, 'utf8')
+    const STARRED =
+      'E*|Wumpet Vell|Zzyx Ferry - Single|1983|Zzyx Ferry|# 1984 #3; itunes 9; genre Pop; at 1984#3; songs only: single'
+    expect(rowsOf(box.out)).toEqual([ROW, STARRED])
+    expect(parseSeed(text).map((r) => Boolean(r.songsOnly))).toEqual([
+      false,
+      true,
+    ])
+    expect(text).toMatch(/1 album \(1 E, 0 M\) and 1 songs-only row\./)
+    expect(got.stdout).toMatch(
+      /1 candidate album \(1 E, 0 M\) and 1 songs-only row from 3 charting songs/,
+    )
+    expect(got.stdout).toMatch(/songs-only rows: 1\n\s+single: 1/)
+    expect(got.stdout).not.toMatch(/gave no candidate/)
+    // The report counts albums: one easy pop album, and no medium one.
+    expect(got.stdout).toMatch(/\| 80s Pop \| \d+ \| 1 \| 0 \|/)
+    // Run again over its own file: the row is read, merged and written the same.
+    runScript(box, '--years', '1984')
+    expect(rowsOf(box.out)).toEqual([ROW, STARRED])
+  })
+
   it('leaves a song it could not look up pending, writes the rest, exits 1', () => {
     const { 'itunes/album-7.json': _gone, ...partial } = WHOLE
     const box = sandbox({
