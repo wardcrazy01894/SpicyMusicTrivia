@@ -88,7 +88,24 @@ npm run seed-from-charts -- --years 1984,2014 --top 25   # a sample
 `--top N` reads only the top N of each year, `--soundtracks` also takes a
 soundtrack credited to the artist, `--max-calls N` stops after N iTunes
 calls, `--offline` and `--refresh` are as in the build, `--raw DIR` and
-`--out FILE` move the cache and the output.
+`--out FILE` move the cache and the output, `--seed FILE` reads another
+seed than `data/albums.psv` (read only: the script's tests use it).
+
+**What it does beyond candidate rows** — three things that were done by
+hand for about a thousand songs on 2026-12-04, so that next year's chart
+needs no hand work:
+
+- **A charting song for a row already in the seed.** When a song's album
+  is a seed row but the song is not among that row's hits, the song games
+  never ask it. The script names it under
+  `hits to add to rows already in the seed` (step 8 below) — a section,
+  never a row, and never an edit to the seed.
+- **Acts and titles are matched forgivingly** (`scripts/lib/match.mjs`,
+  "Matching" below), wherever the script decides "is this chart entry this
+  store result, this seed row".
+- **A song no record was found for is searched for by its title**, and
+  proposed on whatever copy by the act the store has (step 6); one with
+  none is named under `no copy by the act in the store`.
 
 **The file is merged into, not overwritten.** Every row records the chart
 place behind each of its hits (`at 1984#3 1985#40`, below), and a merge
@@ -151,7 +168,11 @@ to be left alone (`scripts/lib/fetcher.mjs`, `lookups.mjs`, `run.mjs`):
     again is what catches a short spell of throttling that was over by the
     time the canary was asked.) Each such answer costs two more calls: a few
     hundred over a whole run.
-    - A song search: **"iTunes had nothing"** for the song. It is listed
+    - A song search: the song is searched for once more, by its title
+      alone (step 6 below; that one search has no canary of its own, since
+      nothing rests on its being empty). A copy by the act found that way
+      is a songs-only row like any other. Otherwise **"iTunes had
+      nothing"** for the song. It is listed
       apart — not among the songs looked up and found on no album — its
       chart place is not settled, so a merge removes nothing for it, and it
       is asked again on every run (an empty answer is never cached). The
@@ -265,7 +286,8 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
 **How a song becomes a row.**
 
 1. A song that is already a hit of that artist in the seed is skipped,
-   without a call.
+   without a call. (A seed hit is compared by its plain name: a `+` or
+   `-` mark is not part of it.)
 2. One iTunes song search lists the records the song is on. Compilations,
    various-artists sets, live sets, tributes, karaoke, re-recordings,
    remixes, singles and EPs are dropped by name; soundtracks too, unless
@@ -335,10 +357,39 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    compilation's or the other act's; its album is the record's name as it
    stands (`Some Hit - Single`: a single is not the album of that name);
    its year is the **song's** — the track's own date, at most the chart
-   year — not the compilation's. Only a song with no such record is still
-   listed under "Songs that gave no candidate" (`not found`,
-   `live or tribute`, `gone from the store`).
-6. Songs are grouped into rows: albums by act and title (two editions are
+   year — not the compilation's.
+6. **No such record either? The store is searched by the title alone**
+   (`byTitle` in `run.mjs`, `pickCopy` in `charts.mjs`): one more song
+   search, `entity=song&attribute=songTerm`, 200 results, cached as
+   `itunes/title-search-<title>.json`. This is what finds a song the first
+   search missed because the store files the act under another spelling,
+   or has only another take of it. Kept: results with that title by that
+   act ("Matching" below) — among them what the first search named, less
+   the records the run has learned do not carry the song. Dropped:
+   karaoke, a tribute, "originally performed by", "made famous by", a
+   lullaby or instrumental version — by the track's, the record's or
+   either artist's name (a word of the song's own title apart: "Lullaby"
+   is a song). Then **a plain studio copy first** (a remaster, a single or
+   album version, a mono mix: all plain); **a remix, an edit, a
+   re-recording or another take (acoustic, demo) when that is all there
+   is; a live take only last.** Within one kind: an original before a
+   bleeped copy, the act's own record before another act's or a
+   various-artists set, the earliest release, the lowest id. The song
+   becomes a **songs-only row pinned to that collection**, and its note
+   says how it was found — `songs only: found by title`, and for anything
+   but the plain copy `…, a remix (no plain copy in the store)`,
+   `an edit`, `a re-recording`, `another take`, or
+   `…, a live take (no studio copy in the store)`. The hit keeps its plain
+   name ("(Live)" and "(Club Remix)" are edition noise to the build).
+   A song with no copy by the act is settled as
+   **`no copy by the act in the store`** and named, one a line, in the
+   summary and at the head of the file (the old reasons — `not found`,
+   `live or tribute`, `gone from the store` — are in the run's log, where
+   it says why it went searching by title). If the title search comes back
+   empty it is put to the canary like any other empty answer — except
+   after a first search already proved empty: then the song is "iTunes had
+   nothing" either way, and is asked again next run.
+7. Songs are grouped into rows: albums by act and title (two editions are
    one album), songs-only rows by collection and act (two acts on one
    compilation are two rows, each under its own name). The hits are the
    charting songs, best rank first. A collection is never both: if it is
@@ -347,6 +398,48 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    row is not — its hit is not in the seed — and when the seed has that
    very record it says so: `in the seed as an album: add the hit there`
    (or `… as a songs-only row: …`).
+8. **Hits to add to rows already in the seed** (`hitsToAdd`). An album the
+   seed has is dropped as a candidate — but each of its charting songs
+   that is not among the seed row's hits is named, under the seed row's
+   own artist and album, with its chart places:
+
+   ```
+   # hits to add to rows already in the seed: 2
+   #   Some Artist | Some Album: Late Hit (1985 #12, 1984 #40)
+   #   Other Artist | One Hit - Single: Other Side (1984 #61)
+   ```
+
+   The same lines (without the `#`) are in the run's summary. A songs-only
+   row noted `in the seed as …` is named here too. Rows the file already
+   held are looked at as well, so a candidate moved into the seed without
+   one of its hits shows up. Adding the hit is by hand: the script never
+   edits `data/albums.psv`. Once the hit is on its row the line is gone.
+
+**Matching** (`scripts/lib/match.mjs`, a table of spellings in its test).
+Forgiving on spelling, never on identity.
+
+- **Acts** (`sameAct`). Case, accents and punctuation apart; a leading
+  "The" is optional; initials close up (`T.I.` = `TI` = `T. I.`, `R.E.M.`,
+  `B.o.B`, `M.I.A.`); `JAY-Z` = `Jay-Z` = `JAŸ-Z`; and a short table of
+  other names (`ACT_ALIASES`: P!nk = Pink, Lady A = Lady Antebellum,
+  HUNTR/X = Huntrix, Ricky Nelson = Rick Nelson — add to it when the store
+  renames somebody). A joint credit — "A featuring B", "A & B", "A and
+  B", "A with B" — leads with A: it matches A alone, a duet the store
+  credits to either one, A under a longer name ("A & The Band"), and
+  another joint credit that leads with A. Whole names only: "Johnny
+  Rivers" is not "Johnny Reid", nor an act called "Johnny"; the "Simon"
+  of "Simon & Garfunkel" is not "Paul Simon". An act is compared with the
+  store's artist, never with a track name (the act Truth Hurts is not the
+  Lizzo song).
+- **Titles** (`sameTitle`). Edition noise apart, as before. A
+  parenthetical is optional on either side, read out or left out, and a
+  title with one also matches a run of at least three of its words that
+  is at least half of it ("(I Can't Help) Falling in Love With You" =
+  "Can't Help Falling in Love"). "Part II" = "Pt. 2" = "Pt. II"; number
+  words are digits ("1, 2 Step" = "One, Two Step"); a starred letter is
+  any one letter (`F**k You` = `Fuck You`); spaces and hyphens do not
+  count ("Everytime" = "Every Time", "Loco-Motion" = "Locomotion"); and
+  "A/B" is A, is B, and is "Medley: A / B".
 
 **The tier rule.** `E` when one of the album's songs finished a year in the
 year-end top 10 (`EASY_TOP_RANK`) or at least two of its songs made a
@@ -381,8 +474,12 @@ older file did not record: what a merge goes by — and any notes. Above
 the rows, comment lines say which charts were read, how many albums and —
 apart — how many songs-only rows there are
 (`212 albums (150 E, 62 M) and 148 songs-only rows`), how many songs iTunes
-had nothing for, and whether the run was complete. The run's summary
-counts them apart the same way, and the songs-only picks by reason.
+had nothing for, and whether the run was complete — and, last, the two
+sections that are work for a person and no rows:
+`hits to add to rows already in the seed` and
+`no copy by the act in the store`, a song a line. The run's summary
+counts them apart the same way, the songs-only picks by reason, and
+prints the same two sections.
 
 **From candidate to seed row** — by hand, in a reviewed PR:
 
@@ -390,15 +487,18 @@ counts them apart the same way, and the songs-only picks by reason.
    right? A starred row is worth a second look: is there a studio album
    after all (write that row instead), and if it is noted
    `in the seed as …`, add the hit to the seed's row rather than a second
-   one. The run's summary lists every song that gave no candidate and
-   why — those have no record carrying the hit at all (or only another
-   take of it); one iTunes had nothing for may be worth a hand-written
-   row.
+   one. A row `found by title` is on whatever copy the store had: when
+   its note names a remix, an edit, a re-recording or a live take, that
+   is the recording players will hear. The run's summary names every
+   song with `no copy by the act in the store`; one of those, or one
+   iTunes had nothing for, may be worth a hand-written row.
 2. Move the row into `data/albums.psv` (the last field may stay or go).
 3. To hold the build to the same edition, put the `itunes` number in
    `data/pins.json` under the row's key (§Pins) — otherwise the build
    searches by name, and usually lands on the same record.
-4. `npm run build-catalog`, and read its list of things to look at.
+4. Add each song under `hits to add to rows already in the seed` to its
+   row's hits in `data/albums.psv` (a `+` or `-` mark is yours to give).
+5. `npm run build-catalog`, and read its list of things to look at.
 
 `--report` prints, for every decade-and-genre mix (and each whole decade
 and genre) that gets a candidate, the easy albums it has in the live
@@ -412,7 +512,9 @@ and the build's own numbers decide.
 every 4.2 seconds, one at a time. A song already in the seed costs nothing.
 Any other costs one search, at most one album lookup (the batched one; none
 when the albums are cached or the search names no album), and one album
-list per artist not seen before — and now and then a canary: at most one a
+list per artist not seen before; a song no record was found for costs one
+more search, by its title (two and a canary when that comes back empty
+and has to be proved) — and now and then a canary: at most one a
 minute while songs iTunes does not have come in a row, one for each album
 gone from the store. Measured on 2026-12-03 from a cold cache:
 5 songs of 1975 took 12 calls — 5 searches, 4 lookups, 3 artist lists, 2.4
@@ -440,7 +542,12 @@ single on an album it was never on (_Philadelphia Freedom_). A
 compilation whose tracks all carry one date and whose name gives nothing
 away would pass. An artist is matched by whole words, so a tribute act
 whose name contains the artist's could slip through if its record is not
-called a tribute. Double A-sides give two songs with one rank.
+called a tribute. Double A-sides give two songs with one rank. The looser
+match has its own price: a title with a parenthetical matches a shorter
+title that is a run of its words, "A/B" matches a song called just A, and
+two joint credits that lead with the same act are one act — so look twice
+at a row `found by title`, and at a hit to add whose title is not quite
+the chart's.
 
 ## The build: `npm run build-catalog`
 

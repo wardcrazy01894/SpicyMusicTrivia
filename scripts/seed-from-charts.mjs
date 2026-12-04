@@ -17,12 +17,15 @@
  *   --offline         cache only, no network        --refresh  ignore the cache
  *   --out FILE        where to write (default data/candidates.psv)
  *   --raw DIR         the cache (default data/raw)
+ *   --seed FILE       the seed to compare with (default data/albums.psv);
+ *                     read, never written
  *
  * Sources, both free and keyless:
  *   - Wikipedia (the MediaWiki API): each year's year-end chart list — rank,
  *     title, artist. One call a year.
  *   - the iTunes Search API: which album a charting song is on. About two
- *     calls a song, 14 a minute; a song already in the seed costs none.
+ *     calls a song, 14 a minute; a song already in the seed costs none, and
+ *     one no record was found for costs a search by its title more.
  *
  * Made to be left alone for half a day. Answers are cached in data/raw/
  * (gitignored) as they come, so nothing is asked twice. A refusal is waited
@@ -48,6 +51,19 @@
  * a star after the tier ("M*"), for the build to make the hit playable
  * without ever asking the record as an album. It costs no call.
  *
+ * What used to be done by hand after a run, the script does itself:
+ *   - Acts and titles are matched forgivingly (lib/match.mjs): "P!nk" is
+ *     "Pink", "Pt. 2" is "Part II", a parenthetical is optional.
+ *   - A charting song whose album is a seed row ALREADY, but which is not
+ *     among that row's hits, is proposed for it: the section "hits to add to
+ *     rows already in the seed", in the file's head and the summary. The
+ *     seed is still never edited.
+ *   - A song no album and no record was found for is searched for by its
+ *     title alone, and proposed as a songs-only row on whatever copy by the
+ *     act the store has — the plain one, else a remix, an edit or a
+ *     re-recording, a live take last (the row says which). A song with none
+ *     is named under "no copy by the act in the store".
+ *
  * Only facts are written out: titles, artists, years, ranks, ids.
  */
 import * as fsp from 'node:fs/promises'
@@ -64,13 +80,17 @@ import './lib/ts-imports.mjs'
 import { parseSeed } from './lib/catalog.mjs'
 import {
   EASY_MIN_HITS,
+  NO_COPY,
   EASY_TOP_RANK,
   cellReport,
   dropKnown,
   formatCandidates,
   formatReport,
   groupAlbums,
+  hitsToAdd,
+  hitsToAddLines,
   mergeCandidates,
+  noCopyLines,
   parseCandidates,
   runStatus,
   tierOf,
@@ -145,7 +165,10 @@ if (!replace && existsSync(outFile)) {
 }
 
 const seed = parseSeed(
-  await fsp.readFile(path.join(root, 'data/albums.psv'), 'utf8'),
+  await fsp.readFile(
+    path.resolve(root, option('seed') ?? 'data/albums.psv'),
+    'utf8',
+  ),
 )
 
 const stamp = () => new Date().toTimeString().slice(0, 8)
@@ -194,17 +217,20 @@ const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /**
  * The rows as they stand — `albums`, and `songs`: the songs-only rows, which
- * are counted apart everywhere — and how complete the run is.
+ * are counted apart everywhere — and how complete the run is. And what is
+ * no row: `adds`, the charting songs to add to rows the seed already has
+ * (this run's, and those of rows the file held), and `noCopy`, the songs
+ * the store has no copy of by the act.
  */
 function standing(ending) {
-  const { fresh, known } = dropKnown(
-    groupAlbums([
-      ...run.picks,
-      ...run.songsOnly.map((pick) => ({ ...pick, songsOnly: true })),
-    ]),
-    seed,
-  )
+  const found = groupAlbums([
+    ...run.picks,
+    ...run.songsOnly.map((pick) => ({ ...pick, songsOnly: true })),
+  ])
+  const { fresh, known } = dropKnown(found, seed)
   const merged = mergeCandidates(existing, fresh, covered())
+  const adds = hitsToAdd([...found, ...merged.albums], seed)
+  const noCopy = run.skipped.get(NO_COPY) ?? []
   const rows = dropKnown(merged.albums, seed).fresh
   const albums = rows.filter((a) => !a.songsOnly)
   const songs = rows.filter((a) => a.songsOnly)
@@ -218,7 +244,16 @@ function standing(ending) {
     ),
     ending,
   })
-  return { rows, albums, songs, kept: merged.kept, known, status }
+  return {
+    rows,
+    albums,
+    songs,
+    kept: merged.kept,
+    known,
+    status,
+    adds,
+    noCopy,
+  }
 }
 
 /** Where a `--replace` run keeps what it has: the file it replaces holds a
@@ -249,6 +284,9 @@ function writeOut(ending) {
     'be matched ("songs only: <why>"), so the row names the record that carries',
     'the hit — a single, a compilation — for the song games alone. The record is',
     'never asked as an album.',
+    'A row noted "songs only: found by title…" was found by a search for the',
+    'title alone, on whatever copy by the act the store has; the note says so',
+    'when that copy is a remix, an edit, a re-recording or a live take.',
     'The last field (best year-end rank, the iTunes collection matched, its',
     'genre, "at": the chart place of each hit as year#rank, notes) is ignored',
     'by the build.',
@@ -264,6 +302,9 @@ function writeOut(ending) {
       : []),
     ...now.status.notes,
     ...now.status.lines,
+    // No rows, and nothing the seed parser reads: work for a person.
+    ...hitsToAddLines(now.adds),
+    ...noCopyLines(now.noCopy),
   ])
   const tmp = `${outFile}.${process.pid}.tmp`
   writeFileSync(tmp, text)
@@ -286,7 +327,7 @@ function finish(ending, code) {
     console.error(`\nCould not write ${rel}: ${e.message}`)
     process.exit(1)
   }
-  const { albums, songs, easy, kept, known, status } = now
+  const { albums, songs, easy, kept, known, status, adds, noCopy } = now
   if (replace && !replaced)
     console.log(
       `\nThe run did not get through every year, so ${rel} was left as it was. This run's rows are in ${rel}.partial; ` +
@@ -309,9 +350,14 @@ function finish(ending, code) {
     for (const [reason, n] of [...why].sort((a, b) => b[1] - a[1]))
       console.log(`  ${reason}: ${n}`)
   }
-  if (run.skipped.size) {
+  // Add each to its row's hits in data/albums.psv by hand: the seed is
+  // never edited from here.
+  if (adds.length) console.log('\n' + hitsToAddLines(adds).join('\n'))
+  if (noCopy.length) console.log('\n' + noCopyLines(noCopy).join('\n'))
+  const others = [...run.skipped].filter(([reason]) => reason !== NO_COPY)
+  if (others.length) {
     console.log('\nSongs that gave no candidate:')
-    for (const [reason, entries] of [...run.skipped].sort(
+    for (const [reason, entries] of others.sort(
       (a, b) => b[1].length - a[1].length,
     )) {
       console.log(`  ${reason}: ${entries.length}`)
@@ -342,7 +388,7 @@ function finish(ending, code) {
   const a = run.asks
   if (itunes.state.calls)
     console.log(
-      `\niTunes: ${itunes.state.calls} calls (${a.searches} song searches, ${a.lookups} album lookups, ` +
+      `\niTunes: ${itunes.state.calls} calls (${a.searches} song searches, ${a.titles} searches by title, ${a.lookups} album lookups, ` +
         `${a.artists} artist lists, ${a.canaries} canaries) for ${a.songs} songs not answered from the cache: ` +
         `${(itunes.state.calls / Math.max(a.songs, 1)).toFixed(2)} a song. ${itunes.state.failed} attempts failed or came back empty and were waited out.`,
     )

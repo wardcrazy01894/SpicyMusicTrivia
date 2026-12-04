@@ -12,10 +12,12 @@
  * be there, the canary, and then the question again (`sure`, below).
  */
 import {
+  NO_COPY,
   chartPage,
   dropKnown,
   inSeed,
   originalsOf,
+  pickCopy,
   placeOf,
   rankAlbums,
   readChart,
@@ -23,6 +25,8 @@ import {
   settleEdition,
   songFile,
   songTerm,
+  titleFile,
+  titleTerm,
   trimAlbums,
   trimSearch,
   vetAlbum,
@@ -113,7 +117,8 @@ export function createRun({
      * reason there is no album. They become songs-only rows.
      */
     songsOnly: [],
-    /** reason → entries */
+    /** reason → entries; NO_COPY (charts.mjs) is the one the search by
+     *  title leaves: the store has no copy of the song by the act */
     skipped: new Map(),
     /** [{ entry, why }] */
     pending: [],
@@ -129,7 +134,14 @@ export function createRun({
     /** chart entries wanted */
     songs: 0,
     /** Calls made, by kind, and the songs that needed any (none cached). */
-    asks: { searches: 0, lookups: 0, artists: 0, canaries: 0, songs: 0 },
+    asks: {
+      searches: 0,
+      lookups: 0,
+      artists: 0,
+      canaries: 0,
+      titles: 0,
+      songs: 0,
+    },
   }
   const counted = { count: run.asks }
 
@@ -230,11 +242,45 @@ export function createRun({
   }
 
   /**
+   * The last resort, for a song the usual search found no album and no
+   * record for: a search by its TITLE alone (`attribute=songTerm`, two
+   * hundred results), for any copy by the act (pickCopy) — among what the
+   * usual search named too (`results`: its other takes), less the records
+   * known not to carry the song (`without`). `{ song, why }`: a songs-only
+   * row pinned to that record; `{ skip: NO_COPY }` when the store has no
+   * copy by the act; `{ nothing: true }` when neither search named
+   * anything at all; or `{ pending }`.
+   *
+   * An empty answer here is put to the canary like any other — unless the
+   * usual search has just been proved empty: then nothing rests on this
+   * one (the song is "iTunes had nothing" either way, unsettled and asked
+   * again next run), so it costs the one call.
+   */
+  async function byTitle(entry, results, without) {
+    const ask = () =>
+      itunes.get(
+        titleFile(entry),
+        `https://itunes.apple.com/search?term=${q(titleTerm(entry))}&entity=song&attribute=songTerm&limit=200&country=US`,
+        { trim: trimSearch, keep: notEmpty },
+      )
+    const search = results.length
+      ? await sure(ask, noRows, 'search')
+      : await ask()
+    if (search.pending) return search
+    if (!search.cached) run.asks.titles++
+    const rows = rowsOf(search.data)
+    const got = pickCopy(entry, [...rows, ...results], { without })
+    if (got) return { song: got.copy, why: got.why }
+    return rows.length || results.length ? { skip: NO_COPY } : { nothing: true }
+  }
+
+  /**
    * The studio album a charting song is on: `{ album }`; `{ song, why }`
    * when there is none (`why`: the reason) but the search named a record
    * that carries the hit itself — a single, a compilation, the reissue that
-   * failed the check: a songs-only row, and no call is made for it;
-   * `{ skip: reason }` when there is not even that; `{ pending: why }`; or
+   * failed the check: a songs-only row, and no call is made for it — or,
+   * failing that, a search by title found a copy by the act (`byTitle`);
+   * `{ skip: NO_COPY }` when there is not even that; `{ pending: why }`; or
    * `{ nothing: true }` when iTunes has nothing for the song.
    * A song search names the albums it could be; each one's own
    * record then says whether it really is a studio album of that time, and
@@ -258,7 +304,7 @@ export function createRun({
     if (search.pending) return search
     if (!search.cached) run.asks.searches++
     const results = rowsOf(search.data)
-    if (!results.length) return { nothing: true }
+    if (!results.length) return byTitle(entry, results, new Set())
     const { albums, skip, carriers } = rankAlbums(entry, results, {
       soundtracks,
     })
@@ -269,7 +315,15 @@ export function createRun({
       const song = carriers.find(
         (c) => !without.has(c.collectionId) && !isGone(c.collectionId),
       )
-      return song ? { song, why } : { skip: why }
+      if (song) return { song, why }
+      say(
+        `${entry.year} #${entry.rank} ${entry.artist} — ${entry.title}: ${why}; searching by title`,
+      )
+      return byTitle(
+        entry,
+        results,
+        new Set([...without, ...run.gone.map((g) => g.id)]),
+      )
     }
     if (!albums.length) return songOr(skip)
     const tops = albums.slice(0, MAX_VETTED)
