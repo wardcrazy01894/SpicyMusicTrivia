@@ -114,7 +114,7 @@ its own (seed tier `G`, `ge` in the catalogue): a worship song everyone in
 church knows is easy for a player who picked Gospel & Worship, and a medium
 album for everyone else.
 
-On the catalogue of 2026-12-03 (1,554 albums) that is: all eight games
+On the catalogue of 2026-12-03 (1,567 albums) that is: all eight games
 under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock,
 Hip-Hop or Gospel & Worship; all but Cover Story under the 80s, Country and 60s Rock; the
 three song games and the three mixed games (Mixtape, Time Machine, Decade
