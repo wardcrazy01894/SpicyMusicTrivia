@@ -12,6 +12,11 @@ import {
   puzzleNumber,
 } from './lib/daily'
 import { type Filter, describe, isActive } from './lib/filter'
+import {
+  type CatalogVersion,
+  pickCatalog,
+  readVersions,
+} from './lib/catalogDay'
 import { resolveDay } from './lib/day'
 import { totalPoints } from './lib/game'
 import { isWhole, resumable } from './lib/resume'
@@ -121,21 +126,47 @@ export function App() {
     saveIdentity(next)
   }
 
+  // Which catalogue each calendar day is played on (src/lib/catalogDay.ts):
+  // the list a deploy publishes. Tied to the build, like the catalogue. No
+  // list (local dev, a failed fetch) is the newest catalogue, as before.
+  const [versions, setVersions] = useState<CatalogVersion[] | null>(null)
   useEffect(() => {
+    fetch(
+      `${import.meta.env.BASE_URL}catalog-days.json?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => setVersions(readVersions(raw)))
+      .catch(() => setVersions([]))
+  }, [])
+  // The player's own date, as of the last time the home screen was shown:
+  // a day's catalogue never changes under a game in progress.
+  const [playDate, setPlayDate] = useState(() => getDateKey())
+  const catalogFile = versions ? pickCatalog(versions, playDate) : null
+  useEffect(() => {
+    if (!catalogFile) return
+    let live = true
     // Tied to the build: a new deploy never reuses an older cached catalogue.
     fetch(
-      `${import.meta.env.BASE_URL}catalog.json?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
+      `${import.meta.env.BASE_URL}${catalogFile}?v=${import.meta.env.VITE_BUILD_HASH ?? 'dev'}`,
     )
       .then((r) => {
-        if (!r.ok) throw new Error(`catalog.json: HTTP ${r.status}`)
+        if (!r.ok) throw new Error(`${catalogFile}: HTTP ${r.status}`)
         return r.json()
       })
-      .then(setCatalog)
-      .catch((e) => {
-        log.error('data', 'catalogue load failed', { error: String(e) })
-        setLoadError(true)
+      .then((c) => {
+        if (live) setCatalog(c)
       })
-  }, [])
+      .catch((e) => {
+        log.error('data', 'catalogue load failed', {
+          file: catalogFile,
+          error: String(e),
+        })
+        if (live) setLoadError(true)
+      })
+    return () => {
+      live = false
+    }
+  }, [catalogFile])
   const ix = useMemo(() => (catalog ? buildIndex(catalog) : null), [catalog])
 
   const onHome = view.screen === 'home'
@@ -227,6 +258,7 @@ export function App() {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       setDay(resolveDay(window.location.search, new Date()))
+      setPlayDate(getDateKey())
       setSyncAsk((n) => n + 1)
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -287,6 +319,7 @@ export function App() {
   const [loading] = useState(loadingLine)
   const goHome = () => {
     setDay(resolveDay(window.location.search, new Date()))
+    setPlayDate(getDateKey())
     setView({ screen: 'home' })
   }
 
