@@ -63,21 +63,26 @@ Not built yet, roughly in order of how much fun they would add.
   Seasons' _Sherry & 11 Others_, whose only record (870436116) is not the
   LP's track list — it opens with Big Girls Don't Cry and ends with Sherry.
   Worth another look when Apple's catalogue changes.
-- **More Gospel & Worship.** The group came in on 2026-12-03 with 105
-  albums (88 easy within the genre) and a daily for all eight games.
-  Thirteen wanted albums were not matched and are still to pin by hand —
-  most are live recordings, which the build's search will not take:
-  Elevation Worship's _Here as in Heaven_, _There Is a Cloud_ and _Graves
-  into Gardens_; Bethel Music's _Victory_, _You Make Me Brave_ and _Have It
-  All_; Maverick City Music's _Vol. 3 Part 1_; Tasha Cobbs Leonard's
-  _Grace_; Tye Tribbett's _Greater Than_; Jesus Culture's _Let It Echo_;
-  Kirk Franklin's _The Rebirth of Kirk Franklin_; TobyMac's _Portable
-  Sounds_; David Crowder Band's _A Collision_. An album belongs to one
+- **More Gospel & Worship.** The group came in on 2026-12-03 with 114
+  albums (100 easy within the genre) and a daily for all eight games.
+  Thirteen of them are live worship albums — the album as it was released
+  — which the build's search will not take: they are pinned by hand
+  (Elevation Worship, Bethel Music, Maverick City Music, Tasha Cobbs
+  Leonard, Tye Tribbett, Jesus Culture, Kirk Franklin's _Rebirth_; and
+  TobyMac's _Portable Sounds_ and David Crowder Band's _A Collision_, which
+  the store has only under a longer name). Both hits of _Graves into
+  Gardens_ have no preview on the record pinned (1502315705); its deluxe
+  edition (1509359406) may. An album belongs to one
   group, the one iTunes files it under, so four gospel albums filed as Pop,
   Country or R&B are not in it (Lauren Daigle's _Lauren Daigle_, Hillary
   Scott's _Love Remains_, Mary Mary's _Thankful_, Tamela Mann's _Best
   Days_): an album in two groups would be the next step. Year-end Christian
   and Gospel chart lists could feed `seed-from-charts`.
+- **A hit without its album.** A song that charted but has no studio album
+  to match (soundtrack hits, live-album hits, singles; the chart runs list
+  them as skipped) should still be playable in the song games: a seed row
+  marked "songs only", pinned to whatever record carries the song and kept
+  out of Track List and Cover Story. Asked for by the owner on 2026-12-03.
 - **A scheduled harvest on a pool branch** (decided by the owner on
   2026-12-03; to do after the first full seed-from-charts run has been
   reviewed and promoted). Year-end pop charts are finite; the wider sources
