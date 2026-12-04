@@ -629,7 +629,7 @@ list of its own to complete.
 Claude's reading of "high in the charts", not the owner's; the owner
 corrected it and the remaining songs were added.)
 
-Where that leaves each decade (7,608 songs; 6,732 chart entries, a song
+Where that leaves each decade (7,606 songs; 6,732 chart entries, a song
 that charted in two years counted twice):
 
 | Decade | Chart entries in | Not in |
@@ -637,14 +637,14 @@ that charted in two years counted twice):
 | 1960s  | 997 of 1,001     | 4      |
 | 1970s  | 1,003 of 1,006   | 3      |
 | 1980s  | 992 of 1,000     | 8      |
-| 1990s  | 1,005 of 1,024   | 19     |
+| 1990s  | 1,004 of 1,024   | 20     |
 | 2000s  | 996 of 1,000     | 4      |
-| 2010s  | 998 of 1,000     | 2      |
+| 2010s  | 997 of 1,000     | 3      |
 | 2020s  | 701 of 701       | 0      |
 
 ### The songs left out: the owner's decision, 2026-12-04
 
-These 39 songs (40 chart entries) have no usable copy by the act in the
+These 41 songs (42 chart entries) have no usable copy by the act in the
 store: a title search, a search by act and title, and a search with other
 spellings of the title each gave nothing, only covers, karaoke versions or
 other songs of the same name. The owner looked the list over and accepted
@@ -679,6 +679,7 @@ row and pin it.
 | 1994      | 55     | Domino, "Getto Jam"                                              |
 | 1995      | 53     | Dr. Dre, "Keep Their Heads Ringin'"                              |
 | 1995      | 76     | 20 Fingers featuring Gillette, "Short Dick Man"                  |
+| 1995      | 84     | AZ, "Sugar Hill" (an instrumental only)                          |
 | 1995      | 96     | N II U, "I Miss You"                                             |
 | 1996      | 57     | Busta Rhymes, "Everything Remains Raw"                           |
 | 1996      | 66     | Adam Clayton and Larry Mullen, "Theme from Mission: Impossible"  |
@@ -691,17 +692,23 @@ row and pin it.
 | 2005      | 49     | Trillville featuring Cutty, "Some Cut"                           |
 | 2008      | 76     | David Archuleta, "Crush"                                         |
 | 2010      | 53     | Jay Sean featuring Sean Paul and Lil Jon, "Do You Remember"      |
+| 2012      | 92     | Cash Out, "Cashin' Out"                                          |
 | 2016      | 97     | Future, "Wicked"                                                 |
 
 In the game on a copy that is not the plain original, because it was the
 only one by the act: live takes of Mitch Ryder's "Devil with a Blue Dress
 On", New Colony Six's "Things I'd Like to Say", Pearl Jam's "Long Road",
-Daddy Yankee's "Rompe" and Johnny Rivers' "Memphis" and "The Seventh Son"
-(his hits were live recordings); and some forty remixes, edits and
-re-recordings across the decades. Four of the songs added last have no
-preview clip, so they are asked in the lyric games only: Jimmy Charles'
-"A Million to One", The Echoes' "Baby Blue", James Darren's "Her Royal
-Majesty", Sandy Posey's "I Take It Back".
+Daddy Yankee's "Rompe", Tesla's "Signs" (a later live take than the hit's)
+and Johnny Rivers' "Memphis" and "The Seventh Son" (his hits were live
+recordings); re-recordings such as The Reflections' "(Just Like) Romeo and
+Juliet" (2024) and Ray Charles' "Here We Go Again" (the 2004 duet with
+Norah Jones); and some forty remixes and edits across the decades. Tracie
+Spencer's "This House" is in as the store titles it, "In This House". "Oh
+Woman, Oh Why" is in as the other side of Paul McCartney's "Another Day".
+Four of the songs added last have no preview clip, so they are asked in
+the lyric games only: Jimmy Charles' "A Million to One", The Echoes'
+"Baby Blue", James Darren's "Her Royal Majesty", Sandy Posey's "I Take It
+Back".
 
 The counts come from matching chart titles to catalogue titles; thirteen
 entries the matcher could not pair are in under another spelling or

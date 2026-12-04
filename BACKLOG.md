@@ -155,9 +155,9 @@ Not built yet, roughly in order of how much fun they would add.
   act: the original, or a remix or a re-recording when that is all there
   is. (For a few hours that day the docs said ranks 41-100 were
   "consciously left out": Claude's cutoff, not the owner's, and undone
-  the same afternoon, when 326 more were added. The 39 the store does
+  the same afternoon, when 324 more were added. The 41 the store does
   not have are listed in DATA, accepted by the owner.) The top 40 came
-  first: For 1970-2026 that is now so: the last
+  first. For 1970-2026 the last
   thirty-five missing top-40 songs were pinned by hand the same day, nine
   of them as a remix or a re-recording ("Last Dance", "She Works Hard for
   the Money", "Makes Me Wonder", "Love Lies", "Hot Child in the City",
