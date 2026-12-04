@@ -192,7 +192,16 @@ for (const seed of seeds) {
     (r) => r.wrapperType === 'collection',
   )
   const tracks = found?.tracks ?? []
-  if (!head || tracks.length < 5) {
+  // An album has at least five tracks. A songs-only row names whatever
+  // record carries its hit — a one-track single will do — and is always
+  // pinned: no search would settle on a single.
+  if (seed.songsOnly && !pins.albums[key]) {
+    problems.push(
+      `a songs-only row needs its pin: ${seed.artist} — ${seed.album}`,
+    )
+    continue
+  }
+  if (!head || tracks.length < (seed.songsOnly ? 1 : 5)) {
     problems.push(`no iTunes album: ${seed.artist} — ${seed.album}`)
     continue
   }
@@ -212,6 +221,14 @@ for (const seed of seeds) {
   const albumId = seed.songsOnly
     ? `al${col.collectionId}-${artistId}`
     : `al${col.collectionId}`
+  // Two rows that come to one id (the same act's songs-only rows on one
+  // record, written apart): the second would shadow the first.
+  if (albums.some((a) => a.id === albumId)) {
+    problems.push(
+      `two rows are one record (${albumId}): ${seed.artist} — ${seed.album}. Put the hits on one row`,
+    )
+    continue
+  }
   const hitIndexes = []
   for (const hit of seed.hits) {
     const track = matchHit(hit, tracks)
@@ -241,6 +258,7 @@ for (const seed of seeds) {
     }
     songs.push(song)
   }
+  const hitTracks = [...new Set(hitIndexes)].sort((a, b) => a - b)
   albums.push({
     id: albumId,
     n: seed.album,
@@ -252,12 +270,12 @@ for (const seed of seeds) {
     ...(seed.genreEasy ? { ge: 1 } : {}),
     ...(seed.songsOnly ? { so: 1 } : {}),
     art: artworkBase(head.artworkUrl100).replace(/^https:\/\//, ''),
+    // A songs-only record lists its hits only, in the record's order: every
+    // entry of `tr` is a hit.
     ...(seed.songsOnly
       ? {
-          tr: [...new Set(hitIndexes)]
-            .sort((a, b) => a - b)
-            .map((i) => tracks[i].name),
-          h: [...new Set(hitIndexes)].map((_, i) => i),
+          tr: hitTracks.map((i) => tracks[i].name),
+          h: hitTracks.map((_, i) => i),
         }
       : {
           tr: tracks.map((t) => t.name),

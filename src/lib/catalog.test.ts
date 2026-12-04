@@ -211,5 +211,11 @@ describe('links', () => {
     expect(appleUrl(a, { id: 's42', n: 'x', al: a.id })).toBe(
       'https://music.apple.com/us/album/269572838?i=42',
     )
+    // A songs-only record's id carries its artist: the link is the record's.
+    const so = { ...a, id: 'al269572838-some-act', so: 1 as const }
+    expect(appleUrl(so)).toBe('https://music.apple.com/us/album/269572838')
+    expect(appleUrl(so, { id: 's42', n: 'x', al: so.id })).toBe(
+      'https://music.apple.com/us/album/269572838?i=42',
+    )
   })
 })

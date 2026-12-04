@@ -38,7 +38,12 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   later edition. The row names whatever iTunes record carries the song and
   is pinned to it; its hits are asked in the three song games, and the
   record is never asked as an album, suggested as one or offered as a wrong
-  answer (`so` in the catalogue). Its year is the SONG's. The rule (the
+  answer (`so` in the catalogue). Its year is the SONG's. It must be
+  pinned (the build refuses it otherwise: no search would settle on a
+  single), may have a single track, and a song belongs to one row: a hit
+  named on a songs-only row and on an album row is kept on whichever comes
+  first in the file ("two hits name one track"), and one act's songs on one
+  record go on ONE row. The rule (the
   owner's, 2026-12-03): every charting song iTunes carries is playable,
   with or without its album. Be stricter with `E` the older the album: the official daily
   should lean to what people know today. Never shown to players.

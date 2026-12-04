@@ -182,6 +182,7 @@ export function artUrl(album: Album, size: number): string {
 
 /** The album (or one song on it) on Apple Music. */
 export function appleUrl(album: Album, song?: Song): string {
-  const base = `https://music.apple.com/us/album/${album.id.slice(2)}`
+  // "al" + the collection — and, on a songs-only record, "-" + its artist.
+  const base = `https://music.apple.com/us/album/${/^al(\d+)/.exec(album.id)?.[1] ?? ''}`
   return song ? `${base}?i=${song.id.slice(1)}` : base
 }

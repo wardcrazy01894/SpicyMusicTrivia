@@ -67,7 +67,12 @@ describe('catalog.json', () => {
       expect(al.y).toBeLessThanOrEqual(new Date().getFullYear() + 1)
       expect(['easy', 'medium', 'hard']).toContain(al.t)
       expect(al.g).not.toBe('')
-      expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(5)
+      // An album has at least five tracks; a songs-only record lists its
+      // hits only, and every one of them is a hit.
+      expect(al.tr.length, `${al.n}: tracks`).toBeGreaterThanOrEqual(
+        al.so ? 1 : 5,
+      )
+      if (al.so) expect(al.h, `${al.n}: hits`).toEqual(al.tr.map((_, i) => i))
       expect(al.tr.length).toBeLessThanOrEqual(40)
       for (const i of al.h) expect(al.tr[i], `${al.n}: hit ${i}`).toBeTruthy()
       // Unique track names (the list is also the autocomplete source).
