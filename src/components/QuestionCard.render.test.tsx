@@ -208,6 +208,54 @@ describe('Needle Drop when Apple does not answer', () => {
     }
   })
 
+  it('keeps loading after a stall, and plays if the sound arrives late', () => {
+    vi.useFakeTimers()
+    try {
+      render(<Harness k="clip:s5000" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 2 seconds' }))
+      act(() => {
+        vi.advanceTimersByTime(CLIP_STALL_MS + 10)
+      })
+      expect(screen.getByText(/aren’t responding/)).toBeTruthy()
+      fireEvent.playing(document.querySelector('audio')!)
+      expect(screen.queryByText(/aren’t responding/)).toBeNull()
+      expect(screen.getByText('Now playing…')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not blame Apple for a pause before the sound (a call, Siri)', () => {
+    vi.useFakeTimers()
+    try {
+      render(<Harness k="clip:s5000" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 2 seconds' }))
+      fireEvent.pause(document.querySelector('audio')!)
+      act(() => {
+        vi.advanceTimersByTime(CLIP_STALL_MS + 10)
+      })
+      expect(screen.queryByText(/aren’t responding/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('tells an offline player to reconnect', () => {
+    vi.useFakeTimers()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      render(<Harness k="clip:s5000" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 2 seconds' }))
+      act(() => {
+        vi.advanceTimersByTime(CLIP_STALL_MS + 10)
+      })
+      expect(screen.getByText(/You’re offline/)).toBeTruthy()
+      expect(screen.queryByText(/aren’t responding/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('does not call it a stall once the clip is playing', () => {
     vi.useFakeTimers()
     try {

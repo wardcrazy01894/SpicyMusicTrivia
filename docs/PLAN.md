@@ -235,13 +235,17 @@ more it is worth.
 - **Needle Drop:** the 30-second preview is played from its start and
   stopped at the stage's limit (`CLIP_SECONDS`). If a preview URL has gone
   stale the player asks iTunes for the track's current one, once. If a
-  tapped record stays silent for `CLIP_STALL_MS` (3 s; any longer and it looks broken; the preview starts loading when the card appears), Apple's preview
-  server is taken to be hanging (it sends no error when it does: #64–#66):
-  the record stops, and the card says the previews aren't responding and
-  that it isn't the player's doing, or that they're offline if
-  `navigator.onLine` says so (`clipTrouble` in `src/lib/clip.ts`). The
-  record can be tapped again. The stall is logged (`preview stalled`) so a
-  bug report shows it. Wherever
+  tapped record stays silent for `CLIP_STALL_MS` (3 s; any longer
+  and it looks broken), Apple's preview server is taken to be hanging (it
+  sends no error when it does: #64–#66). The card says the previews aren't
+  responding and that it isn't the player's doing, or that they're offline
+  if `navigator.onLine` says so (`clipTrouble` in `src/lib/clip.ts`). The
+  load is not cut off: on a slow connection the sound may still come, and
+  then the message clears and the clip plays. A pause before any sound (a
+  call, Siri) is not counted as a stall. The record can be tapped again,
+  and the stall is logged (`preview stalled`) so a bug report shows it. A
+  clip that fails even after the fresh-URL retry says it won't load from
+  Apple and isn't the player's doing. Wherever
   a preview plays (here and in "Do They Mash?") the card carries the line
   Apple's terms ask for: "Song previews provided courtesy of iTunes."
   The volume

@@ -98,7 +98,9 @@ export function ClipPlayer({ song, seconds }: Props) {
     clearTimeout(stall.current)
     stall.current = setTimeout(() => {
       log.warn('clip', 'preview stalled', { id: song.id })
-      stop()
+      // Say so, but let the load go on: on a slow phone connection the sound
+      // may still come, and `onPlaying` then clears the message.
+      setPlaying(false)
       setStalled(true)
     }, CLIP_STALL_MS)
     // Not implemented in some test/embedded environments.
@@ -110,6 +112,7 @@ export function ClipPlayer({ song, seconds }: Props) {
 
   const onError = async () => {
     clearTimeout(stall.current)
+    setStalled(false)
     setPlaying(false)
     if (retried.current) return setFailed(true)
     retried.current = true
@@ -137,12 +140,17 @@ export function ClipPlayer({ song, seconds }: Props) {
         onPlaying={(e) => {
           clearTimeout(stall.current)
           setStalled(false)
+          setPlaying(true)
           clearTimeout(cutoff.current)
           const left = limit.current - e.currentTarget.currentTime
           cutoff.current = setTimeout(stop, Math.max(0, left * 1000))
         }}
         // Paused by the system (a call, headphones pulled): show it.
-        onPause={() => setPlaying(false)}
+        // Before any sound, that is not Apple stalling: no stall message.
+        onPause={() => {
+          clearTimeout(stall.current)
+          setPlaying(false)
+        }}
         onEnded={() => setPlaying(false)}
         onError={onError}
       />
@@ -158,7 +166,8 @@ export function ClipPlayer({ song, seconds }: Props) {
       <div className="deck-side">
         <div className="deck-title">
           {failed
-            ? clipTrouble('gone', navigator.onLine)
+            ? // Read on the render that shows the message: fresh enough.
+              clipTrouble('gone', navigator.onLine)
             : stalled
               ? clipTrouble('stall', navigator.onLine)
               : playing
