@@ -18,23 +18,23 @@ describe('share card', () => {
   it('names the game, the puzzle number, the score and the link — no answers', () => {
     expect(shareText('mix', '2026-12-05', qs, 'https://example.test/')).toBe(
       [
-        'SpicyMusicTrivia #5 · 📼 Daily Mixtape',
+        'SpicyMusicTrivia #3 · 📼 Daily Mixtape',
         '🟩🟨🟧🟥⬛ 250/500',
         'https://example.test/',
       ].join('\n'),
     )
     expect(shareText('clip', '2026-12-03', qs, 'u')).toContain(
-      '#3 · 🎧 Needle Drop',
+      '#1 · 🎧 Needle Drop',
     )
   })
   it('says which filtered daily it was', () => {
     expect(
       shareText('clip~d1980~grock', '2026-12-03', qs, 'u').split('\n')[0],
-    ).toBe('SpicyMusicTrivia #3 · 🎧 Needle Drop · 80s · Rock')
+    ).toBe('SpicyMusicTrivia #1 · 🎧 Needle Drop · 80s · Rock')
   })
   it('says when it was the Deep Cuts daily (same puzzle number as the day)', () => {
     expect(shareText('clip~deep', '2026-12-10', qs, 'u').split('\n')[0]).toBe(
-      'SpicyMusicTrivia #10 · 🎧 Needle Drop · Deep Cuts',
+      'SpicyMusicTrivia #8 · 🎧 Needle Drop · Deep Cuts',
     )
   })
 })

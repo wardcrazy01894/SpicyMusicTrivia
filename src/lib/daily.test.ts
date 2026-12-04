@@ -38,9 +38,11 @@ describe('the things that decide every day’s puzzle (do not change casually)',
     expect(hashString('spicy')).toBe(2435599319)
     expect(hashString('mix:2026-12-03|tracks:al1000')).toBe(4049247540)
     expect(dateSeed('mix', '2026-12-03')).toBe('mix:2026-12-03')
-    expect(EPOCH_DATE_KEY).toBe('2026-12-01')
-    expect(puzzleNumber('2026-12-01')).toBe(1)
-    expect(puzzleNumber('2027-01-01')).toBe(32)
+    // #1 is the day the game opened (the owner's call, made that night).
+    expect(EPOCH_DATE_KEY).toBe('2026-12-03')
+    expect(puzzleNumber('2026-12-03')).toBe(1)
+    expect(puzzleNumber('2026-12-04')).toBe(2)
+    expect(puzzleNumber('2027-01-01')).toBe(30)
   })
 })
 
