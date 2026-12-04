@@ -530,6 +530,13 @@ export function App() {
                   Tick a little more to bring the rest back.
                 </p>
               )}
+              {apiEnabled && identity.username && !visit && (
+                // Ticks here go to the account (src/lib/prefs.ts) — say so.
+                <p className="muted small">
+                  ✓ Saved to your account ({identity.username}) — your music
+                  follows you to any device you sign in on.
+                </p>
+              )}
               {apiEnabled && !identity.username && (
                 <p className="muted small">
                   Want to keep your music preferences everywhere?{' '}

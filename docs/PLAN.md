@@ -65,7 +65,9 @@ moved onto a filtered daily by a filter they once ticked for free play).
 Signed in, it is saved on the account as well and follows the player to
 their other devices (see API, Music preferences); signed out, the home
 screen's panel says so: "Want to keep your music preferences everywhere?
-Create an account." (only when the API is configured).
+Create an account." (only when the API is configured). Signed in, it says
+"✓ Saved to your account (<username>)" instead — except while a shared link's
+music is being played, which is never saved (see Storage, Share card).
 
 In free play only matching questions are dealt; a filtered run keeps its own
 best (`free:<mode>:filtered`) so it cannot pad the game's real one, and
