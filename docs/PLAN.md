@@ -67,7 +67,9 @@ their other devices (see API, Music preferences); signed out, the home
 screen's panel says so: "Want to keep your music preferences everywhere?
 Create an account." (only when the API is configured). Signed in, it says
 "✓ Saved to your account (<username>)" instead — except while a shared link's
-music is being played, which is never saved (see Storage, Share card).
+music is being played, which is never saved (see Storage, Share card). The
+line says where ticks go, not that the last one has arrived: a save that
+fails is retried by the next sync, and is never reported as an error.
 
 In free play only matching questions are dealt; a filtered run keeps its own
 best (`free:<mode>:filtered`) so it cannot pad the game's real one, and
