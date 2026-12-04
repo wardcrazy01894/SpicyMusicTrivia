@@ -63,7 +63,7 @@ Not built yet, roughly in order of how much fun they would add.
   Seasons' _Sherry & 11 Others_, whose only record (870436116) is not the
   LP's track list — it opens with Big Girls Don't Cry and ends with Sherry.
   Worth another look when Apple's catalogue changes.
-- **More Gospel & Worship.** The group came in on 2026-12-03 with 118
+- **More Gospel & Worship.** The group came in on 2026-12-03 with 114
   albums (100 easy within the genre) and a daily for all eight games.
   Thirteen of them are live worship albums — the album as it was released
   — which the build's search will not take: they are pinned by hand
