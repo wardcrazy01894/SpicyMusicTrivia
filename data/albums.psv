@@ -80,13 +80,13 @@ E|50 Cent|Get Rich or Die Tryin'|2003|In da Club; 21 Questions; P.I.M.P.; -Wanks
 E|The Notorious B.I.G.|Ready to Die|1994|Juicy; Big Poppa; -Warning
 E|Usher|Confessions|2004|Yeah!; Burn; Confessions Part II; Caught Up
 E|Beyoncé|Dangerously in Love|2003|Crazy in Love; Baby Boy; Naughty Girl; Me, Myself and I
-E|Beyoncé|Lemonade|2016|Formation; Hold Up; -Sorry
+E|Beyoncé|Lemonade|2016|Formation; Hold Up; Sorry
 E|Beyoncé|I Am...Sasha Fierce|2008|Single Ladies (Put a Ring on It); Halo; If I Were a Boy; -Sweet Dreams; -Diva
 B|Beyoncé|BEYONCÉ|2013|Drunk in Love; XO; Partition
 E|Beyoncé|RENAISSANCE|2022|BREAK MY SOUL; CUFF IT
 E|Destiny's Child|The Writing's on the Wall|1999|Say My Name; Bills, Bills, Bills; Jumpin', Jumpin'
 E|Alicia Keys|Songs in A Minor|2001|Fallin'; -A Woman's Worth
-E|Lauryn Hill|The Miseducation of Lauryn Hill|1998|Doo Wop (That Thing); -Ex-Factor; Everything Is Everything
+E|Lauryn Hill|The Miseducation of Lauryn Hill|1998|Doo Wop (That Thing); Ex-Factor; Everything Is Everything
 E|TLC|CrazySexyCool|1994|Waterfalls; Creep; Red Light Special; -Diggin' On You
 E|Mariah Carey|Daydream|1995|Fantasy; Always Be My Baby; One Sweet Day
 E|Mariah Carey|The Emancipation of Mimi|2005|We Belong Together; Shake It Off; -It's Like That
@@ -176,7 +176,7 @@ E|Ariana Grande|thank u, next|2019|thank u, next; 7 rings; break up with your gi
 B|Ariana Grande|Dangerous Woman|2016|Into You; Side to Side; Dangerous Woman
 E|Justin Bieber|Purpose|2015|Sorry; Love Yourself; What Do You Mean?
 E|Miley Cyrus|Bangerz|2013|Wrecking Ball; We Can't Stop; -Adore You
-E|Imagine Dragons|Night Visions|2012|Radioactive; Demons; -It's Time
+E|Imagine Dragons|Night Visions|2012|Radioactive; Demons; It's Time
 E|Maroon 5|Songs About Jane|2002|This Love; She Will Be Loved; Harder to Breathe
 E|Fall Out Boy|From Under the Cork Tree|2005|Sugar, We're Goin Down; Dance, Dance
 E|My Chemical Romance|The Black Parade|2006|Welcome to the Black Parade; Teenagers; Famous Last Words
@@ -583,7 +583,7 @@ B|Fergie|The Dutchess|2006|Fergalicious; Big Girls Don't Cry; Glamorous; London 
 B|Black Eyed Peas|Elephunk|2003|Where Is the Love?; Shut Up; Hey Mama
 B|Black Eyed Peas|Monkey Business|2005|Don't Phunk with My Heart; My Humps; Pump It; Don't Lie
 B|Britney Spears|Britney|2001|I'm a Slave 4 U; Overprotected
-E|Britney Spears|In the Zone|2003|Toxic; -Everytime; Me Against the Music
+E|Britney Spears|In the Zone|2003|Toxic; Everytime; Me Against the Music
 B|Britney Spears|Blackout|2007|Gimme More; Piece of Me
 B|Britney Spears|Circus|2008|Womanizer; Circus; If U Seek Amy
 B|*NSYNC|Celebrity|2001|Pop; Gone; Girlfriend
@@ -4775,7 +4775,7 @@ B*|Jack Scott|What In the World's Come Over You (Remastered) - Single|1960|What 
 B*|Connie Francis|The Very Best of Connie Francis - Connie's 21 Biggest Hits|1960|My Heart Has a Mind of Its Own; Among My Souvenirs
 E*|Brian Hyland|Brian Hyland: Greatest Hits|1960|Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini
 M*|Connie Stevens|Sixteen Reasons (Remastered) - Single|1960|Sixteen Reasons
-E*|Paul Anka|Paul Anka: Written in Love|1960|Puppy Love
+B*|Paul Anka|Paul Anka: Written in Love|1960|Puppy Love
 M*|Frankie Avalon|The Hit Makers|1960|Why
 E*|The Drifters|The Essentials: The Drifters|1960|Save the Last Dance for Me
 M*|Johnny Horton|A Country Legend|1960|Sink the Bismarck
@@ -4832,7 +4832,7 @@ E*|The Chiffons|Absolutely the Best!|1963|He's So Fine; One Fine Day
 E*|Bobby Vinton|16 Most Requested|1963|Blue Velvet
 B*|Paul & Paula|Hey Paula - Single|1963|Hey Paula
 B*|Stevie Wonder|Number 1's|1963|Fingertips
-E*|The Angels|The Wanderers (Original Motion Picture Soundtrack)|1963|My Boyfriend's Back
+B*|The Angels|The Wanderers (Original Motion Picture Soundtrack)|1963|My Boyfriend's Back
 B*|Kyu Sakamoto|Best 9!|1963|Sukiyaki
 B*|The Rockin' Rebels|Wild Weekend / Donkey Twine - Single|1963|Wild Weekend
 M*|Inez and Charlie Foxx|Best of the Sue Years|1963|Mockingbird
@@ -4860,7 +4860,7 @@ M*|Ronny & the Daytonas|G.T.O. - Best of the Mala Recordings|1964|G.T.O.
 B*|We Five|You Were On My Mind|1965|You Were On My Mind
 E*|Petula Clark|Lost In You|1965|Downtown
 B*|Herman's Hermits|Their Greatest Hits|1965|Can't You Hear My Heartbeat; Silhouettes; Dandy; I'm Henry the VIII, I Am
-E*|Elvis Presley|How Great Thou Art|1965|Crying in the Chapel
+B*|Elvis Presley|How Great Thou Art|1965|Crying in the Chapel
 E*|Roger Miller|The Best of Roger Miller Volume Two: King of the Road|1965|King of the Road
 B*|Jewel Akens|The Birds And The Bees / Georgie Porgie - Single|1965|The Birds And The Bees
 B*|Mel Carter|Hold Me, Thrill Me, Kiss Me / Band of Gold - Single|1965|Hold Me, Thrill Me, Kiss Me
@@ -4874,7 +4874,7 @@ M*|Wayne Fontana & The Mindbenders|Game of Love - EP|1965|Game of Love
 M*|Petula Clark|Best Of|1965|I Know a Place; My Love; Don't Sleep in the Subway
 M*|The Supremes|More Hits by The Supremes|1965|Back In My Arms Again
 M*|Barbara Lewis|The Complete Atlantic Singles|1965|Baby, I'm Yours
-M*|The Kingsmen|The Best of the Kingsmen|1965|Jolly Green Giant; Money (That's What I Want); +Louie Louie
+M*|The Kingsmen|The Best of the Kingsmen|1965|Jolly Green Giant; Money (That's What I Want); Louie Louie
 B*|Jimmy Ruffin|20th Century Masters - The Millennium Collection: The Best of Jimmy Ruffin|1966|What Becomes of the Brokenhearted
 B*|Lou Christie|Lightnin’ Strikes: The Very Best Of The MGM Recordings|1966|Lightnin' Strikes
 B*|The Mindbenders|20th Century Masters - The Millennium Collection: Wayne Fontana & The Mindbenders|1966|A Groovy Kind of Love
