@@ -525,7 +525,8 @@ fails if the id is ever `dev`). The running app re-reads it on load, when the
 tab becomes visible and every five minutes (`src/lib/version.ts`). A
 different id reloads the tab — only from the bare home screen (never under a
 question or an open dialog, nor while the "Is it in the game?" box has text
-in it), and once per build. `catalog.json` is requested
+in it, nor before a share link's daily has been opened — the link has
+already left the address, so a reload would lose it), and once per build. `catalog.json` is requested
 with `?v=<build id>`, so a new bundle never reads an older cached catalogue.
 
 ## Architecture

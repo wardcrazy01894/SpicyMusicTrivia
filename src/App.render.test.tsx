@@ -340,6 +340,8 @@ describe('a share link carries the music', () => {
     // Back on the home screen the borrowed music is said and can be undone.
     fireEvent.click(screen.getByRole('button', { name: '← All games' }))
     await home()
+    // Opened once: the home screen stays.
+    expect(screen.queryByRole('button', { name: 'I don’t know' })).toBeNull()
     expect(screen.getByRole('status', { name: /shared link/ })).toBeTruthy()
     expect(localStorage.getItem('smt:v1:prefs')).toBeNull()
   })

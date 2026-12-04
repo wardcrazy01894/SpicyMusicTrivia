@@ -123,6 +123,9 @@ export function App() {
   // taken out of the address, so a reload does not apply it again. (An old
   // `?music=` link carries the music alone and opens the home screen.)
   const [link] = useState(() => readLink(window.location.search))
+  /** The daily a link names has been opened (or found not to be offered).
+   *  Until then an auto-update reload would lose the link: it waits. */
+  const [linkDone, setLinkDone] = useState(() => !link?.mode)
   const [visit, setVisit] = useState<Filter | undefined>(() =>
     // Deep Cuts ignores the music: nothing to borrow.
     link && !link.deep && !sameFilter(link.filter, loadFilter())
@@ -356,7 +359,9 @@ export function App() {
         // The bare home screen only. The profile and bug-report dialogs open
         // over it and may hold half-typed text, so they count as busy — and
         // so does the album search while it has text in it.
-        safe: onHome && !dialogOpen && !lookupBusy,
+        // A share link not yet acted on is busy too: it has left the
+        // address, so a reload would lose it.
+        safe: onHome && !dialogOpen && !lookupBusy && linkDone,
       })
     )
       return
@@ -369,7 +374,7 @@ export function App() {
       })
       window.location.reload()
     }
-  }, [deployed, onHome, dialogOpen, lookupBusy, current])
+  }, [deployed, onHome, dialogOpen, lookupBusy, linkDone, current])
 
   // Tap the logo seven times: a secret for people who know the owner.
   const [taps, setTaps] = useState({ count: 0, at: 0 })
@@ -419,10 +424,9 @@ export function App() {
   // first time only, and only one the home screen would offer (a daily too
   // thin for that music, or Deep Cuts before it opens, stays on the home
   // screen, with the link's music).
-  const linkOpened = useRef(false)
   useEffect(() => {
-    if (!ix || linkOpened.current || !link?.mode) return
-    linkOpened.current = true
+    if (!ix || linkDone || !link?.mode) return
+    setLinkDone(true)
     const deep = !!link.deep
     if (view.screen !== 'home' || (deep && !deepOpen(dateKey))) return
     if (!dailyState(link.mode, deep).blocked)
