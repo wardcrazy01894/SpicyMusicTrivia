@@ -188,7 +188,7 @@ E|P!nk|M!ssundaztood|2001|Get the Party Started; Just Like a Pill; Don't Let Me 
 E|Gwen Stefani|Love. Angel. Music. Baby.|2004|Hollaback Girl; Rich Girl; Cool
 E|Nelly|Country Grammar|2000|Ride wit Me; E.I.
 M|Missy Elliott|Under Construction|2002|Work It; Gossip Folks
-E|Black Eyed Peas|THE E.N.D.|2009|I Gotta Feeling; Boom Boom Pow; Meet Me Halfway
+E|Black Eyed Peas|THE E.N.D.|2009|I Gotta Feeling; Boom Boom Pow; Meet Me Halfway; Imma Be
 E|Daft Punk|Discovery|2001|One More Time; Harder, Better, Faster, Stronger; Digital Love
 E|Daft Punk|Random Access Memories|2013|Get Lucky; Instant Crush; Lose Yourself to Dance
 E|Gorillaz|Demon Days|2005|Feel Good Inc.; DARE; Dirty Harry
@@ -1897,7 +1897,7 @@ E*|Kanye West & Ty Dolla $ign|CARNIVAL PACK|2024|CARNIVAL
 E|HUNTR/X|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Golden; How It's Done; What It Sounds Like; Takedown
 E*|Saja Boys|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Your Idol; Soda Pop
 B*|Rumi & Jinu|KPop Demon Hunters (Soundtrack from the Netflix Film)|2025|Free
-B|Luke Bryan|Born Here Live Here Die Here|2020|One Margarita
+B|Luke Bryan|Born Here Live Here Die Here|2020|One Margarita; Knockin' Boots
 B|Internet Money|B4 The Storm|2020|Lemonade
 B|Jhené Aiko|Chilombo|2020|P*$$Y Fairy (OTW)
 E|Bad Bunny|EL ÚLTIMO TOUR DEL MUNDO|2020|DÁKITI
@@ -1928,7 +1928,7 @@ E|Taio Cruz|Rokstarr|2009|Dynamite; Break Your Heart
 B|Iyaz|Replay|2009|Replay
 E|OneRepublic|Waking Up|2009|Good Life; All The Right Moves; Secrets
 E|Owl City|Ocean Eyes|2009|Fireflies
-B|Timbaland|Shock Value II|2009|Carry Out
+B|Timbaland|Shock Value II|2009|Carry Out; Say Something
 B|Michael Bublé|Crazy Love|2009|Haven't Met You Yet
 B|Adam Lambert|For Your Entertainment|2009|Whataya Want from Me
 B|Kris Allen|Kris Allen|2009|Live Like We're Dying
@@ -1989,7 +1989,7 @@ B|Alex Clare|The Lateness Of The Hour|2011|Too Close
 E|Wiz Khalifa|Rolling Papers|2011|Black and Yellow; Roll Up
 B|Hot Chelle Rae|Whatever|2011|Tonight Tonight
 B|Bad Meets Evil|Hell: The Sequel|2011|Lighters
-B|Gym Class Heroes|The Papercut Chronicles II|2011|Stereo Hearts
+B|Gym Class Heroes|The Papercut Chronicles II|2011|Stereo Hearts; Ass Back Home
 E|Jessie J|Who You Are|2011|Domino; Price Tag
 B|Cobra Starship|Night Shades|2011|You Make Me Feel...
 B|Kelly Rowland|Here I Am|2011|Motivation
@@ -2309,8 +2309,8 @@ B|The Weeknd|My Dear Melancholy,|2018|Call Out My Name
 B|Justin Timberlake|Man of the Woods|2018|Say Something
 B|Kenny Chesney|Songs for the Saints|2018|Get Along
 B|YoungBoy Never Broke Again|Until Death Call My Name|2018|Outside Today
-B|XXXTENTACION|?|2018|changes
-B|Bazzi|COSMIC|2018|Beautiful
+B|XXXTENTACION|?|2018|changes; SAD!; Moonlight
+B|Bazzi|COSMIC|2018|Beautiful; Mine
 B|Rae Sremmurd, Swae Lee & Slim Jxmmi|SR3MM|2018|Powerglide [From SR3MM]
 E*|Marshmello & Bastille|Happier - Single|2018|Happier
 E*|Zedd, Maren Morris & Grey|The Middle - Single|2018|The Middle
@@ -2348,3 +2348,47 @@ B*|Sam Smith|Love Goes|2019|How Do You Sleep?
 B*|Quality Control, Lil Baby & DaBaby|Baby - Single|2019|Baby
 B*|Megan Thee Stallion|Hot Girl Summer (feat. Nicki Minaj & Ty Dolla $ign) - Single|2019|Hot Girl Summer
 B*|Ariana Grande & Social House|Boyfriend - Single|2019|Boyfriend
+
+# --- The 2010s chart songs the script's search missed (2026-12): found by hand ---
+B*|Chris Brown|F.A.M.E. (Expanded Edition)|2010|Deuces
+E*|P!nk|21 Pop Sensations|2010|Raise Your Glass
+B*|P!nk|Blow Me (One Last Kiss) - Single|2012|Blow Me (One Last Kiss)
+E|P!nk|The Truth About Love|2012|Just Give Me a Reason; Try
+E*|Rihanna|FourFiveSeconds - Single|2015|FourFiveSeconds
+B*|Kevin Gates|Islah (Deluxe)|2015|2 Phones
+B|Machine Gun Kelly|bloom|2016|Bad Things
+B|Kendrick Lamar|Black Panther: The Album|2018|All The Stars
+B*|Jay Rock|Black Panther: The Album|2018|King's Dead
+B|P!nk|Hurts 2B Human|2019|Walk Me Home
+B*|Kesha|Animal + Cannibal (15th Anniversary)|2010|Blah Blah Blah
+B|Fat Joe|Plata O Plomo|2016|All the Way Up
+B|Kodak Black|Dying to Live|2018|ZEZE
+E*|CeeLo Green|F**k You - EP|2010|F**k You
+B|Lady A|Own The Night|2011|Just A Kiss
+E|JAY-Z|Watch the Throne|2011|Ni**as in Paris
+B|Lady A|Golden|2013|Downtown
+B*|Chris Brown|Loyal (East & West Coast Versions) - Single|2013|Loyal (East Coast Version)
+B|Kid Ink|My Own Lane|2013|Show Me
+B|Tinashe|Aquarius|2014|2 On
+B*|Lady A|Bartender - Single|2014|Bartender
+B*|Big Sean|I Don't F**k With You (feat. E-40) [Deluxe Single] - Single|2014|I Don't F**k With You
+B*|Kent Jones|Don't Mind - Single|2016|Don't Mind
+B|Calvin Harris|Funk Wav Bounces, Vol. 1|2017|Slide; Feels
+B*|Jon Bellion|All Time Low (feat. Stormzy) - Single|2016|All Time Low
+B|Playboi Carti|Playboi Carti|2017|Magnolia
+B*|blackbear|do re mi (feat. Gucci Mane) - Single|2017|do re mi
+B*|Marshmello|FRIENDS - Single|2018|FRIENDS
+B*|6ix9ine|DUMMY BOY (Revised)|2018|FEFE
+B*|Lil Dicky|Freaky Friday (feat. Chris Brown) - Single|2018|Freaky Friday
+B*|6ix9ine|GUMMO - Single|2017|GUMMO
+B*|A$AP Ferg|Plain Jane - Single|2018|Plain Jane
+B|N.E.R.D|NO ONE EVER REALLY DIES|2017|Lemon
+B|Polo G|Die a Legend|2019|Pop Out
+B*|Sheck Wes|Mo Bamba - Single|2017|Mo Bamba
+B*|YNW Melly|Murder On My Mind - Single|2017|Murder on My Mind
+B|City Girls|Girl Code|2018|Act Up
+B|Offset|FATHER OF 4|2019|Clout
+B*|The Script|Science & Faith (Bonus Track Version)|2010|For the First Time
+B|Big Sean|Finally Famous|2011|My Last; Dance (A$$)
+B|Blueface|Famous Cryp|2018|Thotiana
+B|DJ Snake|Carte Blanche|2018|Taki Taki

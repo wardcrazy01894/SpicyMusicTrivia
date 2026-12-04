@@ -95,9 +95,15 @@ Not built yet, roughly in order of how much fun they would add.
   "FukUMean" and "Golden" count twice (two chart years). The 2010s
   followed the same night: 927 of 1,000 chart songs from the script (a
   top-20 song of its year, or two charting songs with one in the top 40,
-  is easy everywhere; the rest `B`), with 70 left for the same sweep by
-  hand, and seven hits the build did not find on the album the script
-  named. Then the 2000s, the same way.
+  is easy everywhere; the rest `B`), and 52 more by hand the same night
+  (979 of 1,000). Not found: "Bottoms Up", "Do You Remember", "F**kin'
+  Perfect", "Cashin' Out", "F**kin' Problems", "Not a Bad Thing", "Wicked",
+  "Love Lies", "More", "New Flame", "Ayo", "One Thing Right", "Shotta
+  Flow", "Sexy Bitch" (only a remix), and the hits the first pass put on
+  the wrong record or the build did not find on its album ("Post to Be",
+  "Me, Myself & I", "Forever", "Today Was a Fairytale", "Tonight (I'm
+  Lovin' You)", "Stay the Night", "Love Runs Out", "Swang", "Don't Wanna
+  Know", "Cold"). Then the 2000s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
