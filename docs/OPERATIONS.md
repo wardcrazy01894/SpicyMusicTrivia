@@ -54,35 +54,32 @@ is the point. (The morning of 2026-12-04 was the one time refreshes were
 let through at once, by moving `LOCK_START` and pinning what had been
 played: PLAN §A day's catalogue.)
 
-**A deploy must not fail where the pull request passed.** On 2026-12-04
-two deploys failed at their test gate after PR CI was green: a dataset
-guard that builds every question of the catalogue had grown with it to
-just over its one-minute limit on the deploy's runner, which is slower
-than CI's, and the site stayed two merges behind for half an hour. Three
-things keep that from recurring:
+**A deploy must not fail where the pull request passed, and neither may
+`main`.** The three required checks are the gate (`scripts/protect-main.sh`:
+required, the branch up to date, admins included). A tree that passed them
+must give the same answer every time it runs again: on `main`, and in the
+deploy's own test gate. On 2026-12-04 it twice did not, both times over
+how long a test took:
 
-- **A pull request is the stricter gate.** On a pull request every test
-  must finish within a tenth of its own time limit (`TEST_BUDGET_SHARE`,
-  set in `ci.yml` for `pull_request` events only; `src/test/budget.ts` and
-  `budget.setup.ts`, which run before every test file). The limits: two
-  minutes by default (`vite.config.ts`), so twelve seconds on a pull
-  request, where the slowest such test takes about two and a half;
-  fifteen minutes for the dataset guards (`src/lib/dataset.test.ts`), so
-  ninety seconds, where the slowest takes about twenty-three; two minutes
-  for the preferences render tests, which wait on real timers. Those
-  times are a GitHub runner's, which is up to seven times slower than a
-  laptop and varies from run to run: set a limit from what CI measures,
-  with a few times to spare, never from a local run. The budget is not
-  applied on a push to `main` (nor in the deploy's gate): the first
-  version was, at two seconds, and the same tree that had passed its pull
-  request failed on `main` three times in one afternoon. A file's own `beforeEach` and
-  `afterEach` time counts against each test's budget. A test that has
-  grown slow fails its pull request and says so. The fix is to make it
-  cheaper (the guard that stopped the deploys went from 27 seconds to 4 by
-  looking only at the nearest albums for wrong answers), or, for a test
-  that is slow by nature, to give it a deliberate longer limit in its own
-  file: never to raise the share. The deploy job also gets twenty minutes
-  to CI's ten.
+- Two deploys failed at their test gate after PR CI was green. A dataset
+  guard that builds every question of the catalogue had grown with it to
+  just over its one-minute limit, on a runner that happened to be slower.
+  The guard was made cheap again (27 seconds to 4, by looking only at the
+  nearest albums for wrong answers) and its limit raised.
+- Then a "time budget" was added to catch slow tests on pull requests: a
+  test over a tenth of its limit failed. Runners vary by several times
+  from one run to the next, so the same tree passed its pull request and
+  failed on `main`, three merges in a row. It was removed the same day.
+
+What is left, and the rule behind it:
+
+- **No test passes or fails on how long it took.** A slow test is slow,
+  not wrong. A time limit is there only to stop a test that has hung, and
+  is set far above any real run: two minutes by default
+  (`vite.config.ts`), fifteen for the dataset guards
+  (`src/lib/dataset.test.ts`), whose slowest takes about twenty-three
+  seconds on a GitHub runner. The jobs' own `timeout-minutes` bound a
+  hang (ten in CI, twenty for the deploy's build).
 - **CI rehearses the deploy.** After its build, the `build / typecheck /
 lint` job runs the steps `deploy.yml` runs after its own
   (`scripts/catalog-days.mjs`, the build-id check) on the PR's merged
