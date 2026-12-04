@@ -587,7 +587,7 @@ E|Britney Spears|In the Zone|2003|Toxic; Everytime; Me Against the Music
 M|Britney Spears|Blackout|2007|Gimme More; Piece of Me
 M|Britney Spears|Circus|2008|Womanizer; Circus; If U Seek Amy
 M|*NSYNC|Celebrity|2001|Pop; Gone; Girlfriend
-M|Jennifer Lopez|J.Lo|2001|Love Don't Cost a Thing; I'm Real; Play
+E|Jennifer Lopez|J.Lo|2001|Love Don't Cost a Thing; I'm Real; Play; Ain't It Funny; I'm Gonna Be Alright
 M|Maroon 5|It Won't Be Soon Before Long|2007|Wake Up Call; Won't Go Home Without You
 E|Jason Mraz|We Sing. We Dance. We Steal Things.|2008|I'm Yours; Lucky; Make It Mine
 M|James Blunt|Back to Bedlam|2004|You're Beautiful; Goodbye My Lover
@@ -1935,7 +1935,7 @@ B|Kris Allen|Kris Allen|2009|Live Like We're Dying
 B*|Edward Maya & Vika Jigulina|Stereo Love|2009|Stereo Love
 B|Orianthi|Believe|2009|According To You
 B|New Boyz|Skinny Jeanz and a Mic|2009|Tie Me Down
-B|BOYS LIKE GIRLS|Love Drunk|2009|Two Is Better Than One
+B|BOYS LIKE GIRLS|Love Drunk|2009|Two Is Better Than One; Love Drunk
 B|Kelly Clarkson|All I Ever Wanted|2009|Already Gone; My Life Would Suck Without You; I Do Not Hook Up
 B|Selena Gomez & The Scene|Kiss & Tell|2009|Naturally
 B|Alicia Keys|The Element of Freedom|2009|Un-thinkable (I'm Ready); Try Sleeping With a Broken Heart
@@ -2411,7 +2411,7 @@ B|Blaque|Blaque|1999|Bring It All to Me
 B|Moby|Play: The Complete Recordings|1999|South Side
 B|Enrique Iglesias|Enrique|1999|Be with You
 B|Mariah Carey|Rainbow|1999|Thank God I Found You
-E|Eiffel 65|Europop|1999|Blue (Da Ba Dee) [Gabry Ponte Ice Pop Radio]
+E|Eiffel 65|Europop|1999|Blue (Da Ba Dee)
 B|Sting|Brand New Day|1999|Desert Rose
 B|Jessica Simpson|Sweet Kisses|1999|I Wanna Love You Forever
 B|Filter|Title Of Record|1999|Take a Picture
@@ -2424,7 +2424,7 @@ B|Eve 6|Horrorscope|1999|Here's to the Night
 B|LFO|Lfo|1999|Girl On TV
 B*|Céline Dion|All the Way...A Decade of Song|1999|That's the Way It Is
 B|Joe|My Name Is Joe|2000|I Wanna Know; Stutter
-E|The Calling|Camino Palmero|2000|Wherever You Will Go
+B|The Calling|Camino Palmero|2000|Wherever You Will Go
 B|Matchbox Twenty|Mad Season|2000|If You're Gone; Bent
 B|Toni Braxton|The Heat|2000|He Wasn't Man Enough
 E|Shaggy|Hot Shot|2000|It Wasn't Me; Angel
@@ -2445,7 +2445,7 @@ B|Everclear|Songs From an American Movie, Vol. One: Learning How To Smile|2000|W
 B|Ricky Martin|Sound Loaded|2000|Nobody Wants to Be Lonely
 B|JAŸ-Z|The Dynasty: Roc La Familia|2000|I Just Wanna Love U (Give It 2 Me)
 B|98°|Revelation|2000|Give Me Just One Night (Una Noche)
-B|Enya|A Day Without Rain|2000|Only Time
+E|Enya|A Day Without Rain|2000|Only Time
 B|Avant|My Thoughts|2000|Separated
 B|Carl Thomas|Emotional|2000|I Wish
 B|Musiq Soulchild|Aijuswanaseing|2000|Love
@@ -2475,7 +2475,6 @@ E|Janet Jackson|All for You|2001|All for You; Doesn't Really Matter; Someone to 
 B|Eve|Scorpion|2001|Let Me Blow Ya Mind
 B|Kid Rock|Cocky|2001|Picture
 B|Blu Cantrell|So Blu|2001|Hit 'Em Up Style (Oops!)
-E|Jennifer Lopez|J. Lo|2001|Ain't It Funny; I'm Gonna Be Alright
 B|Jagged Edge|Jagged Little Thrill|2001|Where the Party At
 B|112|Part III|2001|Peaches and Cream; It's Over Now
 E|Enrique Iglesias|Escape|2001|Hero; Escape
@@ -2504,7 +2503,7 @@ B|City High|City High|2001|Caramel; What Would You Do?
 B|Lonestar|I'm Already There|2001|I'm Already There
 B|Lil' Romeo|Lil' Romeo|2001|My Baby
 B|Blake Shelton|Blake Shelton|2001|Austin
-B|Ludacris|Word of Mouf|2001|Rollout (My Business)
+B|Ludacris|Word of Mouf|2001|Rollout (My Business); Move B***h
 B|Tim McGraw|Set This Circus Down|2001|Grown Men Don't Cry
 B|The Isley Brothers|Eternal|2001|Contagious
 B|Jessica Andrews|Who I Am|2001|Who I Am
@@ -2566,14 +2565,14 @@ B|Tim McGraw|Tim McGraw and The Dancehall Doctors|2002|Real Good Man
 B|Floetry|Floetic|2002|Say Yes
 B*|Aaliyah|I Care 4 U|2002|Miss You; Come Over
 B*|P. Diddy|Bad Boy's 10th Anniversary- The Hits|2002|I Need a Girl (Pt. 2)
-B*|Santana|Ultimate Santana|2002|The Game of Love; Into the Night
+B*|Santana|Ultimate Santana|2002|Into the Night
 E*|Eminem|8 Mile (Music from and Inspired By the Motion Picture)|2002|Lose Yourself
 B*|Tweet|Totally Hip Hop|2002|Oops (Oh My)
 B*|Angie Martinez|Totally Hip Hop|2002|If I Could Go
 B*|Erykah Badu|Go! - Common Classics|2002|Love of My Life (An Ode to Hip Hop)
 B*|Mark Wills|The Definitive Collection|2002|19 Somethin'
 E|R. Kelly|Chocolate Factory|2003|Ignition; Step In the Name of Love
-E|Chingy|Jackpot|2003|Right Thurr; One Call Away; Holidae In
+B|Chingy|Jackpot|2003|Right Thurr; One Call Away; Holidae In
 B|Juvenile|Juve the Great|2003|Slow Motion
 B|Murphy Lee|Murphy's Law|2003|Shake Ya Tailfeather
 B|Lil' Kim|La Bella Mafia|2003|Magic Stick; The Jump Off
@@ -2590,7 +2589,7 @@ B|Train|My Private Nation|2003|Calling All Angels
 B|YoungBloodZ|Drankin' Patnaz|2003|Damn!
 B|Ying Yang Twins|Me & My Brother|2003|Salt Shaker
 B|Jessica Simpson|In This Skin|2003|With You
-B|Baby Boy da Prince|Like Dat|2007|The Way I Live
+B|Baby Boy da Prince|Like Dat|2006|The Way I Live
 B|Ruben Studdard|Soulful|2003|Sorry 2004; Flying Without Wings
 B|Michelle Branch|Hotel Paper|2003|Are You Happy Now?
 B|Jagged Edge|Hard|2003|Walked Outta Heaven
@@ -2605,7 +2604,7 @@ B|John Mayer|Heavier Things|2003|Daughters
 B|Brooks & Dunn|Red Dirt Road|2003|Red Dirt Road
 B|Darryl Worley|Have You Forgotten?|2003|Have You Forgotten?
 B|Toby Keith|Shock'n Y'all|2003|American Soldier
-E*|Twista, Kanye West & Jamie Foxx|The College Dropout|2003|Slow Jamz
+B*|Twista, Kanye West & Jamie Foxx|The College Dropout|2003|Slow Jamz
 E*|Nickelback|The Best of Nickelback, Vol. 1|2003|Someday
 B*|Sheryl Crow|The First Cut Is the Deepest - Single|2003|The First Cut Is the Deepest
 E*|No Doubt|The Singles 1992-2003|2003|It's My Life
@@ -2618,7 +2617,7 @@ B*|Mýa|Moodring|2003|My Love Is Like...Wo
 B*|Lonestar|Ten to 1|2003|My Front Porch Looking In
 B*|Young Gunz|State Property Presents the Chain Gang, Vol. 2|2003|Can't Stop, Won't Stop
 B|Mario Winans|Hurt No More|2004|I Don't Wanna Know
-E|Terror Squad|True Story|2004|Lean Back
+B|Terror Squad|True Story|2004|Lean Back
 E|The Game|The Documentary|2004|How We Do; Hate It or Love It
 B|Lil' Flip|U Gotta Feel Me|2004|Sunshine; Game Over (Flip)
 B|Nina Sky|Nina Sky|2004|Move Ya Body
@@ -2630,8 +2629,8 @@ B|Cassidy|Split Personality|2004|Hotel
 B|Papa Roach|Getting Away with Murder|2004|Scars
 B|Los Lonely Boys|Los Lonely Boys|2004|Heaven
 B|Ashlee Simpson|Autobiography|2004|Pieces Of Me
-E|JoJo|JoJo|2004|Leave (Get Out)
-E|Akon|Trouble|2004|Locked Up; Lonely
+B|JoJo|JoJo|2004|Leave (Get Out)
+B|Akon|Trouble|2004|Locked Up; Lonely
 B|Houston|It's Already Written|2004|I Like That
 B|Ludacris|The Red Light District|2004|Pimpin' All Over the World; Get Back; Number One Spot
 B|Lloyd Banks|The Hunger for More|2004|On Fire
@@ -2643,7 +2642,7 @@ B|T.I.|Urban Legend|2004|Bring Em Out; U Don't Know Me
 B|LL COOL J|The DEFinition|2004|Headsprung
 B|Fantasia|Free Yourself|2004|Truth Is
 B|Ryan Cabrera|Take It All Away|2004|On the Way Down; True
-E|Jesse McCartney|Beautiful Soul|2004|Beautiful Soul
+B|Jesse McCartney|Beautiful Soul|2004|Beautiful Soul
 B|Five for Fighting|The Battle for Everything|2004|100 Years
 B|Lloyd|Southside|2004|Southside
 B|Beenie Man|Back to Basics|2004|Dude
@@ -2655,16 +2654,16 @@ B*|Akon & Baby Bash|Baby I'm Back - Single|2004|Baby, I'm Back
 E*|Black Eyed Peas|iTunes Originals: The Black Eyed Peas|2004|Let's Get It Started
 E*|JAŸ-Z & LINKIN PARK|Collision Course - EP|2004|Numb / Encore
 E|Daniel Powter|Daniel Powter|2005|Bad Day
-E|Sean Paul|The Trinity|2005|Temperature; Give It Up to Me; We Be Burnin' (Recognize It)
+B|Sean Paul|The Trinity|2005|Temperature; Give It Up to Me; We Be Burnin' (Recognize It)
 E|The Pussycat Dolls|PCD|2005|Don't Cha; Buttons; Stickwitu; Beep
-E|Lifehouse|Lifehouse|2005|You and Me
-E|Missy Elliott|The Cookbook|2005|Lose Control
+B|Lifehouse|Lifehouse|2005|You and Me
+B|Missy Elliott|The Cookbook|2005|Lose Control
 E|Rihanna|Music of the Sun|2005|Pon de Replay
-E|Weezer|Make Believe|2005|Beverly Hills
+B|Weezer|Make Believe|2005|Beverly Hills
 B|Rob Thomas|Something To Be|2005|Lonely No More
 B|Will Smith|Lost and Found|2005|Switch
 B|Bow Wow|Wanted|2005|Let Me Hold You; Like You
-E|Hinder|Extreme Behavior|2005|Lips of an Angel; Better Than Me
+B|Hinder|Extreme Behavior|2005|Lips of an Angel; Better Than Me
 B|Frankie J|The One|2005|Obsession (No Es Amor)
 B|D.H.T.|Listen to Your Heart|2005|Listen to Your Heart
 B|3 Doors Down|Seventeen Days|2005|Let Me Go
@@ -2679,7 +2678,7 @@ B|Young Jeezy|Let's Get It - Thug Motivation 101|2005|Soul Survivor
 B|Juelz Santana|What The Game's Been Missing!|2005|There It Go (The Whistle Song) [Edited]
 B|Jamie Foxx|Unpredictable|2005|Unpredictable
 B|Shakira|Fijación Oral Volumen 1|2005|La Tortura
-E|Backstreet Boys|Never Gone|2005|Incomplete
+B|Backstreet Boys|Never Gone|2005|Incomplete
 B|Amerie|Touch|2005|1 Thing
 B|Ray J|Raydiation|2005|One Wish
 B|Natalie|Natalie|2005|Goin' Crazy
@@ -2702,7 +2701,7 @@ E|Gwen Stefani|The Sweet Escape|2006|The Sweet Escape; Wind It Up
 B|Cassie|Cassie|2006|Me & U
 B|Yung Joc|New Joc City|2006|It's Goin' Down; I Know You See It
 E|Rihanna|A Girl Like Me|2006|SOS; Unfaithful; Break It Off
-E|Gym Class Heroes|As Cruel As School Children|2006|Cupid's Chokehold
+B|Gym Class Heroes|As Cruel As School Children|2006|Cupid's Chokehold
 B|Dem Franchize Boyz|On Top of Our Game|2006|Lean Wit It, Rock Wit It; I Think They Like Me
 B|Jim Jones|Hustler's P.O.M.E. (Product Of My Environment)|2006|We Fly High
 B|Unk|Beat'n Down Yo Block|2006|Walk It Out; 2 Step
@@ -2734,7 +2733,7 @@ B|Teddy Geiger|Underage Thinking|2006|For You I Will (Confidence)
 B*|E-40, Lil Jon, Sean Paul & YoungBloodZ|Snap Yo Fingers - Single|2006|Snap Yo Fingers
 B|Young Dro|Best Thang Smokin'|2006|Shoulder Lean
 E*|Beyoncé|B'Day Deluxe Edition|2006|Beautiful Liar
-B*|Blue October|Blue October: Live At Lollapalooza 2006 - Single|2006|Hate Me
+B|Blue October|Foiled|2006|Hate Me
 B*|Taylor Hicks|Do I Make You Proud / Takin' It to the Streets - Single|2006|Do I Make You Proud
 E|Sara Bareilles|Little Voice|2007|Love Song
 E|Chris Brown|Exclusive|2007|With You; Kiss Kiss
@@ -2744,7 +2743,7 @@ E|Soulja Boy Tell 'Em|souljaboytellem.com|2007|Crank That (Soulja Boy)
 E|Colbie Caillat|Coco|2007|Bubbly; Realize
 E|Miley Cyrus|Meet Miley Cyrus|2007|See You Again
 E|Sean Kingston|Sean Kingston|2007|Beautiful Girls; Take You There
-E|Metro Station|Metro Station|2007|Shake It
+B|Metro Station|Metro Station|2007|Shake It
 B|Huey|Notebook Paper|2007|Pop, Lock & Drop It
 E|M.I.A.|Kala|2007|Paper Planes
 B|Lloyd|Street Love|2007|You; Get It Shawty (Main)
@@ -2777,7 +2776,7 @@ B*|John Mayer|Say - Single|2007|Say
 B*|David Banner|The Greatest Story Ever Told|2007|Get Like Me
 E|USHER|Here I Stand|2008|Love In This Club
 E|The All-American Rejects|When the World Comes Down|2008|Gives You Hell
-E|Jamie Foxx|Intuition|2008|Blame It
+B|Jamie Foxx|Intuition|2008|Blame It
 E|Natasha Bedingfield|Pocketful Of Sunshine|2008|Pocketful of Sunshine; Love Like This
 B|Mariah Carey|E=MC2|2008|Touch My Body
 E|Madonna|Hard Candy|2008|4 Minutes
@@ -2798,7 +2797,7 @@ B|Secondhand Serenade|A Twist In My Story|2008|Fall For You
 B|Young Jeezy|The Recession|2008|Put On
 B|David Cook|David Cook|2008|The Time of My Life
 B|Three 6 Mafia|Last 2 Walk|2008|Lolli Lolli (Pop That Body) [Intro]
-E|Jonas Brothers|A Little Bit Longer|2008|Burnin' Up
+B|Jonas Brothers|A Little Bit Longer|2008|Burnin' Up
 B|Rick Ross|Trilla|2008|The Boss
 B|Gavin DeGraw|Gavin DeGraw|2008|In Love With a Girl
 B|The Game|LAX|2008|My Life
@@ -2808,20 +2807,20 @@ B|Billy Currington|Little Bit of Everything|2008|People Are Crazy
 B|Michael Franti & Spearhead|All Rebel Rockers|2008|Say Hey (I Love You)
 B|Saving Abel|Saving Abel|2008|Addicted
 B|2 Pistols|Death Before Dishonor|2008|She Got It
-B*|Plies|Ultra Dance 10|2008|Bust It Baby Part 2
-E*|Estelle|American Boy (Remixes 2024) - Single|2008|American Boy
+B|Plies|Definition of Real|2008|Bust It Baby, Pt. 2
+E|Estelle|Shine|2008|American Boy
 B*|Trace Adkins|The Definitive Greatest Hits: Til the Last Shot's Fired|2008|You're Gonna Miss This
 B*|Gavin Rossdale|Wanderlust|2008|Love Remains the Same
 E|Flo Rida|R.O.O.T.S.|2009|Right Round; Sugar
-E|The Fray|The Fray|2009|You Found Me; Never Say Never
-E|Pitbull|Pitbull Starring In: Rebelution|2009|I Know You Want Me (Calle Ocho); Hotel Room Service
+B|The Fray|The Fray|2009|You Found Me; Never Say Never
+B|Pitbull|Pitbull Starring In: Rebelution|2009|I Know You Want Me (Calle Ocho); Hotel Room Service
 B|Jesse McCartney|Departure: Recharged|2009|Leavin'; How Do You Sleep?
 B|Sean Kingston|Tomorrow|2009|Fire Burning
 B|Jeremih|Jeremih|2009|Birthday Sex
 B|Mariah Carey|Memoirs of an imperfect Angel|2009|Obsessed
 B|Cobra Starship|Hot Mess|2009|Good Girls Go Bad
 B|Eminem|Relapse|2009|Crack a Bottle
-B|Keri Hilson|In a Perfect World...|2009|Turnin' Me On
+B|Keri Hilson|In a Perfect World...|2009|Turnin' Me On; Knock You Down
 B|Jordin Sparks|Battlefield|2009|Battlefield
 E|Shakira|She Wolf|2009|She Wolf
 B|Mario|D.N.A.|2009|Break Up
@@ -2842,3 +2841,19 @@ E*|Drake|So Far Gone|2009|Best I Ever Had
 B*|LINKIN PARK|New Divide - EP|2009|New Divide
 B|P!nk|Can't Take Me Home|2000|There You Go; Most Girls
 B|Lady A|Lady Antebellum|2008|I Run to You
+# --- The 2000s chart songs the script missed, found by hand (2026-12) ---
+B|J-Kwon|Hood Hop|2004|Tipsy
+B|Eamon|I Don't Want You Back|2004|F**k It (I Don't Want You Back)
+B|G-Unit|Beg for Mercy|2003|Wanna Get to Know You
+B|Omarion|O|2005|O
+B|Daddy Yankee|Barrio Fino en Directo|2005|Rompe
+B|Fat Joe|Me, Myself & I|2006|Make It Rain
+B|Snoop Dogg|Ego Trippin'|2008|Sensual Seduction
+B|Snoop Dogg|Tha Blue Carpet Treatment|2006|That's That
+B|Mystikal|Let's Get Ready|2000|Danger (Been So Long)
+B|Lil' Mo|Based on a True Story|2001|Superwoman, Pt. II
+B|Da Brat|Unrestricted|2000|What'Chu Like
+B|2Pac|Better Dayz|2002|Thugz Mansion
+B|Kevon Edmonds|24/7|1999|24/7
+B|Webbie|Savage Life|2005|Give Me That
+B|T.I.|T.I. vs T.I.P.|2007|Big Things Poppin' (Do It)
