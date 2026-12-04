@@ -96,16 +96,25 @@ that repeats within days (the owner's rule, 2026-12-03; it was "never
 yesterday's" before). Otherwise that game's daily button is disabled ("Not
 enough music") and the panel says why; free play still works.
 
-On the catalogue of 2026-12-03 (1,449 albums, once the 1960s had come in
-from the year-end charts) that is: all eight games under the 60s, the 90s,
-the 2000s, the 2010s, the 2020s, Pop, Rock, Hip-Hop, R&B or Country; all
-but Cover Story under the 80s and 60s Rock; the three song games and the
-three mixed games (Mixtape, Time Machine, Decade Roulette) under the 70s,
-Alternative and 2020s Pop; the three mixed games only under sixteen
-decade-and-genre pairs (60s Pop and R&B; 70s, 80s, 90s and 2000s Rock;
-80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and 2020s Hip-Hop; 2000s and
-2010s Alternative; 2020s Country); nothing under any other pair or
-"Other". The
+**Easy within its decade.** Some albums are easy only for their decade: a
+hit of its time that is no household name now (seed tier `D`; `de` in the
+catalogue, where the album's tier is medium). A daily for decades the
+player picked counts them as easy (`easyUnder`) — whoever asks for the 60s
+gets the 60s' own hits. Where no decade is picked — the official daily, a
+genre on its own — they are medium: those dailies are drawn from what is
+known today, and so lean newer (52 easy albums from the 60s against 90
+from the 2020s), and Deep Cuts has the rest. The older the decade, the
+stricter "easy everywhere" is.
+
+On the catalogue of 2026-12-03 (1,449 albums) that is: all eight games
+under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock or
+Hip-Hop; all but Cover Story under the 80s, Country and 60s Rock; the
+three song games and the three mixed games (Mixtape, Time Machine, Decade
+Roulette) under the 70s, Alternative, R&B and 2020s Pop; the three mixed
+games only under sixteen decade-and-genre pairs (60s Pop and R&B; 70s,
+80s, 90s and 2000s Rock; 80s, 2000s and 2010s Pop; 90s, 2000s, 2010s and
+2020s Hip-Hop; 2000s and 2010s Alternative; 2020s Country); nothing under
+any other pair or "Other". The
 dataset guard pins each of those as a floor, and that a daily is on offer
 exactly when its pool passes the rule.
 A filtered daily already started or finished stays open whatever a later

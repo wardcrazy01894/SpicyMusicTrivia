@@ -20,6 +20,12 @@ export interface Album {
   /** Genre, as iTunes files it. */
   g: string
   t: Tier
+  /**
+   * 1: easy within its decade — a hit of its time that is no household name
+   * today. `t` is its tier everywhere else (medium); a daily for decades
+   * the player picked counts it as easy (src/lib/daily.ts).
+   */
+  de?: 1
   /** Artwork URL without "https://" and without the "/<n>x<n>bb.jpg" size. */
   art: string
   /** Track names, in order. */

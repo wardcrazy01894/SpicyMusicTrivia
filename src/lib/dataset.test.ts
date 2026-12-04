@@ -9,6 +9,7 @@ import type { Catalog } from '../types'
 import { KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
+  easyUnder,
   DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
   MIN_FILTERED_ARTISTS,
@@ -371,7 +372,7 @@ describe('filtered dailies on the real catalogue', () => {
           const before = new Set(week.flat())
           for (const it of lineup) {
             if (!matches(f, it)) wrong.push(`${at}: ${it.key} does not fit`)
-            if (it.tier !== 'easy') wrong.push(`${at}: ${it.key} is not easy`)
+            if (!easyUnder(f, it)) wrong.push(`${at}: ${it.key} is not easy`)
             if (before.has(it.key)) wrong.push(`${at}: ${it.key} again`)
             asked.add(it.key)
           }
@@ -402,7 +403,7 @@ describe('filtered dailies on the real catalogue', () => {
     for (const f of ticks)
       for (const mode of MODES) {
         const pools = (isMixed(mode) ? KINDS : [mode]).map((k) =>
-          ix.pools[k].filter((it) => it.tier === 'easy' && matches(f, it)),
+          ix.pools[k].filter((it) => easyUnder(f, it) && matches(f, it)),
         )
         // Five a day from one pool (67 questions for a week), or one a day
         // from each kind's (14 of each).
@@ -451,7 +452,7 @@ describe('filtered dailies on the real catalogue', () => {
 
   it('the big decades and genres have a daily for every game', () => {
     for (const f of [
-      // 155 easy albums by some 90 artists since the year-end charts were read.
+      // 52 albums easy everywhere and 103 easy within the decade (`de`).
       decade(1960),
       decade(1990),
       decade(2000),
@@ -461,15 +462,14 @@ describe('filtered dailies on the real catalogue', () => {
       genre('Pop'),
       genre('Rock'),
       genre('Hip-Hop'),
-      genre('R&B'),
-      genre('Country'),
     ])
       has(f, MODES)
   })
 
-  it('the 80s and 60s Rock have every daily but Cover Story; the 70s, Alternative and 2020s Pop have the song games and the mixed ones', () => {
+  it('the 80s, Country and 60s Rock have every daily but Cover Story; the 70s, Alternative, R&B and 2020s Pop have the song games and the mixed ones', () => {
     for (const f of [
       decade(1980),
+      genre('Country'),
       { decades: [1960], genres: ['Rock'] } as Filter,
     ])
       has(
@@ -479,6 +479,7 @@ describe('filtered dailies on the real catalogue', () => {
     for (const f of [
       decade(1970),
       genre('Alternative'),
+      genre('R&B'),
       { decades: [2020], genres: ['Pop'] } as Filter,
     ])
       has(f, [...SONG_GAMES, ...MIXED_GAMES])

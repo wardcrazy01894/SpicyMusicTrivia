@@ -35,6 +35,18 @@ describe('parseSeed', () => {
       },
     ])
   })
+  it('reads D — easy within its decade — as a medium album that says so', () => {
+    expect(parseSeed('D|Old Act|Then Famous|1964|A Hit\n')).toEqual([
+      {
+        tier: 'medium',
+        decadeEasy: true,
+        artist: 'Old Act',
+        album: 'Then Famous',
+        year: 1964,
+        hits: ['A Hit'],
+      },
+    ])
+  })
   it('refuses a bad tier, a bad year and a duplicate album', () => {
     expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)

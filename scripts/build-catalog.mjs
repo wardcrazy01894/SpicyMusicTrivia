@@ -242,6 +242,7 @@ for (const seed of seeds) {
     y: seed.year,
     g: head.primaryGenreName ?? 'Music',
     t: seed.tier,
+    ...(seed.decadeEasy ? { de: 1 } : {}),
     art: artworkBase(head.artworkUrl100).replace(/^https:\/\//, ''),
     tr: tracks.map((t) => t.name),
     h: [...new Set(hitIndexes)].sort((a, b) => a - b),
