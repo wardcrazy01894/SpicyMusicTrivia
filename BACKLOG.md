@@ -145,8 +145,15 @@ Not built yet, roughly in order of how much fun they would add.
   row's hits, so it is never asked in the song games. On 2026-12-04, 258
   such songs from 1980-2026 ("End of the Road", "Old Town Road", "E.T.",
   "She Bop", "Human Nature"...) were added to their rows by a one-off
-  pass; the script should do it itself, and the same pass is owed for the
-  1960s and 1970s.
+  pass, and nineteen from the 1960s and 1970s later that day; the script
+  should do it itself. A second sweep the same day found seventy more
+  missing chart songs of 1980-2026 on other records. Still missing after
+  it, among the better known: "She Works Hard for the Money", "Sea of
+  Love", "Wishing Well", "Sign Your Name", "Signs", "Better Off Alone",
+  "Addictive", "Slow Down", "Crush", "Do You Remember", "F**kin' Perfect",
+  "Makes Me Wonder", "More", "Love Runs Out", "We Paid", "The Bigger
+  Picture", "One Thing Right", "Love Lies", "Anxiety" — records the
+  store search did not give by name; each wants its album pinned by id.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
