@@ -85,8 +85,37 @@ describe('planDays (which catalogue each calendar day is played on)', () => {
       now: LOCK_START,
     })
     expect(after.map((v) => [v.sha, v.from])).toEqual([
-      ['first', '2026-12-06'],
+      ['first', '2026-12-07'],
       ['tonight', '2026-12-01'],
+    ])
+  })
+
+  it("the lock begins at midnight US Eastern after 2026-12-04: that day's refreshes are in effect at once", () => {
+    // The owner's exception for the day the catalogue grew by a third: what
+    // had already been played is pinned instead (src/lib/pins.ts).
+    expect(LOCK_START).toBe('2026-12-05T05:00:00Z')
+    const got = planDays(
+      [
+        c('evening', '2026-12-05T04:59:00Z'),
+        c('afternoon', '2026-12-04T19:00:00Z'),
+        c('morning', '2026-12-04T13:41:00Z'),
+      ],
+      { now: '2026-12-05T04:59:30Z' },
+    )
+    expect(got).toEqual([
+      { from: '2026-12-01', sha: 'evening', file: 'catalog.json' },
+    ])
+    // From midnight on a refresh waits its two days again.
+    const after = planDays(
+      [
+        c('saturday', '2026-12-05T05:00:00Z'),
+        c('evening', '2026-12-05T04:59:00Z'),
+      ],
+      { now: '2026-12-05T06:00:00Z' },
+    )
+    expect(after.map((v) => [v.sha, v.from])).toEqual([
+      ['saturday', '2026-12-07'],
+      ['evening', '2026-12-01'],
     ])
   })
 

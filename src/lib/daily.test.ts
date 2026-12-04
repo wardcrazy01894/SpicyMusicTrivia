@@ -28,7 +28,8 @@ import {
   selectBoard,
   spareFor,
 } from './daily'
-import { boardId } from './board'
+import { boardId, isBoardId } from './board'
+import { PINNED_LINEUPS, pinnedLineup } from './pins'
 import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { makeCatalog } from '../test/fixture'
 
@@ -1002,5 +1003,143 @@ describe('Deep Cuts dailies (a second daily per game, from the medium and hard t
   it('names a date for people', () => {
     expect(longDate('2026-12-10')).toBe('December 10')
     expect(longDate('2027-01-01')).toBe('January 1')
+  })
+})
+
+describe('pinned lineups (a day someone has already played, kept as it was)', () => {
+  const ix = buildIndex(makeCatalog(140, 120))
+  const day = addDays(EPOCH_DATE_KEY, 1)
+  const ROCK: Filter = { decades: [], genres: ['Rock'] }
+  const drawn = lineupFor(ix, 'mix', ROCK, day)!
+  // Any five questions the catalogue has that the draw did not pick.
+  const other = ix.pools.clip
+    .filter((it) => !drawn.some((d) => d.key === it.key))
+    .slice(0, 5)
+  const pins = { [`${day}:${boardId('mix', ROCK)}`]: other.map((it) => it.key) }
+
+  it('a pinned board is played on exactly its pinned questions that day', () => {
+    expect(lineupFor(ix, 'mix', ROCK, day, false, pins)).toEqual(other)
+    expect(pinnedLineup(ix, boardId('mix', ROCK), day, pins)).toEqual(other)
+  })
+
+  it('leaves every other day and every other board as drawn', () => {
+    const next = addDays(day, 1)
+    expect(lineupFor(ix, 'mix', ROCK, next, false, pins)).toEqual(
+      lineupFor(ix, 'mix', ROCK, next),
+    )
+    expect(lineupFor(ix, 'clip', ROCK, day, false, pins)).toEqual(
+      lineupFor(ix, 'clip', ROCK, day),
+    )
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, false, pins)).toBe(
+      dailyLineup(ix, 'mix', day),
+    )
+  })
+
+  it('pins the official daily and Deep Cuts by their own board ids', () => {
+    const official = { [`${day}:mix`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, false, official)).toEqual(other)
+    // Deep Cuts has no daily before its first day: nothing to pin there.
+    const early = { [`${day}:mix~deep`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, day, true, early)).toBeNull()
+    const open = DEEP_START_DATE_KEY
+    expect(lineupFor(ix, 'mix', NO_FILTER, open, true)).not.toBeNull()
+    const deep = { [`${open}:mix~deep`]: other.map((it) => it.key) }
+    expect(lineupFor(ix, 'mix', NO_FILTER, open, true, deep)).toEqual(other)
+  })
+
+  it('ignores a pin the catalogue cannot play whole, and draws instead', () => {
+    const broken = {
+      [`${day}:${boardId('mix', ROCK)}`]: [
+        ...other.slice(0, 4).map((it) => it.key),
+        'clip:gone',
+      ],
+    }
+    expect(lineupFor(ix, 'mix', ROCK, day, false, broken)).toEqual(drawn)
+    expect(pinnedLineup(ix, boardId('mix', ROCK), day, broken)).toBeNull()
+  })
+
+  it('a swap on a pinned board rests the same week whoever asks first', () => {
+    // Three weeks of pinned days, each with a week of history behind it.
+    const days = Array.from({ length: 21 }, (_, n) =>
+      addDays(EPOCH_DATE_KEY, 10 + n),
+    )
+    const manyPins = Object.fromEntries(
+      days.map((d) => [
+        `${d}:${boardId('mix', ROCK)}`,
+        other.map((it) => it.key),
+      ]),
+    )
+    const lineup = other.map((it) => it.key)
+    // One index is asked for the swaps cold; the other has walked past them.
+    const cold = buildIndex(makeCatalog(140, 120))
+    const warm = buildIndex(makeCatalog(140, 120))
+    lineupFor(warm, 'mix', ROCK, addDays(EPOCH_DATE_KEY, 40))
+    for (const d of days) {
+      const week = new Set<string>()
+      for (let n = 1; n <= MIN_FILTERED_WINDOW; n++)
+        for (const it of lineupFor(warm, 'mix', ROCK, addDays(d, -n))!)
+          week.add(it.key)
+      for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
+        const a = spareFor(cold, 'mix', ROCK, d, lineup, slot, false, manyPins)!
+        const b = spareFor(warm, 'mix', ROCK, d, lineup, slot, false, manyPins)!
+        expect(a.key).toBe(b.key)
+        expect(week.has(a.key)).toBe(false)
+        expect(lineup).not.toContain(a.key)
+      }
+    }
+  })
+
+  it('a board with no daily has none, pinned or not', () => {
+    const NONE: Filter = { decades: [1950], genres: [] }
+    expect(dailyAvailable(ix, 'mix', NONE)).toBe(false)
+    const forced = {
+      [`${day}:${boardId('mix', NONE)}`]: other.map((it) => it.key),
+    }
+    expect(lineupFor(ix, 'mix', NONE, day, false, forced)).toBeNull()
+  })
+
+  it("a swap on a pinned official board keeps apart from the pinned artists of the day's other games", () => {
+    const lineup = dailyLineup(ix, 'clip', day).map((it) => it.key)
+    const plain = spareFor(ix, 'clip', NO_FILTER, day, lineup, 0)!
+    // Pin another game of the day onto the artist the swap would have used.
+    const same = ix.pools.tracks.filter((it) => it.artist === plain.artist)
+    const rest = ix.pools.tracks.filter((it) => it.artist !== plain.artist)
+    const tracksPin = {
+      [`${day}:tracks`]: [...same.slice(0, 1), ...rest.slice(0, 4)].map(
+        (it) => it.key,
+      ),
+    }
+    if (same.length) {
+      const swapped = spareFor(
+        ix,
+        'clip',
+        NO_FILTER,
+        day,
+        lineup,
+        0,
+        false,
+        tracksPin,
+      )!
+      expect(swapped.artist).not.toBe(plain.artist)
+    }
+  })
+
+  it('the pins in force are well formed: a date, a board, five questions', () => {
+    for (const [key, lineup] of Object.entries(PINNED_LINEUPS)) {
+      const [date, board] = [key.slice(0, 10), key.slice(11)]
+      expect(isValidDateKey(date)).toBe(true)
+      expect(key[10]).toBe(':')
+      expect(isBoardId(board)).toBe(true)
+      expect(lineup).toHaveLength(QUESTIONS_PER_DAY)
+      expect(new Set(lineup).size).toBe(QUESTIONS_PER_DAY)
+    }
+    // The one game finished on 2026-12-04 before that day's catalogue grew.
+    expect(PINNED_LINEUPS['2026-12-04:mix~d2010.2020~gcountry']).toEqual([
+      'clip:s1563946213',
+      'tracks:al904056319',
+      'finish:s1753232053',
+      'lyric:s1689853043',
+      'cover:al1677828191',
+    ])
   })
 })

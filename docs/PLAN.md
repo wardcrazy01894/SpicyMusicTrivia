@@ -362,8 +362,8 @@ Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
 **A day's dailies are fixed at the player's own midnight.** A catalogue
 refresh never changes the lineups of a day that has begun anywhere: it is
-first played two days later (the owner's rule, in force from 8AM US Eastern
-on 2026-12-04).
+first played two days later (the owner's rule, in force from midnight US
+Eastern after 2026-12-04).
 
 - **At deploy** (`scripts/catalog-days.mjs`, run by the deploy workflow;
   the rule is `planDays` in `scripts/lib/catalog-days.mjs`): every commit
@@ -382,6 +382,26 @@ on 2026-12-04).
   never fail it: a commit is taken to have merged no earlier than anything
   older, so a refresh can only wait longer. What merged before the
   lock began (`LOCK_START`) is in effect at once.
+- **The one exception: 2026-12-04, and its pins** (`src/lib/pins.ts`). The
+  lock was first set for 8AM that day. The owner then made the whole day an
+  exception — the catalogue was growing by a third and almost nobody was
+  playing — so its refreshes took effect as they deployed, and `LOCK_START`
+  is the midnight after it. The condition: a board somebody had already
+  finished that day (the API's `scores` table says which) keeps the exact
+  questions they were asked. `PINNED_LINEUPS` holds those lineups, as
+  `<date>:<board id>` → five question keys, worked out on the catalogue the
+  game was played on; `lineupFor` plays a pinned board on its pin and draws
+  everything else as always, and a swap (`spareFor`) on a pinned board
+  keeps apart from the pin. A pin the catalogue cannot play whole is
+  ignored (a dataset guard fails first), as is one for a board with no
+  daily. The days after rest what the draw would have asked, not the pin,
+  so a pinned question can return within the week. Players whose calendar
+  was already on 2026-12-05 while that day's refreshes were still merging
+  are covered the same way: before each merge the `scores` table is read
+  for every date from 2026-12-04 on, and each board with a result is
+  pinned first. A game finished in the minutes between that check and the
+  deploy is the gap that remains. Pins are for that day only: never
+  add one to change a puzzle, and never edit one whose day has been played.
 - **In the browser** (`src/lib/catalogDay.ts`, `App.tsx`): the app reads
   the list and plays the player's own date (`getDateKey`) on the newest
   version whose day has come (`pickCatalog`). The date is taken when the
