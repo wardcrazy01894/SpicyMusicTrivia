@@ -61,6 +61,15 @@ export interface Song {
   ly?: number
   /** Which lyric modes it can be asked in: 'f' finish, 'o' who sang it. */
   lm?: string
+  /**
+   * Its own rating in the song games, when it is not its album's (a lesser
+   * single on a famous album; a famous song on a lesser record). With `t`
+   * the song speaks for itself entirely: `de` and `ge` are its own too, and
+   * absent means no. Without `t` the album's `t`, `de` and `ge` apply.
+   */
+  t?: Tier
+  de?: 1
+  ge?: 1
 }
 
 export interface Catalog {

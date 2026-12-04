@@ -286,6 +286,13 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
 - **Easy tier only.** Dailies ask about household names; medium and hard
   albums are for free play and for the Deep Cuts dailies (below), which are
   drawn apart.
+- **A song's tier is its album's, unless it has one of its own.** A hit
+  marked in the seed (`+` or `-`: DATA §The seed) is asked at its own
+  rating in the three song games, for the official daily, the filtered
+  ones and Deep Cuts alike; the album's Track List and Cover Story
+  questions keep the album's tier. So a lesser single on a famous album is
+  no longer an official-daily question, and is still an easy one for
+  whoever picks its decade or genre.
 - **The six games of a day are drawn together**, in `MODES` order, sharing a
   set of the artists already used: a game prefers an artist nobody else has
   asked about that day, so playing all six does not spoil one with another.

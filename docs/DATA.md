@@ -52,6 +52,19 @@ One album per line: `tier | artist | album | year | hits (;-separated)`.
   should lean to what people know today. Never shown to players.
 - **hits** — the songs asked in Needle Drop, Finish the Lyric and Who Sang
   It?, and the tracks blacked out at the first stage of Track List.
+  A hit can carry **a rating of its own**, for the song games only, with a
+  mark before its title: `+Title` is easy everywhere whatever its row is (a
+  famous song on a record nobody knows); `-Title` is one notch below its
+  row (a lesser single on a famous album: on an `E` row it is asked like a
+  `B` song, easy only for whoever picks its decade or genre; on a `B`, `D`
+  or `G` row plain medium; on an `M` row hard). The album's own questions
+  (Track List, Cover Story) keep the row's tier. The catalogue carries it
+  as `t` (and `de`, `ge`) on the song (`songRating`, `Song.t`). First used
+  on 2026-12-04, for 140 songs: the lesser hits on albums rated easy for
+  one named song in the 70s, 80s and 90s chart passes, and the chart songs
+  ranked 41-100 that were added to easy albums that day. Marked by what is
+  known about each song, not by a rule: a year-end chart place alone says
+  little about what is known today ("September" was number 78).
 
 To add an album, add a line and run the build. Check the genre iTunes files
 it under: one that `GENRE_OF` (`src/lib/filter.ts`) does not know lands in
@@ -515,6 +528,11 @@ One compact row per line. Types in `src/types.ts`.
       "p": "AudioPreview…/…p.m4a", // after PREVIEW_PREFIX
       "ly": 7050941,
       "lm": "fo", // LRCLIB record id; usable lyric modes
+      // Only on a song marked in the seed: its own rating in the song games,
+      // in place of its album's ("t" alone = no "de"/"ge").
+      "t": "medium",
+      "de": 1,
+      "ge": 1,
     },
   ],
 }

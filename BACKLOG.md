@@ -190,9 +190,12 @@ Not built yet, roughly in order of how much fun they would add.
   their own rating. Worth a second look by ear, since the chart rule is
   blunt: `B` also makes an album's Track List and Cover Story questions
   easy, which a single hit does not earn.
-- **Difficulty per song.** Tiers are per album: every hit on an easy album
-  is asked as an easy song. With songs the main thing, a song's own chart
-  place (the candidates file records it) would rate it better.
+- **Difficulty per song: the rest of it.** A hit can now carry its own
+  rating (`+`/`-` before its title in the seed; DATA §The seed), and 140
+  lesser hits on easy albums were marked down on 2026-12-04. Not gone
+  through yet: the 2000s, 2010s and 2020s chart rows rated easy by chart
+  place, and the hand-seeded albums from before the charts were read,
+  where every listed hit is still asked as easy.
 - **A scheduled harvest on a pool branch** (decided by the owner on
   2026-12-03; to do after the first full seed-from-charts run has been
   reviewed and promoted). Year-end pop charts are finite; the wider sources

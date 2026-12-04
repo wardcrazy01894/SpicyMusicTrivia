@@ -127,19 +127,23 @@ export function buildIndex(catalog: Catalog): Index {
     finish: [],
     lyric: [],
   }
-  const add = (kind: Kind, id: string, al: Album) =>
+  // `own` is a song: one with a rating of its own (Song.t) is asked at it,
+  // flags and all; any other song, and every album, at the album's.
+  const add = (kind: Kind, id: string, al: Album, own?: Song) => {
+    const rated = own?.t ? own : al
     pools[kind].push({
       key: `${kind}:${id}`,
       kind,
       id,
-      tier: al.t,
-      decadeEasy: al.de === 1,
-      genreEasy: al.ge === 1,
+      tier: rated.t as Tier,
+      decadeEasy: rated.de === 1,
+      genreEasy: rated.ge === 1,
       artist: al.a,
       year: al.y,
       era: eraOf(al.y),
       genre: genreOf(al.g),
     })
+  }
   for (const al of catalog.albums) {
     const by = artist.get(al.a)
     // A songs-only record is no album: only its songs are asked (below).
@@ -151,9 +155,9 @@ export function buildIndex(catalog: Catalog): Index {
   for (const s of catalog.songs) {
     const al = album.get(s.al)
     if (!al || !artist.has(al.a)) continue
-    if (s.p) add('clip', s.id, al)
-    if (s.ly && s.lm?.includes('f')) add('finish', s.id, al)
-    if (s.ly && s.lm?.includes('o')) add('lyric', s.id, al)
+    if (s.p) add('clip', s.id, al, s)
+    if (s.ly && s.lm?.includes('f')) add('finish', s.id, al, s)
+    if (s.ly && s.lm?.includes('o')) add('lyric', s.id, al, s)
   }
   const item = new Map<string, Item>()
   for (const kind of KINDS) for (const it of pools[kind]) item.set(it.key, it)

@@ -25,6 +25,7 @@ import {
   artworkBase,
   cleanName,
   matchHit,
+  songRating,
   parseSeed,
   pickLyrics,
   rankCollections,
@@ -246,7 +247,12 @@ for (const seed of seeds) {
       continue
     }
     hitIndexes.push(tracks.indexOf(track))
-    const song = { id: `s${track.trackId}`, n: track.name, al: albumId }
+    const song = {
+      id: `s${track.trackId}`,
+      n: track.name,
+      al: albumId,
+      ...songRating(seed, seed.marks?.[hit]),
+    }
     if (track.previewUrl?.startsWith(PREVIEW_PREFIX))
       song.p = track.previewUrl.slice(PREVIEW_PREFIX.length)
     else problems.push(`no preview: ${seed.artist} — ${track.name}`)

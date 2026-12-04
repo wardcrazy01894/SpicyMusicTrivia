@@ -11,6 +11,7 @@ import {
   artistIdFrom,
   seedKey,
   slug,
+  songRating,
 } from './catalog.mjs'
 
 describe('parseSeed', () => {
@@ -349,5 +350,37 @@ describe('pickLyrics', () => {
     expect(pickLyrics([rec({ plainLyrics: null })], 200)).toBeNull()
     expect(pickLyrics([rec({ duration: 260 })], 200)).toBeNull()
     expect(pickLyrics([], 200)).toBeNull()
+  })
+})
+
+describe('a rating of its own for one song (a mark before a hit)', () => {
+  it('reads the marks and keeps the hit names plain', () => {
+    const [row] = parseSeed(
+      'E|Some Artist|Some Album|1999|Big Hit; -Lesser Hit; +Other\n',
+    )
+    expect(row.hits).toEqual(['Big Hit', 'Lesser Hit', 'Other'])
+    expect(row.marks).toEqual({ 'Lesser Hit': '-', Other: '+' })
+    // A row with no marks carries none.
+    expect(parseSeed('E|A|B|1999|Hit One\n')[0].marks).toBeUndefined()
+  })
+
+  it('a title is never just a mark, and a hit is never marked twice over', () => {
+    expect(() => parseSeed('E|A|B|1999|-\n')).toThrow(/line 1/)
+    expect(() => parseSeed('E|A|B|1999|Hit; -Hit\n')).toThrow(/line 1/)
+  })
+
+  it('+ is easy everywhere; - is one notch below the row', () => {
+    const row = (t) => parseSeed(`${t}|A|B|1999|X\n`)[0]
+    for (const t of ['E', 'B', 'D', 'G', 'M', 'H'])
+      expect(songRating(row(t), '+')).toEqual({ t: 'easy' })
+    // Below easy everywhere: easy within its decade and genre.
+    expect(songRating(row('E'), '-')).toEqual({ t: 'medium', de: 1, ge: 1 })
+    // Below easy somewhere: plain medium.
+    for (const t of ['B', 'D', 'G'])
+      expect(songRating(row(t), '-')).toEqual({ t: 'medium' })
+    expect(songRating(row('M'), '-')).toEqual({ t: 'hard' })
+    expect(() => songRating(row('H'), '-')).toThrow(/hard/)
+    // No mark: the song has the row's rating, and says nothing of its own.
+    expect(songRating(row('E'), undefined)).toEqual({})
   })
 })
