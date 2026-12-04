@@ -41,7 +41,11 @@ const ix = buildIndex(catalog)
 // These walk the whole catalogue, some of them for a simulated year. That is
 // seconds on a slow CI runner, and grows with the catalogue: the default
 // five-second limit is for unit tests, not for these.
-vi.setConfig({ testTimeout: 60_000 })
+// (Raised from one minute on 2026-12-04: at 7,000 songs "builds every
+// question in every pool" passed it on a deploy runner and stopped two
+// deploys. These tests grow with the catalogue; five minutes is headroom
+// for one several times this size.)
+vi.setConfig({ testTimeout: 300_000 })
 
 describe('catalog.json', () => {
   it('is a real catalogue, not a stub', () => {
