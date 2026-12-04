@@ -59,6 +59,24 @@ describe('parseSeed', () => {
       },
     ])
   })
+  it('reads a starred tier as a songs-only row', () => {
+    expect(parseSeed('M*|An Act|A Hit - Single|1964|A Hit\n')).toEqual([
+      {
+        tier: 'medium',
+        songsOnly: true,
+        artist: 'An Act',
+        album: 'A Hit - Single',
+        year: 1964,
+        hits: ['A Hit'],
+      },
+    ])
+    expect(parseSeed('E*|A|B|1999|x')[0]).toMatchObject({
+      tier: 'easy',
+      songsOnly: true,
+    })
+    expect(() => parseSeed('E**|A|B|1999|')).toThrow(/line 1/)
+    expect(() => parseSeed('*|A|B|1999|')).toThrow(/line 1/)
+  })
   it('refuses a bad tier, a bad year and a duplicate album', () => {
     expect(() => parseSeed('X|A|B|1999|')).toThrow(/line 1/)
     expect(() => parseSeed('E|A|B|99|')).toThrow(/line 1/)
