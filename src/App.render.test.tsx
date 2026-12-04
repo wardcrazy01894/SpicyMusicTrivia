@@ -325,6 +325,68 @@ describe('a share link carries the music', () => {
     window.history.replaceState(null, '', window.location.pathname),
   )
 
+  const dailySaves = () =>
+    Object.keys(localStorage).filter((k) => k.includes('daily:'))
+  const giveUp = async () =>
+    fireEvent.click(await screen.findByRole('button', { name: 'I don’t know' }))
+
+  it('goes straight into the daily it names, with its music', async () => {
+    serve(roomy)
+    window.history.replaceState(null, '', '?play=tracks~grock')
+    render(<App />)
+    await giveUp()
+    expect(dailySaves()).toEqual([`smt:v1:daily:tracks~grock:${TODAY}`])
+    expect(window.location.search).toBe('')
+    // Back on the home screen the borrowed music is said and can be undone.
+    fireEvent.click(screen.getByRole('button', { name: '← All games' }))
+    await home()
+    // Opened once: the home screen stays.
+    expect(screen.queryByRole('button', { name: 'I don’t know' })).toBeNull()
+    expect(screen.getByRole('status', { name: /shared link/ })).toBeTruthy()
+    expect(localStorage.getItem('smt:v1:prefs')).toBeNull()
+  })
+
+  it('an unfiltered link goes straight into that game’s daily', async () => {
+    window.history.replaceState(null, '', '?play=clip')
+    render(<App />)
+    await giveUp()
+    expect(dailySaves()).toEqual([`smt:v1:daily:clip:${TODAY}`])
+    expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+  })
+
+  it('an unfiltered link is everyone’s board, whatever music the player has', async () => {
+    localStorage.setItem(
+      'smt:v1:prefs',
+      JSON.stringify({ decades: [], genres: ['Rock'] }),
+    )
+    window.history.replaceState(null, '', '?play=clip')
+    render(<App />)
+    await giveUp()
+    expect(dailySaves()).toEqual([`smt:v1:daily:clip:${TODAY}`])
+    expect(JSON.parse(localStorage.getItem('smt:v1:prefs')!).genres).toEqual([
+      'Rock',
+    ])
+  })
+
+  it('a Deep Cuts link goes straight into that Deep Cuts daily', async () => {
+    serve(roomy)
+    window.history.replaceState(null, '', '?play=tracks~deep')
+    render(<App />)
+    await giveUp()
+    expect(dailySaves()).toEqual([`smt:v1:daily:tracks~deep:${TODAY}`])
+  })
+
+  it('a daily too thin to offer: the home screen, with the link’s music', async () => {
+    window.history.replaceState(null, '', '?play=tracks~grock')
+    render(<App />)
+    await home()
+    expect(screen.queryByRole('button', { name: 'I don’t know' })).toBeNull()
+    expect(screen.getByRole('status', { name: /shared link/ })).toBeTruthy()
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      'Rock',
+    )
+  })
+
   it('plays the link’s music for this visit only, and can go back', async () => {
     const mine = { decades: [2000], genres: [] }
     localStorage.setItem('smt:v1:prefs', JSON.stringify(mine))
@@ -362,7 +424,7 @@ describe('a share link carries the music', () => {
     expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
   })
 
-  it('a daily played from the link is that music’s board', async () => {
+  it('an old music-only link: its daily is that music’s board', async () => {
     serve(roomy)
     window.history.replaceState(null, '', '?music=grock')
     render(<App />)

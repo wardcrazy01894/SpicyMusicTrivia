@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { parseBoard } from './board'
 import { giveUp, guess, newQuestion, takeHint } from './game'
 import {
-  musicFromLink,
-  musicLinkSearch,
+  linkLessSearch,
   marks,
+  readLink,
   shareText,
   shareUrl,
   squares,
@@ -29,7 +29,7 @@ describe('share card', () => {
       [
         'SpicyMusicTrivia #3 · 📼 Daily Mixtape',
         '🟩🟨🟧🟥⬛ 250/500',
-        'https://example.test/',
+        'https://example.test/?play=mix',
       ].join('\n'),
     )
     expect(shareText('clip', '2026-12-03', qs, 'u')).toContain(
@@ -59,63 +59,78 @@ describe('verdict', () => {
   })
 })
 
-describe('share link carries the music', () => {
+describe('share link: straight into the same daily', () => {
   const base = 'https://example.test/'
-  it('is the bare site for an unfiltered daily', () => {
-    expect(shareUrl(base, 'mix')).toBe(base)
-    expect(shareUrl(base, 'clip')).toBe(base)
-  })
-  it('adds the filter for a filtered daily', () => {
+  it('names the board it was: the game, its music, or Deep Cuts', () => {
+    expect(shareUrl(base, 'mix')).toBe('https://example.test/?play=mix')
     expect(shareUrl(base, 'clip~d1980~grock')).toBe(
-      'https://example.test/?music=d1980~grock',
+      'https://example.test/?play=clip~d1980~grock',
     )
     expect(shareUrl(base, 'mix~d1980.1990~gpop.rock')).toBe(
-      'https://example.test/?music=d1980.1990~gpop.rock',
+      'https://example.test/?play=mix~d1980.1990~gpop.rock',
     )
-    expect(shareUrl(base, 'mix~ghiphop')).toBe(
-      'https://example.test/?music=ghiphop',
+    expect(shareUrl(base, 'clip~deep')).toBe(
+      'https://example.test/?play=clip~deep',
     )
-  })
-  it('carries nothing for Deep Cuts (one board for everyone)', () => {
-    expect(shareUrl(base, 'clip~deep')).toBe(base)
   })
   it('puts the link in the share text', () => {
     const qs = [giveUp(newQuestion())]
-    expect(shareText('mix~d1980', '2026-12-05', qs, base)).toMatch(
-      /\nhttps:\/\/example\.test\/\?music=d1980$/,
+    expect(shareText('lyric~d1980', '2026-12-05', qs, base)).toMatch(
+      /\nhttps:\/\/example\.test\/\?play=lyric~d1980$/,
     )
   })
-  it('reads the music back from an opened link', () => {
-    expect(musicFromLink('?music=d1980~grock')).toEqual({
-      decades: [1980],
-      genres: ['Rock'],
+  it('reads the board back from an opened link', () => {
+    expect(readLink('?play=clip~d1980~grock')).toEqual({
+      mode: 'clip',
+      filter: { decades: [1980], genres: ['Rock'] },
     })
-    expect(musicFromLink('?date=2026-12-01&music=ghiphop')?.genres).toEqual([
-      'Hip-Hop',
-    ])
+    expect(readLink('?date=2026-12-01&play=tracks')).toEqual({
+      mode: 'tracks',
+      filter: { decades: [], genres: [] },
+    })
+    expect(readLink('?play=finish~deep')).toEqual({
+      mode: 'finish',
+      filter: { decades: [], genres: [] },
+      deep: true,
+    })
     // Round trip for every board shareUrl writes.
-    for (const b of ['mix~d1980.1990~gpop.rock', 'lyric~d2000'] as const) {
-      const search = new URL(shareUrl(base, b)).search
-      expect(musicFromLink(search)).toEqual(parseBoard(b)?.filter)
+    for (const b of [
+      'mix~d1980.1990~gpop.rock',
+      'lyric~d2000',
+      'spin',
+    ] as const) {
+      const { mode, filter, deep } = readLink(
+        new URL(shareUrl(base, b)).search,
+      )!
+      expect({ mode, filter, ...(deep ? { deep } : {}) }).toEqual(parseBoard(b))
     }
   })
-  it('ignores a link with no music, junk, or not exactly canonical', () => {
-    expect(musicFromLink('')).toBeNull()
-    expect(musicFromLink('?date=2026-12-01')).toBeNull()
-    expect(musicFromLink('?music=')).toBeNull()
-    expect(musicFromLink('?music=deep')).toBeNull()
-    expect(musicFromLink('?music=gnope')).toBeNull()
-    expect(musicFromLink('?music=d1990.1980')).toBeNull()
-    expect(musicFromLink('?music=grock~d1980')).toBeNull()
-    expect(musicFromLink('?music=' + 'd1980.'.repeat(100))).toBeNull()
+  it('still reads the music-only links shared before (no game: home screen)', () => {
+    expect(readLink('?music=d1980~grock')).toEqual({
+      filter: { decades: [1980], genres: ['Rock'] },
+    })
+    expect(readLink('?music=deep')).toBeNull()
   })
-  it('drops the music from the address once read, keeping the rest', () => {
-    expect(musicLinkSearch('?music=d1980')).toBe('')
-    expect(musicLinkSearch('?date=2026-12-01&music=d1980')).toBe(
+  it('ignores a link with nothing, junk, or not exactly canonical', () => {
+    expect(readLink('')).toBeNull()
+    expect(readLink('?date=2026-12-01')).toBeNull()
+    expect(readLink('?play=')).toBeNull()
+    expect(readLink('?play=nope')).toBeNull()
+    expect(readLink('?play=mix~gnope')).toBeNull()
+    expect(readLink('?play=mix~d1990.1980')).toBeNull()
+    expect(readLink('?play=mix~deep~d1980')).toBeNull()
+    expect(readLink('?play=mix~' + 'd1980.'.repeat(100))).toBeNull()
+    expect(readLink('?music=')).toBeNull()
+    expect(readLink('?music=gnope')).toBeNull()
+  })
+  it('drops the link from the address once read, keeping the rest', () => {
+    expect(linkLessSearch('?play=mix~d1980')).toBe('')
+    expect(linkLessSearch('?music=d1980')).toBe('')
+    expect(linkLessSearch('?date=2026-12-01&play=clip')).toBe(
       '?date=2026-12-01',
     )
-    expect(musicLinkSearch('?date=2026-12-01')).toBe('?date=2026-12-01')
-    // Without music the address is left exactly as it was.
-    expect(musicLinkSearch('?debug')).toBe('?debug')
+    expect(linkLessSearch('?date=2026-12-01')).toBe('?date=2026-12-01')
+    // Without a link the address is left exactly as it was.
+    expect(linkLessSearch('?debug')).toBe('?debug')
   })
 })

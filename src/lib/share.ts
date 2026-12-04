@@ -1,4 +1,5 @@
 /** Wordle-style share text — pure. */
+import type { Mode } from '../types'
 import { MODE_EMOJI } from '../types'
 import { type BoardId, boardLabel, parseBoard } from './board'
 import { type Filter, isActive } from './filter'
@@ -41,40 +42,51 @@ export function shareText(
   ].join('\n')
 }
 
-/** The query parameter a share link carries the player's music in. */
+/** A share link names its daily: `?play=<board id>`. */
+const PLAY_PARAM = 'play'
+/** What links carried before they named the game: the music only. Still
+ *  read (they were shared), never written. */
 const MUSIC_PARAM = 'music'
 
 /**
- * The link on the share card: the site, plus `?music=` for a filtered daily
- * so whoever opens it gets the same music (and so the same daily). The value
- * is the board id without its game — `d1980.1990~gpop.rock` — in the board
- * grammar's one spelling. Unfiltered and Deep Cuts dailies carry nothing.
+ * The link on the share card: the site and the board that was played —
+ * `?play=clip~d1980~grock`, `?play=mix`, `?play=clip~deep` — so whoever
+ * opens it goes straight into the same daily, with the same music.
  */
 export function shareUrl(base: string, board: BoardId): string {
-  const parsed = parseBoard(board)
-  if (!parsed || parsed.deep || !isActive(parsed.filter)) return base
-  const music = board.slice(board.indexOf('~') + 1)
-  return `${base}?${MUSIC_PARAM}=${music}`
+  return parseBoard(board) ? `${base}?${PLAY_PARAM}=${board}` : base
+}
+
+/** What an opened link asks for: a daily (`mode`), and its music. */
+export interface Link {
+  /** Absent for an old music-only link: the home screen, with that music. */
+  mode?: Mode
+  filter: Filter
+  deep?: true
 }
 
 /**
- * The music a share link carries, or null: no `?music=`, or anything that
- * is not exactly what `shareUrl` writes (read through `parseBoard`, so the
- * same grammar and the same length cap).
+ * The daily a share link names, or null: no link, or anything that is not
+ * exactly what `shareUrl` writes (read through `parseBoard`, so the same
+ * grammar and length cap). An old `?music=` link gives its music alone.
  */
-export function musicFromLink(search: string): Filter | null {
-  const music = new URLSearchParams(search).get(MUSIC_PARAM)
+export function readLink(search: string): Link | null {
+  const params = new URLSearchParams(search)
+  const play = params.get(PLAY_PARAM)
+  if (play) return parseBoard(play)
+  const music = params.get(MUSIC_PARAM)
   if (!music) return null
   const parsed = parseBoard(`mix~${music}`)
   return parsed && !parsed.deep && isActive(parsed.filter)
-    ? parsed.filter
+    ? { filter: parsed.filter }
     : null
 }
 
-/** The address's query once the music has been taken from it. */
-export function musicLinkSearch(search: string): string {
+/** The address's query once the link has been taken from it. */
+export function linkLessSearch(search: string): string {
   const params = new URLSearchParams(search)
-  if (!params.has(MUSIC_PARAM)) return search
+  if (!params.has(PLAY_PARAM) && !params.has(MUSIC_PARAM)) return search
+  params.delete(PLAY_PARAM)
   params.delete(MUSIC_PARAM)
   const rest = params.toString()
   return rest ? `?${rest}` : ''

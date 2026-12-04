@@ -32,7 +32,7 @@ import {
   sameFilter,
   unsentIsStale,
 } from './lib/prefs'
-import { musicFromLink, musicLinkSearch } from './lib/share'
+import { linkLessSearch, readLink } from './lib/share'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -115,19 +115,26 @@ export function App() {
     if (apiEnabled && identity.username)
       queuePrefs(identity.token, identity.username, next)
   }
-  // A share link of a filtered daily carries its music (`?music=`, see
-  // src/lib/share.ts): opening one plays that music — so the same daily —
-  // for this visit only. The player's own music (above, and on the account)
-  // is never touched: ticks made meanwhile change the visit's music, and a
-  // reload, or "Back to your music", ends it. Taken out of the address at
-  // once, so a reload does not apply it again.
-  const [visit, setVisit] = useState<Filter | undefined>(() => {
-    const linked = musicFromLink(window.location.search)
-    return linked && !sameFilter(linked, loadFilter()) ? linked : undefined
-  })
+  // A share link names its daily (`?play=clip~d1980~grock`, see
+  // src/lib/share.ts): opening one goes straight into that daily, playing
+  // its music for this visit only. The player's own music (above, and on the
+  // account) is never touched: ticks made meanwhile change the visit's
+  // music, and a reload, or "Back to your music", ends it. Read once and
+  // taken out of the address, so a reload does not apply it again. (An old
+  // `?music=` link carries the music alone and opens the home screen.)
+  const [link] = useState(() => readLink(window.location.search))
+  /** The daily a link names has been opened (or found not to be offered).
+   *  Until then an auto-update reload would lose the link: it waits. */
+  const [linkDone, setLinkDone] = useState(() => !link?.mode)
+  const [visit, setVisit] = useState<Filter | undefined>(() =>
+    // Deep Cuts ignores the music: nothing to borrow.
+    link && !link.deep && !sameFilter(link.filter, loadFilter())
+      ? link.filter
+      : undefined,
+  )
   useEffect(() => {
     const { search, pathname, hash } = window.location
-    const rest = musicLinkSearch(search)
+    const rest = linkLessSearch(search)
     if (rest !== search)
       window.history.replaceState(
         window.history.state,
@@ -352,7 +359,9 @@ export function App() {
         // The bare home screen only. The profile and bug-report dialogs open
         // over it and may hold half-typed text, so they count as busy — and
         // so does the album search while it has text in it.
-        safe: onHome && !dialogOpen && !lookupBusy,
+        // A share link not yet acted on is busy too: it has left the
+        // address, so a reload would lose it.
+        safe: onHome && !dialogOpen && !lookupBusy && linkDone,
       })
     )
       return
@@ -365,7 +374,7 @@ export function App() {
       })
       window.location.reload()
     }
-  }, [deployed, onHome, dialogOpen, lookupBusy, current])
+  }, [deployed, onHome, dialogOpen, lookupBusy, linkDone, current])
 
   // Tap the logo seven times: a secret for people who know the owner.
   const [taps, setTaps] = useState({ count: 0, at: 0 })
@@ -410,6 +419,21 @@ export function App() {
   const mix = dailyState('mix')
   const drop = dailyState('clip')
   const anyBlocked = MODES.some((m) => dailyState(m).blocked)
+
+  // The daily a share link names is opened once the music has loaded — the
+  // first time only, and only one the home screen would offer (a daily too
+  // thin for that music, or Deep Cuts before it opens, stays on the home
+  // screen, with the link's music).
+  useEffect(() => {
+    if (!ix || linkDone || !link?.mode) return
+    setLinkDone(true)
+    const deep = !!link.deep
+    if (view.screen !== 'home' || (deep && !deepOpen(dateKey))) return
+    if (!dailyState(link.mode, deep).blocked)
+      setView({ screen: 'daily', mode: link.mode, deep })
+    // Once, when the catalogue is first there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ix])
 
   return (
     <div className="app">
