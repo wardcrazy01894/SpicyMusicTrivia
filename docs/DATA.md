@@ -427,9 +427,12 @@ Forgiving on spelling, never on identity.
   `B.o.B`, `M.I.A.`); `JAY-Z` = `Jay-Z` = `JAŸ-Z`; and a short table of
   other names (`ACT_ALIASES`: P!nk = Pink, Lady A = Lady Antebellum,
   HUNTR/X = Huntrix, Ricky Nelson = Rick Nelson — add to it when the store
-  renames somebody, or files an act under a fuller name the rules below
-  will not pair: "Hall & Oates" and the store's "Daryl Hall & John Oates",
-  "Dawn" and "Tony Orlando & Dawn"). A joint credit — "A featuring B", "A & B", "A and
+  renames somebody; a key is ONE act's name as it is compared, never a
+  whole credit, since a credit is split into its acts first). Two real
+  cases the rules below do not pair, and that no entry in the table mends
+  cleanly: "Hall & Oates" and the store's "Daryl Hall & John Oates",
+  "Dawn" and "Tony Orlando & Dawn". Their songs come out under "no copy
+  by the act" or "hits to add", for a look by hand. A joint credit — "A featuring B", "A & B", "A and
   B", "A with B" — leads with A: it matches A alone, a duet the store
   credits to either one (the second act only by a name of two words or
   more: one word after an "&" is as likely the rest of a band's name, and
