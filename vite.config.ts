@@ -47,12 +47,11 @@ export default defineConfig({
   test: {
     // Don't collect tests from isolated subagent/reviewer worktrees.
     exclude: [...configDefaults.exclude, '**/.claude/worktrees/**'],
-    // Two minutes a test, not the default five seconds: a pull request's CI
-    // holds each test to a tenth of its limit (src/test/budget.ts), and a
-    // GitHub runner takes up to seven times as long as a laptop (a test of
-    // 0.4s here ran 2.5s there on 2026-12-04, and a two-second budget turned
-    // main red). Twelve seconds is several times the slowest of them.
+    // Two minutes a test, not the default five seconds. A limit is here to
+    // stop a test that has hung, never to judge one that is slow: the same
+    // tree runs up to seven times slower on one runner than on another, and
+    // a test that passed its pull request must pass again on main and in
+    // the deploy's gate (docs/OPERATIONS.md §Live site).
     testTimeout: 120_000,
-    setupFiles: ['src/test/budget.setup.ts'],
   },
 })

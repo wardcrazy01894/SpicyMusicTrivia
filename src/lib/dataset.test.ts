@@ -43,12 +43,10 @@ const ix = buildIndex(catalog)
 // five-second limit is for unit tests, not for these.
 // (Raised from one minute on 2026-12-04: at 7,000 songs "builds every
 // question in every pool" took longer than that on a deploy runner, and two
-// deploys failed at their test gate after PR CI had passed.)
+// deploys failed at their test gate after PR CI had passed. The limit is
+// there to stop a hang; fifteen minutes is far from any real run, where the
+// slowest of these takes about twenty-three seconds on a GitHub runner.)
 vi.setConfig({ testTimeout: 900_000 })
-
-// PR CI holds each of these to a tenth of that (src/test/budget.ts): a
-// guard that has grown slow fails its pull request, long before a slower
-// runner could time out on main.
 
 describe('catalog.json', () => {
   it('is a real catalogue, not a stub', () => {
