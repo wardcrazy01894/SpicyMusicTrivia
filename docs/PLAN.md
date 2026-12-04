@@ -372,8 +372,8 @@ Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 
 **A day's dailies are fixed at the player's own midnight.** A catalogue
 refresh never changes the lineups of a day that has begun anywhere: it is
-first played two days later (the owner's rule, in force from midnight US
-Eastern after 2026-12-04).
+first played two days later (the owner's rule, in force from 1:30PM US
+Eastern on 2026-12-04).
 
 - **At deploy** (`scripts/catalog-days.mjs`, run by the deploy workflow;
   the rule is `planDays` in `scripts/lib/catalog-days.mjs`): every commit
@@ -395,8 +395,10 @@ Eastern after 2026-12-04).
 - **The one exception: 2026-12-04, and its pins** (`src/lib/pins.ts`). The
   lock was first set for 8AM that day. The owner then made the whole day an
   exception — the catalogue was growing by a third and almost nobody was
-  playing — so its refreshes took effect as they deployed, and `LOCK_START`
-  is the midnight after it. The condition: a board somebody had already
+  playing — so its refreshes took effect as they deployed. `LOCK_START`
+  was moved to the midnight after it, and then back to 1:30PM that day,
+  when the catalogue was finished and the owner ended the exception. The
+  condition: a board somebody had already
   finished that day (the API's `scores` table says which) keeps the exact
   questions they were asked. `PINNED_LINEUPS` holds those lineups, as
   `<date>:<board id>` → five question keys, worked out on the catalogue the

@@ -11,13 +11,16 @@
  */
 
 /**
- * When the lock begins: midnight US Eastern after 2026-12-04 (the owner's
- * call). Everything merged before it is in effect at once. It was first set
- * to 8AM that day; the owner then made the whole day an exception — the
- * catalogue was growing by a third and almost nobody was playing — with
- * the boards already played that day pinned instead (src/lib/pins.ts).
+ * When the lock begins: 1:30PM US Eastern on 2026-12-04 (the owner's call).
+ * Everything merged before it is in effect at once. It was first set to 8AM
+ * that day; the owner then made the day an exception — the catalogue was
+ * growing by a third and almost nobody was playing — with the boards
+ * already played pinned instead (src/lib/pins.ts), and moved it to the
+ * midnight after. When the catalogue was finished that afternoon (its last
+ * refresh merged at 18:12Z) the owner ended the exception: from here a
+ * refresh waits its two days.
  */
-export const LOCK_START = '2026-12-05T05:00:00Z'
+export const LOCK_START = '2026-12-04T18:30:00Z'
 
 /** How many UTC days after its merge a refresh is first played. */
 export const LEAD_DAYS = 2
