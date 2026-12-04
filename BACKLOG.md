@@ -148,6 +148,8 @@ Not built yet, roughly in order of how much fun they would add.
   pass, and twenty-three more (mostly from the 1960s and 1970s) later
   that day; the script should do it itself. A second sweep the same day
   found sixty-six more missing chart songs of 1980-2026 on other records.
+  (The final status of the catalogue is in docs/DATA.md §What is in, and
+  what is left out.)
   **The rule for what is in (the owner's, 2026-12-04):** every song in
   the top 40 of its year is in the game wherever the store has any copy
   by the act: the original, or a remix or a re-recording when that is all
