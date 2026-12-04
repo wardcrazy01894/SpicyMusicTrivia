@@ -115,7 +115,7 @@ requirement, pinned by `src/App.render.test.tsx`.
   `pickCatalog`, `LEAD_DAYS`, `LOCK_START` — never shorten the lead or move
   the lock casually). From its first day it changes upcoming lineups, as a
   rebuild always has; a game someone has started keeps its own lineup.
-  The lock begins at midnight US Eastern after 2026-12-04: that one day's
+  The lock begins at 1:30PM US Eastern on 2026-12-04: that one morning's
   refreshes were let through at once, with the boards already played that
   day held to their questions in `PINNED_LINEUPS` (`src/lib/pins.ts`) —
   which decides puzzles like the list above: never edit a pin whose day has

@@ -50,9 +50,9 @@ needs the repository's full history (`fetch-depth: 0` in the workflow) and
 fails the deploy if it cannot work the list out. A deploy re-run on a later
 day gives the same dates: they come from when each refresh merged, not from
 when the deploy ran. There is no switch to make a refresh live sooner: that
-is the point. (2026-12-04 was the one day let through at once, by moving
-`LOCK_START` to the midnight after it and pinning what had been played:
-PLAN §A day's catalogue.)
+is the point. (The morning of 2026-12-04 was the one time refreshes were
+let through at once, by moving `LOCK_START` and pinning what had been
+played: PLAN §A day's catalogue.)
 
 **A deploy must not fail where the pull request passed.** On 2026-12-04
 two deploys failed at their test gate after PR CI was green: a dataset
