@@ -61,14 +61,21 @@ just over its one-minute limit on the deploy's runner, which is slower
 than CI's, and the site stayed two merges behind for half an hour. Three
 things keep that from recurring:
 
-- **CI is the stricter gate.** In PR CI every test must finish within a
-  tenth of its own time limit (`TEST_BUDGET_SHARE`, set in `ci.yml`;
-  `src/test/budget.ts` and `budget.setup.ts`, which run before every test
-  file). The limits: twenty seconds by default (`vite.config.ts`), so two
-  seconds in CI; ten minutes for the dataset guards
-  (`src/lib/dataset.test.ts`), so a minute, where the slowest takes about
-  ten seconds; two minutes for the preferences render tests, which wait
-  on real timers for a second or two. A file's own `beforeEach` and
+- **A pull request is the stricter gate.** On a pull request every test
+  must finish within a tenth of its own time limit (`TEST_BUDGET_SHARE`,
+  set in `ci.yml` for `pull_request` events only; `src/test/budget.ts` and
+  `budget.setup.ts`, which run before every test file). The limits: two
+  minutes by default (`vite.config.ts`), so twelve seconds on a pull
+  request, where the slowest such test takes about two and a half;
+  fifteen minutes for the dataset guards (`src/lib/dataset.test.ts`), so
+  ninety seconds, where the slowest takes about twenty-three; two minutes
+  for the preferences render tests, which wait on real timers. Those
+  times are a GitHub runner's, which is up to seven times slower than a
+  laptop and varies from run to run: set a limit from what CI measures,
+  with a few times to spare, never from a local run. The budget is not
+  applied on a push to `main` (nor in the deploy's gate): the first
+  version was, at two seconds, and the same tree that had passed its pull
+  request failed on `main` three times in one afternoon. A file's own `beforeEach` and
   `afterEach` time counts against each test's budget. A test that has
   grown slow fails its pull request and says so. The fix is to make it
   cheaper (the guard that stopped the deploys went from 27 seconds to 4 by

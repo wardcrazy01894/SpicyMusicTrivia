@@ -44,7 +44,7 @@ const ix = buildIndex(catalog)
 // (Raised from one minute on 2026-12-04: at 7,000 songs "builds every
 // question in every pool" took longer than that on a deploy runner, and two
 // deploys failed at their test gate after PR CI had passed.)
-vi.setConfig({ testTimeout: 600_000 })
+vi.setConfig({ testTimeout: 900_000 })
 
 // PR CI holds each of these to a tenth of that (src/test/budget.ts): a
 // guard that has grown slow fails its pull request, long before a slower

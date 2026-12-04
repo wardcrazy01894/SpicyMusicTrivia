@@ -1,15 +1,16 @@
 /**
- * The time budget PR CI holds every test to. Pure; the hooks are in
- * budget.setup.ts.
+ * The time budget a pull request's CI holds every test to. Pure; the hooks
+ * are in budget.setup.ts.
  *
- * A test has a time limit (its own, its file's, or the suite's). A deploy
- * runs the suite on a slower machine than a pull request does, so a test
- * that only just fits its limit in PR CI can time out after the merge
- * (2026-12-04: two deploys failed that way). So in PR CI, where
- * TEST_BUDGET_SHARE is set (.github/workflows/ci.yml), a test must finish
- * within that share of its limit, a tenth, or fail there, with a message
- * that says why. Unset (the deploy's own gate, a laptop): only the limit
- * applies. docs/OPERATIONS.md §Live site.
+ * A test has a time limit (its own, its file's, or the suite's). A test
+ * that only just fits its limit when a pull request is checked can time
+ * out after the merge, on a slower run (2026-12-04: two deploys failed
+ * that way). So on a pull request, where TEST_BUDGET_SHARE is set
+ * (.github/workflows/ci.yml), a test must finish within that share of its
+ * limit, a tenth, or fail there, with a message that says why. Unset — a
+ * push to main, the deploy's own gate, a laptop — only the limit applies:
+ * a budget is a gate before the merge, and must never fail a tree that
+ * has already passed it. docs/OPERATIONS.md §Live site.
  */
 
 /** The share from the environment: a number in (0, 1], else 0 (off). */
