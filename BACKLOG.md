@@ -93,7 +93,7 @@ Not built yet, roughly in order of how much fun they would add.
   artist's album list. Not found: Bizarrap and Shakira's _Bzrp Music
   Sessions, Vol. 53_; DaBaby's "Pop Dat Thang" (only a club mix); and
   "FukUMean" and "Golden" count twice (two chart years). The 2010s
-  followed the same night: 930 of 1,000 chart songs from the script (a
+  followed the same night: 927 of 1,000 chart songs from the script (a
   top-20 song of its year, or two charting songs with one in the top 40,
   is easy everywhere; the rest `B`), with 70 left for the same sweep by
   hand, and seven hits the build did not find on the album the script
