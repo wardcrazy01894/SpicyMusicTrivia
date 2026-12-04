@@ -19,7 +19,7 @@ Not built yet, roughly in order of how much fun they would add.
   hand-written row. The seed went from 332 to 986
   albums on 2026-12-03 (502 of them easy), and to 1,449 the same night
   when the 1960s came in from the charts — the first decade of the run,
-  463 albums, 24 of them easy everywhere and 106 easy within the decade
+  463 albums, 26 of them easy everywhere and 103 easy within the decade
   only (tier `D`; picked by hand: the script's own tier made easy albums
   of acts nobody remembers); 16 candidates were dropped as
   compilations or wrong records, and "Sugar, Sugar" and "Build Me Up

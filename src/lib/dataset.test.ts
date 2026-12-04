@@ -452,7 +452,7 @@ describe('filtered dailies on the real catalogue', () => {
 
   it('the big decades and genres have a daily for every game', () => {
     for (const f of [
-      // 51 albums easy everywhere and 104 easy within the decade (`de`).
+      // 52 albums easy everywhere and 103 easy within the decade (`de`).
       decade(1960),
       decade(1990),
       decade(2000),

@@ -102,11 +102,11 @@ catalogue, where the album's tier is medium). A daily for decades the
 player picked counts them as easy (`easyUnder`) — whoever asks for the 60s
 gets the 60s' own hits. Where no decade is picked — the official daily, a
 genre on its own — they are medium: those dailies are drawn from what is
-known today, and so lean newer (51 easy albums from the 60s against 90
+known today, and so lean newer (52 easy albums from the 60s against 90
 from the 2020s), and Deep Cuts has the rest. The older the decade, the
 stricter "easy everywhere" is.
 
-On the catalogue of 2026-12-04 (1,449 albums) that is: all eight games
+On the catalogue of 2026-12-03 (1,449 albums) that is: all eight games
 under the 60s, the 90s, the 2000s, the 2010s, the 2020s, Pop, Rock or
 Hip-Hop; all but Cover Story under the 80s, Country and 60s Rock; the
 three song games and the three mixed games (Mixtape, Time Machine, Decade

@@ -1014,8 +1014,8 @@ H|Wet Leg|Wet Leg|2022|Chaise Longue; Wet Dream
 # --- The 1960s, from the year-end charts (2026-12, npm run seed-from-charts) ---
 # D: easy within its decade only (a medium album everywhere else).
 H|Ray Peterson|Presenting Ray Peterson|1958|Tell Laura I Love Her; Missing You
-D|Bobby Darin|That's All|1959|Beyond the Sea
-D|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
+E|Bobby Darin|That's All|1959|Beyond the Sea
+M|Marty Robbins|Gunfighter Ballads and Trail Songs|1959|El Paso
 M|The Dave Brubeck Quartet|Time Out|1959|Take Five
 H|Connie Francis|Sings Italian Favorites|1959|Mama
 H|Curtis Lee|Presenting Curtis Lee|1959|Pretty Little Angel Eyes
@@ -1371,7 +1371,7 @@ M|The Troggs|Cellophane|1967|Love Is All Around
 M|The Youngbloods|The Youngbloods|1967|Get Together
 E|Aretha Franklin|Aretha Now|1968|I Say a Little Prayer; Think
 D|Bee Gees|Idea|1968|I've Gotta Get a Message to You
-D|Cream|Wheels of Fire|1968|White Room
+E|Cream|Wheels of Fire|1968|White Room
 D|Creedence Clearwater Revival|Creedence Clearwater Revival|1968|Suzie Q
 D|Diana Ross & The Supremes|Love Child|1968|Love Child
 D|Dionne Warwick|The Valley of the Dolls|1968|Theme from "Valley of the Dolls"; Do You Know the Way to San Jose
