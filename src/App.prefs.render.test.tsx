@@ -143,6 +143,32 @@ describe('the plug in "Your music"', () => {
   })
 })
 
+describe('"Saved to your account" in "Your music"', () => {
+  const SAVED = /Saved to your account/
+  afterEach(() =>
+    window.history.replaceState(null, '', window.location.pathname),
+  )
+
+  it('says so to someone signed in, naming the account', async () => {
+    signIn()
+    render(<App />)
+    await home()
+    expect(within(panel()).getByText(SAVED).textContent).toContain('spicyal')
+  })
+
+  it('is not said signed out, nor while playing a shared link’s music', async () => {
+    render(<App />)
+    await home()
+    expect(screen.queryByText(SAVED)).toBeNull()
+    cleanup()
+    signIn()
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    expect(screen.queryByText(SAVED)).toBeNull()
+  })
+})
+
 describe('which music wins when signed in', () => {
   it('the account’s preferences replace the device’s', async () => {
     signIn()
@@ -543,5 +569,40 @@ describe('the stats page follows the account', () => {
     await waitFor(() => expect(posts('/logout')).toHaveLength(1))
     // Signed out there is no telling whose is whose: both days, at once.
     await waitFor(() => expect(daysPlayed()).toBe('2'))
+  })
+})
+
+describe('a share link’s music against the account', () => {
+  afterEach(() =>
+    window.history.replaceState(null, '', window.location.pathname),
+  )
+
+  it('is for the visit: nothing is sent, and the account’s music stays the player’s', async () => {
+    signIn()
+    me = { ...me, prefs: POP }
+    device(POP)
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(within(panel()).getByRole('checkbox', { name: '80s' }))
+    await settle()
+    // A save would be marked unsent at the first tick: none is queued.
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    expect(posts('/prefs')).toEqual([])
+    expect(stored()).toEqual(POP)
+    expect(summary()).toContain('80s · Rock')
+  })
+
+  it('signed out on a device still holding an account’s music: the visit survives the sync', async () => {
+    device(POP)
+    localStorage.setItem('smt:v1:prefs:owner', '"spicyal"')
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    // The sync lets the old account's music go, as it always has.
+    await waitFor(() => expect(stored()).toEqual({ decades: [], genres: [] }))
+    expect(summary()).toContain('Rock')
+    expect(screen.getByRole('status', { name: /shared link/ })).toBeTruthy()
   })
 })

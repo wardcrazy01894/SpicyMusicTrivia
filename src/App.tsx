@@ -29,8 +29,10 @@ import {
   pushPrefs,
   queuePrefs,
   releasePrefs,
+  sameFilter,
   unsentIsStale,
 } from './lib/prefs'
+import { musicFromLink, musicLinkSearch } from './lib/share'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -113,6 +115,30 @@ export function App() {
     if (apiEnabled && identity.username)
       queuePrefs(identity.token, identity.username, next)
   }
+  // A share link of a filtered daily carries its music (`?music=`, see
+  // src/lib/share.ts): opening one plays that music — so the same daily —
+  // for this visit only. The player's own music (above, and on the account)
+  // is never touched: ticks made meanwhile change the visit's music, and a
+  // reload, or "Back to your music", ends it. Taken out of the address at
+  // once, so a reload does not apply it again.
+  const [visit, setVisit] = useState<Filter | undefined>(() => {
+    const linked = musicFromLink(window.location.search)
+    return linked && !sameFilter(linked, loadFilter()) ? linked : undefined
+  })
+  useEffect(() => {
+    const { search, pathname, hash } = window.location
+    const rest = musicLinkSearch(search)
+    if (rest !== search)
+      window.history.replaceState(
+        window.history.state,
+        '',
+        pathname + rest + hash,
+      )
+  }, [])
+  /** The music being played: the visit's, else the player's own. */
+  const music = visit ?? prefs
+  const changeMusic = (next: Filter) =>
+    visit ? setVisit(next) : changePrefs(next)
   // A save still waiting goes out as the page is left (it stays marked
   // unsent either way, so the next sync would send it again).
   useEffect(() => {
@@ -234,7 +260,7 @@ export function App() {
       // tick may already be saved and confirmed, so nothing else would stop
       // this older value undoing it. Leave the music to the next sync.
       const outdated = !!r.username && prefsEdits() !== editsAtAsk
-      const music: ReturnType<typeof planPrefs> = outdated
+      const plan: ReturnType<typeof planPrefs> = outdated
         ? { do: 'wait' }
         : planPrefs({
             username: r.username,
@@ -245,18 +271,18 @@ export function App() {
             // The real local day: a started daily is not left behind.
             busy: playingToday(device, getDateKey()),
           })
-      if (music.do === 'adopt' && r.username) {
-        setPrefs(music.prefs)
-        saveFilter(music.prefs)
+      if (plan.do === 'adopt' && r.username) {
+        setPrefs(plan.prefs)
+        saveFilter(plan.prefs)
         savePrefsUnsent(undefined)
         savePrefsOwner(r.username)
-      } else if (music.do === 'upload' && r.username)
-        void pushPrefs(token, r.username, music.prefs)
-      else if (music.do === 'reset') {
+      } else if (plan.do === 'upload' && r.username)
+        void pushPrefs(token, r.username, plan.prefs)
+      else if (plan.do === 'reset') {
         // The account this music belonged to is not signed in here any more.
         const cleared = releasePrefs()
         if (cleared) setPrefs(cleared)
-      } else if (music.do === 'nothing' && r.username && r.prefs !== undefined)
+      } else if (plan.do === 'nothing' && r.username && r.prefs !== undefined)
         // The two agree: the device's music is this account's.
         savePrefsOwner(r.username)
       // The real local day, never a ?date= practice day.
@@ -358,7 +384,7 @@ export function App() {
    * ticked), or for the game's Deep Cuts board, which ignores the music.
    */
   const dailyState = (mode: Mode, deep = false) => {
-    const board = boardId(mode, prefs, deep)
+    const board = boardId(mode, music, deep)
     const loaded = official ? loadDaily(board, dateKey) : undefined
     // A malformed save (not five questions and five answers) is one the game
     // would not resume: it counts as no save at all.
@@ -374,7 +400,7 @@ export function App() {
       blocked:
         !!ix &&
         !done &&
-        !dailyAvailable(ix, mode, prefs, deep) &&
+        !dailyAvailable(ix, mode, music, deep) &&
         // The rule DailyGame resumes a save by (src/lib/resume.ts).
         !(started && !!saved && resumable(ix, saved)),
       points: saved ? totalPoints(saved.questions) : 0,
@@ -468,21 +494,47 @@ export function App() {
               )}
             </div>
 
+            {visit && (
+              <p
+                className="dialog-message"
+                role="status"
+                aria-label="Music from a shared link"
+              >
+                🔗 From a shared link: playing{' '}
+                <strong>{describe(visit)}</strong> for this visit. Your own
+                music is unchanged.{' '}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => setVisit(undefined)}
+                >
+                  Back to your music ({describe(prefs)})
+                </button>
+              </p>
+            )}
             <FilterPanel
-              filter={prefs}
+              filter={music}
               decades={decades(ix, 5)}
-              onChange={changePrefs}
+              onChange={changeMusic}
               summary={
                 <>
-                  🎚️ Your music: <strong>{describe(prefs)}</strong>
+                  {visit ? '🔗 Shared music' : '🎚️ Your music'}:{' '}
+                  <strong>{describe(music)}</strong>
                 </>
               }
               note="Nothing ticked means everything. Tick what you like and your dailies and free play stick to it — each mix of music has its own daily, streak and leaderboard."
             >
               {anyBlocked && (
                 <p className="dialog-message" role="status">
-                  We don’t have enough {describe(prefs)} for every daily yet.
+                  We don’t have enough {describe(music)} for every daily yet.
                   Tick a little more to bring the rest back.
+                </p>
+              )}
+              {apiEnabled && identity.username && !visit && (
+                // Ticks here go to the account (src/lib/prefs.ts) — say so.
+                <p className="muted small">
+                  ✓ Saved to your account ({identity.username}) — your music
+                  follows you to any device you sign in on.
                 </p>
               )}
               {apiEnabled && !identity.username && (
@@ -734,7 +786,7 @@ export function App() {
                   <p className="muted small">
                     One a day for each game, with its own streak and
                     leaderboard.
-                    {isActive(prefs) &&
+                    {isActive(music) &&
                       ' Deep Cuts ignores your music: it is the same five for everyone.'}
                   </p>
                 </>
@@ -825,10 +877,10 @@ export function App() {
 
         {ix && view.screen === 'daily' && (
           <DailyGame
-            key={`${boardId(view.mode, prefs, view.deep)}:${dateKey}`}
+            key={`${boardId(view.mode, music, view.deep)}:${dateKey}`}
             ix={ix}
             mode={view.mode}
-            filter={prefs}
+            filter={music}
             deep={view.deep}
             dateKey={dateKey}
             official={official}
@@ -842,15 +894,15 @@ export function App() {
             ix={ix}
             mode={view.mode}
             decade={view.decade}
-            prefs={prefs}
-            onPrefsChange={changePrefs}
+            prefs={music}
+            onPrefsChange={changeMusic}
           />
         )}
         {ix && view.screen === 'mash' && <Mash ix={ix} />}
         {view.screen === 'board' && (
           <Leaderboard
             mode={view.mode}
-            filter={prefs}
+            filter={music}
             dateKey={dateKey}
             token={identity.token}
             refreshKey={identity.name.length}
@@ -929,7 +981,7 @@ export function App() {
               view.screen === 'mash' ||
               view.screen === 'stats'
                 ? view.screen
-                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, prefs, view.screen === 'daily' && view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
+                : `${view.screen} ${view.screen === 'free' ? view.mode : boardId(view.mode, music, view.screen === 'daily' && view.deep)}${view.screen === 'free' && view.decade ? ` ${view.decade}` : ''}`,
             date: dateKey,
           }}
           onClose={() => setBugOpen(false)}
