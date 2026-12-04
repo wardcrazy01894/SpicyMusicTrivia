@@ -476,16 +476,20 @@ shown streak is the larger of the device's and the server's.
 adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
 `· 🎧 Needle Drop · Deep Cuts`, with the day's usual puzzle number), five squares
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
-the link. No answers. A filtered daily's link carries its music —
-`…/?music=d1980~grock`, the board id without its game (`shareUrl`,
-`src/lib/share.ts`) — so whoever opens it lands on the same daily. Opening
-such a link plays that music **for that visit only**: the player's own
-music — on the device and on the account — is never changed or sent. A note
-on the home screen says so, with "Back to your music"; ticks made meanwhile
+the link. No answers. The link names the board that was played —
+`…/?play=clip~d1980~grock`, `?play=mix`, `?play=clip~deep` (`shareUrl`,
+`src/lib/share.ts`) — and opening it goes **straight into that daily**, once
+the catalogue has loaded (a daily that isn't offered — too little of that
+music, or Deep Cuts before it opens — leaves the player on the home screen).
+The link's music is played **for that visit only**: the player's own music —
+on the device and on the account — is never changed or sent (an unfiltered
+link plays everyone's board even for a player with music ticked). Back on the
+home screen a note says so, with "Back to your music"; ticks made meanwhile
 change the visit's music, not theirs. The parameter is read once and taken
-out of the address, so a reload ends the visit. A link whose music is already
-theirs, or that isn't exactly what `shareUrl` writes, changes nothing. Unfiltered and Deep Cuts dailies link to the bare
-site.
+out of the address, so a reload ends the visit. A link that isn't exactly
+what `shareUrl` writes changes nothing. Links shared before the game was
+named (`?music=d1980~grock`, the music alone) still work: the home screen,
+with that music.
 
 ## Stats
 

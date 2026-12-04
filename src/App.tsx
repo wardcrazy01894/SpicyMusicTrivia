@@ -32,7 +32,7 @@ import {
   sameFilter,
   unsentIsStale,
 } from './lib/prefs'
-import { musicFromLink, musicLinkSearch } from './lib/share'
+import { linkLessSearch, readLink } from './lib/share'
 import { decadeLabel, decades } from './lib/freeplay'
 import { apiEnabled, fetchMe } from './lib/api'
 import {
@@ -115,19 +115,23 @@ export function App() {
     if (apiEnabled && identity.username)
       queuePrefs(identity.token, identity.username, next)
   }
-  // A share link of a filtered daily carries its music (`?music=`, see
-  // src/lib/share.ts): opening one plays that music — so the same daily —
-  // for this visit only. The player's own music (above, and on the account)
-  // is never touched: ticks made meanwhile change the visit's music, and a
-  // reload, or "Back to your music", ends it. Taken out of the address at
-  // once, so a reload does not apply it again.
-  const [visit, setVisit] = useState<Filter | undefined>(() => {
-    const linked = musicFromLink(window.location.search)
-    return linked && !sameFilter(linked, loadFilter()) ? linked : undefined
-  })
+  // A share link names its daily (`?play=clip~d1980~grock`, see
+  // src/lib/share.ts): opening one goes straight into that daily, playing
+  // its music for this visit only. The player's own music (above, and on the
+  // account) is never touched: ticks made meanwhile change the visit's
+  // music, and a reload, or "Back to your music", ends it. Read once and
+  // taken out of the address, so a reload does not apply it again. (An old
+  // `?music=` link carries the music alone and opens the home screen.)
+  const [link] = useState(() => readLink(window.location.search))
+  const [visit, setVisit] = useState<Filter | undefined>(() =>
+    // Deep Cuts ignores the music: nothing to borrow.
+    link && !link.deep && !sameFilter(link.filter, loadFilter())
+      ? link.filter
+      : undefined,
+  )
   useEffect(() => {
     const { search, pathname, hash } = window.location
-    const rest = musicLinkSearch(search)
+    const rest = linkLessSearch(search)
     if (rest !== search)
       window.history.replaceState(
         window.history.state,
@@ -410,6 +414,22 @@ export function App() {
   const mix = dailyState('mix')
   const drop = dailyState('clip')
   const anyBlocked = MODES.some((m) => dailyState(m).blocked)
+
+  // The daily a share link names is opened once the music has loaded — the
+  // first time only, and only one the home screen would offer (a daily too
+  // thin for that music, or Deep Cuts before it opens, stays on the home
+  // screen, with the link's music).
+  const linkOpened = useRef(false)
+  useEffect(() => {
+    if (!ix || linkOpened.current || !link?.mode) return
+    linkOpened.current = true
+    const deep = !!link.deep
+    if (view.screen !== 'home' || (deep && !deepOpen(dateKey))) return
+    if (!dailyState(link.mode, deep).blocked)
+      setView({ screen: 'daily', mode: link.mode, deep })
+    // Once, when the catalogue is first there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ix])
 
   return (
     <div className="app">
