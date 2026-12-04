@@ -193,12 +193,18 @@ Not built yet, roughly in order of how much fun they would add.
   their own rating. Worth a second look by ear, since the chart rule is
   blunt: `B` also makes an album's Track List and Cover Story questions
   easy, which a single hit does not earn.
-- **Difficulty per song: the rest of it.** A hit can now carry its own
-  rating (`+`/`-` before its title in the seed; DATA §The seed), and 140
-  lesser hits on easy albums were marked down on 2026-12-04. Not gone
-  through yet: the 2000s, 2010s and 2020s chart rows rated easy by chart
-  place, and the hand-seeded albums from before the charts were read,
-  where every listed hit is still asked as easy.
+- **Difficulty per song: what is left.** A hit can carry its own rating
+  (`+`/`-` before its title in the seed; DATA §The seed). On 2026-12-04
+  it was used twice: 140 lesser hits on easy albums marked down, then a
+  second pass by hand over every easy album's hits that only reached
+  41-100 on a year-end chart (about 190 more marked down, the famous ones
+  left alone: a chart place alone would have demoted "Don't Stop
+  Believin'"), 24 famous songs on lesser records marked up ("Without
+  You", "The Way We Were", "Twist and Shout", "Those Were the Days"), and
+  five albums whose every hit had been marked down re-rated `B`. Not gone
+  through: hits on easy albums that never charted at all (album tracks
+  listed by hand: most are classics, some are not), and whether any song
+  on a `B` row deserves `+`.
 - **A scheduled harvest on a pool branch** (decided by the owner on
   2026-12-03; to do after the first full seed-from-charts run has been
   reviewed and promoted). Year-end pop charts are finite; the wider sources
