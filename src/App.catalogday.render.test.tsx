@@ -16,12 +16,16 @@ let days: unknown
 
 /** The catalogue files asked for, in order (never the list itself). */
 const asked: string[] = []
+/** What asking for the newest catalogue does: answer, wait to be let go, or fail. */
+let newest: 'answer' | 'wait' | 'fail' = 'answer'
+let letGo: () => void = () => {}
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(`${TODAY}T17:00:00Z`))
   localStorage.clear()
   asked.length = 0
+  newest = 'answer'
   days = {
     versions: [
       { from: '2026-12-10', file: 'catalog.json' },
@@ -42,6 +46,9 @@ beforeEach(() => {
       }
       if (u.includes('catalog.json')) {
         asked.push('catalog.json')
+        if (newest === 'fail')
+          return { ok: false, status: 404, json: async () => ({}) }
+        if (newest === 'wait') await new Promise<void>((r) => (letGo = r))
         return { ok: true, json: async () => newer }
       }
       return { ok: false, status: 404, json: async () => ({}) }
@@ -74,6 +81,41 @@ describe('the catalogue of the day', () => {
       expect(asked).toEqual(['catalogs/2026-12-01.json', 'catalog.json']),
     )
     await home()
+  })
+
+  const nextDay = async () => {
+    vi.setSystemTime(new Date('2026-12-10T17:00:00Z'))
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+  const dailies = () => screen.queryByRole('heading', { name: /Daily Mixtape/ })
+
+  it('offers no game of the new day until the new day’s catalogue has arrived', async () => {
+    render(<App />)
+    await home()
+    newest = 'wait'
+    await nextDay()
+    await vi.waitFor(() => expect(asked).toContain('catalog.json'))
+    // Yesterday's catalogue is still in memory: nothing may be drawn from it.
+    expect(dailies()).toBeNull()
+    await act(async () => letGo())
+    await home()
+  })
+
+  it('says so when the new day’s catalogue cannot be had, and tries again the next time the tab is shown', async () => {
+    render(<App />)
+    await home()
+    newest = 'fail'
+    await nextDay()
+    expect(await screen.findByText(/Couldn’t load the music/)).toBeTruthy()
+    expect(dailies()).toBeNull()
+    newest = 'answer'
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await home()
+    expect(screen.queryByText(/Couldn’t load the music/)).toBeNull()
   })
 
   it('is plain catalog.json where no list is published (local dev)', async () => {

@@ -53,7 +53,9 @@ const run = (dir, now) =>
   spawnSync(process.execPath, [script, 'dist'], {
     cwd: dir,
     encoding: 'utf8',
-    env: { ...process.env, CATALOG_DAYS_NOW: now },
+    // CI runs these tests inside GitHub Actions, where the script ignores
+    // CATALOG_DAYS_NOW: the run under test is not a deploy.
+    env: { ...process.env, GITHUB_ACTIONS: '', CATALOG_DAYS_NOW: now },
   })
 const read = (dir, file) => readFileSync(path.join(dir, 'dist', file), 'utf8')
 
@@ -103,6 +105,30 @@ describe('catalog-days, run', () => {
     expect(got.status).toBe(1)
     expect(got.stderr).toMatch(/is not the catalogue of commit/)
     expect(existsSync(path.join(dir, 'dist/catalog-days.json'))).toBe(false)
+  })
+
+  it('in a GitHub Actions run goes by the real clock, whatever CATALOG_DAYS_NOW says', () => {
+    const dir = repo([
+      ['2026-12-03T10:00:00Z', '{"v":1}\n'],
+      ['2026-12-10T10:00:00Z', '{"v":2}\n'],
+    ])
+    const got = spawnSync(process.execPath, [script, 'dist'], {
+      cwd: dir,
+      encoding: 'utf8',
+      // A clock in the past would make the second refresh still be waiting.
+      env: {
+        ...process.env,
+        GITHUB_ACTIONS: 'true',
+        CATALOG_DAYS_NOW: '2026-12-10T12:00:00Z',
+      },
+    })
+    expect(got.status, got.stderr).toBe(0)
+    const { versions } = JSON.parse(read(dir, 'catalog-days.json'))
+    expect(versions[0]).toEqual({ from: '2026-12-12', file: 'catalog.json' })
+    // By the real clock (this test is written after 2026-12-13) it is in
+    // effect everywhere, so it is the only version.
+    if (new Date().toISOString() > '2026-12-14')
+      expect(versions).toHaveLength(1)
   })
 
   it('refuses to run without a build to write into', () => {

@@ -34,16 +34,22 @@ if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
   )
   process.exit(1)
 }
-const commits = git('log', '--format=%H %cI', '--', FILE)
+const commits = git('log', '--first-parent', '--format=%H %cI', '--', FILE)
   .split('\n')
   .filter(Boolean)
   .map((line) => {
     const [sha, date] = line.split(' ')
     return { sha, date }
   })
-// The clock, or the script's own test's (never set in a deploy).
-const now = process.env.CATALOG_DAYS_NOW ?? new Date().toISOString()
-const versions = planDays(commits, { now })
+// The clock — or, for the script's own test only, the one it is given:
+// never in a GitHub Actions run, where a stray value would move the days.
+const now =
+  (!process.env.GITHUB_ACTIONS && process.env.CATALOG_DAYS_NOW) ||
+  new Date().toISOString()
+const versions = planDays(commits, {
+  now,
+  warn: (w) => console.warn(`catalog-days: ${w}`),
+})
 
 // The newest version must be the catalogue this build ships.
 const newest = git('show', `${versions[0].sha}:${FILE}`)

@@ -365,15 +365,21 @@ on 2026-12-04).
   everywhere (UTC−12 included). Two refreshes merged the same UTC day share
   a first day: only the later is ever played. Nothing is committed — the
   list is a function of the history and the clock — and the deploy fails
-  rather than publish a list it cannot work out. What merged before the
+  rather than publish a list it cannot work out. Commit dates out of order
+  never fail it: a commit is taken to have merged no earlier than anything
+  older, so a refresh can only wait longer. What merged before the
   lock began (`LOCK_START`) is in effect at once.
 - **In the browser** (`src/lib/catalogDay.ts`, `App.tsx`): the app reads
   the list and plays the player's own date (`getDateKey`) on the newest
   version whose day has come (`pickCatalog`). The date is taken when the
   home screen is shown — never under a game in progress — so at the
   player's midnight the next visit to the home screen moves on to the
-  catalogue of the new day. No list (local dev, a failed fetch) is plain
-  `catalog.json`.
+  catalogue of the new day. Until that catalogue has arrived the home
+  screen shows its loading line and offers no game: nothing is ever drawn
+  from another day's catalogue. If it cannot be had the screen says so, and
+  asks again the next time the tab is shown. A practice day (`?date=`) is
+  played on today's catalogue, not the one of its own date. No list (local
+  dev, a failed fetch) is plain `catalog.json`.
 - **What it does not hold back: code.** A change to how days are drawn
   (`daily.ts`, `filter.ts`, …) is in effect as soon as it deploys, for the
   day in progress too. Merge such a change overnight, or give it a start

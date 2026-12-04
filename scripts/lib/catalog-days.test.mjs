@@ -90,16 +90,31 @@ describe('planDays (which catalogue each calendar day is played on)', () => {
     ])
   })
 
+  it('dates out of order only ever make a refresh wait longer, and say so', () => {
+    const warnings = []
+    // The newer commit carries an EARLIER date than the one it is built on.
+    const got = planDays(
+      [
+        c('newer', '2026-12-09T10:00:00Z'),
+        c('older', '2026-12-10T10:00:00Z'),
+        c('base', '2026-12-01T10:00:00Z'),
+      ],
+      { now: '2026-12-10T12:00:00Z', warn: (w) => warnings.push(w) },
+    )
+    // Taken as merged no earlier than `older`: first played on the 12th, not
+    // the 11th — and `older`, which shares that day, is never played.
+    expect(got.map((v) => [v.sha, v.from])).toEqual([
+      ['newer', '2026-12-12'],
+      ['base', '2026-12-01'],
+    ])
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toMatch(/newer .*before an older commit/)
+  })
+
   it('refuses a history it cannot read rather than publish a wrong day', () => {
     expect(() => planDays([], { now: LOCK_START })).toThrow(/no commit/)
     expect(() => planDays([c('a', 'yesterday')], { now: LOCK_START })).toThrow(
       /date/,
     )
-    expect(() =>
-      planDays(
-        [c('a', '2026-12-09T10:00:00Z'), c('b', '2026-12-10T10:00:00Z')],
-        { now: '2026-12-11T00:00:00Z' },
-      ),
-    ).toThrow(/newest first/)
   })
 })

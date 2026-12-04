@@ -26,7 +26,8 @@ const DAY_MS = 86_400_000
 const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10)
 
 /**
- * `commits`: the commits that changed public/catalog.json, NEWEST FIRST, as
+ * `commits`: the commits that changed public/catalog.json, NEWEST FIRST in
+ * the history's own order (`git log --first-parent`), as
  * `{ sha, date }` (the committer date: a squash merge's is when it merged).
  * → the versions to publish, newest first: `{ from, sha, file }`. The newest
  * is the build's own catalog.json; the others are catalogs/<from>.json.
@@ -35,24 +36,37 @@ const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10)
  * one in effect everywhere (its day has begun even in UTC−12). Of two with
  * the same first day only the later is ever played.
  */
-export function planDays(commits, { now, lockStart = LOCK_START }) {
+export function planDays(
+  commits,
+  { now, lockStart = LOCK_START, warn = () => {} },
+) {
   if (!commits.length)
     throw new Error('catalog-days: no commit has touched the catalogue')
   const nowMs = Date.parse(now)
   const lockMs = Date.parse(lockStart)
   // The latest calendar day that has begun EVERYWHERE (UTC−12 is the last).
   const everywhere = utcDay(nowMs - DAY_MS)
-  const versions = []
-  let last = Infinity
-  for (const { sha, date } of commits) {
+  // When each commit is taken to have merged: its own date, or the latest
+  // date of anything older — a commit cannot have merged before one it is
+  // built on. Dates out of order (a skewed clock, a rebased history) so only
+  // ever make a refresh wait LONGER, and never fail a deploy.
+  const merged = []
+  let latest = -Infinity
+  for (const { sha, date } of [...commits].reverse()) {
     const at = Date.parse(date)
     if (Number.isNaN(at))
       throw new Error(
         `catalog-days: commit ${sha} has no readable date (${date})`,
       )
-    if (at > last)
-      throw new Error('catalog-days: the commits are not newest first')
-    last = at
+    if (at < latest)
+      warn(
+        `commit ${sha} is dated ${date}, before an older commit: taken as merged at ${new Date(latest).toISOString()}`,
+      )
+    latest = Math.max(latest, at)
+    merged.unshift({ sha, at: latest })
+  }
+  const versions = []
+  for (const { sha, at } of merged) {
     const from = at < lockMs ? ALWAYS : utcDay(at + LEAD_DAYS * DAY_MS)
     if (versions.at(-1)?.from === from) continue
     versions.push({
