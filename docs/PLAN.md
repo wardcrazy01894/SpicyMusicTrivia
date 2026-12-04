@@ -121,7 +121,10 @@ genre, medium in the official daily. On 2026-12-04 the albums that had been
 easy since before the charts were read were gone through, and 135 of them
 became `B`; the chart songs of 2020–2026 came in the same day rated by
 chart place (a top-40 song of its year, or an album with two charting
-songs, is easy everywhere; the rest `B`).
+songs, is easy everywhere; the rest `B`). The plain-medium albums were
+gone through the same day: 566 of 639 became `B` (a listed hit on a
+year-end chart, or a staple of its genre or decade), so they are easy
+questions where a player has picked their decade or genre.
 
 On the catalogue of 2026-12-04 as the 2020s chart songs left it (the 2010s
 the 2000s and the 1990s came in later that night and the 1980s and 1970s the next morning, and can only have added to this: the
