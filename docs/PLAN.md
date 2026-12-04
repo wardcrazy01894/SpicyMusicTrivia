@@ -240,9 +240,12 @@ more it is worth.
   The volume
   slider is only shown where the page can set the volume: Safari on iPhone
   and iPad ignores `audio.volume` (the hardware buttons are the volume
-  there), which `canSetVolume` in `src/lib/audio.ts` finds out by setting a
-  volume on a throwaway element and reading it back — never from the user
-  agent.
+  there). `canSetVolume` in `src/lib/audio.ts` hides it on iPhone, iPad
+  and iPod, going by `navigator.platform` (an iPad asking for the desktop
+  site shows up as a Mac with a touch screen), because newer iOS keeps a
+  volume it is given and still ignores it (#29). Everywhere else it sets a
+  volume on a throwaway element and reads it back. It never reads the user
+  agent string.
 - **Lyrics** are fetched from LRCLIB when the question comes up and the
   lines are picked in the browser by deterministic rules
   (`src/lib/lyrics.ts`): "Who Sang It?" shows the first four good lines;
