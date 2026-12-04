@@ -3,6 +3,7 @@ import type { Song } from '../types'
 import { PREVIEW_COURTESY, PREVIEW_PREFIX } from '../types'
 import { CLIP_SECONDS } from '../lib/question'
 import { canSetVolume } from '../lib/audio'
+import { CLIP_STALL_MS, clipTrouble } from '../lib/clip'
 import { loadVolume, saveVolume } from '../lib/storage'
 import { log } from '../lib/log'
 
@@ -42,6 +43,10 @@ export function ClipPlayer({ song, seconds }: Props) {
   const [at, setAt] = useState(0)
   const [src, setSrc] = useState(PREVIEW_PREFIX + (song.p ?? ''))
   const [failed, setFailed] = useState(false)
+  // Tapped, but no sound came: Apple's server hung. Not final, unlike failed.
+  const [stalled, setStalled] = useState(false)
+  const stall = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(stall.current), [])
   const retried = useRef(false)
   const [volume, setVolume] = useState(loadVolume)
   // Safari on iPhone and iPad ignores `audio.volume`: no slider there.
@@ -72,6 +77,7 @@ export function ClipPlayer({ song, seconds }: Props) {
   }, [volume])
 
   const stop = () => {
+    clearTimeout(stall.current)
     clearTimeout(cutoff.current)
     cutoff.current = undefined
     audioRef.current?.pause()
@@ -88,11 +94,22 @@ export function ClipPlayer({ song, seconds }: Props) {
     }
     setAt(0)
     setPlaying(true)
+    setStalled(false)
+    clearTimeout(stall.current)
+    stall.current = setTimeout(() => {
+      log.warn('clip', 'preview stalled', { id: song.id })
+      stop()
+      setStalled(true)
+    }, CLIP_STALL_MS)
     // Not implemented in some test/embedded environments.
-    Promise.resolve(audio.play?.()).catch(() => setPlaying(false))
+    Promise.resolve(audio.play?.()).catch(() => {
+      clearTimeout(stall.current)
+      setPlaying(false)
+    })
   }
 
   const onError = async () => {
+    clearTimeout(stall.current)
     setPlaying(false)
     if (retried.current) return setFailed(true)
     retried.current = true
@@ -118,6 +135,8 @@ export function ClipPlayer({ song, seconds }: Props) {
           if (t >= limit.current) stop()
         }}
         onPlaying={(e) => {
+          clearTimeout(stall.current)
+          setStalled(false)
           clearTimeout(cutoff.current)
           const left = limit.current - e.currentTarget.currentTime
           cutoff.current = setTimeout(stop, Math.max(0, left * 1000))
@@ -139,10 +158,12 @@ export function ClipPlayer({ song, seconds }: Props) {
       <div className="deck-side">
         <div className="deck-title">
           {failed
-            ? 'This clip won’t load — the answer still counts with the hints.'
-            : playing
-              ? 'Now playing…'
-              : `Tap the record: ${seconds} second${seconds === 1 ? '' : 's'}`}
+            ? clipTrouble('gone', navigator.onLine)
+            : stalled
+              ? clipTrouble('stall', navigator.onLine)
+              : playing
+                ? 'Now playing…'
+                : `Tap the record: ${seconds} second${seconds === 1 ? '' : 's'}`}
         </div>
         <div
           className="clip-bar"

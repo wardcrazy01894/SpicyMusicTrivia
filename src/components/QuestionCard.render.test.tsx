@@ -8,6 +8,7 @@ import { buildQuestion } from '../lib/question'
 import { clearLyricsCache } from '../lib/lyricsApi'
 import { FAKE_LYRICS, makeCatalog } from '../test/fixture'
 import { CHOICE_ARM_MS, QuestionCard } from './QuestionCard'
+import { CLIP_STALL_MS } from '../lib/clip'
 
 const ix = buildIndex(makeCatalog(30, 20))
 
@@ -180,6 +181,46 @@ describe('Needle Drop', () => {
     render(<Harness k="clip:s5000" />)
     expect(screen.getByRole('button', { name: 'Play 2 seconds' })).toBeTruthy()
     expect(screen.queryByLabelText('Volume')).toBeNull()
+  })
+})
+
+describe('Needle Drop when Apple does not answer', () => {
+  it('stops the record after a stall and says it is not the player’s fault', () => {
+    vi.useFakeTimers()
+    try {
+      // jsdom never fires `playing`: just like a preview server that hangs.
+      render(<Harness k="clip:s5000" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 2 seconds' }))
+      expect(screen.getByText('Now playing…')).toBeTruthy()
+      act(() => {
+        vi.advanceTimersByTime(CLIP_STALL_MS + 10)
+      })
+      expect(
+        screen.getByText(/aren’t responding.*not something you did/),
+      ).toBeTruthy()
+      // Not given up for good: the record can be tapped again.
+      const again = screen.getByRole('button', { name: 'Play 2 seconds' })
+      expect((again as HTMLButtonElement).disabled).toBe(false)
+      fireEvent.click(again)
+      expect(screen.getByText('Now playing…')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not call it a stall once the clip is playing', () => {
+    vi.useFakeTimers()
+    try {
+      render(<Harness k="clip:s5000" />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 2 seconds' }))
+      fireEvent.playing(document.querySelector('audio')!)
+      act(() => {
+        vi.advanceTimersByTime(CLIP_STALL_MS + 10)
+      })
+      expect(screen.queryByText(/aren’t responding/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
