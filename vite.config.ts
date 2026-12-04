@@ -47,10 +47,12 @@ export default defineConfig({
   test: {
     // Don't collect tests from isolated subagent/reviewer worktrees.
     exclude: [...configDefaults.exclude, '**/.claude/worktrees/**'],
-    // Twenty seconds a test, not the default five: PR CI holds each test to
-    // a tenth of its limit (src/test/budget.ts), and two seconds is a fair
-    // budget for a unit or render test; half a second is not.
-    testTimeout: 20_000,
+    // Two minutes a test, not the default five seconds: a pull request's CI
+    // holds each test to a tenth of its limit (src/test/budget.ts), and a
+    // GitHub runner takes up to seven times as long as a laptop (a test of
+    // 0.4s here ran 2.5s there on 2026-12-04, and a two-second budget turned
+    // main red). Twelve seconds is several times the slowest of them.
+    testTimeout: 120_000,
     setupFiles: ['src/test/budget.setup.ts'],
   },
 })

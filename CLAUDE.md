@@ -14,10 +14,14 @@ changes get made.
     `prettier --check`, `vite build`, then a **deploy rehearsal**: the steps
     `deploy.yml` runs after its build (`scripts/catalog-days.mjs`, the build
     id), on the PR's merged tree. Add a step to the deploy → add it here.
-  - **test** — `vitest run` (unit, render, worker SQL, dataset guards), with
-    `TEST_BUDGET_SHARE`: a test that takes over a tenth of its own time
-    limit fails the PR (`src/test/budget.ts`), because the deploy's runner
-    is slower. A test that must be slow gets a deliberate, longer limit.
+  - **test** — `vitest run` (unit, render, worker SQL, dataset guards). On
+    a pull request only, `TEST_BUDGET_SHARE`: a test that takes over a
+    tenth of its own time limit fails the PR (`src/test/budget.ts`). A
+    test that must be slow gets a deliberate, longer limit, set from what
+    CI measures. On a push to `main` the same tests run with no budget.
+- **`main` must stay green.** After every merge, look at BOTH workflows on
+  `main` (`gh run list --branch main --limit 4`): `ci` as well as
+  `deploy`. A red run on `main` is fixed before anything else.
   - **secret scan** — gitleaks over the branch history.
 - Squash merge; branches delete on merge. Conversation resolution required.
   0 required approvals (solo repo — CI is the gate). Re-apply or audit with

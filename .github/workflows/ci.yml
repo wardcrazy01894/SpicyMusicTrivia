@@ -88,14 +88,17 @@ jobs:
       - name: Install dependencies (locked)
         run: npm ci
 
-      # TEST_BUDGET_SHARE: every test must finish within a tenth of its own
-      # time limit HERE (src/test/budget.ts), so a test that has grown slow
-      # fails the pull request instead of timing out on the deploy's slower
-      # runner after the merge. The deploy's gate does not set it.
+      # TEST_BUDGET_SHARE: on a PULL REQUEST every test must finish within a
+      # tenth of its own time limit (src/test/budget.ts), so a test that has
+      # grown slow fails the pull request instead of timing out after the
+      # merge. Never on a push to main, nor in the deploy's gate: runners
+      # vary in speed from one run to the next, and a budget that a pull
+      # request met must not turn main red when the same tree runs again
+      # (it did, three times, on 2026-12-04). There only the limit applies.
       - name: Run tests (vitest)
         run: npm test
         env:
-          TEST_BUDGET_SHARE: '0.1'
+          TEST_BUDGET_SHARE: ${{ github.event_name == 'pull_request' && '0.1' || '' }}
 
   # -------------------------------------------------------------------------
   # Secret scan: catch accidentally committed credentials (API tokens, keys).
