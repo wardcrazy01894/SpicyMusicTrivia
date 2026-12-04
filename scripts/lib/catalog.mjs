@@ -32,6 +32,19 @@ export function parseSeed(text) {
     const tier = TIERS[letter]
     if (!tier || !artist || !album || !/^\d{4}$/.test(year ?? ''))
       throw new Error(`albums.psv line ${i + 1}: bad row "${line}"`)
+    // A hit can carry a rating of its own: "+Title" is easy everywhere,
+    // "-Title" one notch below its row (songRating). The names stay plain.
+    const names = []
+    const marks = {}
+    for (const h of hits.split(';').map((x) => x.trim())) {
+      if (!h) continue
+      const mark = h[0] === '+' || h[0] === '-' ? h[0] : ''
+      const name = mark ? h.slice(1).trim() : h
+      if (!name || names.includes(name))
+        throw new Error(`albums.psv line ${i + 1}: bad hit "${h}" in "${line}"`)
+      names.push(name)
+      if (mark) marks[name] = mark
+    }
     rows.push({
       tier,
       ...(letter === 'D' || letter === 'B' ? { decadeEasy: true } : {}),
@@ -40,10 +53,8 @@ export function parseSeed(text) {
       artist,
       album,
       year: Number(year),
-      hits: hits
-        .split(';')
-        .map((h) => h.trim())
-        .filter(Boolean),
+      hits: names,
+      ...(Object.keys(marks).length ? { marks } : {}),
     })
   })
   const seen = new Set()
@@ -53,6 +64,25 @@ export function parseSeed(text) {
     seen.add(key)
   }
   return rows
+}
+
+/**
+ * What a marked hit's song says about itself in the catalogue (`t`, `de`,
+ * `ge` on the song: its own rating in the song games, in place of its
+ * album's). No mark: nothing, the song has its row's rating.
+ *   "+"  easy everywhere, whatever the row is.
+ *   "-"  one notch below the row: easy everywhere → easy within its decade
+ *        and genre; easy within either → plain medium; plain medium → hard.
+ */
+export function songRating(row, mark) {
+  if (!mark) return {}
+  if (mark === '+') return { t: 'easy' }
+  if (row.tier === 'easy') return { t: 'medium', de: 1, ge: 1 }
+  if (row.tier === 'hard')
+    throw new Error(
+      `albums.psv: nothing is below hard (${row.artist} — ${row.album})`,
+    )
+  return row.decadeEasy || row.genreEasy ? { t: 'medium' } : { t: 'hard' }
 }
 
 /** Stable id of a seed row (keys data/pins.json). */

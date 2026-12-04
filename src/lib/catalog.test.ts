@@ -219,3 +219,76 @@ describe('links', () => {
     )
   })
 })
+
+describe('a song with a rating of its own', () => {
+  it('is asked at its own rating in the song games; the album keeps its own', () => {
+    const c = makeCatalog(4, 4)
+    const album = c.albums[0]
+    const [first, second] = c.songs.filter((s) => s.al === album.id)
+    expect(album.t).toBe('easy')
+    // One song a notch down (easy within decade and genre), one untouched.
+    const marked = {
+      ...first,
+      t: 'medium' as const,
+      de: 1 as const,
+      ge: 1 as const,
+    }
+    const ix = buildIndex({
+      ...c,
+      songs: c.songs.map((s) => (s.id === first.id ? marked : s)),
+    })
+    for (const kind of ['clip', 'finish', 'lyric'] as const) {
+      const it = ix.item.get(`${kind}:${first.id}`)
+      if (!it) continue
+      expect(it.tier).toBe('medium')
+      expect(it.decadeEasy).toBe(true)
+      expect(it.genreEasy).toBe(true)
+    }
+    expect(ix.item.get(`clip:${first.id}`)!.tier).toBe('medium')
+    expect(ix.item.get(`clip:${second.id}`)!.tier).toBe('easy')
+    expect(ix.item.get(`tracks:${album.id}`)!.tier).toBe('easy')
+    expect(ix.item.get(`cover:${album.id}`)!.tier).toBe('easy')
+  })
+
+  it('a song rated plain medium on an album that is easy within its decade drops the flags', () => {
+    const c = makeCatalog(4, 4)
+    const album = {
+      ...c.albums[0],
+      t: 'medium' as const,
+      de: 1 as const,
+      ge: 1 as const,
+    }
+    const [first, second] = c.songs.filter((s) => s.al === album.id)
+    const ix = buildIndex({
+      ...c,
+      albums: c.albums.map((a) => (a.id === album.id ? album : a)),
+      songs: c.songs.map((s) =>
+        s.id === first.id ? { ...s, t: 'medium' as const } : s,
+      ),
+    })
+    const own = ix.item.get(`clip:${first.id}`)!
+    expect([own.tier, own.decadeEasy, own.genreEasy]).toEqual([
+      'medium',
+      false,
+      false,
+    ])
+    const inherits = ix.item.get(`clip:${second.id}`)!
+    expect([inherits.tier, inherits.decadeEasy, inherits.genreEasy]).toEqual([
+      'medium',
+      true,
+      true,
+    ])
+  })
+
+  it('an easy song on a medium record is easy', () => {
+    const c = makeCatalog(4, 0)
+    const [first] = c.songs
+    const ix = buildIndex({
+      ...c,
+      songs: c.songs.map((s) =>
+        s.id === first.id ? { ...s, t: 'easy' as const } : s,
+      ),
+    })
+    expect(ix.item.get(`clip:${first.id}`)!.tier).toBe('easy')
+  })
+})

@@ -126,10 +126,15 @@ describe('catalog.json', () => {
         expect(Number.isInteger(s.ly) && s.ly > 0).toBe(true)
         expect(s.lm).toMatch(/^(f|o|fo)$/)
       } else expect(s.lm).toBeUndefined()
+      // A rating of its own is a tier, and its flags come only with one.
+      if (s.t !== undefined) expect(['easy', 'medium', 'hard']).toContain(s.t)
+      else expect([s.de, s.ge]).toEqual([undefined, undefined])
+      for (const flag of [s.de, s.ge]) expect([undefined, 1]).toContain(flag)
       // Nothing but the documented fields: a lyric line can't hide in a row.
       expect(
         Object.keys(s).filter(
-          (k) => !['id', 'n', 'al', 'p', 'ly', 'lm'].includes(k),
+          (k) =>
+            !['id', 'n', 'al', 'p', 'ly', 'lm', 't', 'de', 'ge'].includes(k),
         ),
       ).toEqual([])
     }
