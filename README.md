@@ -174,6 +174,7 @@ npm test               # unit, render, worker SQL and catalogue guard tests
 npm run typecheck && npm run lint && npm run format:check
 npm run build
 npm run build-catalog  # rebuild the catalogue from data/albums.psv
+npm run seed-from-charts -- --from 1980 --to 1989  # propose albums (docs/DATA.md)
 ```
 
 Requires Node 22.22+ or 24.15+.

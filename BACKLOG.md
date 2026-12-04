@@ -4,7 +4,19 @@ Not built yet, roughly in order of how much fun they would add.
 
 ## Next up
 
-- **Still more music, where it is thin.** The seed went from 332 to 986
+- **Still more music, where it is thin.** There is a tool for it now:
+  `npm run seed-from-charts` reads year-end chart lists and writes candidate
+  rows to `data/candidates.psv`, with a report of what they would do to
+  each decade-and-genre mix (docs/DATA.md §Candidates from the charts). What
+  is left is the run and the review: all of 1960–2025 is about twelve hours
+  of polite iTunes calls, and the script is made to be left to it (it waits
+  out refusals, leaves what it cannot get pending, writes what it has
+  however it ends, and a rerun asks only for what is missing — DATA.md
+  §Leaving it running); then rows are moved into the seed by hand and the
+  catalogue rebuilt. The file holds only a sample today (the top 25 of 1984
+  and 2014: 20 albums). Soundtrack hits and songs that first
+  came out on a greatest-hits record are skipped and listed, for a
+  hand-written row. The seed went from 332 to 986
   albums on 2026-12-03 (502 of them easy). Since the same day a filtered
   daily is only offered when nothing repeats within a week
   (`MIN_FILTERED_WINDOW`), which asks for much more: **67 easy albums** by
@@ -43,6 +55,20 @@ Not built yet, roughly in order of how much fun they would add.
   Seasons' _Sherry & 11 Others_, whose only record (870436116) is not the
   LP's track list — it opens with Big Girls Don't Cry and ends with Sherry.
   Worth another look when Apple's catalogue changes.
+- **A scheduled harvest on a pool branch** (decided by the owner on
+  2026-12-03; to do after the first full seed-from-charts run has been
+  reviewed and promoted). Year-end pop charts are finite; the wider sources
+  are not — genre year-end lists (country, R&B, rock, alternative),
+  top-albums lists, weekly charts. A GitHub Action on its own cadence works
+  through them a few hundred polite calls at a time and commits candidates
+  to a pool branch, which is promoted now and then, like the pool in the
+  owner's random-YouTube repo. Two differences: promotion is a review pass
+  (tiers, reissues, wrong years), not a plain merge; and only the harvest
+  runs in Actions — the catalogue rebuild downloads lyrics to pick askable
+  lines, so it stays a local step at promotion time (lyrics never go near
+  GitHub, and deploy-type steps stay out of CI). To check first: whether
+  iTunes throttles GitHub's shared runner addresses harder than a home
+  connection.
 - **Expanded editions in the track lists.** Where iTunes has the original
   edition the album is pinned to it (docs/DATA.md §Pins). For these the US
   store carries no original, so Track List still shows tracks the first

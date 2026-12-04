@@ -66,7 +66,7 @@ export function cleanName(name) {
 }
 
 /** Every parenthetical dropped — the loosest album comparison. */
-const bare = (name) =>
+export const bare = (name) =>
   cleanName(name)
     .replace(/\s*[([][^)\]]*[)\]]/g, '')
     .trim()
@@ -78,7 +78,7 @@ const sameArtist = (a, b) => {
 }
 
 /** Collections that are never the album itself. */
-const NOT_THE_ALBUM =
+export const NOT_THE_ALBUM =
   /\b(instrumentals?|karaoke|tribute|remixes|remixed|b[- ]sides|commentary|lullab\w*|parody|string quartet|performs|interview|live)\b|-\s*single\s*$/i
 
 /**

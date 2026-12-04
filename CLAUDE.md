@@ -123,6 +123,8 @@ npm test
 npm run format         # prettier --write (format:check in CI)
 npm run build
 npm run build-catalog                      # data pipeline (docs/DATA.md)
+npm run seed-from-charts -- --from Y --to Y  # candidate albums from chart lists
+                                           # → data/candidates.psv, never the seed
 npm run worker:dev / worker:migrate:local  # API worker on :8787, local D1
 npm run worker:migrate / worker:deploy     # production — by hand, never CI
 ```

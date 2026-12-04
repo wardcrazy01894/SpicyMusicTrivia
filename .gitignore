@@ -20,6 +20,10 @@ dist/
 # are public/catalog.json and data/pins.json, not these.
 data/raw/
 
+# The checkpoints of a `seed-from-charts --replace` run that was killed
+# before it could put them in place (docs/DATA.md).
+data/candidates.psv.partial
+
 # Local Wrangler state — local D1 SQLite + caches for `npm run worker:dev`.
 .wrangler/
 

@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build-catalog": "node scripts/build-catalog.mjs",
+    "seed-from-charts": "node scripts/seed-from-charts.mjs",
     "worker:dev": "wrangler dev -c worker/wrangler.toml",
     "worker:deploy": "wrangler deploy -c worker/wrangler.toml",
     "worker:migrate": "wrangler d1 migrations apply smt-api --remote -c worker/wrangler.toml",
