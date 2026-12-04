@@ -213,7 +213,7 @@ M|Run-DMC|Raising Hell|1986|Walk This Way; It's Tricky
 E|Fugees|The Score|1996|Killing Me Softly with His Song; Ready or Not; Fu-Gee-La
 M|Janet Jackson|Rhythm Nation 1814|1989|Rhythm Nation; Escapade; Miss You Much
 M|Janet Jackson|Control|1986|Nasty; What Have You Done for Me Lately; When I Think of You
-E|George Michael|Faith|1987|Faith; Father Figure; One More Try
+E|George Michael|Faith|1987|Faith; Father Figure; One More Try; Monkey
 M|Tina Turner|Private Dancer|1984|What's Love Got to Do with It; Private Dancer; Better Be Good to Me
 M|Lionel Richie|Can't Slow Down|1983|All Night Long (All Night); Hello; Stuck on You
 M|David Bowie|The Rise and Fall of Ziggy Stardust and the Spiders from Mars|1972|Starman; Ziggy Stardust; Suffragette City
@@ -2868,7 +2868,7 @@ B|Chicago|Chicago 19|1988|What Kind of Man Would I Be?
 B|Milli Vanilli|All or Nothing|1988|All or Nothing
 B|Melissa Etheridge|Melissa Etheridge|1988|Like the Way I Do
 B*|Stevie B|Love And Emotion|1990|Because I Love You (Postman song)
-B*|Roxette|Look Sharp! 30th Anniversary Edition|1988|Dangerous
+B*|Roxette|Look Sharp! 30th Anniversary Edition|1988|Dangerous; The Look; Listen To Your Heart
 B|Michael Bolton|Soul Provider|1989|How Am I Supposed to Live Without You; How Can We Be Lovers; When I'm Back On My Feet Again
 E|Technotronic|Pump Up the Jam|1989|Pump Up the Jam; Move This; Get Up (Before the Night Is Over)
 B|Alannah Myles|Alannah Myles|1989|Black Velvet
@@ -2946,7 +2946,7 @@ B|The Time|Pandemonium|1990|Jerk Out
 B|Warrant|Cherry Pie|1990|I Saw Red
 B|Winger|In the Heart of the Young|1990|Miles Away
 E|Madonna|I'm Breathless|1990|Vogue
-B*|Madonna|Celebration|1990|Justify My Love
+B*|Madonna|Celebration|1990|Justify My Love; Who's That Girl
 B*|Johnny Gill|20th Century Masters - The Millennium Collection: The Best of Johnny Gill|1990|Rub You the Right Way
 B*|Enigma|Sadeness (Part I) - EP|1990|Sadeness (Part I)
 B*|LL COOL J|Def Jam 25, Vol 16 - Lifer's Picks: 298 to 160 to 825|1990|Around the Way Girl
@@ -3038,14 +3038,14 @@ B|Charles & Eddie|Duophonic|1992|Would I Lie To You?
 B|Das EFX|Dead Serious|1992|They Want EFX
 B|Taylor Dayne|Soul Dancing|1992|Can't Get Enough of Your Love
 E*|Eric Clapton|Rush (Music from the Motion Picture Soundtrack)|1992|Tears In Heaven
-B*|Madonna|Something to Remember|1992|I'll Remember (Theme from the Motion Picture "With Honors"); This Used to Be My Playground; You'll See
+B*|Madonna|Something to Remember|1992|I'll Remember (Theme from the Motion Picture "With Honors"); This Used to Be My Playground; You'll See; Crazy for You
 B*|Duice|Harsh Times (Original Motion Picture Soundtrack)|1992|Dazzey Duks
 B*|Mariah Carey|#1 to Infinity|1992|I'll Be There
 B*|Atlantic Starr|Back to Back - Atlantic Starr & The Jets|1992|Masterpiece
 B*|Shanice|Beverly Hills 90210 (The Soundtrack)|1992|Saving Forever for You
 B*|Luther Vandross|The Essential Luther Vandross|1992|The Best Things in Life Are Free
 B*|KWS|Please Don't Go - Single|1992|Please Don't Go
-B*|George Michael|Ladies & Gentlemen|1992|Too Funky
+B*|George Michael|Ladies & Gentlemen|1992|Too Funky; A Different Corner; I Knew You Were Waiting (For Me)
 B*|Ugly Kid Joe|Radio Waves of the '90s: Alternative Rock Hits|1992|Everything About You
 E|Céline Dion|The Colour of My Love|1993|The Power of Love
 B|Toni Braxton|Toni Braxton|1993|Breathe Again; You Mean the World to Me; Another Sad Love Song
@@ -3353,3 +3353,573 @@ B|Citizen King|Mobile Estates|1999|Better Days (And the Bottom Drops Out)
 B|George Strait|Always Never the Same|1999|Write This Down
 B*|Maxwell|Life (Music Inspired By the Motion Picture)|1999|Fortunate
 B*|Mo Thugs Family|The Collection, Vol. Two|1999|Ghetto Cowboy
+
+# --- The 1980s, from the year-end charts (2026-12): albums, and songs-only rows (starred) ---
+E|Ben E. King|Don't Play That Song!|1962|Stand By Me
+B*|Boz Scaggs|Middle Man|1980|JoJo; Breakdown Dead Ahead
+B*|Boz Scaggs|My Time: A Boz Scaggs Anthology (1969-1997)|1980|Miss Sun
+B|Don McLean|Chain Lightning|1978|Crying
+B|Captain & Tennille|Make Your Move|1979|Do That To Me One More Time
+E|Rupert Holmes|Partners In Crime|1979|Escape (The Pina Colada Song); Him
+B|Gary Numan|The Pleasure Principle|1979|Cars
+B|Smokey Robinson|Where There's Smoke...|1979|Cruisin'
+B|Christopher Cross|Christopher Cross|1979|Ride Like the Wind; Sailing
+B|KC and the Sunshine Band|Do You Wanna Go Party|1979|Please Don't Go
+B|Styx|Cornerstone|1979|Babe
+B|The Commodores|Midnight Magic|1979|Still
+B|Dr. Hook|Sometimes You Win|1979|Sexy Eyes; Better Love Next Time
+B|Kenny Loggins|Keep the Fire|1979|This Is It
+B|Dan Fogelberg|Phoenix|1979|Longer
+B|Kenny Rogers|Kenny|1979|Coward of the County; You Decorated My Life
+B|Kool & The Gang|Ladies' Night|1979|Ladies' Night; Too Hot
+B|Barbra Streisand|Wet|1979|No More Tears
+B|M|New York, London, Paris, Munich|1979|Pop Muzik
+B|Pretenders|Pretenders|1979|Brass in Pocket
+B|Ray, Goodman & Brown|Ray, Goodman & Brown|1979|Special Lady
+B|Stevie Wonder|Journey Through the Secret Life of Plants|1979|Send One Your Love
+B|Shalamar|Big Fun|1979|The Second Time Around
+B|Eagles|The Long Run|1979|Heartache Tonight; I Can't Tell You Why; The Long Run
+B|Rocky Burnette|The Son of Rock and Roll|1979|Tired of Toein' the Line
+B|Herb Alpert|Rise|1979|Rise
+B|Little River Band|First Under The Wire|1979|Cool Change
+B|JD Souther|You're Only Lonely|1979|You're Only Lonely
+B|Steve Forbert|Jack Rabbit Slim|1979|Romeo's Tune
+B|Anne Murray|I'll Always Love You|1979|Daydream Believer; Broken Hearted Me
+B|Isaac Hayes|Don't Let Go|1979|Don't Let Go
+B|Nitty Gritty Dirt Band|An American Dream|1979|An American Dream
+B|Pat Benatar|In the Heat of the Night|1979|Heartbreaker
+B|Dionne Warwick|Dionne|1979|Déjà Vu
+B|Fleetwood Mac|Tusk|1979|Sara; Tusk
+B|Daryl Hall & John Oates|X-Static|1979|Wait for Me
+B|Neil Diamond|September Morn|1979|September Morn
+B|Prince|Prince|1979|I Wanna Be Your Lover
+B|Barry Manilow|One Voice|1979|Ships
+B|Bette Midler|The Rose (The Original Soundtrack Recording)|1979|The Rose
+E|Bette Midler|Beaches (Original Soundtrack Recording)|1988|Wind Beneath My Wings
+E*|Lipps, Inc.|Funkytown|1980|Funkytown
+B|The Spinners|Dancin' and Lovin'|1979|Working My Way Back to You
+B|Cliff Richard|Rock 'N' Roll Juvenile|1979|We Don't Talk Anymore
+B*|Donna Summer|House Of Gucci (Music taken from the Motion Picture)|1979|On The Radio
+E|Blondie|Autoamerican|1980|Call Me; Rapture; The Tide Is High
+B|John Lennon & Yoko Ono|Double Fantasy|1980|(Just Like) Starting Over; Woman; Watching The Wheels
+E|Daryl Hall & John Oates|Voices|1980|Kiss on My List; You Make My Dreams (Come True)
+B|Paul McCartney|McCartney II|1980|Coming Up
+B|Eddie Rabbitt|Horizon|1980|I Love a Rainy Night; Drivin' My Life Away
+E|Dolly Parton|9 to 5 and Odd Jobs|1980|9 to 5
+E|REO Speedwagon|Hi Infidelity|1980|Keep On Loving You; Take It On the Run
+B|Air Supply|Lost in Love|1980|Lost in Love; Every Woman in the World; All Out of Love
+B|Elton John|21 At 33|1980|Little Jeannie
+B|Climax Blues Band|Flying the Flag|1980|I Love You
+B|A Taste of Honey|Twice As Sweet|1980|Sukiyaki
+B|The Manhattans|After Midnight|1980|Shining Star
+B|Robbie Dupree|Robbie Dupree|1980|Steal Away
+B|Ambrosia|One Eighty|1980|Biggest Part of Me
+B|Barbra Streisand|Guilty|1980|Guilty (Duet With Barry Gibb); Woman In Love; What Kind of Fool (Duet With Barry Gibb)
+B|Jermaine Jackson|Let's Get Serious|1980|Let's Get Serious
+B|Kenny Rogers|Gideon|1980|Don't Fall in Love with a Dreamer
+B|The S.O.S. Band|S.O.S.|1980|Take Your Time (Do It Right)
+B|Rod Stewart|Foolish Behaviour|1980|Passion
+B|Kim Carnes|Romance Dance|1980|More Love
+B|The Brothers Johnson|Light Up The Night|1980|Stomp!
+B|The Alan Parsons Project|The Turn of a Friendly Card|1980|Time; Games People Play
+B|Bob Seger & The Silver Bullet Band|Against the Wind|1980|Against the Wind; Fire Lake
+B|Leo Sayer|Living In a Fantasy|1980|More Than I Can Say
+B|The Rolling Stones|Emotional Rescue|1980|Emotional Rescue
+B|Tierra|City Nights|1980|Together
+B|Andy Gibb|After Dark|1980|Desire
+B|Pete Townshend|Empty Glass|1980|Let My Love Open the Door
+B|Delbert McClinton|The Jealous Kind|1980|Giving It Up For Your Love
+B|Cliff Richard|I'm No Hero|1980|A Little In Love
+B|John Mellencamp|Nothin' Matters and What If It Did|1980|Ain't Even Done With the Night
+B|Linda Ronstadt|Mad Love|1980|How Do I Make You; Hurt So Bad
+B|Steve Winwood|Arc of a Diver|1980|While You See a Chance
+B|Benny Mardones|Never Run Never Hide|1980|Into the Night
+B|Pure Prairie League|Firin' Up|1980|Let Me Love You Tonight
+B|Genesis|Duke|1980|Misunderstanding
+B|Steely Dan|Gaucho|1980|Hey Nineteen
+B|Carole King|Pearls: Songs of Goffin & King|1980|One Fine Day
+B|Barry Manilow|Barry|1980|I Made It Through the Rain
+B|George Benson|Give Me the Night|1980|Give Me the Night
+E|Devo|Freedom of Choice|1980|Whip It
+B|The Charlie Daniels Band|Full Moon|1980|In America
+B*|Kenny Rogers|Country Classics: Kenny Rogers|1980|Lady
+B*|Olivia Newton-John|Xanadu (From the Original Motion Picture Soundtrack)|1980|Magic; Suddenly
+E*|Grover Washington, Jr.|Love Songs|1980|Just the Two of Us
+B*|Billy Preston|Billy Preston & Syreeta|1980|With You I'm Born Again
+E*|Eric Carmen|Sausage Party (Original Motion Picture Soundtrack)|1987|Hungry Eyes
+B|Neil Diamond|The Jazz Singer (Original Songs from the Motion Picture)|1980|Love On the Rocks; America; Hello Again
+B*|The Spinners|The Rubberband Man|1980|Cupid / I've Loved You for a Long Time
+E*|Irene Cara|Fame (Original Motion Picture Soundtrack)|1980|Fame
+B*|Charlie Dore|Pilot of the Airwaves|1980|Pilot of the Airwaves
+B*|Peaches & Herb|At Their Best|1980|I Pledge My Love
+B*|Ronnie Milsap|The Best of Ronnie Milsap|1980|Smoky Mountain Rain
+B*|Andy Gibb|The Very Best of Andy Gibb|1980|Time Is Time
+B|Diana Ross|Why Do Fools Fall in Love|1981|Why Do Fools Fall In Love; Mirror, Mirror
+E*|Lionel Richie & Diana Ross|Endless Love (Soundtrack)|1981|Endless Love
+E|The J. Geils Band|Freeze Frame|1981|Centerfold; Freeze-Frame
+E|Rick Springfield|Working Class Dog|1981|Jessie's Girl
+B|Sheena Easton|Take My Time|1981|Morning Train (Nine to Five); Modern Girl
+B|Quarterflash|Quarterflash|1981|Harden My Heart
+B|Smokey Robinson|Being With You|1981|Being With You
+B|Juice Newton|Juice|1981|Queen of Hearts; The Sweetest Thing (I've Ever Known); Angel of the Morning
+E|Tommy Tutone|Tommy Tutone - 2|1981|867-5309/Jenny
+B|The Pointer Sisters|Black & White|1981|Slow Hand; Should I Do It
+B|The Cars|Shake It Up|1981|Shake It Up
+B|Air Supply|The One That You Love|1981|The One That You Love; Sweet Dreams; Here I Am (Just When I Thought I Was Over You)
+B|Styx|Paradise Theatre|1981|The Best Of Times; Too Much Time On My Hands
+B|The Oak Ridge Boys|Fancy Free|1981|Elvira
+E|Earth, Wind & Fire|Raise!|1981|Let's Groove
+B|Ronnie Milsap|There's No Gettin' Over Me|1981|(There's) No Gettin' Over Me
+B|Gino Vannelli|Nightwalker|1981|Living Inside Myself
+B|The Commodores|In the Pocket|1981|Lady (You Bring Me Up); Oh No
+B|Paul Davis|Cool Night|1981|'65 Love Affair; Cool Night
+B|Little River Band|Time Exposure|1981|Take It Easy On Me; Man On Your Mind
+B|Marty Balin|Balin|1981|Hearts
+B|Diana Ross|To Love Again|1981|It's My Turn
+B|Kenny Rogers|Share Your Love|1981|I Don't Need You; Through The Years
+B|Champaign|How 'Bout Us|1981|How 'Bout Us
+B|Lindsey Buckingham|Law and Order|1981|Trouble
+B|Greg Kihn Band|RocKihnRoll|1981|The Breakup Song (They Don't Write 'Em)
+B|Juice Newton|Quiet Lies|1981|Love's Been a Little Bit Hard on Me
+B|Rod Stewart|Tonight I'm Yours|1981|Young Turks
+B|Alabama|Feels So Right|1981|Love In the First Degree; Feels So Right
+B|Dottie West|Wild West|1981|What Are We Doin' In Love!
+B|Gary U.S. Bonds|Dedication|1981|This Little Girl
+B|Quincy Jones|The Dude|1981|One Hundred Ways
+B|Sheena Easton|You Could Have Been With Me|1981|You Could Have Been With Me; For Your Eyes Only
+B|Eric Clapton|Another Ticket|1981|I Can't Stand It
+B|George Harrison|Somewhere in England|1981|All Those Years Ago
+B|Eddie Rabbitt|Step By Step|1981|Step By Step
+B|Billy Squier|Don't Say No|1981|The Stroke
+B|Neil Diamond|On the Way To the Sky|1981|Yesterday's Songs
+B|Stanley Clarke|The Clarke / Duke Project|1981|Sweet Baby
+B|Dan Fogelberg|The Innocent Age|1981|Same Old Lang Syne
+B|Pablo Cruise|Reflector|1981|Cool Love
+B|Electric Light Orchestra|Time|1981|Hold On Tight
+B|John Schneider|Now Or Never|1981|It's Now Or Never
+B|Kool & The Gang|Something Special|1981|Get Down On It; Take My Heart (You Can Have It If You Want It)
+B|Santana|Zebop!|1981|Winning
+B|Moving Pictures|Days of Innocence|1981|What About Me
+B|Kim Wilde|Kim Wilde|1981|Kids In America
+B|Loverboy|Get Lucky|1981|Working for the Weekend
+B|Rosanne Cash|Seven Year Ache|1981|Seven Year Ache
+B*|Ray Parker Jr. & Raydio|A Woman Needs Love|1981|A Woman Needs Love (Just Like You Do)
+B*|Billy Idol|Don't Stop - EP|1981|Mony Mony
+B*|George Benson|Rhino Hi-Five: George Benson - EP|1981|Turn Your Love Around
+B*|Dan Fogelberg|Love Songs|1981|Leader of the Band
+B*|Stevie Wonder|Original Musiquarium|1981|That Girl; Do I Do
+B*|Terri Gibbs|The Best of Terri Gibbs|1981|Somebody's Knockin'
+B*|Christopher Cross|Arthur: The Album (Soundtrack from the Motion Picture)|1981|Arthur's Theme (Best That You Can Do)
+B*|Daryl Hall & John Oates|Rock 'N Soul, Pt. 1|1983|Adult Education; You've Lost That Lovin' Feelin'; Say It Isn't So
+B*|Barbra Streisand|Memories|1981|Comin' in and Out of Your Life
+B|Steve Miller Band|Abracadabra|1982|Abracadabra
+E|Culture Club|Kissing to Be Clever|1982|Do You Really Want to Hurt Me; I'll Tumble 4 Ya
+B*|Culture Club|Greatest Hits|1982|Time (Clock of the Heart)
+B|Eddie Rabbitt|Radio Romance|1982|You and I
+E|Dexys Midnight Runners|Too Rye Ay|1982|Come On Eileen
+B|Bob Seger & The Silver Bullet Band|The Distance|1982|Shame On the Moon
+B|Bertie Higgins|Just Another Day in Paradise|1982|Key Largo
+B|Melissa Manchester|Hey Ricky|1982|You Should Hear How She Talks About You
+B|Golden Earring|Cut|1982|Twilight Zone
+B|Frida|Something's Going On|1982|I Know There's Something Going On
+B|Rick Springfield|Success Hasn't Spoiled Me Yet|1982|Don't Talk to Strangers
+B|Willie Nelson|Always On My Mind|1982|Always on My Mind
+B|Lionel Richie|Lionel Richie|1982|You Are; Truly; My Love
+B|The Motels|All Four One|1982|Only the Lonely
+B|After the Fire|Der Kommissar|1982|Der Kommissar
+B|Fleetwood Mac|Mirage|1982|Hold Me
+B|The Alan Parsons Project|Eye In the Sky|1982|Eye in the Sky
+E|Men Without Hats|Rhythm of Youth|1982|The Safety Dance
+B|Air Supply|Now and Forever|1982|Even the Nights Are Better
+B|Phil Collins|Hello, I Must Be Going!|1982|You Can't Hurry Love
+B|Sheriff|Sheriff|1982|When I'm With You
+B|Charlene|I've Never Been To Me|1982|I've Never Been To Me
+B|Asia|Asia|1982|Heat of the Moment
+B|Buckner & Garcia|Pac Man Fever|1982|Pac Man Fever
+B|Stray Cats|Built for Speed|1982|Stray Cat Strut
+B|Billy Joel|The Nylon Curtain|1982|Allentown
+B|Roberta Flack|I'm the One|1982|Making Love
+B|Don Henley|I Can’t Stand Still|1982|Dirty Laundry
+B|Kajagoogoo|White Feathers|1982|Too Shy
+B|REO Speedwagon|Good Trouble|1982|Keep the Fire Burnin'
+B|Adam Ant|Friend or Foe|1982|Goody Two Shoes
+B|Huey Lewis & The News|Picture This|1982|Do You Believe In Love
+E|The Clash|Combat Rock|1982|Rock the Casbah
+B|38 Special|Special Forces|1982|Caught Up in You
+B|Laura Branigan|Branigan|1982|Gloria
+B|Crosby, Stills & Nash|Daylight Again|1982|Wasted On the Way
+B|Eddie Money|No Control|1982|Think I'm In Love
+B|Donna Summer|Donna Summer|1982|Love Is in Control (Finger on the Trigger)
+B|Karla Bonoff|Wild Heart of the Young|1982|Personally
+B|Elton John|Jump Up!|1982|Blue Eyes; Empty Garden (Hey Hey Johnny)
+B|America|View from the Ground|1982|You Can Do Magic
+B|A Flock of Seagulls|A Flock of Seagulls|1982|I Ran (So Far Away)
+B|Deniece Williams|Niecy|1982|It's Gonna Take a Miracle
+B|Kenny Loggins|High Adventure|1982|Heart to Heart
+B|Kenny Rogers|Love Will Turn You Around|1982|Love Will Turn You Around
+B|KC and the Sunshine Band|All In a Night's Work|1982|Give It Up
+B|DeBarge|All This Love|1982|All This Love
+B|Sammy Hagar|Three Lock Box|1982|Your Love Is Driving Me Crazy
+B|Michael McDonald|If That's What It Takes|1982|I Keep Forgettin (Every Time You're Near)
+B|Joe Jackson|Night and Day|1982|Steppin' Out; Breaking Us In Two
+B|Ronnie Milsap|Inside|1982|Any Day Now
+B|The Go-Go's|Vacation|1982|Vacation
+B|Van Halen|Diver Down|1982|(Oh) Pretty Woman
+B|Billy Idol|Billy Idol|1982|Hot In the City
+B|Musical Youth|The Youth Of Today|1982|Pass The Dutchie
+B|Steve Winwood|Talking Back To The Night|1982|Valerie
+B|Tom Petty & The Heartbreakers|Long After Dark|1982|You Got Lucky
+B*|Paul McCartney & Stevie Wonder|All the Best!|1982|Ebony and Ivory
+E*|Ray Parker Jr.|Arista Heritage Series: Ray Parker Jr.|1982|Ghostbusters; The Other Woman
+B*|Chicago|Chicago 16|1982|Hard to Say I'm Sorry
+B*|Eddy Grant|Killer on the Rampage|1982|Electric Avenue
+B*|Dazz Band|Winning Combinations: The Brothers Johnson & Dazz Band|1982|Let It Whip
+B*|Pretenders|Pirate Radio|1982|Back On the Chain Gang
+B*|Joe Cocker & Jennifer Warnes|The Best of Joe Cocker|1982|Up Where We Belong
+B*|Royal Philharmonic Orchestra & Louis Clark|Hooked on Classics - The Single|1982|Hooked on Classics
+B|Wham!|Music from the Edge of Heaven|1986|I'm Your Man
+B*|Little River Band|Ultimate Hits (Remastered 2022)|1982|The Other Guy
+B*|Air Supply|Love Songs: Air Supply|1982|Making Love Out of Nothing At All
+B*|Jackson Browne|Fast Times at Ridgemont High (Music from the Motion Picture)|1982|Somebody's Baby
+B*|Paul McCartney|Wingspan: Hits and History|1982|Take It Away
+B|Paul McCartney|Pipes Of Peace|1983|Say Say Say
+B|Yes|90125|1983|Owner of a Lonely Heart
+B|Duran Duran|Seven and the Ragged Tiger|1983|The Reflex; Union of the Snake; New Moon On Monday
+B|Sergio Mendes|Sergio Mendes|1983|Never Gonna Let You Go
+B|The Pointer Sisters|Break Out|1983|Jump (For My Love); Neutron Dance; Automatic
+B|The Romantics|In Heat|1983|Talking In Your Sleep
+B|Greg Kihn Band|Kihnspiracy|1983|Jeopardy
+B|Thomas Dolby|Blinded By Science|1983|She Blinded Me With Science
+B|Kool & The Gang|In the Heart|1983|Joanna; Tonight
+B|Matthew Wilder|I Don't Speak the Language|1983|Break My Stride
+B|Styx|Kilroy Was Here|1983|Mr. Roboto; Don't Let It End
+E|Elton John|Too Low For Zero|1983|I Guess That's Why They Call It The Blues; I'm Still Standing
+B|Eurythmics|Touch|1983|Here Comes the Rain Again
+E|UB40|Labour of Love|1983|Red Red Wine
+B|Kenny Rogers|We've Got Tonight|1983|We've Got Tonight
+B|Night Ranger|Midnight Madness|1983|Sister Christian; When You Close Your Eyes
+B|Stevie Nicks|The Wild Heart|1983|Stand Back
+B|Naked Eyes|Burning Bridges|1983|Always Something There to Remind Me; Promises, Promises
+B|Shannon|Let the Music Play|1983|Let the Music Play
+B|Genesis|Genesis|1983|That's All
+B|Madness|Madness|1983|Our House
+B|Men At Work|Cargo|1983|Overkill; It's a Mistake
+B|Rick Springfield|Living In Oz|1983|Affair of the Heart
+B|The Tubes|Outside Inside|1983|She's a Beauty
+B|Laura Branigan|Branigan 2|1983|Solitaire; How Am I Supposed to Live Without You
+B|The Kinks|State of Confusion|1983|Come Dancing
+B|Quiet Riot|Metal Health|1983|Cum On Feel the Noize
+E|Irene Cara|What a Feelin'|1983|Breakdance; Flashdance...What a Feeling
+B|Bryan Adams|Cuts Like a Knife|1983|Straight from the Heart
+B|Tracey Ullman|You Broke My Heart in Seventeen Places|1983|They Don't Know
+B|Wang Chung|Points On The Curve|1983|Dance Hall Days
+B|Loverboy|Keep It Up|1983|Hot Girls In Love
+B|Dionne Warwick|Heartbreaker|1983|Heartbreaker
+B|Quarterflash|Take Another Picture|1983|Take Me To Heart
+B|DeBarge|In a Special Way|1983|Time Will Reveal
+B|Stray Cats|Rant N' Rave With the Stray Cats|1983|(She's) Sexy + 17
+B|Champaign|Modern Heart|1983|Try Again
+B|John Mellencamp|Uh-Huh!|1983|Pink Houses
+B|Shalamar|The Look|1983|Dead Giveaway
+B|Jackson Browne|Lawyers In Love|1983|Lawyers In Love
+E|Spandau Ballet|True|1983|True
+B|The Rolling Stones|Undercover|1983|Undercover of the Night
+B|Eric Clapton|Money and Cigarettes|1983|I've Got a Rock 'n' Roll Heart
+B|Peabo Bryson & Roberta Flack|Born To Love|1983|Tonight I Celebrate My Love
+B|Asia|Alpha|1983|Don't Cry
+B|Earth, Wind & Fire|Powerlight|1983|Fall in Love with Me
+B|James Ingram|It's Your Night|1983|Yah Mo B There
+E*|Bonnie Tyler|Faster Than the Speed of Night|1983|Total Eclipse of the Heart
+B*|Patti Austin|Every Home Should Have One|1981|Baby, Come To Me
+E|Michael Sembello|Bossa Nova Hotel|1983|Maniac
+B*|Taco|After Eight|1983|Puttin' on the Ritz
+B*|The Human League|Dare / Fascination!|1983|(Keep Feeling) Fascination
+E*|Dolly Parton|Pure... Country|1983|Islands In the Stream
+B*|Christopher Cross|Another Page|1983|All Right; Think of Laura
+B*|Ray Parker Jr.|Woman Out of Control|1983|I Still Can't Get Over Loving You
+B*|Frank Stallone|Frank Stallone|1983|Far From Over
+B*|Stephen Bishop|Best of Bish|1983|It Might Be You
+B|Klymaxx|Meeting In the Ladies Room|1984|I Miss You
+E|Foreigner|Agent Provocateur|1984|I Want to Know What Love Is
+B|Daryl Hall & John Oates|Big Bam Boom|1984|Out of Touch; Method of Modern Love
+B|John Waite|No Brakes|1984|Missing You
+B|Philip Bailey|Chinese Wall|1984|Easy Lover
+B|Deniece Williams|Let's Hear It for the Boy|1984|Let's Hear It for the Boy
+E|REO Speedwagon|Wheels Are Turnin'|1984|Can't Fight This Feeling
+B|Kool & The Gang|Emergency|1984|Cherish; Misled; Fresh
+B|Laura Branigan|Self Control|1984|Self Control
+B|Thompson Twins|Into the Gap|1984|Hold Me Now
+B|New Edition|New Edition|1984|Cool It Now
+E|Rockwell|Somebody's Watching Me|1984|Somebody's Watching Me
+B|Falco|Falco III|1984|Rock Me Amadeus
+E|Nena|99 Luftballons|1984|99 Luftballons
+B|Dan Hartman|I Can Dream About You|1984|I Can Dream About You
+B|Teena Marie|Starchild|1984|Lovergirl
+B|Sheila E.|The Glamorous Life|1984|The Glamorous Life
+B|Steve Perry|Street Talk|1984|Oh Sherrie
+B|Corey Hart|First Offense|1984|Sunglasses at Night
+B|Duran Duran|Arena (Recorded Around the World 1984)|1984|The Wild Boys
+B|Chicago|Chicago 17|1984|You're the Inspiration; Hard Habit to Break
+B|Pat Benatar|Tropico|1984|We Belong
+B|The Cars|Heartbeat City|1984|Drive; You Might Think; Magic
+B|Jack Wagner|All I Need|1984|All I Need
+B|Scandal|Warrior|1984|The Warrior
+B|Sheena Easton|A Private Heaven|1984|Strut; Sugar Walls
+B|Peabo Bryson|Straight from the Heart|1984|If Ever You're In My Arms Again
+B|Survivor|Vital Signs|1984|The Search Is Over; I Can't Hold Back
+B|Diana Ross|Swept Away|1984|Missing You
+B|Julio Iglesias|1100 Bel Air Place|1984|To All the Girls I've Loved Before
+B|Elton John|Breaking Hearts|1984|Sad Songs (Say So Much)
+B|Animotion|Animotion|1984|Obsession
+B|Rod Stewart|Camouflage|1984|Infatuation
+B|The Jacksons|Victory|1984|State of Shock
+B|Rick Springfield|Hard to Hold|1984|Love Somebody
+B|Paul McCartney|Give My Regards to Broad Street|1984|No More Lonely Nights
+E|Bananarama|Bananarama|1984|Cruel Summer
+B|Julian Lennon|Valotte|1984|Too Late for Goodbyes; Valotte
+B|Ashford & Simpson|Solid|1984|Solid
+B|John Lennon & Yoko Ono|Milk and Honey|1984|Nobody Told Me
+B|Ratt|Out of the Cellar|1984|Round and Round
+B|The Go-Go's|Talk Show|1984|Head over Heels
+B|Jermaine Jackson|Dynamite|1984|Do What You Do
+B|Christine McVie|Christine McVie|1984|Got a Hold On Me
+B|The Time|Ice Cream Castle|1984|Jungle Love
+B|Shalamar|Heart Break|1984|Dancing In the Sheets
+B|Billy Squier|Signs of Life|1984|Rock Me Tonite
+E*|Kenny Loggins|Footloose (Soundtrack) [15th Anniversary Collectors' Edition]|1984|Footloose
+E*|Phil Collins|Against All Odds (Original Motion Picture Soundtrack)|1984|Against All Odds (Take a Look At Me Now)
+B*|Glenn Frey|Beverly Hills Cop (Music From the Motion Picture Soundtrack)|1984|The Heat Is On
+E|Stevie Wonder|The Woman in Red (Selections from the Original Motion Picture Soundtrack)|1984|I Just Called to Say I Love You
+B*|Murray Head|One Night in Bangkok (Radio Edit / From “Chess” / Remastered 2016) - Single|1984|One Night in Bangkok
+E*|Pat Benatar|Synchronistic Wanderings|1984|Love Is a Battlefield
+B*|Mike Reno|Love Songs|1984|Almost Paradise (Love Theme "Footloose")
+B*|Harold Faltermeyer|Harold F|1984|Axel F
+B*|Ollie & Jerry|Breakin' (Original Motion Picture Soundtrack)|1984|Breakin'... There's No Stopping Us
+B|John Cafferty & The Beaver Brown Band|Eddie and the Cruisers (Original Motion Picture Soundtrack)|1983|On the Dark Side
+B|Dionne Warwick|Friends|1985|That's What Friends Are For
+B|Mr. Mister|Welcome to the Real World|1985|Broken Wings; Kyrie
+B|Eddie Murphy|How Could It Be|1985|Party All the Time
+E|Robert Palmer|Riptide|1985|Addicted to Love; I Didn't Mean to Turn You On
+B|Atlantic Starr|As the Band Turns|1985|Secret Lovers
+E|Starship|Knee Deep in the Hoopla|1985|We Built This City; Sara
+E|Simple Minds|Once Upon A Time|1985|Don't You (Forget About Me); Alive and Kicking
+B|Heart|Heart|1985|Never; These Dreams; What About Love?
+B|Simply Red|Picture Book|1985|Holding Back the Years
+B|Stevie Wonder|In Square Circle|1985|Part-Time Lover; Go Home
+B|Ready for the World|Ready for the World|1985|Oh Sheila
+B|DeBarge|Rhythm of the Night|1985|Rhythm of the Night; Who's Holding Donna Now?
+B|Level 42|World Machine|1985|Something About You
+B|The Commodores|Nightshift|1985|Nightshift
+E|Miami Sound Machine|Primitive Love|1985|Conga; Words Get In the Way; Bad Boy
+B|Howard Jones|Dream Into Action|1985|Things Can Only Get Better
+B|Aretha Franklin|Who's Zoomin' Who?|1985|Freeway of Love; Who's Zoomin' Who?
+B|The Jets|The Jets|1985|You Got It All; Crush On You
+B|Corey Hart|Boy In the Box|1985|Never Surrender
+B|Sly Fox|Let's Go All The Way|1985|Let's Go All The Way
+E|Prince & The Revolution|Around The World In A Day|1985|Raspberry Beret
+B|Sade|Promise|1985|The Sweetest Taboo
+B|Sting|The Dream of the Blue Turtles|1985|If You Love Somebody Set Them Free; Fortress Around Your Heart
+B|INXS|Listen Like Thieves|1985|What You Need
+B|Stevie Nicks|Rock a Little|1985|Talk to Me
+B|Lisa Lisa & Cult Jam|Lisa Lisa and Cult Jam with Full Force|1985|All Cried Out
+E|The Outfield|Play Deep|1985|Your Love
+B|Mary Jane Girls|Only Four You|1985|In My House
+B|Scritti Politti|Cupid & Psyche 85|1985|Perfect Way
+B|John Mellencamp|Scarecrow|1985|R.O.C.K. in the U.S.A. (A Salute to '60s Rock); Small Town; Lonely Ol' Night
+B|Eurythmics|Be Yourself Tonight|1985|Would I Lie to You?
+B|Mike + The Mechanics|Mike + The Mechanics (US Release)|1985|Silent Running (On Dangerous Ground); All I Need Is a Miracle
+B|ABC|How to Be a Zillionaire|1985|Be near Me
+B|Baltimora|Living In the Background|1985|Tarzan Boy
+E|Katrina and the Waves|Katrina and the Waves|1985|Walking On Sunshine
+B|The Dream Academy|The Dream Academy|1985|Life In a Northern Town
+B|The Power Station|The Power Station|1985|Some Like It Hot
+B|ZZ Top|Afterburner|1985|Sleeping Bag
+B|Sheila E.|Romance 1600|1985|A Love Bizarre
+B|Thompson Twins|Here's to Future Days|1985|Lay Your Hands on Me; King for a Day
+B|Arcadia|So Red the Rose|1985|Election Day
+B|Elton John|Ice On Fire|1985|Nikita
+B|Starpoint|Restless|1985|Object of My Desire
+B|Force M.D.'s|Chillin'|1985|Tender Love
+B|Night Ranger|7 Wishes|1985|Sentimental Street
+B*|Survivor|Rocky IV (Original Motion Picture Soundtrack)|1985|Burning Heart
+B|Paul Young|The Secret of Association|1985|Every Time You Go Away
+E*|Huey Lewis & The News|Back to the Future (Original Motion Picture Soundtrack)|1985|The Power of Love
+E*|U.S.A. for Africa|We Are the World - Single|1985|We Are the World
+B*|Jan Hammer|Escape From Television|1985|Miami Vice Theme
+B*|Glenn Frey|Music From The TV Series Miami Vice|1985|You Belong To The City
+B*|Duran Duran|Decade|1985|A View to a Kill
+B*|Phil Collins & Marilyn Martin|White Nights (Original Motion Picture Soundtrack)|1985|Separate Lives (Love Theme from White Nights)
+B*|Tina Turner|Tina!|1985|We Don't Need Another Hero (Thunderdome)
+B*|'Til Tuesday|Voices Carry|1985|Voices Carry
+B*|David Lee Roth|Rhino Hi-Five: David Lee Roth - EP|1985|California Girls
+B|Gregory Abbott|Shake You Down|1986|Shake You Down
+B|Patti LaBelle|Winner in You|1986|On My Own
+B|Robbie Nevil|Robbie Nevil|1986|C'est La Vie
+B|Bruce Hornsby & The Range|The Way It Is|1986|The Way It Is; Mandolin Rain
+B|Wang Chung|Mosaic|1986|Everybody Have Fun Tonight
+B|Carl Anderson|Carl Anderson|1986|Friends and Lovers
+E|Crowded House|Crowded House|1986|Don't Dream It's Over; Something So Strong
+B|Atlantic Starr|All In The Name Of Love|1986|Always
+B|Peter Cetera|Solitude / Solitaire|1986|Glory of Love (Theme from "the Karate Kid, Pt. II"); The Next Time I Fall
+B|Billy Ocean|Love Zone|1986|There'll Be Sad Songs (To Make You Cry); When the Going Gets Tough, The Tough Get Going
+B|Steve Winwood|Back In the High Life|1986|Higher Love; The Finer Things
+B|Chris de Burgh|Into the Light|1986|The Lady In Red
+B|Huey Lewis & The News|Fore!|1986|Stuck With You; Jacob's Ladder; Hip To Be Square; Doing It All For My Baby
+B|Duran Duran|Notorious|1986|Notorious
+B|The Human League|Crash|1986|Human
+B|Nu Shooz|Poolside|1986|I Can't Wait
+E|Berlin|Count Three & Pray|1986|Take My Breath Away
+B|Club Nouveau|Life, Love & Pain|1986|Lean on Me
+B|Cutting Crew|Broadcast|1986|(I Just) Died in Your Arms; I've Been in Love Before
+B|Glass Tiger|The Thin Red Line: Anniversary Edition|1986|Don't Forget Me (When I'm Gone); Someday
+B|Kim Wilde|Another Step|1986|You Keep Me Hangin On
+B|The Georgia Satellites|Georgia Satellites|1986|Keep Your Hands to Yourself
+B|Belinda Carlisle|Belinda|1986|Mad About You
+B|Bananarama|True Confessions|1986|Venus
+E|Cyndi Lauper|True Colors|1986|True Colors; Change of Heart
+B|Howard Jones|Action Replay|1986|No One Is To Blame
+B|Samantha Fox|Touch Me|1986|Touch Me (I Want Your Body); I Wanna Have Some Fun
+B|Boston|Third Stage|1986|Amanda
+B|Chicago|Chicago 18|1986|Will You Still Love Me?
+B|Stacey Q|Better Than Heaven|1986|Two of Hearts
+B|Kenny G|Duotones|1986|Songbird
+B|Eddie Money|Can't Hold Back|1986|Take Me Home Tonight
+B|Jermaine Stewart|Frantic Romantic|1986|We Don't Have to Take Our Clothes Off
+B|Billy Idol|Whiplash Smile|1986|To Be a Lover
+B|James Brown|Gravity|1986|Living in America
+B|Cameo|Word Up!|1986|Word Up!
+B|Van Halen|5150|1986|Why Can't This Be Love
+B|Tina Turner|Break Every Rule|1986|Typical Male
+B|Survivor|When Seconds Count|1986|Is This Love
+B|Rod Stewart|Every Beat of My Heart|1986|Love Touch (Theme from "Legal Eagles")
+B|Kool & The Gang|Forever|1986|Victory
+B|The Moody Blues|The Other Side of Life|1986|Your Wildest Dreams
+B|Pretenders|Get Close|1986|Don't Get Me Wrong
+B|Daryl Hall|Three Hearts In The Happy Ending Machine|1986|Dreamtime
+B|Toto|Fahrenheit|1986|I'll Be Over You
+E*|Prince & The Revolution|Kiss - Single|1986|Kiss
+E*|Kenny Loggins|Top Gun (Original Motion Picture Soundtrack) [Special Expanded Edition]|1986|Danger Zone
+B*|Orchestral Manoeuvres In the Dark|The Best Of Orchestral Manoeuvres In The Dark|1986|If You Leave
+B*|El DeBarge|The Ultimate Collection|1986|Who's Johnny
+B*|Michael McDonald|Running Scared Original Soundtrack|1986|Sweet Freedom
+B*|Timex Social Club|Rumors (40th Anniversary Remastered Edition) - Single|1986|Rumors
+E|Heart|Bad Animals|1987|Alone; Who Will You Run To
+B|George Harrison|Cloud Nine|1987|Got My Mind Set on You
+B|Starship|No Protection|1987|Nothing's Gonna Stop Us Now
+E|Tiffany|Tiffany|1987|Could've Been; I Think We're Alone Now
+B|Gloria Estefan & Miami Sound Machine|Let It Loose|1987|Anything for You; 1-2-3; Rhythm Is Gonna Get You; Can't Stay Away from You
+B|Exposé|Exposure|1987|Seasons Change; Come Go With Me; Let Me Be the One; Point of No Return
+B|Jody Watley|Jody Watley|1987|Looking for a New Love; Don't You Want Me
+B|Lisa Lisa & Cult Jam|Spanish Fly|1987|Head to Toe; Lost In Emotion
+B|Debbie Gibson|Out of the Blue|1987|Shake Your Love; Only In My Dreams; Foolish Beat; Out of the Blue
+B|Richard Marx|Richard Marx|1987|Hold On to the Nights; Endless Summer Nights; Should've Known Better; Don't Mean Nothing
+B|Samantha Fox|Samantha Fox|1987|Naughty Girls (Need Love Too)
+B|T'Pau|Bridge of Spies|1987|Heart and Soul
+B|Aerosmith|Permanent Vacation|1987|Angel
+B|Pet Shop Boys|Actually|1987|What Have I Done to Deserve This?
+B|Suzanne Vega|Solitude Standing|1987|Luka
+B|Bananarama|Wow!|1987|I Heard a Rumour
+B|The System|Don't Disturb This Groove|1987|Don't Disturb This Groove
+B|Roger|Unlimited!|1987|I Want to Be Your Man
+B|Pebbles|Pebbles|1987|Girlfriend; Mercedes Boy
+B|White Lion|Pride|1987|When the Children Cry; Wait
+B|Dan Hill|Dan Hill|1987|Can't We Try
+B|Swing Out Sister|It's Better To Travel|1987|Breakout
+B|The Jets|Magic|1987|Rocket 2 U; Make It Real; Cross My Broken Heart
+B|ABC|Alphabet City|1987|When Smokey Sings
+B|Levert|The Big Throwdown|1987|Casanova
+B|Foreigner|Inside Information|1987|Say You Will; I Don't Want to Live Without You
+B|The Whispers|Just Gets Better With Time|1987|Rock Steady
+B|Keith Sweat|Make It Last Forever|1987|I Want Her
+B|Natalie Cole|Everlasting|1987|Pink Cadillac
+B|ICEHOUSE|Man of Colours|1987|Electric Blue
+B|Herb Alpert|Keep Your Eye On Me|1987|Diamonds
+B|Paul Carrack|One Good Reason|1987|Don't Shed a Tear
+B|Bryan Adams|Into the Fire|1987|Heat of the Night
+B|Sting|...Nothing Like the Sun|1987|We'll Be Together
+B|Bruce Springsteen|Tunnel of Love|1987|Brilliant Disguise
+B|Smokey Robinson|One Heartbeat|1987|Just to See Her
+B|Bruce Willis|The Return Of Bruno|1987|Respect Yourself
+B|John Mellencamp|The Lonesome Jubilee|1987|Cherry Bomb
+B|Brenda K. Starr|Brenda K. Starr|1987|I Still Believe
+B|Breakfast Club|Breakfast Club|1987|Right On Track
+B|Cher|Cher|1987|I Found Someone
+B*|Bob Seger & The Silver Bullet Band|Beverly Hills Cop II (The Motion Picture Soundtrack Album)|1987|Shakedown
+E*|Los Lobos|La Bamba|1987|La Bamba
+B*|Billy Vera & The Beaters|Billy Vera & the Beaters|1987|At This Moment
+B*|George Michael|I Want Your Sex - EP|1987|I Want Your Sex (Rhythm 1 - Lust)
+E*|Bill Medley & Jennifer Warnes|Dirty Dancing (Original Motion Picture Soundtrack)|1987|(I've Had) The Time of My Life
+B*|Linda Ronstadt|Duets|1987|Somewhere Out There
+B*|Patrick Swayze|Dirty Dancing (Original Motion Picture Soundtrack)|1987|She's Like the Wind
+B|Madonna|Who's That Girl (Original Motion Picture Soundtrack)|1987|Causing a Commotion
+B*|Pet Shop Boys|Actually: Further Listening 1987-1988|1987|Always On My Mind
+B*|Lou Gramm|Questions and Answers: The Atlantic Anthology 1987-1989|1987|Midnight Blue
+B*|Kenny Loggins|Back to Avalon|1987|Meet Me Half Way
+B|Ready for the World|Long Time Coming|1986|Love You Down
+B|Breathe|All That Jazz|1988|Hands to Heaven; How Can I Fall?
+B|Steve Winwood|Roll With It|1988|Roll With It; Don't You Know What the Night Can Do?
+B|Boy Meets Girl|Reel Life|1988|Waiting for a Star to Fall
+B|Cheap Trick|Lap of Luxury|1988|The Flame; Don't Be Cruel
+B|Billy Ocean|Tear Down These Walls|1988|Get Outta My Dreams, Get into My Car
+B|The Escape Club|Wild, Wild West|1988|Wild, Wild West
+B|Fine Young Cannibals|The Raw & the Cooked|1988|She Drives Me Crazy; Good Thing
+B|Robert Palmer|Heavy Nova|1988|Simply Irresistible
+B|Martika|Martika|1988|Toy Soldiers
+B|Mike + The Mechanics|Living Years|1988|The Living Years
+E|The Bangles|Everything|1988|Eternal Flame; In Your Room
+E|Bobby McFerrin|Simple Pleasures|1988|Don't Worry, Be Happy
+B|Sheena Easton|The Lover In Me|1988|The Lover In Me
+B|Elton John|Reg Strikes Back|1988|I Don't Wanna Go On With You Like That
+B|Rod Stewart|Out of Order|1988|My Heart Can't Tell You No
+B|Information Society|Information Society|1988|What's on Your Mind (Pure Energy)
+B|U2|Rattle and Hum|1988|Desire
+B|Duran Duran|Big Thing|1988|I Don't Want Your Love
+B|38 Special|Rock & Roll Strategy|1988|Second Chance
+B|Huey Lewis & The News|Small World|1988|Perfect World
+B|Karyn White|Karyn White|1988|The Way You Love Me; Secret Rendezvous
+B|Pretty Poison|Catch Me I'm Falling|1988|Catch Me I'm Falling
+B|New Edition|Heart Break|1988|If It Isn't Love
+B|Peter Cetera|One More Story|1988|One Good Woman
+B|Guns N' Roses|G N' R Lies|1988|Patience
+B|Daryl Hall & John Oates|Ooh Yeah!|1988|Everything Your Heart Desires
+B|Eddie Money|Nothing to Lose|1988|Walk On Water
+B|Surface|2nd Wave|1988|Shower Me with Your Love
+B|Lita Ford|Lita|1988|Close My Eyes Forever
+B|Bruce Hornsby & The Range|Scenes From The Southside|1988|The Valley Road
+B|Tiffany|Hold an Old Friend's Hand|1988|All This Time
+B|Brenda Russell|Get Here|1988|Piano In the Dark
+B|Van Halen|OU812|1988|When It's Love
+B|When In Rome|When in Rome|1988|The Promise
+B|Edie Brickell & New Bohemians|Shooting Rubberbands at the Stars|1988|What I Am
+B|Joan Jett & The Blackhearts|Up Your Alley|1988|I Hate Myself for Loving You
+B|Al B. Sure!|In Effect Mode|1988|Nite and Day
+B|Rick Astley|Hold Me in Your Arms|1988|She Wants to Dance with Me
+B|Vanessa Williams|The Right Stuff|1988|Dreamin'
+B|David Lee Roth|Skyscraper|1988|Just Like Paradise
+B*|Anita Baker|Sweet Love - EP|1988|Giving You the Best That I Got
+B*|Phil Collins|Love Songs|1988|Two Hearts
+B*|Johnny Hates Jazz|Turn Back the Clock|1988|Shattered Dreams
+B*|Phil Collins|Buster (The Original Motion Picture Soundtrack)|1988|A Groovy Kind of Love
+B*|Eric Carmen|Deadpool & Wolverine (Original Motion Picture Soundtrack)|1988|Make Me Lose Control
+E*|The Beach Boys|The Very Best of The Beach Boys: Sounds of Summer|1988|Kokomo
+B*|The Jeff Healey Band|See the Light|1988|Angel Eyes
+B*|Whitney Houston|I Wanna Dance With Somebody (The Movie: Whitney New, Classic and Reimagined)|1988|One Moment in Time
+B|Debbie Gibson|Electric Youth|1989|Lost In Your Eyes
+B|Gloria Estefan|Cuts Both Ways|1989|Don't Wanna Lose You
+B|Warrant|Dirty Rotten Filthy Stinking Rich|1989|Heaven
+B|Simply Red|A New Flame|1989|If You Don't Know Me By Now
+B|Neneh Cherry|Raw Like Sushi|1989|Buffalo Stance
+B|Great White|Twice Shy|1989|Once Bitten Twice Shy
+B|Prince|Batman|1989|Batdance
+B|Love and Rockets|Love and Rockets|1989|So Alive
+B|Dino|24/7|1989|I Like It
+B|Tears for Fears|The Seeds Of Love|1989|Sowing The Seeds Of Love
+B|Natalie Cole|Good To Be Back|1989|Miss You Like Crazy
+B|Alice Cooper|Trash|1989|Poison
+B|Donna Summer|Another Place & Time|1989|This Time I Know It's for Real
+B|Exposé|What You Don't Know|1989|What You Don't Know
+B|Don Henley|The End Of The Innocence|1989|The End Of The Innocence
+B*|Milli Vanilli|The Best of Milli Vanilli|1989|Girl I'm Gonna Miss You
+B*|Michael Damian|Rock On|1989|Rock On
+B*|Donny Osmond|Retro Rock Dance Hits|1989|Soldier of Love
+B*|Deon Estus|The Power of Love|1989|Heaven Help Me

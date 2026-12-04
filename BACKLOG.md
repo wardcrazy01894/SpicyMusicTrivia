@@ -121,7 +121,15 @@ Not built yet, roughly in order of how much fun they would add.
   "More and More", "Wishing on a Star", "Set U Free", "This Is Your Night",
   "Music of My Heart", "Thank You", "I Still Believe", "Bad Boys", "Sweat",
   "Swing the Mood"), and the script's own not-found list in its run log.
-  Then the 1980s and the 1970s, the same way.
+  The 1980s came in on the morning of 2026-12-04 (about sixty records
+  easy everywhere, the rest `B`). Left out there: songs whose only copy
+  was a re-recording, a live take or another language, or had no preview
+  ("Major Tom (Coming Home)", "Baby Love" by Regina, "Yes, I'm Ready",
+  "Stand by Me" by Mickey Gilley, "I Remember Holding You", "St. Elmo's
+  Fire (Man in Motion)", "Tonight She Comes", "Mickey" (the store's
+  single plays its Spanish version first)), "Chariots of Fire" (its track is called
+  "Titles"), and the nineteen in the script's not-found list.
+  Then the 1970s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.
