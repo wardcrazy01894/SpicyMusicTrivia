@@ -74,6 +74,7 @@ export function musicFromLink(search: string): Filter | null {
 /** The address's query once the music has been taken from it. */
 export function musicLinkSearch(search: string): string {
   const params = new URLSearchParams(search)
+  if (!params.has(MUSIC_PARAM)) return search
   params.delete(MUSIC_PARAM)
   const rest = params.toString()
   return rest ? `?${rest}` : ''

@@ -325,25 +325,54 @@ describe('a share link carries the music', () => {
     window.history.replaceState(null, '', window.location.pathname),
   )
 
-  it('switches to the link’s music, says so, and can switch back', async () => {
-    localStorage.setItem(
-      'smt:v1:prefs',
-      JSON.stringify({ decades: [2000], genres: [] }),
-    )
+  it('plays the link’s music for this visit only, and can go back', async () => {
+    const mine = { decades: [2000], genres: [] }
+    localStorage.setItem('smt:v1:prefs', JSON.stringify(mine))
     window.history.replaceState(null, '', '?music=d1980~grock')
     render(<App />)
     await home()
     expect(document.querySelector('.filters summary')!.textContent).toContain(
       '80s · Rock',
     )
-    expect(prefs()).toEqual({ decades: [1980], genres: ['Rock'] })
+    // The player's own music is not touched.
+    expect(prefs()).toEqual(mine)
     // Read once: a reload does not apply it again.
     expect(window.location.search).toBe('')
     const note = screen.getByRole('status', { name: /shared link/ })
     expect(note.textContent).toContain('80s · Rock')
-    fireEvent.click(within(note).getByRole('button', { name: /Back to 2000s/ }))
-    expect(prefs()).toEqual({ decades: [2000], genres: [] })
+    // A tick meanwhile changes the visit's music, still not the player's.
+    fireEvent.click(screen.getByRole('checkbox', { name: '90s' }))
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      '80s, 90s · Rock',
+    )
+    expect(prefs()).toEqual(mine)
+    fireEvent.click(
+      within(note).getByRole('button', {
+        name: /Back to your music \(2000s\)/,
+      }),
+    )
+    expect(document.querySelector('.filters summary')!.textContent).toContain(
+      '2000s',
+    )
     expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+    // Gone on the next load.
+    cleanup()
+    render(<App />)
+    await home()
+    expect(screen.queryByRole('status', { name: /shared link/ })).toBeNull()
+  })
+
+  it('a daily played from the link is that music’s board', async () => {
+    serve(roomy)
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    const tracks = document.querySelector('.mode-tracks') as HTMLElement
+    fireEvent.click(within(tracks).getByRole('button', { name: 'Play daily' }))
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    expect(
+      Object.keys(localStorage).filter((k) => k.includes('daily:')),
+    ).toEqual([`smt:v1:daily:tracks~grock:${TODAY}`])
   })
 
   it('keeps ?date= and ignores a link whose music is already yours, or junk', async () => {

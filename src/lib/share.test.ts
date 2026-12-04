@@ -115,5 +115,7 @@ describe('share link carries the music', () => {
       '?date=2026-12-01',
     )
     expect(musicLinkSearch('?date=2026-12-01')).toBe('?date=2026-12-01')
+    // Without music the address is left exactly as it was.
+    expect(musicLinkSearch('?debug')).toBe('?debug')
   })
 })

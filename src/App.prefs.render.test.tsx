@@ -545,3 +545,38 @@ describe('the stats page follows the account', () => {
     await waitFor(() => expect(daysPlayed()).toBe('2'))
   })
 })
+
+describe('a share link’s music against the account', () => {
+  afterEach(() =>
+    window.history.replaceState(null, '', window.location.pathname),
+  )
+
+  it('is for the visit: nothing is sent, and the account’s music stays the player’s', async () => {
+    signIn()
+    me = { ...me, prefs: POP }
+    device(POP)
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    await synced()
+    fireEvent.click(within(panel()).getByRole('checkbox', { name: '80s' }))
+    await settle()
+    // A save would be marked unsent at the first tick: none is queued.
+    expect(localStorage.getItem('smt:v1:prefs:unsent')).toBeNull()
+    expect(posts('/prefs')).toEqual([])
+    expect(stored()).toEqual(POP)
+    expect(summary()).toContain('80s · Rock')
+  })
+
+  it('signed out on a device still holding an account’s music: the visit survives the sync', async () => {
+    device(POP)
+    localStorage.setItem('smt:v1:prefs:owner', '"spicyal"')
+    window.history.replaceState(null, '', '?music=grock')
+    render(<App />)
+    await home()
+    // The sync lets the old account's music go, as it always has.
+    await waitFor(() => expect(stored()).toEqual({ decades: [], genres: [] }))
+    expect(summary()).toContain('Rock')
+    expect(screen.getByRole('status', { name: /shared link/ })).toBeTruthy()
+  })
+})

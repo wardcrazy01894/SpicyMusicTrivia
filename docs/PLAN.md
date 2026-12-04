@@ -475,11 +475,12 @@ adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
 the link. No answers. A filtered daily's link carries its music —
 `…/?music=d1980~grock`, the board id without its game (`shareUrl`,
 `src/lib/share.ts`) — so whoever opens it lands on the same daily. Opening
-such a link switches the player's music to it (saved, and sent to the
-account like a tick by hand), with a note on the home screen offering their
-own music back; the parameter is read once and taken out of the address. A
-link whose music is already theirs, or that isn't exactly what `shareUrl`
-writes, changes nothing. Unfiltered and Deep Cuts dailies link to the bare
+such a link plays that music **for that visit only**: the player's own
+music — on the device and on the account — is never changed or sent. A note
+on the home screen says so, with "Back to your music"; ticks made meanwhile
+change the visit's music, not theirs. The parameter is read once and taken
+out of the address, so a reload ends the visit. A link whose music is already
+theirs, or that isn't exactly what `shareUrl` writes, changes nothing. Unfiltered and Deep Cuts dailies link to the bare
 site.
 
 ## Stats
