@@ -47,5 +47,10 @@ export default defineConfig({
   test: {
     // Don't collect tests from isolated subagent/reviewer worktrees.
     exclude: [...configDefaults.exclude, '**/.claude/worktrees/**'],
+    // Twenty seconds a test, not the default five: PR CI holds each test to
+    // a tenth of its limit (src/test/budget.ts), and two seconds is a fair
+    // budget for a unit or render test; half a second is not.
+    testTimeout: 20_000,
+    setupFiles: ['src/test/budget.setup.ts'],
   },
 })
