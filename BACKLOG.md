@@ -103,7 +103,16 @@ Not built yet, roughly in order of how much fun they would add.
   the wrong record or the build did not find on its album ("Post to Be",
   "Me, Myself & I", "Forever", "Today Was a Fairytale", "Tonight (I'm
   Lovin' You)", "Stay the Night", "Love Runs Out", "Swang", "Don't Wanna
-  Know", "Cold"). Then the 2000s, the same way.
+  Know", "Cold"). The 2000s came next (rated a notch stricter again: easy
+  everywhere is the songs still heard everywhere, picked by hand from the
+  top of each year; the rest `B`). Still to find by hand there: the script's
+  "not found" list in its run (Son by Four, Alice Deejay, "Addictive",
+  "Frontin'", "Makes Me Wonder", "Lady Marmalade", "Slow Down", "Some Cut",
+  "Crush", "Down 4 U", "Rompe" (only a live copy); sixteen others were added by hand with their
+  albums the same night), "It's Five O'Clock Somewhere" and
+  "Remember When", and the songs iTunes lists with no preview ("Lose
+  Control", "Money Maker", "I Know You Want Me", "The Game of Love"...).
+  Then the 1990s, the same way.
 - **Difficulty per song.** Tiers are per album: every hit on an easy album
   is asked as an easy song. With songs the main thing, a song's own chart
   place (the candidates file records it) would rate it better.

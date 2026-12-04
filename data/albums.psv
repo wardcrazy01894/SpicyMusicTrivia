@@ -90,7 +90,7 @@ E|Lauryn Hill|The Miseducation of Lauryn Hill|1998|Doo Wop (That Thing); Ex-Fact
 E|TLC|CrazySexyCool|1994|Waterfalls; Creep; Red Light Special
 E|Mariah Carey|Daydream|1995|Fantasy; Always Be My Baby; One Sweet Day
 E|Mariah Carey|The Emancipation of Mimi|2005|We Belong Together; Shake It Off; It's Like That
-E|Justin Timberlake|FutureSex/LoveSounds|2006|SexyBack; My Love; What Goes Around... Comes Around
+E|Justin Timberlake|FutureSex/LoveSounds|2006|SexyBack; My Love; What Goes Around... Comes Around; LoveStoned
 E|Justin Timberlake|Justified|2002|Cry Me a River; Rock Your Body; Señorita
 E|Amy Winehouse|Back to Black|2006|Rehab; Back to Black; You Know I'm No Good
 E|Adele|21|2011|Rolling in the Deep; Someone Like You; Set Fire to the Rain
@@ -555,11 +555,11 @@ M|Red Hot Chili Peppers|Stadium Arcadium|2006|Dani California; Snow (Hey Oh); Te
 M|Foo Fighters|In Your Honor|2005|Best of You; DOA
 M|Foo Fighters|Echoes, Silence, Patience & Grace|2007|The Pretender; Long Road to Ruin
 M|Missy Elliott|Miss E... So Addictive|2001|Get Ur Freak On; One Minute Man
-M|Aaliyah|Aaliyah|2001|Rock the Boat; More Than a Woman; We Need a Resolution
+M|Aaliyah|Aaliyah|2001|Rock the Boat; More Than a Woman; We Need a Resolution; Try Again
 E|Destiny's Child|Survivor|2001|Survivor; Bootylicious; Independent Women, Pt. 1
 M|Mary J. Blige|No More Drama|2001|Family Affair; No More Drama
 M|Mary J. Blige|The Breakthrough|2005|Be Without You; Enough Cryin
-M|Usher|8701|2001|U Remind Me; U Got It Bad
+M|Usher|8701|2001|U Remind Me; U Got It Bad; U Don't Have to Call
 E|Alicia Keys|The Diary of Alicia Keys|2003|If I Ain't Got You; You Don't Know My Name
 M|Alicia Keys|As I Am|2007|No One; Like You'll Never See Me Again
 M|Ne-Yo|Because of You|2007|Because of You; Do You
@@ -587,7 +587,7 @@ E|Britney Spears|In the Zone|2003|Toxic; Everytime; Me Against the Music
 M|Britney Spears|Blackout|2007|Gimme More; Piece of Me
 M|Britney Spears|Circus|2008|Womanizer; Circus; If U Seek Amy
 M|*NSYNC|Celebrity|2001|Pop; Gone; Girlfriend
-M|Jennifer Lopez|J.Lo|2001|Love Don't Cost a Thing; I'm Real; Play
+E|Jennifer Lopez|J.Lo|2001|Love Don't Cost a Thing; I'm Real; Play; Ain't It Funny; I'm Gonna Be Alright
 M|Maroon 5|It Won't Be Soon Before Long|2007|Wake Up Call; Won't Go Home Without You
 E|Jason Mraz|We Sing. We Dance. We Steal Things.|2008|I'm Yours; Lucky; Make It Mine
 M|James Blunt|Back to Bedlam|2004|You're Beautiful; Goodbye My Lover
@@ -889,7 +889,7 @@ B|Lil Jon & The East Side Boyz|Crunk Juice|2004|What U Gon' Do; Lovers and Frien
 E|Ja Rule|Pain Is Love|2001|Always on Time; Livin' It Up
 M|Fat Joe|Jealous Ones Still Envy (J.O.S.E.)|2001|What's Luv?; We Thuggin'
 E|Flo Rida|Mail on Sunday|2008|Low; Elevator
-B|Ciara|Goodies|2004|Goodies; Oh
+B|Ciara|Goodies|2004|Goodies; Oh; One, Two Step
 B|Chris Brown|Chris Brown|2005|Run It!; Yo (Excuse Me Miss)
 M|Mario|Turning Point|2004|Let Me Love You; How Could You
 M|Keyshia Cole|Just Like You|2007|Let It Go; I Remember
@@ -1919,7 +1919,7 @@ B*|4Batz|act ii: date @ 8 - Single|2024|act ii: date @ 8
 B*|Rod Wave|Heart on Ice - Single|2019|Heart on Ice
 
 # --- The 2010s, from the year-end charts (2026-12): albums, and songs-only rows (starred) ---
-B|Uncle Kracker|Follow Me|2001|Smile
+B|Uncle Kracker|Follow Me|2001|Smile; Follow Me
 B*|Cali Swag District|Horrible Bosses 2 (Original Motion Picture Soundtrack)|2004|Teach Me How to Dougie
 B|The Script|The Script|2008|Breakeven
 B|La Roux|La Roux|2008|Bulletproof
@@ -1935,12 +1935,12 @@ B|Kris Allen|Kris Allen|2009|Live Like We're Dying
 B*|Edward Maya & Vika Jigulina|Stereo Love|2009|Stereo Love
 B|Orianthi|Believe|2009|According To You
 B|New Boyz|Skinny Jeanz and a Mic|2009|Tie Me Down
-B|BOYS LIKE GIRLS|Love Drunk|2009|Two Is Better Than One
-B|Kelly Clarkson|All I Ever Wanted|2009|Already Gone
+B|BOYS LIKE GIRLS|Love Drunk|2009|Two Is Better Than One; Love Drunk
+B|Kelly Clarkson|All I Ever Wanted|2009|Already Gone; My Life Would Suck Without You; I Do Not Hook Up
 B|Selena Gomez & The Scene|Kiss & Tell|2009|Naturally
 B|Alicia Keys|The Element of Freedom|2009|Un-thinkable (I'm Ready); Try Sleeping With a Broken Heart
 B|Carrie Underwood|Play On|2009|Undo It
-B|Daughtry|Leave This Town|2009|Life After You
+B|Daughtry|Leave This Town|2009|Life After You; No Surprise
 E*|Mike Posner|Cooler Than Me - EP|2009|Cooler Than Me
 B*|Jay Sean|Down (feat. Lil Wayne) - Single|2009|Down
 B*|Miley Cyrus|The Time of Our Lives - EP|2009|Party In the U.S.A.
@@ -2392,3 +2392,467 @@ B*|The Script|Science & Faith (Bonus Track Version)|2010|For the First Time
 B|Big Sean|Finally Famous|2011|My Last; Dance (A$$)
 B|Blueface|Famous Cryp|2018|Thotiana
 B|DJ Snake|Carte Blanche|2018|Taki Taki
+
+# --- The 2000s, from the year-end charts (2026-12): albums, and songs-only rows (starred) ---
+B|Nick Cannon|Nick Cannon|2003|Gigolo
+B|Missy Elliott|Da Real World|1998|Hot Boyz
+B|Sonique|Hear My Cry|2000|It Feels So Good
+B|Kid Rock|Devil Without a Cause|1998|Only God Knows Why
+B|Train|Train|1998|Meet Virginia
+B|Vertical Horizon|Everything You Want|1999|Everything You Want
+B|Savage Garden|Affirmation|1999|I Knew I Loved You; Crash and Burn
+E|Sisqó|Unleash the Dragon|1999|Thong Song; Incomplete
+B|Brian McKnight|Back At One|1999|Back At One
+B|Marc Anthony|Marc Anthony|1999|You Sang to Me; I Need to Know
+B|Montell Jordan|Get It On...Tonite|1999|Get It On Tonite
+B|Macy Gray|On How Life Is|1999|I Try
+E|Crazy Town|The Gift of Game|1999|Butterfly
+B|Blaque|Blaque|1999|Bring It All to Me
+B|Moby|Play: The Complete Recordings|1999|South Side
+B|Enrique Iglesias|Enrique|1999|Be with You
+B|Mariah Carey|Rainbow|1999|Thank God I Found You
+E|Eiffel 65|Europop|1999|Blue (Da Ba Dee)
+B|Sting|Brand New Day|1999|Desert Rose
+B|Jessica Simpson|Sweet Kisses|1999|I Wanna Love You Forever
+B|Filter|Title Of Record|1999|Take a Picture
+B|Donell Jones|Where I Wanna Be|1999|U Know What's Up; Where I Wanna Be
+B|soulDecision|No One Does It Better|1999|Faded
+B|Westlife|Westlife|1999|Swear It Again
+B|Toby Keith|How Do You Like Me Now?!|1999|How Do You Like Me Now?!; You Shouldn't Kiss Me Like This
+B|Tim McGraw|A Place in the Sun|1999|My Best Friend
+B|Eve 6|Horrorscope|1999|Here's to the Night
+B|LFO|Lfo|1999|Girl On TV
+B*|Céline Dion|All the Way...A Decade of Song|1999|That's the Way It Is
+B|Joe|My Name Is Joe|2000|I Wanna Know; Stutter
+B|The Calling|Camino Palmero|2000|Wherever You Will Go
+B|Matchbox Twenty|Mad Season|2000|If You're Gone; Bent
+B|Toni Braxton|The Heat|2000|He Wasn't Man Enough
+E|Shaggy|Hot Shot|2000|It Wasn't Me; Angel
+E|Madonna|Music|2000|Music; Don't Tell Me
+B|Ja Rule|Rule 3:36|2000|Put It on Me
+B|Lee Ann Womack|I Hope You Dance|2000|I Hope You Dance
+B|BBMAK|Sooner or Later|2000|Back Here
+B|Nine Days|The Madding Crowd|2000|Absolutely (Story of a Girl)
+B|K-Ci & JoJo|X|2000|Crazy
+B|Craig David|Born to Do It|2000|Fill Me In; 7 Days
+B|Ruff Endz|Love Crimes|2000|No More
+B|Mýa|Fear of Flying|2000|Case of the Ex (Whatcha Gonna Do)
+B|R. Kelly|TP-2.com|2000|Fiesta; I Wish
+B|Five for Fighting|America Town|2000|Superman (It's Not Easy)
+B|Jagged Edge|J.E. Heartbreak|2000|Let's Get Married; Promise; He Can't Love U
+B|Evan & Jaron|Evan and Jaron|2000|Crazy for This Girl
+B|Everclear|Songs From an American Movie, Vol. One: Learning How To Smile|2000|Wonderful
+B|Ricky Martin|Sound Loaded|2000|Nobody Wants to Be Lonely
+B|JAŸ-Z|The Dynasty: Roc La Familia|2000|I Just Wanna Love U (Give It 2 Me)
+B|98°|Revelation|2000|Give Me Just One Night (Una Noche)
+E|Enya|A Day Without Rain|2000|Only Time
+B|Avant|My Thoughts|2000|Separated
+B|Carl Thomas|Emotional|2000|I Wish
+B|Musiq Soulchild|Aijuswanaseing|2000|Love
+B|3LW|3LW|2000|No More (Baby I'ma Do Right)
+B|Jo Dee Messina|Burn|2000|That's the Way
+B|Ludacris|Back for the First Time|2000|Southern Hospitality
+B|Chad Brock|Yes!|2000|Yes!
+B|Steve Holy|Blue Moon|2000|Good Morning Beautiful
+B|Kandi|Hey Kandi...|2000|Don't Think I'm Not
+B|Travis Tritt|Down the Road I Go|2000|It's a Great Day to Be Alive
+B|Debelah Morgan|Dance With Me|2000|Dance With Me
+B|Sammie|From the Bottom to the Top|2000|I Like It
+B|Bow Wow|Beware of Dog|2000|Bounce With Me
+B|Fuel|Something Like Human|2000|Hemorrhage (In My Hands)
+B*|Lenny Kravitz|I'll Be Waiting - EP|2000|Again
+B*|LeAnn Rimes|I Need You|2000|I Need You; Can't Fight the Moonlight
+B*|Next|Platinum & Gold Collection: Next|2000|Wifey
+B*|JAŸ-Z|Big Pimpin' (feat. UGK) - Single|2000|Big Pimpin'
+B*|Mystikal|Twice as Nice: Sexy & Stylish|2000|Shake Ya Ass
+B*|Erykah Badu|Bag Lady - EP|2000|Bag Lady
+B*|George Strait|Strait Out of the Box, Pt. 2|2000|The Best Day
+B*|Kenny Chesney|Greatest Hits|2000|Don't Happen Twice
+B*|Diamond Rio|One More Day|2000|One More Day
+B*|Aaliyah|Romeo Must Die (Original Soundtrack)|2000|I Don't Wanna
+B*|Samantha Mumba|Gotta Tell You|2000|Gotta Tell You
+E|Janet Jackson|All for You|2001|All for You; Doesn't Really Matter; Someone to Call My Lover
+B|Eve|Scorpion|2001|Let Me Blow Ya Mind
+B|Kid Rock|Cocky|2001|Picture
+B|Blu Cantrell|So Blu|2001|Hit 'Em Up Style (Oops!)
+B|Jagged Edge|Jagged Little Thrill|2001|Where the Party At
+B|112|Part III|2001|Peaches and Cream; It's Over Now
+E|Enrique Iglesias|Escape|2001|Hero; Escape
+B|Default|The Fallout|2001|Wasting My Time
+B|Dream|It Was All a Dream|2001|He Loves U Not
+E|No Doubt|Rock Steady|2001|Hey Baby; Hella Good; Underneath It All
+B|Nivea|Nivea|2001|Don't Mess With My Man
+B|O-Town|O-Town|2001|All or Nothing
+E|John Mayer|Room for Squares|2001|No Such Thing; Your Body Is a Wonderland
+E|Kylie Minogue|Fever|2001|Can't Get You Out of My Head
+B|Sugar Ray|Sugar Ray|2001|When It's Over (David Kahne Main)
+B|Aerosmith|Just Push Play|2001|Jaded
+B|Case|Open Letter|2001|Missing You
+B|Mr. Cheeks|John P. Kelly|2001|Lights, Camera, Action!
+B|Ginuwine|The Life|2001|Differences
+B|Faith Evans|Faithfully|2001|I Love You
+B|Toya|Toya|2001|I Do!!
+B|S Club|Sunshine|2001|Never Had A Dream Come True
+B|Tamia|A Nu Day|2000|Stranger in My House
+B|Jessica Simpson|Irresistible|2001|Irresistible
+B|Michael Jackson|Invincible|2001|Butterflies
+B|Sunshine Anderson|Your Woman|2001|Heard It All Before
+B|Dave Matthews Band|Everyday|2001|The Space Between
+B|Brooks & Dunn|Steers & Stripes|2001|Ain't Nothing 'Bout You
+B|City High|City High|2001|Caramel; What Would You Do?
+B|Lonestar|I'm Already There|2001|I'm Already There
+B|Lil' Romeo|Lil' Romeo|2001|My Baby
+B|Blake Shelton|Blake Shelton|2001|Austin
+B|Ludacris|Word of Mouf|2001|Rollout (My Business); Move B***h
+B|Tim McGraw|Set This Circus Down|2001|Grown Men Don't Cry
+B|The Isley Brothers|Eternal|2001|Contagious
+B|Jessica Andrews|Who I Am|2001|Who I Am
+B|Erick Sermon|Music|2001|Music
+B|Willa Ford|Willa Was Here|2001|I Wanna Be Bad
+B|Jewel|This Way|2001|Standing Still
+B|Jaheim|Ghetto Love|2001|Anything
+B|Trick Daddy|Thugs Are Us|2001|I'm a Thug
+B|Eden's Crush|Popstars|2001|Get Over Yourself
+B|George Strait|The Road Less Traveled|2001|Living and Living Well
+B|Toby Keith|Pull My Chain|2001|My List
+E*|Chad Kroeger|Hero - Single (feat. Josey Scott)|2001|Hero
+B*|Faith Hill|There You'll Be|2001|There You'll Be
+B*|Outkast|Big Boi & Dre Present... OutKast|2001|The Whole World
+E*|Sean Paul|Dutty Classics Collection|2001|Gimme the Light
+B*|Mariah Carey|Glitter|2001|Loverboy
+B*|Bravehearts|DJ Hotday Present Lost & Unreleased|2001|Oochie Wally
+E|Ashanti|Ashanti|2002|Foolish; Happy; Baby
+E|3 Doors Down|Away from the Sun|2002|When I'm Gone; Here Without You
+E|Matchbox Twenty|More Than You Think You Are|2002|Unwell
+E|Lil Jon & The East Side Boyz|Kings of Crunk|2002|Get Low
+B|Petey Pablo|Still Writing In My Diary: 2nd Entry|2004|Freek-a-Leek
+E|Jennifer Lopez|This Is Me...Then|2002|All I Have; Jenny from the Block
+B|Busta Rhymes|It Ain't Safe No More...|2002|I Know What You Want
+B|Eve|Eve-Olution|2002|Gangsta Lovin'
+B|Uncle Kracker|No Stranger to Shame|2002|Drift Away
+B|B2K|Pandemonium!|2002|Bump, Bump, Bump (B2K and P. Diddy)
+B|Ja Rule|The Last Temptation|2002|Mesmerize
+B|Cam'ron|Come Home With Me|2002|Oh Boy; Hey Ma
+B|DJ Sammy|Heaven|2002|Heaven
+B|Tyrese|I Wanna Go There|2002|How You Gonna Act Like That
+B|Mario|Mario|2002|Just a Friend 2002
+B|The Chicks|Home|2002|Landslide; Long Time Gone
+E|Sheryl Crow|C'mon, C'mon|2002|Soak Up the Sun
+B|JAŸ-Z|The Blueprint 2: The Gift & the Curse|2002|03' Bonnie & Clyde; Excuse Me Miss
+B|N.O.R.E.|God's Favorite|2002|Nothin'
+B|Snoop Dogg|Paid Tha Cost to Be Da Bo$$|2002|Beautiful
+B|Musiq Soulchild|Juslisen|2002|Halfcrazy
+B|Trapt|Trapt|2002|Headstrong
+B|Big Tymers|Hood Rich|2002|Still Fly (Edited)
+B|Jason Mraz|Waiting for My Rocket to Come|2002|The Remedy (I Won't Worry)
+B|Santana|Shaman|2002|Why Don't You & I; The Game of Love
+B|Nas|God's Son|2002|I Can
+B|Daniel Bedingfield|Gotta Get Thru This|2002|If You're Not the One; Gotta Get Thru This
+B|Busta Rhymes|Genesis|2002|Pass the Courvoisier Part II
+B|Brandy|Full Moon|2002|What About Us?; Full Moon
+B|Amanda Perez|Angel|2002|Angel
+B|LL COOL J|10|2002|Luv U Better
+B|The Goo Goo Dolls|Gutterflower|2002|Here Is Gone
+B|Dirty Vegas|Dirty Vegas|2002|Days Go By
+B|Jaheim|Still Ghetto|2002|Put That Woman First
+B|B2K|B2k|2002|Uh Huh
+B|Céline Dion|A New Day Has Come|2002|A New Day Has Come
+B|Field Mob|From Tha Roota To Tha Toota|2002|Sick Of Being Lonely
+B|Keith Urban|Golden Road|2002|You'll Think of Me
+B|Alanis Morissette|Under Rug Swept|2002|Hands Clean
+B|Thalía|Thalía|2002|I Want You
+B|Tim McGraw|Tim McGraw and The Dancehall Doctors|2002|Real Good Man
+B|Floetry|Floetic|2002|Say Yes
+B*|Aaliyah|I Care 4 U|2002|Miss You; Come Over
+B*|P. Diddy|Bad Boy's 10th Anniversary- The Hits|2002|I Need a Girl (Pt. 2)
+B*|Santana|Ultimate Santana|2002|Into the Night
+E*|Eminem|8 Mile (Music from and Inspired By the Motion Picture)|2002|Lose Yourself
+B*|Tweet|Totally Hip Hop|2002|Oops (Oh My)
+B*|Angie Martinez|Totally Hip Hop|2002|If I Could Go
+B*|Erykah Badu|Go! - Common Classics|2002|Love of My Life (An Ode to Hip Hop)
+B*|Mark Wills|The Definitive Collection|2002|19 Somethin'
+E|R. Kelly|Chocolate Factory|2003|Ignition; Step In the Name of Love
+B|Chingy|Jackpot|2003|Right Thurr; One Call Away; Holidae In
+B|Juvenile|Juve the Great|2003|Slow Motion
+B|Murphy Lee|Murphy's Law|2003|Shake Ya Tailfeather
+B|Lil' Kim|La Bella Mafia|2003|Magic Stick; The Jump Off
+B|Christina Milian|It's About Time|2003|Dip It Low
+B|Fabolous|Street Dreams|2003|Into You; Can't Let You Go
+B|Ashanti|Chapter II|2003|Rock Wit U (Awww Baby); Rain On Me
+B|Wayne Wonder|No Holding Back|2003|No Letting Go
+E|Dido|Life for Rent|2003|White Flag
+E|Kelly Clarkson|Thankful|2003|A Moment Like This; Miss Independent
+B|Monica|After the Storm|2003|So Gone; U Should've Known Better
+B|Lumidee|Almost Famous|2003|Never Leave You (Uh Ooh, Uh Oooh)
+B|Howie Day|Stop All the World Now|2003|Collide
+B|Train|My Private Nation|2003|Calling All Angels
+B|YoungBloodZ|Drankin' Patnaz|2003|Damn!
+B|Ying Yang Twins|Me & My Brother|2003|Salt Shaker
+B|Jessica Simpson|In This Skin|2003|With You
+B|Baby Boy da Prince|Like Dat|2006|The Way I Live
+B|Ruben Studdard|Soulful|2003|Sorry 2004; Flying Without Wings
+B|Michelle Branch|Hotel Paper|2003|Are You Happy Now?
+B|Jagged Edge|Hard|2003|Walked Outta Heaven
+E|Gavin DeGraw|Chariot|2003|I Don't Want to Be; Chariot
+B|Avant|Private Room|2003|Read Your Mind
+B|Finger Eleven|Finger Eleven|2003|One Thing
+B|Frankie J|What's a Man to Do?|2003|Don't Wanna Try
+B|Jewel|0304|2003|Intuition
+B|Ginuwine|The Senior|2003|Hell Yeah
+B|Baby Bash|Tha Smokin' Nephew|2003|Suga Suga
+B|John Mayer|Heavier Things|2003|Daughters
+B|Brooks & Dunn|Red Dirt Road|2003|Red Dirt Road
+B|Darryl Worley|Have You Forgotten?|2003|Have You Forgotten?
+B|Toby Keith|Shock'n Y'all|2003|American Soldier
+B*|Twista, Kanye West & Jamie Foxx|The College Dropout|2003|Slow Jamz
+E*|Nickelback|The Best of Nickelback, Vol. 1|2003|Someday
+B*|Sheryl Crow|The First Cut Is the Deepest - Single|2003|The First Cut Is the Deepest
+E*|No Doubt|The Singles 1992-2003|2003|It's My Life
+E*|Kelis|Date Movie (Original Motion Picture Soundtrack)|2003|Milkshake
+B*|Clay Aiken|Bridge Over Troubled Water/This Is the Night - Single|2003|This Is the Night
+B*|Ginuwine|Greatest Hits|2003|In Those Jeans
+B*|R. Kelly|The Essential R. Kelly|2003|Thoia Thoing
+B*|Avril Lavigne|Eragon: Music From The Motion Picture|2006|Keep Holding On
+B*|Mýa|Moodring|2003|My Love Is Like...Wo
+B*|Lonestar|Ten to 1|2003|My Front Porch Looking In
+B*|Young Gunz|State Property Presents the Chain Gang, Vol. 2|2003|Can't Stop, Won't Stop
+B|Mario Winans|Hurt No More|2004|I Don't Wanna Know
+B|Terror Squad|True Story|2004|Lean Back
+E|The Game|The Documentary|2004|How We Do; Hate It or Love It
+B|Lil' Flip|U Gotta Feel Me|2004|Sunshine; Game Over (Flip)
+B|Nina Sky|Nina Sky|2004|Move Ya Body
+E|Destiny's Child|Destiny Fulfilled|2004|Soldier; Lose My Breath; Cater 2 U
+B|Kevin Lyttle|Kevin Lyttle (US Domestic release)|2004|Turn Me On
+E|Nelly|Suit|2004|My Place; Over and Over
+B|Twista|Kamikaze|2004|Overnight Celebrity
+B|Cassidy|Split Personality|2004|Hotel
+B|Papa Roach|Getting Away with Murder|2004|Scars
+B|Los Lonely Boys|Los Lonely Boys|2004|Heaven
+B|Ashlee Simpson|Autobiography|2004|Pieces Of Me
+B|JoJo|JoJo|2004|Leave (Get Out)
+B|Akon|Trouble|2004|Locked Up; Lonely
+B|Houston|It's Already Written|2004|I Like That
+B|Ludacris|The Red Light District|2004|Pimpin' All Over the World; Get Back; Number One Spot
+B|Lloyd Banks|The Hunger for More|2004|On Fire
+B|Trick Daddy|Thug Matrimony - Married to the Streets|2004|Sugar (Gimme Some)
+E|KT Tunstall|Eye To the Telescope|2004|Black Horse and the Cherry Tree
+B|D12|D12 World|2004|My Band
+B|Jadakiss|Kiss of Death|2004|Why?
+B|T.I.|Urban Legend|2004|Bring Em Out; U Don't Know Me
+B|LL COOL J|The DEFinition|2004|Headsprung
+B|Fantasia|Free Yourself|2004|Truth Is
+B|Ryan Cabrera|Take It All Away|2004|On the Way Down; True
+B|Jesse McCartney|Beautiful Soul|2004|Beautiful Soul
+B|Five for Fighting|The Battle for Everything|2004|100 Years
+B|Lloyd|Southside|2004|Southside
+B|Beenie Man|Back to Basics|2004|Dude
+B|Ja Rule|R.U.L.E.|2004|Wonderful
+B|R. Kelly|Happy People / U Saved Me|2004|Happy People
+B|John Michael Montgomery|Letters from Home|2004|Letters from Home
+E*|USHER & Alicia Keys|My Boo - Single|2004|My Boo
+B*|Akon & Baby Bash|Baby I'm Back - Single|2004|Baby, I'm Back
+E*|Black Eyed Peas|iTunes Originals: The Black Eyed Peas|2004|Let's Get It Started
+E*|JAŸ-Z & LINKIN PARK|Collision Course - EP|2004|Numb / Encore
+E|Daniel Powter|Daniel Powter|2005|Bad Day
+B|Sean Paul|The Trinity|2005|Temperature; Give It Up to Me; We Be Burnin' (Recognize It)
+E|The Pussycat Dolls|PCD|2005|Don't Cha; Buttons; Stickwitu; Beep
+B|Lifehouse|Lifehouse|2005|You and Me
+B|Missy Elliott|The Cookbook|2005|Lose Control
+E|Rihanna|Music of the Sun|2005|Pon de Replay
+B|Weezer|Make Believe|2005|Beverly Hills
+B|Rob Thomas|Something To Be|2005|Lonely No More
+B|Will Smith|Lost and Found|2005|Switch
+B|Bow Wow|Wanted|2005|Let Me Hold You; Like You
+B|Hinder|Extreme Behavior|2005|Lips of an Angel; Better Than Me
+B|Frankie J|The One|2005|Obsession (No Es Amor)
+B|D.H.T.|Listen to Your Heart|2005|Listen to Your Heart
+B|3 Doors Down|Seventeen Days|2005|Let Me Go
+B|Pretty Ricky|Bluestars|2005|Grind With Me; Your Body
+E|T-Pain|Rappa Ternt Sanga|2005|I'm N Luv (Wit a Dancer); I'm Sprung
+B|Fort Minor|The Rising Tied|2005|Where'd You Go
+B|Buckcherry|15|2005|Sorry
+B|D4L|Down for Life|2005|Laffy Taffy
+B|Fat Joe|All Or Nothing|2005|Get It Poppin'
+B|David Banner|Certified|2005|Play
+B|Young Jeezy|Let's Get It - Thug Motivation 101|2005|Soul Survivor
+B|Juelz Santana|What The Game's Been Missing!|2005|There It Go (The Whistle Song) [Edited]
+B|Jamie Foxx|Unpredictable|2005|Unpredictable
+B|Shakira|Fijación Oral Volumen 1|2005|La Tortura
+B|Backstreet Boys|Never Gone|2005|Incomplete
+B|Amerie|Touch|2005|1 Thing
+B|Ray J|Raydiation|2005|One Wish
+B|Natalie|Natalie|2005|Goin' Crazy
+B|Bon Jovi|Have a Nice Day|2005|Who Says You Can't Go Home
+B|Jennifer Lopez|Rebirth|2005|Get Right
+B|Toby Keith|Honkytonk University|2005|As Good As I Once Was
+B|Brooke Valentine|Chain Letter|2005|Girlfight
+B|The Click Five|Greetings from Imrie House|2005|Just the Girl
+E|Madonna|Confessions on a Dance Floor|2005|Hung Up
+B|Mike Jones|Who Is Mike Jones?|2005|Back Then
+B|Three 6 Mafia|Most Known Unknown|2005|Stay Fly
+B|Keyshia Cole|The Way It Is|2005|Love
+B|112|Pleasure & Pain|2005|U Already Know
+B|Faith Hill|Fireflies|2005|Mississippi Girl
+E*|Nelly, Paul Wall & Ali & Gipp|6 Pack: Nelly - EP|2005|Grillz
+E*|Cascada|3D|2005|Everytime We Touch
+E*|Eminem|Curtain Call: The Hits|2005|Shake That; When I'm Gone
+B*|Ying Yang Twins|Legendary Status: Ying Yang Twins Greatest Hits|2005|Wait (The Whisper Song)
+E|Gwen Stefani|The Sweet Escape|2006|The Sweet Escape; Wind It Up
+B|Cassie|Cassie|2006|Me & U
+B|Yung Joc|New Joc City|2006|It's Goin' Down; I Know You See It
+E|Rihanna|A Girl Like Me|2006|SOS; Unfaithful; Break It Off
+B|Gym Class Heroes|As Cruel As School Children|2006|Cupid's Chokehold
+B|Dem Franchize Boyz|On Top of Our Game|2006|Lean Wit It, Rock Wit It; I Think They Like Me
+B|Jim Jones|Hustler's P.O.M.E. (Product Of My Environment)|2006|We Fly High
+B|Unk|Beat'n Down Yo Block|2006|Walk It Out; 2 Step
+E|Christina Aguilera|Back to Basics|2006|Ain't No Other Man
+B|Ludacris|Release Therapy|2006|Money Maker; Runaway Love
+B|Bubba Sparxxx|The Charm|2006|Ms. New Booty
+B|Diddy|Press Play|2006|Last Night
+B|Omarion|21|2006|Ice Box
+E|T.I.|King|2006|What You Know; Why You Wanna
+B|Robin Thicke|The Evolution of Robin Thicke|2006|Lost Without U
+B|Bow Wow|The Price of Fame|2006|I'm a Flirt; Shortie Like Mine; Outta My System
+B|E-40|My Ghetto Report Card|2006|U and Dat
+B|The Red Jumpsuit Apparatus|Don't You Fake It|2006|Face Down
+B|Nick Lachey|What's Left of Me|2006|What's Left of Me
+B|Field Mob|Light Poles and Pine Trees|2006|So What
+B|Cherish|Unappreciated|2006|Do It to It
+B|Chingy|Hoodstar|2006|Pullin' Me Back
+B|Kelis|Kelis Was Here|2006|Bossy
+B|Jibbs|Jibbs Featuring Jibbs|2006|Chain Hang Low
+B|Ciara|The Evolution|2006|Like a Boy; Promise; Get Up
+B|JoJo|The High Road|2006|Too Little Too Late
+B|Busta Rhymes|The Big Bang|2006|Touch It
+B|BOYS LIKE GIRLS|Boys Like Girls|2006|The Great Escape
+B|Evanescence|The Open Door|2006|Call Me When You're Sober
+B|Danity Kane|Danity Kane|2006|Show Stopper
+B|Jeezy|The Inspiration|2006|Go Getta
+B|Hellogoodbye|Zombies! Aliens! Vampires! Dinosaurs!|2006|Here (In Your Arms)
+B|Teddy Geiger|Underage Thinking|2006|For You I Will (Confidence)
+B*|E-40, Lil Jon, Sean Paul & YoungBloodZ|Snap Yo Fingers - Single|2006|Snap Yo Fingers
+B|Young Dro|Best Thang Smokin'|2006|Shoulder Lean
+E*|Beyoncé|B'Day Deluxe Edition|2006|Beautiful Liar
+B|Blue October|Foiled|2006|Hate Me
+B*|Taylor Hicks|Do I Make You Proud / Takin' It to the Streets - Single|2006|Do I Make You Proud
+E|Sara Bareilles|Little Voice|2007|Love Song
+E|Chris Brown|Exclusive|2007|With You; Kiss Kiss
+B|Mims|Music Is My Savior|2007|This Is Why I'm Hot
+E|Timbaland|Shock Value|2007|The Way I Are; Give It to Me
+E|Soulja Boy Tell 'Em|souljaboytellem.com|2007|Crank That (Soulja Boy)
+E|Colbie Caillat|Coco|2007|Bubbly; Realize
+E|Miley Cyrus|Meet Miley Cyrus|2007|See You Again
+E|Sean Kingston|Sean Kingston|2007|Beautiful Girls; Take You There
+B|Metro Station|Metro Station|2007|Shake It
+B|Huey|Notebook Paper|2007|Pop, Lock & Drop It
+E|M.I.A.|Kala|2007|Paper Planes
+B|Lloyd|Street Love|2007|You; Get It Shawty (Main)
+B|Elliott Yamin|Elliott Yamin|2007|Wait for You
+B|Fabolous|From Nothin' to Somethin'|2007|Make Me Better
+B|Wyclef Jean|Carnival, Vol. II: Memoirs of an Immigrant|2007|Sweetest Girl (Dollar Bill)
+B|Bone Thugs-n-Harmony|Strength & Loyalty|2007|I Tried
+B|Plies|The Real Testament|2007|Shawty; Hypnotized
+B|Lupe Fiasco|Lupe Fiasco's The Cool|2007|Superstar
+B|J. Holiday|Back of My Lac'|2007|Suffocate; Bed
+B|The Veronicas|Hook Me Up|2007|Untouched
+B|Kelly Clarkson|My December|2007|Never Again
+B|Baby Bash|Cyclone|2007|Cyclone
+B|Rich Boy|Rich Boy|2007|Throw Some D's
+B|The-Dream|Lovehate|2007|I Luv Your Girl
+B|Paula DeAnda|Paula DeAnda|2006|Walk Away (Remember Me)
+B|Mary J. Blige|Growing Pains|2007|Just Fine
+B|Pretty Ricky|Late Night Special|2007|On the Hotline
+E|Kid Rock|Rock N Roll Jesus|2007|All Summer Long
+B|Lifehouse|Who We Are|2007|First Time
+B|Trey Songz|Trey Day|2007|Can't Help But Wait
+B|50 Cent|Curtis|2007|Ayo Technology
+B|Crime Mob|Hated On Mostly|2007|Rock Yo Hips
+B|R. Kelly|Double Up|2007|Same Girl
+E*|Chris Brown|Forever - EP|2007|Forever
+E*|Rihanna|Good Girl Gone Bad: Reloaded|2007|Take a Bow; Disturbia
+B*|Shop Boyz|Street Swag, Vol. 2|2007|Party Like a Rockstar
+B*|Hurricane Chris|A Bay Bay - EP|2007|A Bay Bay
+B*|John Mayer|Say - Single|2007|Say
+B*|David Banner|The Greatest Story Ever Told|2007|Get Like Me
+E|USHER|Here I Stand|2008|Love In This Club
+E|The All-American Rejects|When the World Comes Down|2008|Gives You Hell
+B|Jamie Foxx|Intuition|2008|Blame It
+E|Natasha Bedingfield|Pocketful Of Sunshine|2008|Pocketful of Sunshine; Love Like This
+B|Mariah Carey|E=MC2|2008|Touch My Body
+E|Madonna|Hard Candy|2008|4 Minutes
+B|Finger Eleven|Them vs. You vs. Me|2007|Paralyzer
+B|Shinedown|The Sound of Madness|2008|Second Chance
+B|Kardinal Offishall|Not 4 Sale|2008|Dangerous
+B|3OH!3|Want|2008|Don't Trust Me
+B|Kevin Rudolf|In the City|2008|Let It Rock [Edited]
+B|Danity Kane|Welcome to the Dollhouse|2008|Damaged
+B|Webbie|Savage Life 2|2008|Independent
+B|T-Pain|Thr33 Ringz|2008|Can't Believe It
+E|The Pussycat Dolls|Doll Domination|2008|When I Grow Up; I Hate This Part
+B|Colby O'Donis|Colby O|2008|What You Got [Main]
+E|Nickelback|Dark Horse|2008|Gotta Be Somebody; If Today Was Your Last Day
+B|3 Doors Down|3 Doors Down|2008|It's Not My Time
+E|Akon|Freedom|2008|Beautiful; Right Now (Na Na Na)
+B|Secondhand Serenade|A Twist In My Story|2008|Fall For You
+B|Young Jeezy|The Recession|2008|Put On
+B|David Cook|David Cook|2008|The Time of My Life
+B|Three 6 Mafia|Last 2 Walk|2008|Lolli Lolli (Pop That Body) [Intro]
+B|Jonas Brothers|A Little Bit Longer|2008|Burnin' Up
+B|Rick Ross|Trilla|2008|The Boss
+B|Gavin DeGraw|Gavin DeGraw|2008|In Love With a Girl
+B|The Game|LAX|2008|My Life
+B|John Legend|Evolver|2008|Green Light
+E|Miley Cyrus|Breakout|2008|7 Things
+B|Billy Currington|Little Bit of Everything|2008|People Are Crazy
+B|Michael Franti & Spearhead|All Rebel Rockers|2008|Say Hey (I Love You)
+B|Saving Abel|Saving Abel|2008|Addicted
+B|2 Pistols|Death Before Dishonor|2008|She Got It
+B|Plies|Definition of Real|2008|Bust It Baby, Pt. 2
+E|Estelle|Shine|2008|American Boy
+B*|Trace Adkins|The Definitive Greatest Hits: Til the Last Shot's Fired|2008|You're Gonna Miss This
+B*|Gavin Rossdale|Wanderlust|2008|Love Remains the Same
+E|Flo Rida|R.O.O.T.S.|2009|Right Round; Sugar
+B|The Fray|The Fray|2009|You Found Me; Never Say Never
+B|Pitbull|Pitbull Starring In: Rebelution|2009|I Know You Want Me (Calle Ocho); Hotel Room Service
+B|Jesse McCartney|Departure: Recharged|2009|Leavin'; How Do You Sleep?
+B|Sean Kingston|Tomorrow|2009|Fire Burning
+B|Jeremih|Jeremih|2009|Birthday Sex
+B|Mariah Carey|Memoirs of an imperfect Angel|2009|Obsessed
+B|Cobra Starship|Hot Mess|2009|Good Girls Go Bad
+B|Eminem|Relapse|2009|Crack a Bottle
+B|Keri Hilson|In a Perfect World...|2009|Turnin' Me On; Knock You Down
+B|Jordin Sparks|Battlefield|2009|Battlefield
+E|Shakira|She Wolf|2009|She Wolf
+B|Mario|D.N.A.|2009|Break Up
+B|Colbie Caillat|Breakthrough|2009|Fallin' for You
+B|Fabolous|Loso's Way|2009|Throw It In the Bag
+B|Asher Roth|Asleep In the Bread Aisle|2009|I Love College
+B|Jason Aldean|Wide Open|2009|Big Green Tractor
+E|Green Day|21st Century Breakdown|2009|21 Guns
+B|The-Dream|Love Vs Money|2009|Rockin' That Thang (Edited)
+B|Brad Paisley|American Saturday Night|2009|Then
+B|Rob Thomas|Cradlesong|2009|Her Diamonds
+E|Justin Bieber|My World|2009|One Time
+B|Kristinia DeBarge|Exposed|2009|Goodbye
+B|Jim Jones|Pray IV Reign|2009|Pop Champagne
+B|Maxwell|BLACKsummers'night|2009|Pretty Wings (Uncut)
+E*|Miley Cyrus|Hannah Montana: The Movie (Original Motion Picture Soundtrack)|2009|The Climb
+E*|Drake|So Far Gone|2009|Best I Ever Had
+B*|LINKIN PARK|New Divide - EP|2009|New Divide
+B|P!nk|Can't Take Me Home|2000|There You Go; Most Girls
+B|Lady A|Lady Antebellum|2008|I Run to You
+# --- The 2000s chart songs the script missed, found by hand (2026-12) ---
+B|J-Kwon|Hood Hop|2004|Tipsy
+B|Eamon|I Don't Want You Back|2004|F**k It (I Don't Want You Back)
+B|G-Unit|Beg for Mercy|2003|Wanna Get to Know You
+B|Omarion|O|2005|O
+B|Fat Joe|Me, Myself & I|2006|Make It Rain
+B|Snoop Dogg|Ego Trippin'|2008|Sensual Seduction
+B|Snoop Dogg|Tha Blue Carpet Treatment|2006|That's That
+B|Mystikal|Let's Get Ready|2000|Danger (Been So Long)
+B|Lil' Mo|Based on a True Story|2001|Superwoman, Pt. II
+B|Da Brat|Unrestricted|2000|What'Chu Like
+B|2Pac|Better Dayz|2002|Thugz Mansion
+B|Kevon Edmonds|24/7|1999|24/7
+B|Webbie|Savage Life|2005|Give Me That
+B|T.I.|T.I. vs T.I.P.|2007|Big Things Poppin' (Do It)
