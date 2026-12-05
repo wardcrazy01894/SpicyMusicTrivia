@@ -497,16 +497,17 @@ describe('filtered dailies on the real catalogue', () => {
   })
 
   it('the 80s, Alternative, R&B and 60s Rock have every daily but Cover Story; the 70s and two decade-and-genre mixes have the song games and the mixed ones', () => {
-    for (const f of [
-      decade(1980),
-      genre('Alternative'),
-      genre('R&B'),
-      { decades: [1960], genres: ['Rock'] } as Filter,
-    ])
+    for (const f of [decade(1980), genre('Alternative'), genre('R&B')])
       has(
         f,
         MODES.filter((m) => m !== 'cover'),
       )
+    // 60s Rock is thick with self-titled debuts, which Whose Album? leaves
+    // out (the title is the answer): too few albums left for its daily.
+    has(
+      { decades: [1960], genres: ['Rock'] } as Filter,
+      MODES.filter((m) => m !== 'cover' && m !== 'whose'),
+    )
     for (const f of [
       decade(1970),
       { decades: [2010], genres: ['Pop'] } as Filter,

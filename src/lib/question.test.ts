@@ -45,6 +45,20 @@ describe('buildQuestion', () => {
     expect(isRight(q, 'Amber Nights Vol 2')).toBe(false)
   })
 
+  it('asks the artist for a "Whose Album?" track list (issue #71)', () => {
+    const q = buildQuestion(ix, 'whose:al1000')!
+    expect(q.kind).toBe('whose')
+    expect(q.answer).toBe('The Ambers')
+    expect(q.song).toBeUndefined()
+    expect(q.choices).toHaveLength(4)
+    expect(new Set(q.choices).size).toBe(4)
+    expect(q.choices).toContain('The Ambers')
+    for (const c of q.choices) expect(ix.artistNames).toContain(c)
+    expect(isRight(q, 'the ambers')).toBe(true)
+    expect(isRight(q, 'Amber Nights Vol 1')).toBe(false)
+    expect(recapLabel(q)).toBe('Amber Nights Vol 1 — The Ambers')
+  })
+
   it('never offers a songs-only record as an album', () => {
     const c = makeCatalog(40, 30)
     // Every album but the one asked about and three others is songs-only.

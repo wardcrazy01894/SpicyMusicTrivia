@@ -35,6 +35,7 @@ export const ANSWER_LIST: Record<
   clip: 'songTitles',
   finish: null,
   lyric: 'artistNames',
+  whose: 'artistNames',
 }
 
 export const PROMPT: Record<Kind, string> = {
@@ -43,6 +44,7 @@ export const PROMPT: Record<Kind, string> = {
   clip: 'What song is this?',
   finish: 'How does the line end?',
   lyric: 'Who sang it?',
+  whose: 'Whose album is this?',
 }
 
 export const PLACEHOLDER: Record<Kind, string> = {
@@ -51,6 +53,7 @@ export const PLACEHOLDER: Record<Kind, string> = {
   clip: 'Type a song title…',
   finish: 'Type the missing words…',
   lyric: 'Type an artist…',
+  whose: 'Type an artist…',
 }
 
 /** The button that buys the next hint, by kind and current stage. */
@@ -60,6 +63,7 @@ export const NEXT_HINT: Record<Kind, [string, string, string]> = {
   clip: ['Play 6 seconds', 'Play 15 + the artist', 'Show 4 choices'],
   finish: ['Show the artist', 'Show the song', 'Show 4 choices'],
   lyric: ['Show two more lines', 'Show the song', 'Show 4 choices'],
+  whose: ['Show the hits', 'Show the album', 'Show 4 choices'],
 }
 
 /** Seconds of the clip you may hear at each stage. */
@@ -132,7 +136,9 @@ export function buildQuestion(ix: Index, key: string): Question | null {
   if (!item) return null
   const { kind } = item
   const song =
-    kind === 'tracks' || kind === 'cover' ? undefined : ix.song.get(item.id)
+    kind === 'tracks' || kind === 'cover' || kind === 'whose'
+      ? undefined
+      : ix.song.get(item.id)
   const album = ix.album.get(song ? song.al : item.id)
   const artist = album && ix.artist.get(album.a)
   if (!album || !artist) return null
@@ -158,7 +164,7 @@ export function buildQuestion(ix: Index, key: string): Question | null {
       ]),
     }
   }
-  if (kind === 'cover' || kind === 'lyric')
+  if (kind === 'cover' || kind === 'lyric' || kind === 'whose')
     return {
       ...base,
       answer: artist.n,

@@ -63,6 +63,48 @@ const last = <T,>(xs: T[]): T => xs[xs.length - 1]
 const hint = (name: RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }))
 
+describe('Whose Album? (issue #71)', () => {
+  it('hides the hits first, shows them at hint 1, and names the album at hint 2 — never the artist', () => {
+    render(<Harness k="whose:al1000" />)
+    expect(screen.getByText(/Whose album is this\?/)).toBeTruthy()
+    expect(screen.getAllByLabelText('Hidden: a hit')).toHaveLength(3)
+    expect(screen.getByText('Amber Song 0-1')).toBeTruthy()
+    expect(screen.queryByText(/The Ambers/)).toBeNull()
+    expect(screen.queryByText(/Amber Nights Vol 1/)).toBeNull()
+
+    hint(/Show the hits \(75 pts\)/)
+    expect(screen.queryAllByLabelText('Hidden: a hit')).toHaveLength(0)
+    expect(screen.queryByText(/The Ambers/)).toBeNull()
+
+    hint(/Show the album \(50 pts\)/)
+    expect(screen.getByText(/Amber Nights Vol 1 · /)).toBeTruthy()
+    expect(screen.queryByText(/The Ambers/)).toBeNull()
+  })
+
+  it('keeps a track that names the artist blacked out until the reveal', () => {
+    const c = makeCatalog(30, 20)
+    c.albums[0].tr[1] = 'Ballad of the Ambers'
+    const x = buildIndex(c)
+    const Card = () => {
+      const [state, setState] = useState(newQuestion)
+      return (
+        <QuestionCard
+          ix={x}
+          question={buildQuestion(x, 'whose:al1000')!}
+          state={state}
+          onChange={setState}
+        />
+      )
+    }
+    render(<Card />)
+    hint(/Show the hits/)
+    expect(screen.getByLabelText('Hidden: names the artist')).toBeTruthy()
+    expect(screen.queryByText('Ballad of the Ambers')).toBeNull()
+    hint(/I don’t know/)
+    expect(screen.queryByLabelText('Hidden: names the artist')).toBeNull()
+  })
+})
+
 describe('Track List', () => {
   it('hides the hits first, shows them at hint 1, and names the artist at hint 2', () => {
     render(<Harness k="tracks:al1000" />)

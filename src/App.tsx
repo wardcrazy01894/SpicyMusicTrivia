@@ -663,42 +663,45 @@ export function App() {
 
             <h3 className="shelf-title">Or pick your game</h3>
             <div className="modes">
-              {/* Needle Drop has the top of the page to itself. */}
-              {KINDS.filter((k) => k !== 'clip').map((kind: Kind) => {
-                const d = dailyState(kind)
-                return (
-                  <section key={kind} className={`mode mode-${kind}`}>
-                    <div className="mode-emoji" aria-hidden="true">
-                      {MODE_EMOJI[kind]}
-                    </div>
-                    <h2>{MODE_LABEL[kind]}</h2>
-                    <p className="muted">{MODE_BLURB[kind]}</p>
-                    <p className="mode-streak">
-                      {d.streak > 0 ? `🔥 ${d.streak}-day streak` : ' '}
-                    </p>
-                    <button
-                      type="button"
-                      className="primary"
-                      disabled={d.blocked}
-                      onClick={() => setView({ screen: 'daily', mode: kind })}
-                    >
-                      {d.blocked
-                        ? 'Not enough music'
-                        : d.done
-                          ? `Daily done · ${d.points}`
-                          : d.started
-                            ? 'Continue daily'
-                            : 'Play daily'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setView({ screen: 'free', mode: kind })}
-                    >
-                      Free play
-                    </button>
-                  </section>
-                )
-              })}
+              {/* Needle Drop has the top of the page to itself; Whose
+                  Album? sits beside its sibling, Track List. */}
+              {KINDS.filter((k) => k !== 'clip')
+                .flatMap((k): Kind[] => (k === 'tracks' ? [k, 'whose'] : [k]))
+                .map((kind: Kind) => {
+                  const d = dailyState(kind)
+                  return (
+                    <section key={kind} className={`mode mode-${kind}`}>
+                      <div className="mode-emoji" aria-hidden="true">
+                        {MODE_EMOJI[kind]}
+                      </div>
+                      <h2>{MODE_LABEL[kind]}</h2>
+                      <p className="muted">{MODE_BLURB[kind]}</p>
+                      <p className="mode-streak">
+                        {d.streak > 0 ? `🔥 ${d.streak}-day streak` : ' '}
+                      </p>
+                      <button
+                        type="button"
+                        className="primary"
+                        disabled={d.blocked}
+                        onClick={() => setView({ screen: 'daily', mode: kind })}
+                      >
+                        {d.blocked
+                          ? 'Not enough music'
+                          : d.done
+                            ? `Daily done · ${d.points}`
+                            : d.started
+                              ? 'Continue daily'
+                              : 'Play daily'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setView({ screen: 'free', mode: kind })}
+                      >
+                        Free play
+                      </button>
+                    </section>
+                  )
+                })}
             </div>
 
             <h3 className="shelf-title">Through the decades</h3>

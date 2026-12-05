@@ -469,6 +469,9 @@ button.link {
 .mode-spin {
   --tint: #ffc233;
 }
+.mode-whose {
+  --tint: #ff9f43;
+}
 .mode-crates {
   --tint: #c58cff;
 }

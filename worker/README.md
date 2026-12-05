@@ -37,7 +37,7 @@ All routes are `POST` with JSON:
 | `/bug`      | `message, context, logs`           | `url` of the GitHub issue                    |
 
 `board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`,
-`spin`
+`spin`, `whose`
 (`BOARDS` in `api-lib.mjs`, the same ids as `MODES` in `src/types.ts`),
 optionally followed by a music filter — `~d` and decades, `~g` and genres,
 e.g. `mix~d1980.1990~gpop.rock` — which makes it that filtered daily's own

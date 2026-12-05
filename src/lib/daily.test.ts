@@ -87,6 +87,55 @@ describe('cooldownFor', () => {
   })
 })
 
+describe('"Whose Album?" joins at the end (issue #71)', () => {
+  it("keeps KINDS (the mixed games' plan) and appends the new game to MODES", () => {
+    expect(KINDS).toEqual(['tracks', 'cover', 'clip', 'finish', 'lyric'])
+    expect(MODES).toEqual([
+      'mix',
+      'tracks',
+      'cover',
+      'clip',
+      'finish',
+      'lyric',
+      'eras',
+      'spin',
+      'whose',
+    ])
+  })
+
+  it("leaves every older game's lineups exactly as they were drawn without it", () => {
+    const ix = buildIndex(makeCatalog(60, 45))
+    const older = MODES.filter((m) => m !== 'whose')
+    // drawDay as it was before the new game: the same walk, older games only.
+    const history: Record<string, string[]>[] = []
+    for (let n = 0; n < 45; n++) {
+      const date = addDays(EPOCH_DATE_KEY, n)
+      const used = new Set<string>()
+      const today: Record<string, string[]> = {}
+      for (const mode of older) {
+        const window = cooldownWindow(ix, mode)
+        const recent = new Set(
+          (window > 0 ? history.slice(-window) : []).flatMap((d) => d[mode]),
+        )
+        today[mode] = selectBoard(
+          ix.pools,
+          mode,
+          dateSeed(mode, date),
+          recent,
+          used,
+        ).map((it) => it.key)
+      }
+      history.push(today)
+      const now = dayLineups(ix, date)
+      for (const mode of older)
+        expect(
+          now[mode].map((it) => it.key),
+          `${mode} ${date}`,
+        ).toEqual(today[mode])
+    }
+  })
+})
+
 describe('dayLineups', () => {
   const ix = buildIndex(makeCatalog(60, 45))
   const day = (n: number) => addDays(EPOCH_DATE_KEY, n)
