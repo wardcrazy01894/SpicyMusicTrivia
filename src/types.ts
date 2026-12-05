@@ -85,9 +85,16 @@ export interface Catalog {
  *   clip    a few seconds of a song   → name the song
  *   finish  a lyric with a gap        → type the missing words
  *   lyric   the opening lines         → name the artist
+ *   whose   the track list            → name the artist
+ *
+ * KINDS is the one-of-each plan of the mixed games (the Mixtape and the
+ * decade games), so it stays these five: adding to it would re-roll every
+ * mixed daily. "Whose Album?" (whose) has a game of its own and is in
+ * ALL_KINDS — the pools, the index — but never in a mixed game.
  */
-export type Kind = 'tracks' | 'cover' | 'clip' | 'finish' | 'lyric'
+export type Kind = 'tracks' | 'cover' | 'clip' | 'finish' | 'lyric' | 'whose'
 export const KINDS: Kind[] = ['tracks', 'cover', 'clip', 'finish', 'lyric']
+export const ALL_KINDS: Kind[] = [...KINDS, 'whose']
 
 /**
  * An era: the five stretches of time the decade games are played over. The
@@ -120,7 +127,7 @@ export function eraOf(year: number): Era {
  * games are drawn in this order, so appending never changes the others.
  */
 export type Mode = 'mix' | Kind | 'eras' | 'spin'
-export const MODES: Mode[] = ['mix', ...KINDS, 'eras', 'spin']
+export const MODES: Mode[] = ['mix', ...KINDS, 'eras', 'spin', 'whose']
 /** The games whose five questions are of five different kinds. */
 export const isMixed = (mode: Mode): mode is 'mix' | 'eras' | 'spin' =>
   mode === 'mix' || mode === 'eras' || mode === 'spin'
@@ -138,6 +145,7 @@ export const MODE_LABEL: Record<Mode, string> = {
   lyric: 'Who Sang It?',
   eras: 'Time Machine',
   spin: 'Decade Roulette',
+  whose: 'Whose Album?',
 }
 export const MODE_EMOJI: Record<Mode, string> = {
   mix: '📼',
@@ -148,6 +156,7 @@ export const MODE_EMOJI: Record<Mode, string> = {
   lyric: '✍️',
   eras: '⏳',
   spin: '🎰',
+  whose: '📀',
 }
 export const MODE_BLURB: Record<Mode, string> = {
   mix: 'One of everything: an album, a cover, a clip and two lyrics.',
@@ -158,6 +167,7 @@ export const MODE_BLURB: Record<Mode, string> = {
   lyric: 'The opening lines. Who’s singing?',
   eras: 'Five questions, five eras: start in the 60s and ride to today.',
   spin: 'Spin the wheel. Wherever it stops, that’s your decade.',
+  whose: 'Here’s the track list. Name the artist.',
 }
 
 /**

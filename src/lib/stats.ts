@@ -72,7 +72,7 @@ export interface PlayerStats {
     /** Dailies scored the maximum. */
     perfect: number
   }
-  /** The eight games, in MODES order — played or not. */
+  /** The nine games, in MODES order — played or not. */
   games: GameStats[]
 }
 

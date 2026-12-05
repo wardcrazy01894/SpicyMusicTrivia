@@ -26,7 +26,7 @@
  * The day rolls over at the PLAYER'S local midnight (Wordle-style).
  */
 import type { Era, Kind, Mode, Tier } from '../types'
-import { ERAS, KINDS, MODES, isMixed } from '../types'
+import { ALL_KINDS, ERAS, KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 import { boardId } from './board'
 import { type Filter, NO_FILTER, canonical, isActive, matches } from './filter'
@@ -403,7 +403,7 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
     // back on: a board that could run out of easy questions is simply not
     // offered (dailyAvailable).
     const pools = {} as Record<Kind, Item[]>
-    for (const kind of KINDS)
+    for (const kind of ALL_KINDS)
       pools[kind] = ix.pools[kind].filter(
         (it) => easyUnder(filter, it) && matches(filter, it),
       )
@@ -549,7 +549,7 @@ function deepWalk(ix: Index, mode: Mode): BoardWalk {
   let walk = boards.get(mode)
   if (!walk) {
     const pools = {} as Record<Kind, Item[]>
-    for (const kind of KINDS)
+    for (const kind of ALL_KINDS)
       pools[kind] = ix.pools[kind].filter((it) => DEEP_TIERS.includes(it.tier))
     const artists = Math.min(
       ...(isMixed(mode) ? KINDS : [mode]).map(

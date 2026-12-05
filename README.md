@@ -19,16 +19,17 @@ Free · no sign-up · no ads · five questions a day
 
 <br />
 
-## 🎛️ Six ways to play…
+## 🎛️ Seven ways to play…
 
 |     | Game                 | You get                                     | You name   |
 | :-: | -------------------- | ------------------------------------------- | ---------- |
-| 📼  | **Daily Mixtape**    | one question from each game below           | everything |
+| 📼  | **Daily Mixtape**    | one question from each of the next five     | everything |
 | 💿  | **Track List**       | an album's track list, the hits blacked out | the album  |
 | 🖼️  | **Cover Story**      | a very pixelated album cover, nothing else  | the artist |
 | 🎧  | **Needle Drop**      | two seconds of a song                       | the song   |
 | 🎤  | **Finish the Lyric** | a line that stops short                     | the ending |
 | ✍️  | **Who Sang It?**     | a song's opening lines                      | the artist |
+| 📀  | **Whose Album?**     | an album's track list, the hits blacked out | the artist |
 
 ### 🕰️ …and three ways through the decades
 
@@ -77,13 +78,13 @@ leaderboard.
 
 Every question climbs the same ladder. Answer early and it's worth more.
 
-| You answer…          | Points  | 💿 Track List  | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? |
-| -------------------- | :-----: | -------------- | ------------------ | -------------- | ------------------- | --------------- |
-| 🟩 cold              | **100** | deep cuts only | 16-pixel cover     | 2 seconds      | just the line       | two lines       |
-| 🟨 after one hint    | **75**  | + the hits     | sharper + the year | 6 seconds      | + the artist        | four lines      |
-| 🟧 after two         | **50**  | + the artist   | sharper + songs    | 15 s + artist  | + the song          | + the song      |
-| 🟥 from four choices | **25**  | tap one        | tap one            | tap one        | tap one             | tap one         |
-| ⬛ wrong tap / pass  |    0    |                |                    |                |                     |                 |
+| You answer…          | Points  | 💿 Track List  | 🖼️ Cover Story     | 🎧 Needle Drop | 🎤 Finish the Lyric | ✍️ Who Sang It? | 📀 Whose Album? |
+| -------------------- | :-----: | -------------- | ------------------ | -------------- | ------------------- | --------------- | --------------- |
+| 🟩 cold              | **100** | deep cuts only | 16-pixel cover     | 2 seconds      | just the line       | two lines       | deep cuts only  |
+| 🟨 after one hint    | **75**  | + the hits     | sharper + the year | 6 seconds      | + the artist        | four lines      | + the hits      |
+| 🟧 after two         | **50**  | + the artist   | sharper + songs    | 15 s + artist  | + the song          | + the song      | + the album     |
+| 🟥 from four choices | **25**  | tap one        | tap one            | tap one        | tap one             | tap one         | tap one         |
+| ⬛ wrong tap / pass  |    0    |                |                    |                |                     |                 |                 |
 
 A wrong typed guess costs you a hint. Typed answers autocomplete, so nobody
 loses points to spelling _Lynyrd Skynyrd_.

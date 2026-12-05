@@ -2,10 +2,13 @@
 
 ## The games
 
-Five kinds of question, and three games that mix them. Internally a kind
-is a `Kind` and a game is a `Mode` (`src/types.ts`); the mode id (`mix`,
-`tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`, `spin`) keys every
-save, streak and leaderboard — never rename one.
+Six kinds of question, and three games that mix five of them. Internally a
+kind is a `Kind` and a game is a `Mode` (`src/types.ts`); the mode id (`mix`,
+`tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`, `spin`, `whose`) keys
+every save, streak and leaderboard — never rename one. `KINDS` is the five
+the mixed games draw one of each from; Whose Album? (`whose`, added for
+issue #71, appended at the end of `MODES`) is in `ALL_KINDS` only and never
+in a mixed game, so adding it re-rolled none of the others.
 
 | Game                | Id       | You see                                  | You answer                       |
 | ------------------- | -------- | ---------------------------------------- | -------------------------------- |
@@ -15,9 +18,11 @@ save, streak and leaderboard — never rename one.
 | 🎧 Needle Drop      | `clip`   | two seconds of a song                    | the song title (autocomplete)    |
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
+| 📀 Whose Album?     | `whose`  | the album's track list, hits blacked out | the artist (autocomplete)        |
 
 The home screen leads with **Needle Drop** (the headliner), then the Daily
-Mixtape, then the other four games. That is presentation only: the order a
+Mixtape, then the other five games (Whose Album? beside its sibling, Track
+List). That is presentation only: the order a
 day's games are drawn in (`MODES`) is unchanged.
 
 Every game also has a **Deep Cuts** daily from 2026-12-10 — a second daily
@@ -133,10 +138,11 @@ easy questions where a player has picked their decade or genre.
 On the catalogue of 2026-12-04 as the 2020s chart songs left it (the 2010s
 the 2000s and the 1990s came in later that night and the 1980s and 1970s the next morning, and can only have added to this: the
 dataset guard holds each of these as a floor; the catalogue is now 5,132 albums and
-songs-only records, 7,606 songs) that is: all eight games under the 60s, the 90s, the 2000s, the
+songs-only records, 7,606 songs) that is: all nine games under the 60s, the 90s, the 2000s, the
 2010s, the 2020s, Pop, Rock, Hip-Hop, Country, Gospel & Worship, 2020s Pop
 or 2020s Country; all but Cover Story under the 80s, Alternative, R&B and
-60s Rock; the three song games and the three mixed games (Mixtape, Time
+60s Rock (Whose Album? excepted under 60s Rock: its self-titled debuts
+leave too few albums); the three song games and the three mixed games (Mixtape, Time
 Machine, Decade Roulette) under the 70s, 2010s Pop, 2010s Gospel & Worship
 and 2020s Hip-Hop; the three mixed games only under "Other" and eighteen
 decade-and-genre pairs (2000s Gospel & Worship; 60s Pop and R&B; 70s, 80s,
@@ -203,12 +209,12 @@ None of it touches a score or a lineup. Add to it freely; keep it subtle.
 One ladder for every kind (`src/lib/game.ts`): the earlier you answer, the
 more it is worth.
 
-| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    |
-| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- |
-| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       |
-| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      |
-| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year |
-| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    |
+| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    | Whose Album?     |
+| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- | ---------------- |
+| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       | deep cuts only   |
+| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      | + the hits       |
+| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year | + album and year |
+| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    | four artists     |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
   artist or track title in the catalogue. Song suggestions leave out tracks
@@ -230,6 +236,14 @@ more it is worth.
   stage 0, as bars as wide as the title. A track carrying the album's own
   title stays blacked out until the reveal. An album needs at least four
   tracks left on show to be asked.
+- **Whose Album?:** the same sleeve, but the artist is the answer. The hits
+  are blacked out at stage 0; a track that names the artist (`namesArtist`:
+  the whole name less a leading "The", or a distinctive word of four letters
+  or more) stays blacked out until the reveal, and the title track — no clue
+  to the artist — stays on show. Self-titled albums are never asked (the
+  album, hint 2, would be the answer), and at least four tracks must be left
+  on show (`whoseHidden`). Wrong choices are other artists, as in Cover
+  Story.
 - **Cover Story:** the artwork is the whole question — the album's name is
   never shown before the reveal, and the songs named at hint 2 never include
   a title track. The cover is requested from Apple at 16, 32
@@ -311,9 +325,10 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   questions keep the album's tier. So a lesser single on a famous album is
   no longer an official-daily question, and is still an easy one for
   whoever picks its decade or genre.
-- **The six games of a day are drawn together**, in `MODES` order, sharing a
+- **A day's games are drawn together**, in `MODES` order, sharing a
   set of the artists already used: a game prefers an artist nobody else has
-  asked about that day, so playing all six does not spoil one with another.
+  asked about that day, so playing them all does not spoil one with another.
+  A game appended to `MODES` comes last, so it never changes the others.
   It is a preference (step 1 of the fallbacks), not a guarantee.
 - **Cooldown:** an item that appeared in that game's recent lineups is
   skipped — 30 days, or fewer while the pool is small: the window never
@@ -504,7 +519,7 @@ follows the account; the page says so in one line.
 
 - **All games:** days with at least one daily finished, dailies finished,
   total points, perfect games (500).
-- **Per game** (its own daily, the eight in `MODES` order): days played,
+- **Per game** (its own daily, the nine in `MODES` order): days played,
   average and best score, the streak (`liveStreak` of the stored
   `stats:<board>`, and never less than the run of days saved here) and best
   streak, how often each mark came up (the share card's squares, with the
@@ -668,7 +683,7 @@ or any failure the screen offers Everyone and the player's own music,
 without counts, never an error. A list that has not come within four seconds
 is treated the same way, so the screen never sits waiting on it.
 
-**Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, eight
+**Boards:** one per game (`BOARDS` in `worker/api-lib.mjs` = `MODES`, nine
 of them), plus one per game and music filter: a game id followed by a
 canonical filter (`isBoard`, which re-checks the spelling `src/lib/board.ts`
 writes — order, range, no repeats, at most 200 characters — so one filter

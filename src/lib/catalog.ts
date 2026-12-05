@@ -3,7 +3,7 @@
  * of things each kind of question can ask about. Pure.
  */
 import type { Album, Artist, Catalog, Era, Kind, Song, Tier } from '../types'
-import { KINDS, eraOf } from '../types'
+import { ALL_KINDS, eraOf } from '../types'
 import { type Genre, genreOf } from './filter'
 import { matchKey } from './text'
 
@@ -12,7 +12,7 @@ export interface Item {
   /** `<kind>:<album or song id>` — what a saved lineup stores. */
   key: string
   kind: Kind
-  /** Album id (tracks, cover) or song id (clip, finish, lyric). */
+  /** Album id (tracks, cover, whose) or song id (clip, finish, lyric). */
   id: string
   tier: Tier
   /** Easy within its decade (Album.de): easy where the player picked decades. */
@@ -61,15 +61,21 @@ export function isTitleTrack(album: Album, track: string): boolean {
 }
 
 /** An album whose title names its artist — no good for "name the artist". */
-export function isSelfTitled(album: Album, artist: Artist): boolean {
-  const title = words(album.n)
+/**
+ * Does this title name the artist: the whole name (less a leading "The"), or
+ * any distinctive word of it ("Whitney" gives Whitney Houston away)?
+ */
+export function namesArtist(text: string, artist: Pick<Artist, 'n'>): boolean {
+  const title = words(text)
   const a = matchKey(artist.n).replace(/^the /, '')
-  // The whole name, or any distinctive word of it ("Whitney" by Whitney
-  // Houston gives the artist away just the same).
   return (
     title.includes(` ${a} `) ||
     a.split(' ').some((w) => w.length >= 4 && title.includes(` ${w} `))
   )
+}
+
+export function isSelfTitled(album: Album, artist: Artist): boolean {
+  return namesArtist(album.n, artist)
 }
 
 /** Track indexes hidden at the first stage of the track-list mode. */
@@ -77,6 +83,22 @@ export function hiddenTracks(album: Album): Set<number> {
   const hidden = new Set(album.h)
   album.tr.forEach((t, i) => {
     if (isTitleTrack(album, t)) hidden.add(i)
+  })
+  return hidden
+}
+
+/**
+ * Track indexes hidden at the first stage of "Whose Album?": the hits (back
+ * at hint 1) and any track that names the artist (kept back until the
+ * reveal). The title track is no clue to the artist and stays on show.
+ */
+export function whoseHidden(
+  album: Album,
+  artist: Pick<Artist, 'n'>,
+): Set<number> {
+  const hidden = new Set(album.h)
+  album.tr.forEach((t, i) => {
+    if (namesArtist(t, artist)) hidden.add(i)
   })
   return hidden
 }
@@ -126,6 +148,7 @@ export function buildIndex(catalog: Catalog): Index {
     clip: [],
     finish: [],
     lyric: [],
+    whose: [],
   }
   // `own` is a song: one with a rating of its own (Song.t) is asked at it,
   // flags and all; any other song, and every album, at the album's.
@@ -151,6 +174,11 @@ export function buildIndex(catalog: Catalog): Index {
     if (al.tr.length - hiddenTracks(al).size >= MIN_VISIBLE_TRACKS)
       add('tracks', al.id, al)
     if (al.art && !isSelfTitled(al, by)) add('cover', al.id, al)
+    if (
+      !isSelfTitled(al, by) &&
+      al.tr.length - whoseHidden(al, by).size >= MIN_VISIBLE_TRACKS
+    )
+      add('whose', al.id, al)
   }
   for (const s of catalog.songs) {
     const al = album.get(s.al)
@@ -160,7 +188,8 @@ export function buildIndex(catalog: Catalog): Index {
     if (s.ly && s.lm?.includes('o')) add('lyric', s.id, al, s)
   }
   const item = new Map<string, Item>()
-  for (const kind of KINDS) for (const it of pools[kind]) item.set(it.key, it)
+  for (const kind of ALL_KINDS)
+    for (const it of pools[kind]) item.set(it.key, it)
   return {
     catalog,
     artist,

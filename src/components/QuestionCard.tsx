@@ -127,6 +127,7 @@ export function QuestionCard({
       { at: 2, label: 'Song', value: song?.n ?? '' },
     ],
     lyric: [{ at: 2, label: 'Song', value: `${song?.n ?? ''} (${album.y})` }],
+    whose: [{ at: 2, label: 'Album', value: `${album.n} · ${album.y}` }],
   }[kind]
 
   const submit = (entered: string, tapped = false) =>
@@ -140,6 +141,15 @@ export function QuestionCard({
 
       {kind === 'tracks' && (
         <TrackList album={album} showHits={stage >= 1} done={done} />
+      )}
+
+      {kind === 'whose' && (
+        <TrackList
+          album={album}
+          artist={artist}
+          showHits={stage >= 1}
+          done={done}
+        />
       )}
 
       {kind === 'cover' && (

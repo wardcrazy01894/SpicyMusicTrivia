@@ -9,6 +9,8 @@ import {
   isFiller,
   isSelfTitled,
   isTitleTrack,
+  namesArtist,
+  whoseHidden,
 } from './catalog'
 import { makeCatalog } from '../test/fixture'
 
@@ -62,6 +64,31 @@ describe('title tracks and self-titled albums', () => {
       }),
     ).toBe(true)
     expect(isSelfTitled(album({}), { id: 'p', n: 'Prince' })).toBe(false)
+  })
+})
+
+describe('"Whose Album?" hides what names the artist', () => {
+  const prince = { id: 'prince', n: 'Prince' }
+  const stones = { id: 'stones', n: 'The Rolling Stones' }
+  it('spots a title that names the artist (whole name or a distinctive word)', () => {
+    expect(namesArtist('Prince Charming', prince)).toBe(true)
+    expect(namesArtist('Princess', prince)).toBe(false)
+    expect(namesArtist('Rolling Stones Blues', stones)).toBe(true)
+    expect(namesArtist('Stones in My Passway', stones)).toBe(true)
+    expect(namesArtist('Rock and Roll', stones)).toBe(false)
+  })
+  it('hides the hits and any track naming the artist, not the title track', () => {
+    const a = album({
+      tr: [
+        'Let’s Go Crazy',
+        'Purple Rain',
+        'Prince Charming',
+        'Rainy Day',
+        'Baby',
+      ],
+      h: [0],
+    })
+    expect([...whoseHidden(a, prince)].sort()).toEqual([0, 2])
   })
 })
 
@@ -121,6 +148,26 @@ describe('buildIndex', () => {
     const x = buildIndex(c)
     expect(x.pools.cover.map((i) => i.id)).not.toContain(c.albums[0].id)
     expect(x.pools.tracks.map((i) => i.id)).not.toContain(c.albums[1].id)
+  })
+  it('builds a "Whose Album?" pool: albums, never self-titled, never thin (issue #71)', () => {
+    expect(ix.pools.whose).toHaveLength(12)
+    expect(ix.pools.whose[0]).toMatchObject({
+      key: 'whose:al1000',
+      kind: 'whose',
+      id: 'al1000',
+      artist: 'artist-0',
+    })
+    expect(ix.item.get('whose:al1001')?.artist).toBe('artist-0')
+    const c = makeCatalog(6, 4)
+    c.albums[0].n = 'The Ambers'
+    c.albums[1].tr = c.albums[1].tr.slice(0, 6)
+    c.albums[2].so = 1
+    const x = buildIndex(c)
+    const ids = x.pools.whose.map((i) => i.id)
+    expect(ids).not.toContain(c.albums[0].id)
+    expect(ids).not.toContain(c.albums[1].id)
+    expect(ids).not.toContain(c.albums[2].id)
+    expect(ids).toHaveLength(9)
   })
   it('makes sorted, de-duplicated autocomplete lists', () => {
     const c = makeCatalog(3, 3)
