@@ -491,7 +491,8 @@ shown streak is the larger of the device's and the server's.
 adds its music: `· 🎧 Needle Drop · 80s · Rock`; a Deep Cuts one says so:
 `· 🎧 Needle Drop · Deep Cuts`, with the day's usual puzzle number), five squares
 (🟩 no hints, 🟨 one, 🟧 two, 🟥 multiple choice, ⬛ missed), the score and
-the link. No answers. The link names the board that was played —
+the link. No answers. (The five progress dots above a daily's question take
+the same colours as each one is answered.) The link names the board that was played —
 `…/?play=clip~d1980~grock`, `?play=mix`, `?play=clip~deep` (`shareUrl`,
 `src/lib/share.ts`) — and opening it goes **straight into that daily**, once
 the catalogue has loaded (a daily that isn't offered — too little of that

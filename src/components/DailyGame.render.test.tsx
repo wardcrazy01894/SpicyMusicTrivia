@@ -134,3 +134,35 @@ describe('swapping a lyric question whose lyrics will not load', () => {
     expect(loadDaily('finish', TODAY)).toBeUndefined()
   })
 })
+
+describe('the progress dots', () => {
+  const dots = () =>
+    [...document.querySelectorAll('.dots i')].map((d) => d.className)
+
+  it('take the colour of each answer’s mark, as the share squares do', async () => {
+    render(game())
+    await screen.findByText(/Meet me where the copper mountains/)
+    expect(dots()).toEqual(['now', '', '', '', ''])
+
+    // Right with no hints: green, and still the question on screen.
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'glow' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guess' }))
+    expect(dots()).toEqual(['m4 now', '', '', '', ''])
+
+    // Right after one hint: yellow.
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByRole('textbox')
+    fireEvent.click(screen.getByRole('button', { name: /75 pts/ }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'glow' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guess' }))
+    expect(loadDaily('finish', TODAY)!.questions[1].points).toBe(75)
+    expect(dots()).toEqual(['m4', 'm3 now', '', '', ''])
+
+    // Missed: black.
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    await screen.findByRole('textbox')
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    expect(dots()).toEqual(['m4', 'm3', 'm0', 'now', ''])
+  })
+})
