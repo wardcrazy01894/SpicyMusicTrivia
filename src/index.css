@@ -1472,6 +1472,44 @@ textarea {
 .stat-others th:first-child {
   text-align: left;
 }
+/* A row opens its daily's charts under it (and closes them): the whole row
+   takes the click, the name is the button. */
+.stat-row {
+  cursor: pointer;
+}
+.stat-row:hover th,
+.stat-row:hover td {
+  background: var(--panel-2);
+}
+.stat-toggle {
+  all: unset;
+  cursor: pointer;
+}
+.stat-toggle:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.stat-toggle::before {
+  content: '▸';
+  display: inline-block;
+  width: 1.1em;
+  color: var(--muted);
+}
+.stat-toggle[aria-expanded='true']::before {
+  content: '▾';
+}
+.stat-others .stat-detail td {
+  padding: 0 0 14px;
+  border-top: 0;
+  text-align: left;
+}
+.stat-detail h4:first-child {
+  margin-top: 6px;
+}
+.stat-detail .stat-tiles {
+  margin-top: 12px;
+}
 @media (max-width: 460px) {
   .stat-marks li {
     grid-template-columns: 1.4rem 7rem 1fr 2rem;

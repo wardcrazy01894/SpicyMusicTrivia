@@ -16,6 +16,16 @@ export const STRIP_DAYS = 30
 /** The most a daily can score. */
 export const MAX_DAY_POINTS = QUESTIONS_PER_DAY * MAX_QUESTION_POINTS
 
+/**
+ * The order of the page's cards: Needle Drop — the song game most played —
+ * first, then the rest as `MODES` has them. The page's order only: `MODES`
+ * itself decides each day's draw and is never reordered.
+ */
+export const STATS_ORDER: Mode[] = [
+  'clip',
+  ...MODES.filter((m) => m !== 'clip'),
+]
+
 /** A question's mark, best first: '4' no hints … '1' multiple choice, '0' missed. */
 export const MARKS = ['4', '3', '2', '1', '0'] as const
 export type Mark = (typeof MARKS)[number]
@@ -72,7 +82,7 @@ export interface PlayerStats {
     /** Dailies scored the maximum. */
     perfect: number
   }
-  /** The nine games, in MODES order — played or not. */
+  /** Every game, in STATS_ORDER — played or not. */
   games: GameStats[]
 }
 
@@ -210,7 +220,7 @@ export function buildStats(
 
   const one = (board: BoardId) =>
     boardStats(board, byBoard.get(board) ?? [], statsOf(board), today)
-  const games = MODES.map((mode): GameStats => {
+  const games = STATS_ORDER.map((mode): GameStats => {
     const others = [...byBoard.keys()]
       .filter((id) => id !== mode && parseBoard(id)?.mode === mode)
       .map(one)

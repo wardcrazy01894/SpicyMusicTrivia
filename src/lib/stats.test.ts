@@ -35,9 +35,12 @@ const of = (
 ) => buildStats(saves, statsOf, TODAY).games.find((g) => g.mode === mode)!
 
 describe('buildStats', () => {
-  it('with nothing played: the eight games in order, all empty', () => {
+  it('with nothing played: every game, Needle Drop first then in order, all empty', () => {
     const s = buildStats([], none, TODAY)
-    expect(s.games.map((g) => g.mode)).toEqual(MODES)
+    expect(s.games.map((g) => g.mode)).toEqual([
+      'clip',
+      ...MODES.filter((m) => m !== 'clip'),
+    ])
     expect(s.summary).toEqual({
       days: 0,
       dailies: 0,
