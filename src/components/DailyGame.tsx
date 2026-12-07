@@ -13,6 +13,7 @@ import type { Filter } from '../lib/filter'
 import {
   type QuestionState,
   MAX_QUESTION_POINTS,
+  mark,
   newQuestion,
   totalPoints,
   untouched,
@@ -361,9 +362,9 @@ export function DailyGame(props: Props) {
           {game.questions.map((x, i) => (
             <i
               key={i}
-              className={
-                i === index ? 'now' : x.done ? (x.correct ? 'ok' : 'no') : ''
-              }
+              className={[x.done && `m${mark(x)}`, i === index && 'now']
+                .filter(Boolean)
+                .join(' ')}
             />
           ))}
         </span>
