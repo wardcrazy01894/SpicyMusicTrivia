@@ -826,15 +826,34 @@ button.link {
   border-radius: 50%;
   background: var(--line);
 }
+/* The question on screen: a ring, and until it is answered a white dot —
+   not one of the colours below. */
 .dots i.now {
-  background: var(--sun);
-  box-shadow: 0 0 0 3px #ffc23340;
+  background: var(--text);
+  box-shadow: 0 0 0 3px #fff6ec40;
 }
-.dots i.ok {
-  background: var(--good);
+/* An answered question takes its mark's colour, the share card's squares:
+   🟩 no hints · 🟨 one · 🟧 two · 🟥 multiple choice · ⬛ missed. */
+.dots i.m4 {
+  background: #3ee6a5;
 }
-.dots i.no {
-  background: var(--bad);
+.dots i.m3 {
+  background: #ffd43b;
+}
+.dots i.m2 {
+  background: #ff8a3d;
+}
+.dots i.m1 {
+  background: #f03e3e;
+}
+.dots i.m0 {
+  background: #08040c;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.dots i.m0.now {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 3px #fff6ec40;
 }
 .question {
   padding: 16px;
