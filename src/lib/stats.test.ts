@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MODES } from '../types'
 import type { BoardId } from './board'
 import { newQuestion } from './game'
-import { STRIP_DAYS, buildStats } from './stats'
+import { STRIP_DAYS, buildStats, dayLabel } from './stats'
 import type { DailyGame, Stats } from './storage'
 import { questionFromMark } from './sync'
 
@@ -233,5 +233,13 @@ describe('buildStats', () => {
       )
       expect(s.summary.dailies).toBe(0)
     })
+  })
+})
+
+describe('dayLabel', () => {
+  it('names a day by month and date, read from the key alone', () => {
+    expect(dayLabel('2026-12-18')).toBe('Dec 18')
+    expect(dayLabel('2027-01-01')).toBe('Jan 1')
+    expect(dayLabel('2026-03-09')).toBe('Mar 9')
   })
 })

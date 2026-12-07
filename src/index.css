@@ -1453,15 +1453,59 @@ textarea {
   border-bottom: 1px solid var(--line);
 }
 .stat-strip i {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+}
+.stat-strip b {
+  width: 100%;
   border-radius: 2px 2px 0 0;
   background: var(--good);
 }
-.stat-strip i.gap {
+.stat-strip i.gap b {
   height: 2px;
   border-radius: 0;
   background: var(--line);
+}
+/* Pointing at a day lights its column and shows its date and score above
+   it. The label hangs from the column's left edge in the left half of the
+   strip and from its right edge in the right half, so it stays in the card. */
+.stat-strip i:hover {
+  background: #ffffff14;
+}
+.stat-strip i:hover b {
+  background: var(--sun);
+}
+.stat-strip i:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stat-strip i:nth-child(n + 16):hover::after {
+  left: auto;
+  right: 0;
+}
+/* On a touch screen a tap stands in for pointing; iOS only does that for
+   an element it takes to be tappable. */
+@media (hover: none) {
+  .stat-strip i {
+    cursor: pointer;
+  }
 }
 .stat-others {
   width: 100%;

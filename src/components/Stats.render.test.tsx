@@ -141,9 +141,12 @@ describe('Stats', () => {
       })
       const days = [...strip.querySelectorAll('[data-day]')]
       expect(days).toHaveLength(30)
-      expect(days[29].getAttribute('title')).toBe('2026-12-20: 25 points')
-      expect(days[27].getAttribute('title')).toBe('2026-12-18: 500 points')
-      expect(days[26].getAttribute('title')).toBe('2026-12-17: not played')
+      // What hovering a day's column shows (drawn by CSS from `data-tip`).
+      expect(days[29].getAttribute('data-tip')).toBe('Dec 20 · 25 pts')
+      expect(days[27].getAttribute('data-tip')).toBe('Dec 18 · 500 pts')
+      expect(days[26].getAttribute('data-tip')).toBe('Dec 17 · not played')
+      // No native tooltip as well: it would come up over the drawn one.
+      expect(days.some((d) => d.hasAttribute('title'))).toBe(false)
       expect(days.filter((d) => d.className.includes('gap'))).toHaveLength(27)
     })
 
