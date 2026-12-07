@@ -1500,6 +1500,13 @@ textarea {
   left: auto;
   right: 0;
 }
+/* On a touch screen a tap stands in for pointing; iOS only does that for
+   an element it takes to be tappable. */
+@media (hover: none) {
+  .stat-strip i {
+    cursor: pointer;
+  }
+}
 .stat-others {
   width: 100%;
   margin-top: 14px;
