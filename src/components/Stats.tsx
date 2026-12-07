@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MODE_EMOJI, MODE_LABEL } from '../types'
+import type { BoardId } from '../lib/board'
 import { squares } from '../lib/share'
 import {
   type BoardStats,
@@ -62,9 +63,108 @@ function Strip({ stats }: { stats: BoardStats }) {
   )
 }
 
+/** A board's charts: how its questions were answered, and its last 30 days. */
+function Charts({ stats }: { stats: BoardStats }) {
+  const answered = MARKS.reduce((sum, m) => sum + stats.marks[m], 0)
+  const id = `stat-marks-${stats.board}`
+  return (
+    <>
+      <h4 id={id}>How you answered</h4>
+      <ul className="stat-marks" aria-labelledby={id}>
+        {MARKS.map((m) => (
+          <li key={m}>
+            <span className="sq">{squares(m)}</span>
+            <span className="what">{MARK_LABEL[m]}</span>
+            <span className="bar" aria-hidden="true">
+              <i
+                style={{
+                  width: `${answered ? (stats.marks[m] / answered) * 100 : 0}%`,
+                }}
+              />
+            </span>
+            <span className="n">{num(stats.marks[m])}</span>
+          </li>
+        ))}
+      </ul>
+      <h4>Last {STRIP_DAYS} days</h4>
+      <Strip stats={stats} />
+    </>
+  )
+}
+
+/**
+ * A game's other dailies, a row each. A row opens that daily's charts right
+ * under it — the ones the game's own daily has above — and closes them again.
+ */
+function Others({ name, others }: { name: string; others: BoardStats[] }) {
+  const [open, setOpen] = useState<ReadonlySet<BoardId>>(new Set())
+  const toggle = (board: BoardId) =>
+    setOpen((was) => {
+      const next = new Set(was)
+      if (!next.delete(board)) next.add(board)
+      return next
+    })
+  return (
+    <table className="stat-others">
+      <caption>Other {name} dailies</caption>
+      <thead>
+        <tr>
+          <th scope="col">Daily</th>
+          <th scope="col">Played</th>
+          <th scope="col">Average</th>
+          <th scope="col">Best</th>
+          <th scope="col">Streak</th>
+        </tr>
+      </thead>
+      {others.map((o) => {
+        const isOpen = open.has(o.board)
+        const detail = `stat-detail-${o.board}`
+        return (
+          <tbody key={o.board} className={isOpen ? 'open' : undefined}>
+            {/* The whole row takes the click; the button is its keyboard
+                handle, and its click arrives here too. */}
+            <tr className="stat-row" onClick={() => toggle(o.board)}>
+              <th scope="row">
+                <button
+                  type="button"
+                  className="stat-toggle"
+                  aria-expanded={isOpen}
+                  aria-controls={isOpen ? detail : undefined}
+                >
+                  {o.label}
+                </button>
+              </th>
+              <td>{num(o.played)}</td>
+              <td>{num(o.average)}</td>
+              <td>{num(o.best)}</td>
+              <td>{fire(o.streak)}</td>
+            </tr>
+            {isOpen && (
+              <tr className="stat-detail" id={detail}>
+                <td colSpan={5}>
+                  <Charts stats={o} />
+                  <dl className="stat-tiles">
+                    <div>
+                      <dt>Best streak</dt>
+                      <dd>{num(o.bestStreak)}</dd>
+                    </div>
+                    <div>
+                      <dt>Perfect games</dt>
+                      <dd>{num(o.perfect)}</dd>
+                    </div>
+                  </dl>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        )
+      })}
+    </table>
+  )
+}
+
 function GameCard({ game }: { game: GameStats }) {
   const name = MODE_LABEL[game.mode]
-  const answered = MARKS.reduce((sum, m) => sum + game.marks[m], 0)
   return (
     <section className="stat-card">
       <h3>
@@ -101,57 +201,8 @@ function GameCard({ game }: { game: GameStats }) {
           </div>
         </dl>
       )}
-      {game.played > 0 && (
-        <>
-          <h4 id={`stat-marks-${game.mode}`}>How you answered</h4>
-          <ul
-            className="stat-marks"
-            aria-labelledby={`stat-marks-${game.mode}`}
-          >
-            {MARKS.map((m) => (
-              <li key={m}>
-                <span className="sq">{squares(m)}</span>
-                <span className="what">{MARK_LABEL[m]}</span>
-                <span className="bar" aria-hidden="true">
-                  <i
-                    style={{
-                      width: `${answered ? (game.marks[m] / answered) * 100 : 0}%`,
-                    }}
-                  />
-                </span>
-                <span className="n">{num(game.marks[m])}</span>
-              </li>
-            ))}
-          </ul>
-          <h4>Last {STRIP_DAYS} days</h4>
-          <Strip stats={game} />
-        </>
-      )}
-      {game.others.length > 0 && (
-        <table className="stat-others">
-          <caption>Other {name} dailies</caption>
-          <thead>
-            <tr>
-              <th scope="col">Daily</th>
-              <th scope="col">Played</th>
-              <th scope="col">Average</th>
-              <th scope="col">Best</th>
-              <th scope="col">Streak</th>
-            </tr>
-          </thead>
-          <tbody>
-            {game.others.map((o) => (
-              <tr key={o.board}>
-                <th scope="row">{o.label}</th>
-                <td>{num(o.played)}</td>
-                <td>{num(o.average)}</td>
-                <td>{num(o.best)}</td>
-                <td>{fire(o.streak)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {game.played > 0 && <Charts stats={game} />}
+      {game.others.length > 0 && <Others name={name} others={game.others} />}
     </section>
   )
 }

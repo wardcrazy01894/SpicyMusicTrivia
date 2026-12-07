@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import type { BoardId } from '../lib/board'
 import { newQuestion } from '../lib/game'
 import { type DailyGame, saveDaily, saveStats } from '../lib/storage'
@@ -161,6 +167,56 @@ describe('Stats', () => {
       ])
       // The Mixtape has none: no table.
       expect(within(card(/Daily Mixtape/)).queryByRole('table')).toBeNull()
+    })
+
+    it('puts Needle Drop first, ahead of the Mixtape', () => {
+      expect(
+        screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
+      ).toEqual(['All games', '🎧 Needle Drop', '📼 Daily Mixtape'])
+    })
+
+    it('opens another daily’s charts under its row, and closes them again', () => {
+      const table = within(card(/Needle Drop/)).getByRole('table')
+      const deep = within(table).getByRole('button', {
+        name: 'Needle Drop · Deep Cuts',
+      })
+      const rock = within(table).getByRole('button', {
+        name: 'Needle Drop · 80s · Rock',
+      })
+      expect(deep.getAttribute('aria-expanded')).toBe('false')
+      expect(within(table).queryByRole('img')).toBeNull()
+
+      fireEvent.click(deep)
+      expect(deep.getAttribute('aria-expanded')).toBe('true')
+      expect(rock.getAttribute('aria-expanded')).toBe('false')
+      // Right under its own row, ahead of the next daily's.
+      const detail = deep.closest('tr')!.nextElementSibling as HTMLElement
+      expect(detail.contains(rock)).toBe(false)
+      expect(
+        within(detail)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual([
+        '🟩No hints0',
+        '🟨One hint5',
+        '🟧Two hints0',
+        '🟥Multiple choice0',
+        '⬛Missed0',
+      ])
+      expect(
+        within(detail).getByRole('img', {
+          name: 'Last 30 days: played 1, best 375',
+        }),
+      ).toBeTruthy()
+      expect(value(detail, 'Best streak')).toBe('4')
+
+      // Each opens on its own.
+      fireEvent.click(rock)
+      expect(within(table).getAllByRole('img')).toHaveLength(2)
+
+      fireEvent.click(deep)
+      expect(deep.getAttribute('aria-expanded')).toBe('false')
+      expect(within(table).getAllByRole('img')).toHaveLength(1)
     })
 
     it('names the games not played yet, in one line', () => {

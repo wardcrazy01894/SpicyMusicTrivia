@@ -520,7 +520,8 @@ follows the account; the page says so in one line.
 
 - **All games:** days with at least one daily finished, dailies finished,
   total points, perfect games (500).
-- **Per game** (its own daily, the nine in `MODES` order): days played,
+- **Per game** (its own daily; Needle Drop first, then the rest in `MODES`
+  order — `STATS_ORDER`, the page's order only): days played,
   average and best score, the streak (`liveStreak` of the stored
   `stats:<board>`, and never less than the run of days saved here) and best
   streak, how often each mark came up (the share card's squares, with the
@@ -528,7 +529,9 @@ follows the account; the page says so in one line.
   played. A day's points are worked out from its marks, as the worker does.
 - **Other boards** of a game played here — its Deep Cuts first, then filtered
   dailies, most played first — are a table under that game, by `boardLabel`.
-  They count in the all-games numbers, not in the game's own row.
+  A row opens that daily's own charts right under it (marks, the 30-day
+  strip, best streak, perfect games) and closes them again; each opens on
+  its own. They count in the all-games numbers, not in the game's own row.
 
 Games with nothing known are named in one closing line; with nothing played
 at all the page is an empty state.
