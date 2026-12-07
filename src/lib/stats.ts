@@ -37,6 +37,26 @@ export const MARK_LABEL: Record<Mark, string> = {
   '0': 'Missed',
 }
 
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
+/** "Dec 18" for `2026-12-18` — from the key itself, so no time zone moves it. */
+export function dayLabel(dateKey: string): string {
+  const [, month, day] = dateKey.split('-').map(Number)
+  return `${MONTHS[month - 1]} ${day}`
+}
+
 export interface StripDay {
   dateKey: string
   /** The day's score; null for a day that daily was not finished here. */

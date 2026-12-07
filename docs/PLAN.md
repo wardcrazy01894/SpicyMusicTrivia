@@ -526,7 +526,8 @@ follows the account; the page says so in one line.
   `stats:<board>`, and never less than the run of days saved here) and best
   streak, how often each mark came up (the share card's squares, with the
   words) and the last 30 days as a strip of bars — a dash for a day not
-  played. A day's points are worked out from its marks, as the worker does.
+  played; pointing at a day shows its date and score (`data-tip`, drawn by
+  CSS). A day's points are worked out from its marks, as the worker does.
 - **Other boards** of a game played here — its Deep Cuts first, then filtered
   dailies, most played first — are a table under that game, by `boardLabel`.
   A row opens that daily's own charts right under it (marks, the 30-day

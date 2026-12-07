@@ -10,6 +10,7 @@ import {
   MAX_DAY_POINTS,
   STRIP_DAYS,
   buildStats,
+  dayLabel,
 } from '../lib/stats'
 import { allDailies, loadStats } from '../lib/storage'
 
@@ -27,7 +28,8 @@ const fire = (n: number) => (n > 0 ? `🔥 ${n}` : '–')
 const known = (g: GameStats) =>
   g.played > 0 || g.others.length > 0 || g.bestStreak > 0
 
-/** The last 30 days as bars: taller is a better day, a dash is a day off. */
+/** The last 30 days as bars: taller is a better day, a dash is a day off.
+ *  Hovering (or tapping) a day shows its date and score. */
 function Strip({ stats }: { stats: BoardStats }) {
   const played = stats.strip.filter((d) => d.points !== null)
   const best = Math.max(0, ...played.map((d) => d.points ?? 0))
@@ -39,26 +41,29 @@ function Strip({ stats }: { stats: BoardStats }) {
         played.length ? `, best ${best}` : ''
       }`}
     >
-      {stats.strip.map((d) =>
-        d.points === null ? (
-          <i
-            key={d.dateKey}
-            data-day={d.dateKey}
-            className="gap"
-            title={`${d.dateKey}: not played`}
+      {stats.strip.map((d) => (
+        // A column the full height of the strip, so a short bar is as easy
+        // to point at as a tall one; `data-tip` is what hovering it shows.
+        <i
+          key={d.dateKey}
+          data-day={d.dateKey}
+          data-tip={`${dayLabel(d.dateKey)} · ${
+            d.points === null ? 'not played' : `${d.points} pts`
+          }`}
+          className={d.points === null ? 'gap' : undefined}
+        >
+          <b
+            style={
+              d.points === null
+                ? undefined
+                : // A day scored 0 still shows as a (short) bar, unlike a day off.
+                  {
+                    height: `${Math.max(12, (d.points / MAX_DAY_POINTS) * 100)}%`,
+                  }
+            }
           />
-        ) : (
-          <i
-            key={d.dateKey}
-            data-day={d.dateKey}
-            title={`${d.dateKey}: ${d.points} points`}
-            // A day scored 0 still shows as a (short) bar, unlike a day off.
-            style={{
-              height: `${Math.max(12, (d.points / MAX_DAY_POINTS) * 100)}%`,
-            }}
-          />
-        ),
-      )}
+        </i>
+      ))}
     </div>
   )
 }
