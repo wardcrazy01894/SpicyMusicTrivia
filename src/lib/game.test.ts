@@ -161,6 +161,17 @@ describe('the ladder as it was climbed (results recap)', () => {
       expect(ladder(q)).toBeNull()
     })
   })
+  it('has nothing to say about a save whose guesses are not a list', () => {
+    for (const wrong of [undefined, 'junk', null])
+      expect(
+        ladder({
+          ...newQuestion(),
+          stage: 3,
+          done: true,
+          wrong: wrong as unknown as string[],
+        }),
+      ).toBeNull()
+  })
   it('treats a stage list that does not fit the guesses as absent', () => {
     const q = {
       ...guess(newQuestion(), true, 'Yes'),

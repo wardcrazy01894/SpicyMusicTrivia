@@ -111,7 +111,8 @@ export interface Rung {
  * rather than invent one.
  */
 export function ladder(q: QuestionState): Rung[] | null {
-  if (!q.done) return null
+  // A save is read back unchecked (src/lib/storage.ts): a bad one says nothing.
+  if (!q.done || !Array.isArray(q.wrong)) return null
   const missedTap = !q.correct && !q.gaveUp
   let at = q.wrong.length ? stagesOf(q) : []
   if (!at) {

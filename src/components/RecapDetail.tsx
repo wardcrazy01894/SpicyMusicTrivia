@@ -64,15 +64,18 @@ export function RecapDetail({ question, state, synced }: Props) {
         </ol>
       )}
       {/* An older save: the guesses are known, the level of each is not. */}
-      {!rungs && !synced && state.wrong.length > 0 && (
-        <div className="wrong" aria-label="Wrong guesses">
-          {state.wrong.map((w, i) => (
-            <span key={i} className="chip">
-              ✗ {w}
-            </span>
-          ))}
-        </div>
-      )}
+      {!rungs &&
+        !synced &&
+        Array.isArray(state.wrong) &&
+        state.wrong.length > 0 && (
+          <div className="wrong" aria-label="Wrong guesses">
+            {state.wrong.map((w, i) => (
+              <span key={i} className="chip">
+                ✗ {w}
+              </span>
+            ))}
+          </div>
+        )}
     </div>
   )
 }
