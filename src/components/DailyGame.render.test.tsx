@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { buildIndex } from '../lib/catalog'
 import { dailyLineup, spareFor } from '../lib/daily'
 import { NO_FILTER } from '../lib/filter'
@@ -188,8 +194,17 @@ describe('the results recap', () => {
       [...li.querySelectorAll('.wrong .chip')].map((c) => c.textContent),
     )
   const toggles = () => screen.queryAllByRole('button', { name: 'See guesses' })
-  /** Open every question's guesses: they start folded away. */
-  const seeAll = () => toggles().forEach((b) => fireEvent.click(b))
+  /** A question with no guess to show still has its answer to open, when
+   *  the row does not already say it ("Finish the Lyric"). */
+  const answerToggles = () =>
+    screen.findAllByRole('button', { name: 'See answer' })
+  /** Open every question's dropdown: they start folded away. */
+  const seeAll = async (plain: number) => {
+    if (plain) expect(await answerToggles()).toHaveLength(plain)
+    screen
+      .getAllByRole('button', { name: /^See (guesses|answer)$/ })
+      .forEach((b) => fireEvent.click(b))
+  }
   const answers = () =>
     [...document.querySelectorAll('.recap-answer strong')].map(
       (a) => a.textContent,
@@ -221,21 +236,26 @@ describe('the results recap', () => {
       [],
       [],
     ]
-    // A question with no wrong guess has nothing to open.
     expect(toggles()).toHaveLength(2)
-    seeAll()
+    // Nothing hangs under a row until it is opened.
+    expect(document.querySelector('.recap-detail')).toBeNull()
+    // A question with no wrong guess opens onto its answer alone.
+    await seeAll(3)
     expect(guesses()).toEqual(want)
     // The missing words come from the lyrics, which are never saved.
-    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
-    expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
+    await waitFor(() =>
+      expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow']),
+    )
 
     // It is all there on a later visit.
     unmount()
     clearLyricsCache()
     render(game())
-    seeAll()
+    await seeAll(3)
     expect(guesses()).toEqual(want)
-    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+    await waitFor(() =>
+      expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow']),
+    )
   })
 
   it('keeps the guesses folded away until "See guesses" opens that question’s', async () => {
@@ -252,11 +272,17 @@ describe('the results recap', () => {
       await next(i === 4)
     }
 
-    // The answers show; no guess does.
-    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
-    expect(document.querySelector('.wrong')).toBeNull()
+    // The rows sit one on the next: no answer and no guess under any.
+    expect(await answerToggles()).toHaveLength(3)
+    expect(document.querySelector('.recap-detail')).toBeNull()
     const [first, second] = toggles()
     expect(first.getAttribute('aria-expanded')).toBe('false')
+    // The toggle is in the row's block, beside the button that reopens the
+    // question — not inside it.
+    const block = first.closest('.recap-row')
+    expect(block).not.toBeNull()
+    expect(first.closest('.recap-open')).toBeNull()
+    expect(block?.querySelector('.recap-open')).not.toBeNull()
 
     // Opening one question leaves the others shut.
     fireEvent.click(first)
@@ -264,10 +290,16 @@ describe('the results recap', () => {
     expect(first.textContent).toBe('Hide guesses')
     expect(second.getAttribute('aria-expanded')).toBe('false')
     expect(guesses()).toEqual([['✗ river'], [], [], [], []])
+    await waitFor(() => expect(answers()).toEqual(['glow']))
+    // Five toggles may share a name: each says which question it is for.
+    const named = document.getElementById(
+      first.getAttribute('aria-describedby') ?? '',
+    )
+    expect(named).toBe(block?.querySelector('.recap-open'))
 
     // And it folds away again.
     fireEvent.click(first)
-    expect(document.querySelector('.wrong')).toBeNull()
+    expect(document.querySelector('.recap-detail')).toBeNull()
     expect(first.textContent).toBe('See guesses')
   })
 
@@ -280,13 +312,13 @@ describe('the results recap', () => {
       synced: true,
     })
     render(game())
-    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
-    // Nothing to open, so nothing offers to.
+    await seeAll(5)
     expect(toggles()).toHaveLength(0)
+    expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
     expect(document.querySelector('.wrong')).toBeNull()
   })
 
-  it('a save from before levels were recorded shows its wrong guesses the same way', () => {
+  it('a save from before levels were recorded shows its wrong guesses the same way', async () => {
     const right = { ...newQuestion(), done: true, correct: true, points: 100 }
     saveDaily({
       mode: 'finish',
@@ -302,8 +334,43 @@ describe('the results recap', () => {
     })
     render(game())
     expect(toggles()).toHaveLength(1)
-    seeAll()
+    await seeAll(4)
     expect(guesses()).toEqual([['✗ river'], [], [], [], []])
+  })
+
+  it('a row that already names the answer opens only where there are guesses', () => {
+    const clips = dailyLineup(ix, 'clip', TODAY).map((it) => it.key)
+    const right = { ...newQuestion(), done: true, correct: true, points: 100 }
+    saveDaily({
+      mode: 'clip',
+      dateKey: TODAY,
+      lineup: clips,
+      questions: [
+        { ...right, stage: 2, points: 50, wrong: ['river'] },
+        right,
+        right,
+        right,
+        right,
+      ],
+    })
+    render(
+      <DailyGame
+        ix={ix}
+        mode="clip"
+        filter={NO_FILTER}
+        dateKey={TODAY}
+        official
+        identity={{ token: 'a'.repeat(48), name: '' }}
+        onNeedName={() => {}}
+      />,
+    )
+    expect(document.querySelectorAll('.recap-row')).toHaveLength(5)
+    expect(
+      screen.getAllByRole('button', { name: /^See (guesses|answer)$/ }),
+    ).toHaveLength(1)
+    fireEvent.click(toggles()[0])
+    expect(guesses()).toEqual([['✗ river'], [], [], [], []])
+    expect(answers()).toHaveLength(1)
   })
 
   it('a save whose guesses are not a list says nothing instead of crashing', () => {

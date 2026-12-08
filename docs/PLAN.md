@@ -227,11 +227,14 @@ more it is worth.
   **wrong multiple-choice pick** ends the question with 0.
 - **"I don't know"** is available at every stage: 0 points, answer revealed.
 - The player can also take the next hint without guessing.
-- **The results recap** lists, under each question, the answer and — folded
-  away until the player taps that question's **See guesses** — the wrong
-  guesses made and the hints taken, in the order they happened, as chips:
-  `✗ <guess>` and `💡 Hint taken` (`recapSteps`, `RecapDetail.tsx`). A
-  question with neither has nothing to open. A game records the stage of
+- **The results recap** is one row per question, each directly under the
+  last. A row with something to show carries a **See guesses** toggle inside
+  its block; pressing it drops down, under that row only, the answer and the
+  wrong guesses made and the hints taken, in the order they happened, as
+  chips: `✗ <guess>` and `💡 Hint taken` (`recapSteps`, `RecapRow.tsx`).
+  Nothing shows under a row until then. A question with no guess or hint has
+  nothing to open, its row already naming the answer — except in "Finish the
+  Lyric", where the toggle reads **See answer**. A game records the stage of
   each wrong guess (`wrongAt`) and the right answer as typed (`right`), and
   `ladder` rebuilds the order from them. A save from before that
   (2026-12-08) shows its hints only when it can have gone one way; otherwise
