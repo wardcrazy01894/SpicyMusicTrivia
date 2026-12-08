@@ -1375,12 +1375,18 @@ textarea {
 .guess-toggle {
   all: unset;
   display: block;
-  padding: 6px 0;
+  padding: 10px 0;
   cursor: pointer;
   color: var(--muted);
 }
-.guess-toggle:hover {
+/* As specific as the global button:hover / :active rules, and after them:
+   a line of text should not hop the way a button does. */
+.guess-toggle:hover:not(:disabled) {
   color: var(--text);
+  transform: none;
+}
+.guess-toggle:active:not(:disabled) {
+  transform: none;
 }
 .guess-toggle:focus-visible {
   outline: 2px solid var(--sun);
