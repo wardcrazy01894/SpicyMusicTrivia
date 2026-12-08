@@ -5,7 +5,9 @@ import { buildIndex } from '../lib/catalog'
 import { dailyLineup, spareFor } from '../lib/daily'
 import { NO_FILTER } from '../lib/filter'
 import { clearLyricsCache } from '../lib/lyricsApi'
-import { loadDaily } from '../lib/storage'
+import { loadDaily, saveDaily } from '../lib/storage'
+import { newQuestion } from '../lib/game'
+import { questionFromMark } from '../lib/sync'
 import { FAKE_LYRICS, makeCatalog } from '../test/fixture'
 import { DailyGame } from './DailyGame'
 
@@ -164,5 +166,106 @@ describe('the progress dots', () => {
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
     fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     expect(dots()).toEqual(['m4', 'm3', 'm0', 'now', ''])
+  })
+})
+
+describe('the results recap', () => {
+  const type = (text: string) => {
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: text } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guess' }))
+  }
+  const next = async (last = false) => {
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: last ? 'See results' : 'Next question',
+      }),
+    )
+    if (!last) await screen.findByRole('textbox')
+  }
+  /** Each question's rungs as text, e.g. ['100 ✗ river', '75 ✓ glow']. */
+  const rungs = () =>
+    [...document.querySelectorAll('.recap > li')].map((li) =>
+      [...li.querySelectorAll('.rungs li')].map((r) =>
+        [...r.children].map((c) => c.textContent).join(' '),
+      ),
+    )
+  const answers = () =>
+    [...document.querySelectorAll('.recap-answer strong')].map(
+      (a) => a.textContent,
+    )
+
+  it('shows each question’s answer and what was guessed at each level', async () => {
+    const { unmount } = render(game())
+    await screen.findByText(/Meet me where the copper mountains/)
+    // 1: wrong at 100, right at 75.
+    type('river')
+    type('glow')
+    await next()
+    // 2: a hint at 100, wrong at 75, "I don't know" at 50.
+    fireEvent.click(screen.getByRole('button', { name: /75 pts/ }))
+    type('lantern')
+    fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    await next()
+    // 3–5: right first time.
+    for (let i = 2; i < 5; i++) {
+      type('glow')
+      await next(i === 4)
+    }
+
+    const want = [
+      ['100 ✗ river', '75 ✓ glow'],
+      ['100 💡 Took the hint', '75 ✗ lantern', '50 🤷 I don’t know'],
+      ['100 ✓ glow'],
+      ['100 ✓ glow'],
+      ['100 ✓ glow'],
+    ]
+    expect(rungs()).toEqual(want)
+    // The missing words come from the lyrics, which are never saved.
+    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+    expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
+
+    // It is all there on a later visit.
+    unmount()
+    clearLyricsCache()
+    render(game())
+    expect(rungs()).toEqual(want)
+    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+  })
+
+  it('a day played on another device has no guesses to show, only the answers', async () => {
+    saveDaily({
+      mode: 'finish',
+      dateKey: TODAY,
+      lineup,
+      questions: ['4', '2', '0', '4', '4'].map(questionFromMark),
+      synced: true,
+    })
+    render(game())
+    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+    expect(document.querySelector('.rungs')).toBeNull()
+  })
+
+  it('a save from before levels were recorded lists the wrong guesses without one', () => {
+    const right = { ...newQuestion(), done: true, correct: true, points: 100 }
+    saveDaily({
+      mode: 'finish',
+      dateKey: TODAY,
+      lineup,
+      questions: [
+        // One wrong guess and one hint, in an order nobody recorded.
+        { ...right, stage: 2, points: 50, wrong: ['river'] },
+        right,
+        right,
+        right,
+        right,
+      ],
+    })
+    render(game())
+    expect(rungs()[0]).toEqual([])
+    expect(screen.getByLabelText('Wrong guesses').textContent).toContain(
+      'river',
+    )
+    // Nothing was typed that is on record: the tick stands alone.
+    expect(rungs()[1]).toEqual(['100 ✓'])
   })
 })

@@ -227,6 +227,16 @@ more it is worth.
   **wrong multiple-choice pick** ends the question with 0.
 - **"I don't know"** is available at every stage: 0 points, answer revealed.
 - The player can also take the next hint without guessing.
+- **The results recap** lists, under each question, the answer and what the
+  player did at each level they reached (`ladder`, `RecapDetail.tsx`):
+  `100 ✗ <guess>`, `75 💡 Took the hint`, `50 ✓ <guess>`, or `🤷 I don’t know`
+  where it ended. A game records the stage of each wrong guess (`wrongAt`)
+  and the right answer as typed (`right`) for this. A save from before that
+  (2026-12-08) is shown level by level only when it can have gone one way;
+  otherwise its wrong guesses are listed without a level. A day synced in
+  from another device shows the answers only — the server keeps marks, not
+  guesses. A "Finish the Lyric" answer is read from the lyrics again (they
+  are never saved).
 - **The four choices** are computed, not stored (`src/lib/question.ts`): the
   right answer plus three from albums of the same genre and era, in an order
   fixed per question. The Track List never offers another album by the same
@@ -471,8 +481,9 @@ Everything client-side is in `localStorage` under `smt:v1:`
 (`src/lib/storage.ts`): `daily:<board>:<date>` (the game, including the lineup
 it was started on, so a catalogue update can't change a game in progress —
 a question swapped for a spare is replaced in that lineup, and its slot is
-listed in `swapped`; a day synced in from another device shows the day's
-own lineup, since the server only knows the marks),
+listed in `swapped`; each question keeps its guesses and the stage each was
+made at, for the results recap; a day synced in from another device shows
+the day's own lineup and no guesses, since the server only knows the marks),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
 token, display name, username), `volume`, `prefs` (the music preferences),
 `prefs:unsent` (the account a change to them was made under, until the

@@ -33,6 +33,7 @@ import {
 import { type Standing, apiEnabled, submitScore } from '../lib/api'
 import { marks, shareText, squares, verdict } from '../lib/share'
 import { QuestionCard } from './QuestionCard'
+import { RecapDetail } from './RecapDetail'
 import { EraStrip, Reel } from './Reel'
 import { Leaderboard } from './Leaderboard'
 
@@ -311,6 +312,11 @@ export function DailyGame(props: Props) {
                   <span className="recap-name">{recapLabel(question)}</span>
                   <span className="pts">+{q.points}</span>
                 </button>
+                <RecapDetail
+                  question={question}
+                  state={q}
+                  synced={game.synced}
+                />
               </li>
             )
           })}

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  type QuestionState,
+  type Stage,
   STAGE_POINTS,
   giveUp,
   guess,
+  ladder,
   mark,
   newQuestion,
   takeHint,
@@ -48,11 +51,121 @@ describe('the hint ladder', () => {
     expect(totalPoints(qs)).toBe(150)
     expect(qs.map(mark).join('')).toBe('420')
   })
+  it('remembers the stage of each wrong guess, and the right one as entered', () => {
+    // Wrong at 100, a hint taken at 75, wrong at 50, right at 25.
+    let q = guess(newQuestion(), false, 'First')
+    q = takeHint(q)
+    q = guess(q, false, 'Second')
+    q = guess(q, true, 'the answer')
+    expect(q).toMatchObject({
+      wrong: ['First', 'Second'],
+      wrongAt: [0, 2],
+      right: 'the answer',
+    })
+  })
   it('a question is untouched until it is guessed at, hinted or ended', () => {
     expect(untouched(newQuestion())).toBe(true)
     expect(untouched(takeHint(newQuestion()))).toBe(false)
     expect(untouched(guess(newQuestion(), false, 'nope'))).toBe(false)
     expect(untouched(guess(newQuestion(), true, 'yes'))).toBe(false)
     expect(untouched(giveUp(newQuestion()))).toBe(false)
+  })
+})
+
+describe('the ladder as it was climbed (results recap)', () => {
+  it('says what happened at each stage reached, in order', () => {
+    let q = guess(newQuestion(), false, 'First')
+    q = takeHint(q)
+    q = guess(q, false, 'Second')
+    q = guess(q, true, 'the answer')
+    expect(ladder(q)).toEqual([
+      { stage: 0, outcome: 'wrong', entered: 'First' },
+      { stage: 1, outcome: 'hint' },
+      { stage: 2, outcome: 'wrong', entered: 'Second' },
+      { stage: 3, outcome: 'right', entered: 'the answer' },
+    ])
+  })
+  it('right first time is one rung', () => {
+    expect(ladder(guess(newQuestion(), true, 'Yes'))).toEqual([
+      { stage: 0, outcome: 'right', entered: 'Yes' },
+    ])
+  })
+  it('ends on "I don’t know" at the stage it was said', () => {
+    const q = giveUp(guess(takeHint(newQuestion()), false, 'Nope'))
+    expect(ladder(q)).toEqual([
+      { stage: 0, outcome: 'hint' },
+      { stage: 1, outcome: 'wrong', entered: 'Nope' },
+      { stage: 2, outcome: 'pass' },
+    ])
+  })
+  it('ends on the wrong tap of a missed multiple choice', () => {
+    let q = newQuestion()
+    for (let i = 0; i < 3; i++) q = takeHint(q)
+    q = guess(q, false, 'Wrong Tap')
+    expect(ladder(q)).toEqual([
+      { stage: 0, outcome: 'hint' },
+      { stage: 1, outcome: 'hint' },
+      { stage: 2, outcome: 'hint' },
+      { stage: 3, outcome: 'wrong', entered: 'Wrong Tap' },
+    ])
+  })
+  it('has nothing to say about a question still being played', () => {
+    expect(ladder(newQuestion())).toBeNull()
+    expect(ladder(guess(newQuestion(), false, 'x'))).toBeNull()
+  })
+
+  describe('a save from before the stages were recorded', () => {
+    const old = (over: Partial<QuestionState>): QuestionState => ({
+      ...newQuestion(),
+      done: true,
+      ...over,
+    })
+    it('is read exactly when there is only one way it can have gone', () => {
+      // No wrong guesses: every stage climbed was a hint.
+      expect(ladder(old({ stage: 2, correct: true, points: 50 }))).toEqual([
+        { stage: 0, outcome: 'hint' },
+        { stage: 1, outcome: 'hint' },
+        { stage: 2, outcome: 'right' },
+      ])
+      // As many wrong guesses as stages climbed: one at each.
+      expect(
+        ladder(old({ stage: 2, wrong: ['a', 'b'], gaveUp: true })),
+      ).toEqual([
+        { stage: 0, outcome: 'wrong', entered: 'a' },
+        { stage: 1, outcome: 'wrong', entered: 'b' },
+        { stage: 2, outcome: 'pass' },
+      ])
+      // Hints all the way, then the wrong tap.
+      expect(ladder(old({ stage: 3, wrong: ['tap'] }))).toEqual([
+        { stage: 0, outcome: 'hint' },
+        { stage: 1, outcome: 'hint' },
+        { stage: 2, outcome: 'hint' },
+        { stage: 3, outcome: 'wrong', entered: 'tap' },
+      ])
+    })
+    it('is not guessed at when a wrong guess could have been at either stage', () => {
+      expect(
+        ladder(old({ stage: 2, wrong: ['a'], correct: true, points: 50 })),
+      ).toBeNull()
+    })
+    it('keeps playing: a guess made after an update does not misplace the old ones', () => {
+      // One wrong guess and one hint before the update; which came first is
+      // not known, so the new guess's stage is not recorded against it.
+      const before: QuestionState = {
+        ...newQuestion(),
+        stage: 2,
+        wrong: ['a'],
+      }
+      const q = guess(guess(before, false, 'b'), true, 'c')
+      expect(q.wrong).toEqual(['a', 'b'])
+      expect(ladder(q)).toBeNull()
+    })
+  })
+  it('treats a stage list that does not fit the guesses as absent', () => {
+    const q = {
+      ...guess(newQuestion(), true, 'Yes'),
+      wrongAt: 'junk' as unknown as Stage[],
+    }
+    expect(ladder(q)).toEqual([{ stage: 0, outcome: 'right', entered: 'Yes' }])
   })
 })
