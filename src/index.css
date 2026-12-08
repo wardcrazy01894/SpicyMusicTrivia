@@ -1359,7 +1359,7 @@ textarea {
   font-variant-numeric: tabular-nums;
   color: var(--sun);
 }
-/* Under a recap row: the answer, then what was done at each level. */
+/* Under a recap row: the answer, then the wrong guesses on request. */
 .recap-detail {
   padding: 6px 16px 8px;
   font-size: 0.9rem;
@@ -1371,7 +1371,7 @@ textarea {
 .recap-answer .hint-label {
   display: inline-block;
 }
-/* "See guesses": the levels stay folded away until asked for. */
+/* "See guesses": the wrong guesses stay folded away until asked for. */
 .guess-toggle {
   all: unset;
   display: block;
@@ -1394,38 +1394,6 @@ textarea {
 }
 .guess-toggle[aria-expanded='true']::before {
   content: '▾';
-}
-.rungs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.rung {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-}
-.rung-pts {
-  flex: none;
-  min-width: 4.5rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.rung-said {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.rung.right .rung-said {
-  color: var(--good);
-}
-.rung.wrong .rung-said {
-  color: #ffb3b3;
-}
-.rung.hint .rung-said,
-.rung.pass .rung-said {
-  color: var(--muted);
 }
 .recap-detail .wrong {
   margin-top: 0;

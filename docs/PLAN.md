@@ -228,14 +228,13 @@ more it is worth.
 - **"I don't know"** is available at every stage: 0 points, answer revealed.
 - The player can also take the next hint without guessing.
 - **The results recap** lists, under each question, the answer and — folded
-  away until the player taps that question's **See guesses** — what the
-  player did at each level they reached (`ladder`, `RecapDetail.tsx`):
-  `100 ✗ <guess>`, `75 💡 Took the hint`, `50 ✓ <guess>`, or `🤷 I don’t know`
-  where it ended. A game records the stage of each wrong guess (`wrongAt`)
-  and the right answer as typed (`right`) for this. A save from before that
-  (2026-12-08) is shown level by level only when it can have gone one way;
-  otherwise its wrong guesses are listed without a level. A day synced in
-  from another device shows the answers only — the server keeps marks, not
+  away until the player taps that question's **See guesses** — the wrong
+  guesses made on the way, as `✗ <guess>` chips (`RecapDetail.tsx`). A
+  question with no wrong guess has nothing to open. A game also records the
+  stage of each wrong guess (`wrongAt`) and the right answer as typed
+  (`right`); `ladder` rebuilds the level-by-level story from them, which the
+  recap showed for a few hours on 2026-12-08 and no longer does. A day synced
+  in from another device shows the answers only — the server keeps marks, not
   guesses. A "Finish the Lyric" answer is read from the lyrics again (they
   are never saved).
 - **The four choices** are computed, not stored (`src/lib/question.ts`): the

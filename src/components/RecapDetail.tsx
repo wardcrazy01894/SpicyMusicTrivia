@@ -1,10 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import {
-  type QuestionState,
-  type Rung,
-  STAGE_POINTS,
-  ladder,
-} from '../lib/game'
+import type { QuestionState } from '../lib/game'
 import { pickFinish } from '../lib/lyrics'
 import type { Question } from '../lib/question'
 import { useLyrics } from './QuestionCard'
@@ -17,17 +12,9 @@ interface Props {
   synced?: boolean
 }
 
-const SAID: Record<Rung['outcome'], string> = {
-  right: '✓',
-  wrong: '✗',
-  hint: '💡 Took the hint',
-  pass: '🤷 I don’t know',
-}
-
 /**
  * Under a question on the results screen: the answer, and — behind "See
- * guesses" — what the player did at each level they reached
- * (src/lib/game.ts `ladder`).
+ * guesses" — the wrong guesses the player made on the way.
  */
 export function RecapDetail({ question, state, synced }: Props) {
   const { kind, song } = question
@@ -43,10 +30,9 @@ export function RecapDetail({ question, state, synced }: Props) {
           : '',
     [kind, question.answer, lyrics, song],
   )
-  const rungs = synced ? null : ladder(state)
-  // An older save: the guesses are known, the level of each is not.
-  const loose =
-    !rungs && !synced && Array.isArray(state.wrong) && state.wrong.length > 0
+  // A save is read back unchecked (src/lib/storage.ts): a bad one says nothing.
+  const wrong =
+    !synced && Array.isArray(state.wrong) && state.wrong.length > 0
       ? state.wrong
       : null
   // The guesses are folded away until asked for, one question at a time.
@@ -60,7 +46,7 @@ export function RecapDetail({ question, state, synced }: Props) {
           <span className="hint-label">Answer</span> <strong>{answer}</strong>
         </p>
       )}
-      {(rungs || loose) && (
+      {wrong && (
         <button
           type="button"
           className="guess-toggle"
@@ -71,21 +57,9 @@ export function RecapDetail({ question, state, synced }: Props) {
           {open ? 'Hide guesses' : 'See guesses'}
         </button>
       )}
-      {open && rungs && (
-        <ol id={guessesId} className="rungs" aria-label="Your guesses">
-          {rungs.map((r) => (
-            <li key={r.stage} className={`rung ${r.outcome}`}>
-              <span className="rung-pts">{STAGE_POINTS[r.stage]}</span>
-              <span className="rung-said">
-                {[SAID[r.outcome], r.entered].filter(Boolean).join(' ')}
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {open && loose && (
+      {open && wrong && (
         <div id={guessesId} className="wrong" aria-label="Wrong guesses">
-          {loose.map((w, i) => (
+          {wrong.map((w, i) => (
             <span key={i} className="chip">
               ✗ {w}
             </span>

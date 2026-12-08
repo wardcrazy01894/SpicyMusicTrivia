@@ -182,31 +182,28 @@ describe('the results recap', () => {
     )
     if (!last) await screen.findByRole('textbox')
   }
-  /** Each question's rungs as text, e.g. ['100 ✗ river', '75 ✓ glow']. */
-  const rungs = () =>
+  /** Each question's wrong guesses on show, e.g. [['✗ river'], []]. */
+  const guesses = () =>
     [...document.querySelectorAll('.recap > li')].map((li) =>
-      [...li.querySelectorAll('.rungs li')].map((r) =>
-        [...r.children].map((c) => c.textContent).join(' '),
-      ),
+      [...li.querySelectorAll('.wrong .chip')].map((c) => c.textContent),
     )
+  const toggles = () => screen.queryAllByRole('button', { name: 'See guesses' })
   /** Open every question's guesses: they start folded away. */
-  const seeAll = () =>
-    screen
-      .getAllByRole('button', { name: 'See guesses' })
-      .forEach((b) => fireEvent.click(b))
+  const seeAll = () => toggles().forEach((b) => fireEvent.click(b))
   const answers = () =>
     [...document.querySelectorAll('.recap-answer strong')].map(
       (a) => a.textContent,
     )
 
-  it('shows each question’s answer and what was guessed at each level', async () => {
+  it('shows each question’s answer and, behind "See guesses", its wrong guesses', async () => {
     const { unmount } = render(game())
     await screen.findByText(/Meet me where the copper mountains/)
-    // 1: wrong at 100, right at 75.
+    // 1: two wrong, then right.
     type('river')
+    type('stone')
     type('glow')
     await next()
-    // 2: a hint at 100, wrong at 75, "I don't know" at 50.
+    // 2: a hint, a wrong guess, then "I don't know".
     fireEvent.click(screen.getByRole('button', { name: /75 pts/ }))
     type('lantern')
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
@@ -217,15 +214,11 @@ describe('the results recap', () => {
       await next(i === 4)
     }
 
-    const want = [
-      ['100 ✗ river', '75 ✓ glow'],
-      ['100 💡 Took the hint', '75 ✗ lantern', '50 🤷 I don’t know'],
-      ['100 ✓ glow'],
-      ['100 ✓ glow'],
-      ['100 ✓ glow'],
-    ]
+    const want = [['✗ river', '✗ stone'], ['✗ lantern'], [], [], []]
+    // A question with no wrong guess has nothing to open.
+    expect(toggles()).toHaveLength(2)
     seeAll()
-    expect(rungs()).toEqual(want)
+    expect(guesses()).toEqual(want)
     // The missing words come from the lyrics, which are never saved.
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
     expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
@@ -235,7 +228,7 @@ describe('the results recap', () => {
     clearLyricsCache()
     render(game())
     seeAll()
-    expect(rungs()).toEqual(want)
+    expect(guesses()).toEqual(want)
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
   })
 
@@ -245,28 +238,31 @@ describe('the results recap', () => {
     type('river')
     type('glow')
     await next()
-    for (let i = 1; i < 5; i++) {
+    type('lantern')
+    type('glow')
+    await next()
+    for (let i = 2; i < 5; i++) {
       type('glow')
       await next(i === 4)
     }
 
     // The answers show; no guess does.
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
-    expect(document.querySelector('.rungs')).toBeNull()
-    const toggles = screen.getAllByRole('button', { name: 'See guesses' })
-    expect(toggles).toHaveLength(5)
-    expect(toggles[0].getAttribute('aria-expanded')).toBe('false')
+    expect(document.querySelector('.wrong')).toBeNull()
+    const [first, second] = toggles()
+    expect(first.getAttribute('aria-expanded')).toBe('false')
 
     // Opening one question leaves the others shut.
-    fireEvent.click(toggles[0])
-    expect(toggles[0].getAttribute('aria-expanded')).toBe('true')
-    expect(toggles[0].textContent).toBe('Hide guesses')
-    expect(rungs()).toEqual([['100 ✗ river', '75 ✓ glow'], [], [], [], []])
+    fireEvent.click(first)
+    expect(first.getAttribute('aria-expanded')).toBe('true')
+    expect(first.textContent).toBe('Hide guesses')
+    expect(second.getAttribute('aria-expanded')).toBe('false')
+    expect(guesses()).toEqual([['✗ river'], [], [], [], []])
 
     // And it folds away again.
-    fireEvent.click(toggles[0])
-    expect(document.querySelector('.rungs')).toBeNull()
-    expect(toggles[0].textContent).toBe('See guesses')
+    fireEvent.click(first)
+    expect(document.querySelector('.wrong')).toBeNull()
+    expect(first.textContent).toBe('See guesses')
   })
 
   it('a day played on another device has no guesses to show, only the answers', async () => {
@@ -280,18 +276,17 @@ describe('the results recap', () => {
     render(game())
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
     // Nothing to open, so nothing offers to.
-    expect(screen.queryByRole('button', { name: 'See guesses' })).toBeNull()
-    expect(document.querySelector('.rungs')).toBeNull()
+    expect(toggles()).toHaveLength(0)
+    expect(document.querySelector('.wrong')).toBeNull()
   })
 
-  it('a save from before levels were recorded lists the wrong guesses without one', () => {
+  it('a save from before levels were recorded shows its wrong guesses the same way', () => {
     const right = { ...newQuestion(), done: true, correct: true, points: 100 }
     saveDaily({
       mode: 'finish',
       dateKey: TODAY,
       lineup,
       questions: [
-        // One wrong guess and one hint, in an order nobody recorded.
         { ...right, stage: 2, points: 50, wrong: ['river'] },
         right,
         right,
@@ -300,12 +295,26 @@ describe('the results recap', () => {
       ],
     })
     render(game())
+    expect(toggles()).toHaveLength(1)
     seeAll()
-    expect(rungs()[0]).toEqual([])
-    expect(screen.getByLabelText('Wrong guesses').textContent).toContain(
-      'river',
-    )
-    // Nothing was typed that is on record: the tick stands alone.
-    expect(rungs()[1]).toEqual(['100 ✓'])
+    expect(guesses()).toEqual([['✗ river'], [], [], [], []])
+  })
+
+  it('a save whose guesses are not a list says nothing instead of crashing', () => {
+    const right = { ...newQuestion(), done: true, correct: true, points: 100 }
+    saveDaily({
+      mode: 'finish',
+      dateKey: TODAY,
+      lineup,
+      questions: [
+        { ...right, wrong: 'river' as unknown as string[] },
+        right,
+        right,
+        right,
+        right,
+      ],
+    })
+    render(game())
+    expect(toggles()).toHaveLength(0)
   })
 })
