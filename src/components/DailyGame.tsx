@@ -33,7 +33,7 @@ import {
 import { type Standing, apiEnabled, submitScore } from '../lib/api'
 import { marks, shareText, squares, verdict } from '../lib/share'
 import { QuestionCard } from './QuestionCard'
-import { RecapDetail } from './RecapDetail'
+import { RecapRow } from './RecapRow'
 import { EraStrip, Reel } from './Reel'
 import { Leaderboard } from './Leaderboard'
 
@@ -296,28 +296,19 @@ export function DailyGame(props: Props) {
                 </li>
               )
             return (
-              <li key={question.key}>
-                <button
-                  type="button"
-                  className="recap-row"
-                  onClick={() => setIndex(i)}
-                >
-                  <span>{squares(marks([q]))}</span>
-                  <span
-                    className="recap-kind"
-                    title={MODE_LABEL[question.kind]}
-                  >
-                    {MODE_EMOJI[question.kind]}
-                  </span>
-                  <span className="recap-name">{recapLabel(question)}</span>
-                  <span className="pts">+{q.points}</span>
-                </button>
-                <RecapDetail
-                  question={question}
-                  state={q}
-                  synced={game.synced}
-                />
-              </li>
+              <RecapRow
+                key={question.key}
+                question={question}
+                state={q}
+                synced={game.synced}
+                onOpen={() => setIndex(i)}
+              >
+                <span>{squares(marks([q]))}</span>
+                <span className="recap-kind" title={MODE_LABEL[question.kind]}>
+                  {MODE_EMOJI[question.kind]}
+                </span>
+                <span className="recap-name">{recapLabel(question)}</span>
+              </RecapRow>
             )
           })}
         </ol>

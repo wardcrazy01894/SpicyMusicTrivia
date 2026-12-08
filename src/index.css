@@ -1336,17 +1336,27 @@ textarea {
   grid-template-columns: minmax(0, 1fr);
 }
 .recap-row {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  text-align: left;
+  padding: 0 16px 0 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
   background: var(--panel);
 }
 .recap-row.gone {
   padding: 10px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
+}
+/* The row's own line reopens the question; the block around it is the box. */
+.recap-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: none;
+  border-color: transparent;
 }
 .recap-name {
   flex: 1;
@@ -1359,9 +1369,46 @@ textarea {
   font-variant-numeric: tabular-nums;
   color: var(--sun);
 }
-/* Under a recap row: the answer, then the wrong guesses on request. */
+.recap-row .pts {
+  flex: none;
+  min-width: 2.6em;
+  text-align: right;
+}
+/* "See guesses", in the row's block: what it opens stays folded away until
+   asked for. */
+.guess-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  background: none;
+  border-color: transparent;
+  border-radius: 8px;
+  color: var(--muted);
+}
+/* As specific as the global button:hover / :active rules, and after them:
+   a line of text should not hop the way a button does. */
+.guess-toggle:hover:not(:disabled) {
+  color: var(--text);
+  border-color: transparent;
+  transform: none;
+}
+.guess-toggle:active:not(:disabled) {
+  transform: none;
+}
+.guess-toggle::after {
+  content: '▸';
+  display: inline-block;
+  width: 1.1em;
+  text-align: right;
+}
+.guess-toggle[aria-expanded='true']::after {
+  content: '▾';
+}
+/* Dropped down under an opened row: the answer, then the wrong guesses. */
 .recap-detail {
-  padding: 6px 16px 8px;
+  padding: 8px 16px 10px;
   font-size: 0.9rem;
 }
 .recap-answer {
@@ -1371,38 +1418,8 @@ textarea {
 .recap-answer .hint-label {
   display: inline-block;
 }
-/* "See guesses": the wrong guesses stay folded away until asked for. */
-.guess-toggle {
-  all: unset;
-  display: block;
-  padding: 10px 0;
-  cursor: pointer;
-  color: var(--muted);
-}
-/* As specific as the global button:hover / :active rules, and after them:
-   a line of text should not hop the way a button does. */
-.guess-toggle:hover:not(:disabled) {
-  color: var(--text);
-  transform: none;
-}
-.guess-toggle:active:not(:disabled) {
-  transform: none;
-}
-.guess-toggle:focus-visible {
-  outline: 2px solid var(--sun);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-.guess-toggle::before {
-  content: '▸';
-  display: inline-block;
-  width: 1.1em;
-}
-.guess-toggle[aria-expanded='true']::before {
-  content: '▾';
-}
 .recap-detail .wrong {
-  margin-top: 0;
+  margin-top: 8px;
 }
 /* A hint taken, among the wrong guesses: not a miss, so not red. */
 .chip.hint {
