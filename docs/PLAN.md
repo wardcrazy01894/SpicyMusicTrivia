@@ -227,7 +227,8 @@ more it is worth.
   **wrong multiple-choice pick** ends the question with 0.
 - **"I don't know"** is available at every stage: 0 points, answer revealed.
 - The player can also take the next hint without guessing.
-- **The results recap** lists, under each question, the answer and what the
+- **The results recap** lists, under each question, the answer and — folded
+  away until the player taps that question's **See guesses** — what the
   player did at each level they reached (`ladder`, `RecapDetail.tsx`):
   `100 ✗ <guess>`, `75 💡 Took the hint`, `50 ✓ <guess>`, or `🤷 I don’t know`
   where it ended. A game records the stage of each wrong guess (`wrongAt`)

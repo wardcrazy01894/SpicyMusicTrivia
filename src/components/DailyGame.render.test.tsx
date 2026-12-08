@@ -189,6 +189,11 @@ describe('the results recap', () => {
         [...r.children].map((c) => c.textContent).join(' '),
       ),
     )
+  /** Open every question's guesses: they start folded away. */
+  const seeAll = () =>
+    screen
+      .getAllByRole('button', { name: 'See guesses' })
+      .forEach((b) => fireEvent.click(b))
   const answers = () =>
     [...document.querySelectorAll('.recap-answer strong')].map(
       (a) => a.textContent,
@@ -219,6 +224,7 @@ describe('the results recap', () => {
       ['100 ✓ glow'],
       ['100 ✓ glow'],
     ]
+    seeAll()
     expect(rungs()).toEqual(want)
     // The missing words come from the lyrics, which are never saved.
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
@@ -228,8 +234,39 @@ describe('the results recap', () => {
     unmount()
     clearLyricsCache()
     render(game())
+    seeAll()
     expect(rungs()).toEqual(want)
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+  })
+
+  it('keeps the guesses folded away until "See guesses" opens that question’s', async () => {
+    render(game())
+    await screen.findByText(/Meet me where the copper mountains/)
+    type('river')
+    type('glow')
+    await next()
+    for (let i = 1; i < 5; i++) {
+      type('glow')
+      await next(i === 4)
+    }
+
+    // The answers show; no guess does.
+    await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+    expect(document.querySelector('.rungs')).toBeNull()
+    const toggles = screen.getAllByRole('button', { name: 'See guesses' })
+    expect(toggles).toHaveLength(5)
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('false')
+
+    // Opening one question leaves the others shut.
+    fireEvent.click(toggles[0])
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('true')
+    expect(toggles[0].textContent).toBe('Hide guesses')
+    expect(rungs()).toEqual([['100 ✗ river', '75 ✓ glow'], [], [], [], []])
+
+    // And it folds away again.
+    fireEvent.click(toggles[0])
+    expect(document.querySelector('.rungs')).toBeNull()
+    expect(toggles[0].textContent).toBe('See guesses')
   })
 
   it('a day played on another device has no guesses to show, only the answers', async () => {
@@ -242,6 +279,8 @@ describe('the results recap', () => {
     })
     render(game())
     await screen.findAllByText('glow', { selector: '.recap-answer strong' })
+    // Nothing to open, so nothing offers to.
+    expect(screen.queryByRole('button', { name: 'See guesses' })).toBeNull()
     expect(document.querySelector('.rungs')).toBeNull()
   })
 
@@ -261,6 +300,7 @@ describe('the results recap', () => {
       ],
     })
     render(game())
+    seeAll()
     expect(rungs()[0]).toEqual([])
     expect(screen.getByLabelText('Wrong guesses').textContent).toContain(
       'river',
