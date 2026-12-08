@@ -147,6 +147,29 @@ export function ladder(q: QuestionState): Rung[] | null {
   return rungs
 }
 
+/** A wrong guess, or a hint taken without guessing. */
+export type RecapStep = { kind: 'wrong'; text: string } | { kind: 'hint' }
+
+/**
+ * What the results recap lists under a finished question: its wrong guesses
+ * and the hints taken, in the order they happened. An older save whose hints
+ * cannot be placed (see `ladder`) gives its wrong guesses alone.
+ */
+export function recapSteps(q: QuestionState): RecapStep[] {
+  const rungs = ladder(q)
+  if (!rungs)
+    return Array.isArray(q.wrong)
+      ? q.wrong.map((text) => ({ kind: 'wrong', text }))
+      : []
+  const steps: RecapStep[] = []
+  for (const r of rungs) {
+    if (r.outcome === 'wrong')
+      steps.push({ kind: 'wrong', text: r.entered ?? '' })
+    else if (r.outcome === 'hint') steps.push({ kind: 'hint' })
+  }
+  return steps
+}
+
 export function totalPoints(qs: QuestionState[]): number {
   return qs.reduce((sum, q) => sum + q.points, 0)
 }

@@ -8,6 +8,7 @@ import {
   ladder,
   mark,
   newQuestion,
+  recapSteps,
   takeHint,
   totalPoints,
   untouched,
@@ -178,5 +179,63 @@ describe('the ladder as it was climbed (results recap)', () => {
       wrongAt: 'junk' as unknown as Stage[],
     }
     expect(ladder(q)).toEqual([{ stage: 0, outcome: 'right', entered: 'Yes' }])
+  })
+})
+
+describe('the steps shown under a question in the recap', () => {
+  const wrong = (text: string) => ({ kind: 'wrong', text })
+  const hint = { kind: 'hint' }
+
+  it('lists wrong guesses and hints taken in the order they happened', () => {
+    let q = guess(newQuestion(), false, 'No')
+    q = takeHint(q)
+    q = guess(q, false, 'Nope')
+    q = guess(q, true, 'Yes')
+    expect(recapSteps(q)).toEqual([wrong('No'), hint, wrong('Nope')])
+  })
+  it('shows a hint taken on a question with no wrong guess', () => {
+    const q = guess(takeHint(newQuestion()), true, 'Yes')
+    expect(recapSteps(q)).toEqual([hint])
+  })
+  it('has nothing for a first-time right answer, nor for "I don’t know" alone', () => {
+    expect(recapSteps(guess(newQuestion(), true, 'Yes'))).toEqual([])
+    expect(recapSteps(giveUp(newQuestion()))).toEqual([])
+  })
+  it('includes the wrong guess a question ended on', () => {
+    let q = newQuestion()
+    for (const g of ['a', 'b', 'c', 'd']) q = guess(q, false, g)
+    expect(q.done).toBe(true)
+    expect(recapSteps(q)).toEqual(['a', 'b', 'c', 'd'].map(wrong))
+  })
+  it('places hints before a wrong guess the question ended on', () => {
+    let q = newQuestion()
+    for (let i = 0; i < 3; i++) q = takeHint(q)
+    q = guess(q, false, 'd')
+    expect(q.done).toBe(true)
+    expect(recapSteps(q)).toEqual([hint, hint, hint, wrong('d')])
+  })
+  it('keeps the order when it ended in "I don’t know"', () => {
+    const q = giveUp(takeHint(guess(newQuestion(), false, 'No')))
+    expect(recapSteps(q)).toEqual([wrong('No'), hint])
+  })
+  it('an older save whose hints cannot be placed shows its wrong guesses only', () => {
+    const q: QuestionState = {
+      ...newQuestion(),
+      stage: 2,
+      done: true,
+      correct: true,
+      points: 50,
+      wrong: ['river'],
+    }
+    expect(recapSteps(q)).toEqual([wrong('river')])
+  })
+  it('has nothing to say about a save whose guesses are not a list', () => {
+    expect(
+      recapSteps({
+        ...newQuestion(),
+        done: true,
+        wrong: 'junk' as unknown as string[],
+      }),
+    ).toEqual([])
   })
 })

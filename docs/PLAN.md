@@ -227,16 +227,17 @@ more it is worth.
   **wrong multiple-choice pick** ends the question with 0.
 - **"I don't know"** is available at every stage: 0 points, answer revealed.
 - The player can also take the next hint without guessing.
-- **The results recap** lists, under each question, the answer and what the
-  player did at each level they reached (`ladder`, `RecapDetail.tsx`):
-  `100 ✗ <guess>`, `75 💡 Took the hint`, `50 ✓ <guess>`, or `🤷 I don’t know`
-  where it ended. A game records the stage of each wrong guess (`wrongAt`)
-  and the right answer as typed (`right`) for this. A save from before that
-  (2026-12-08) is shown level by level only when it can have gone one way;
-  otherwise its wrong guesses are listed without a level. A day synced in
-  from another device shows the answers only — the server keeps marks, not
-  guesses. A "Finish the Lyric" answer is read from the lyrics again (they
-  are never saved).
+- **The results recap** lists, under each question, the answer and — folded
+  away until the player taps that question's **See guesses** — the wrong
+  guesses made and the hints taken, in the order they happened, as chips:
+  `✗ <guess>` and `💡 Hint taken` (`recapSteps`, `RecapDetail.tsx`). A
+  question with neither has nothing to open. A game records the stage of
+  each wrong guess (`wrongAt`) and the right answer as typed (`right`), and
+  `ladder` rebuilds the order from them. A save from before that
+  (2026-12-08) shows its hints only when it can have gone one way; otherwise
+  its wrong guesses alone. A day synced in from another device shows the
+  answers only — the server keeps marks, not guesses. A "Finish the Lyric"
+  answer is read from the lyrics again (they are never saved).
 - **The four choices** are computed, not stored (`src/lib/question.ts`): the
   right answer plus three from albums of the same genre and era, in an order
   fixed per question. The Track List never offers another album by the same

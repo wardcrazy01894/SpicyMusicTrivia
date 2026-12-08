@@ -1,10 +1,5 @@
-import { useMemo } from 'react'
-import {
-  type QuestionState,
-  type Rung,
-  STAGE_POINTS,
-  ladder,
-} from '../lib/game'
+import { useId, useMemo, useState } from 'react'
+import { type QuestionState, recapSteps } from '../lib/game'
 import { pickFinish } from '../lib/lyrics'
 import type { Question } from '../lib/question'
 import { useLyrics } from './QuestionCard'
@@ -17,16 +12,10 @@ interface Props {
   synced?: boolean
 }
 
-const SAID: Record<Rung['outcome'], string> = {
-  right: '✓',
-  wrong: '✗',
-  hint: '💡 Took the hint',
-  pass: '🤷 I don’t know',
-}
-
 /**
- * Under a question on the results screen: the answer, and what the player
- * did at each level they reached (src/lib/game.ts `ladder`).
+ * Under a question on the results screen: the answer, and — behind "See
+ * guesses" — the wrong guesses made and hints taken on the way, in order
+ * (src/lib/game.ts `recapSteps`).
  */
 export function RecapDetail({ question, state, synced }: Props) {
   const { kind, song } = question
@@ -42,7 +31,13 @@ export function RecapDetail({ question, state, synced }: Props) {
           : '',
     [kind, question.answer, lyrics, song],
   )
-  const rungs = synced ? null : ladder(state)
+  const steps = useMemo(
+    () => (synced ? [] : recapSteps(state)),
+    [synced, state],
+  )
+  // The guesses are folded away until asked for, one question at a time.
+  const [open, setOpen] = useState(false)
+  const guessesId = useId()
 
   return (
     <div className="recap-detail">
@@ -51,31 +46,32 @@ export function RecapDetail({ question, state, synced }: Props) {
           <span className="hint-label">Answer</span> <strong>{answer}</strong>
         </p>
       )}
-      {rungs && (
-        <ol className="rungs" aria-label="Your guesses">
-          {rungs.map((r) => (
-            <li key={r.stage} className={`rung ${r.outcome}`}>
-              <span className="rung-pts">{STAGE_POINTS[r.stage]}</span>
-              <span className="rung-said">
-                {[SAID[r.outcome], r.entered].filter(Boolean).join(' ')}
-              </span>
-            </li>
-          ))}
-        </ol>
+      {steps.length > 0 && (
+        <button
+          type="button"
+          className="guess-toggle"
+          aria-expanded={open}
+          aria-controls={open ? guessesId : undefined}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? 'Hide guesses' : 'See guesses'}
+        </button>
       )}
-      {/* An older save: the guesses are known, the level of each is not. */}
-      {!rungs &&
-        !synced &&
-        Array.isArray(state.wrong) &&
-        state.wrong.length > 0 && (
-          <div className="wrong" aria-label="Wrong guesses">
-            {state.wrong.map((w, i) => (
-              <span key={i} className="chip">
-                ✗ {w}
+      {open && steps.length > 0 && (
+        <div id={guessesId} className="wrong">
+          {steps.map((s, i) =>
+            s.kind === 'hint' ? (
+              <span key={i} className="chip hint">
+                💡 Hint taken
               </span>
-            ))}
-          </div>
-        )}
+            ) : (
+              <span key={i} className="chip">
+                ✗ {s.text}
+              </span>
+            ),
+          )}
+        </div>
+      )}
     </div>
   )
 }

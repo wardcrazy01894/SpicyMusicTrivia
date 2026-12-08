@@ -1359,7 +1359,7 @@ textarea {
   font-variant-numeric: tabular-nums;
   color: var(--sun);
 }
-/* Under a recap row: the answer, then what was done at each level. */
+/* Under a recap row: the answer, then the wrong guesses on request. */
 .recap-detail {
   padding: 6px 16px 8px;
   font-size: 0.9rem;
@@ -1371,40 +1371,44 @@ textarea {
 .recap-answer .hint-label {
   display: inline-block;
 }
-.rungs {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.rung {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-}
-.rung-pts {
-  flex: none;
-  min-width: 4.5rem;
-  font-variant-numeric: tabular-nums;
+/* "See guesses": the wrong guesses stay folded away until asked for. */
+.guess-toggle {
+  all: unset;
+  display: block;
+  padding: 10px 0;
+  cursor: pointer;
   color: var(--muted);
 }
-.rung-said {
-  min-width: 0;
-  overflow-wrap: anywhere;
+/* As specific as the global button:hover / :active rules, and after them:
+   a line of text should not hop the way a button does. */
+.guess-toggle:hover:not(:disabled) {
+  color: var(--text);
+  transform: none;
 }
-.rung.right .rung-said {
-  color: var(--good);
+.guess-toggle:active:not(:disabled) {
+  transform: none;
 }
-.rung.wrong .rung-said {
-  color: #ffb3b3;
+.guess-toggle:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
-.rung.hint .rung-said,
-.rung.pass .rung-said {
-  color: var(--muted);
+.guess-toggle::before {
+  content: '▸';
+  display: inline-block;
+  width: 1.1em;
+}
+.guess-toggle[aria-expanded='true']::before {
+  content: '▾';
 }
 .recap-detail .wrong {
-  margin-top: 4px;
+  margin-top: 0;
+}
+/* A hint taken, among the wrong guesses: not a miss, so not red. */
+.chip.hint {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
 }
 
 /* ---- stats ----------------------------------------------------------------- */
