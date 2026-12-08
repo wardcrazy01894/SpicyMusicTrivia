@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { buildIndex } from '../lib/catalog'
 import { dailyLineup, spareFor } from '../lib/daily'
 import { NO_FILTER } from '../lib/filter'
@@ -237,7 +243,9 @@ describe('the results recap', () => {
     await seeAll(3)
     expect(guesses()).toEqual(want)
     // The missing words come from the lyrics, which are never saved.
-    expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
+    await waitFor(() =>
+      expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow']),
+    )
 
     // It is all there on a later visit.
     unmount()
@@ -245,7 +253,9 @@ describe('the results recap', () => {
     render(game())
     await seeAll(3)
     expect(guesses()).toEqual(want)
-    expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow'])
+    await waitFor(() =>
+      expect(answers()).toEqual(['glow', 'glow', 'glow', 'glow', 'glow']),
+    )
   })
 
   it('keeps the guesses folded away until "See guesses" opens that question’s', async () => {
@@ -280,7 +290,12 @@ describe('the results recap', () => {
     expect(first.textContent).toBe('Hide guesses')
     expect(second.getAttribute('aria-expanded')).toBe('false')
     expect(guesses()).toEqual([['✗ river'], [], [], [], []])
-    expect(answers()).toEqual(['glow'])
+    await waitFor(() => expect(answers()).toEqual(['glow']))
+    // Five toggles may share a name: each says which question it is for.
+    const named = document.getElementById(
+      first.getAttribute('aria-describedby') ?? '',
+    )
+    expect(named).toBe(block?.querySelector('.recap-open'))
 
     // And it folds away again.
     fireEvent.click(first)

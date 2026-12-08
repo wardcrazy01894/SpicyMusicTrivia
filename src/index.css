@@ -1357,6 +1357,21 @@ textarea {
   text-align: left;
   background: none;
   border-color: transparent;
+  padding: 10px 0 10px 16px;
+}
+/* As specific as the global button:hover / :active rules, and after them:
+   the block is the box, so the button inside it neither lifts nor gains a
+   border of its own. */
+.recap-open:hover:not(:disabled),
+.recap-open:active:not(:disabled) {
+  border-color: transparent;
+  transform: none;
+}
+.recap-row:hover {
+  border-color: var(--muted);
+}
+.recap-row.gone:hover {
+  border-color: var(--line);
 }
 .recap-name {
   flex: 1;
@@ -1405,6 +1420,28 @@ textarea {
 }
 .guess-toggle[aria-expanded='true']::after {
   content: '▾';
+}
+/* A phone has no room for the verb beside a song's name: "Guesses ▸". It is
+   still there to be read out. */
+@media (max-width: 460px) {
+  .guess-verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .guess-toggle {
+    text-transform: capitalize;
+  }
+  .recap-row {
+    gap: 6px;
+    padding-right: 12px;
+  }
+  .recap-open {
+    padding-left: 12px;
+  }
 }
 /* Dropped down under an opened row: the answer, then the wrong guesses. */
 .recap-detail {

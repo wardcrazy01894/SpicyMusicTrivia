@@ -44,6 +44,7 @@ export function RecapRow({ question, state, synced, onOpen, children }: Props) {
   // Folded away until asked for, one question at a time.
   const [open, setOpen] = useState(false)
   const detailId = useId()
+  const openId = useId()
   // Every other game's row already names its answer, so with no guess to
   // show there is nothing to open. A lyric's missing words are in no row.
   const toggle =
@@ -52,7 +53,12 @@ export function RecapRow({ question, state, synced, onOpen, children }: Props) {
   return (
     <li>
       <div className="recap-row">
-        <button type="button" className="recap-open" onClick={onOpen}>
+        <button
+          type="button"
+          id={openId}
+          className="recap-open"
+          onClick={onOpen}
+        >
           {children}
         </button>
         {toggle && (
@@ -61,9 +67,11 @@ export function RecapRow({ question, state, synced, onOpen, children }: Props) {
             className="guess-toggle"
             aria-expanded={open}
             aria-controls={open ? detailId : undefined}
+            // Five rows, five toggles of the same name: say whose this is.
+            aria-describedby={openId}
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? 'Hide' : 'See'} {toggle}
+            <span className="guess-verb">{open ? 'Hide' : 'See'}</span> {toggle}
           </button>
         )}
         <span className="pts">+{state.points}</span>
