@@ -229,14 +229,15 @@ more it is worth.
 - The player can also take the next hint without guessing.
 - **The results recap** lists, under each question, the answer and — folded
   away until the player taps that question's **See guesses** — the wrong
-  guesses made on the way, as `✗ <guess>` chips (`RecapDetail.tsx`). A
-  question with no wrong guess has nothing to open. A game also records the
-  stage of each wrong guess (`wrongAt`) and the right answer as typed
-  (`right`); `ladder` rebuilds the level-by-level story from them, which the
-  recap showed for a few hours on 2026-12-08 and no longer does. A day synced
-  in from another device shows the answers only — the server keeps marks, not
-  guesses. A "Finish the Lyric" answer is read from the lyrics again (they
-  are never saved).
+  guesses made and the hints taken, in the order they happened, as chips:
+  `✗ <guess>` and `💡 Hint taken` (`recapSteps`, `RecapDetail.tsx`). A
+  question with neither has nothing to open. A game records the stage of
+  each wrong guess (`wrongAt`) and the right answer as typed (`right`), and
+  `ladder` rebuilds the order from them. A save from before that
+  (2026-12-08) shows its hints only when it can have gone one way; otherwise
+  its wrong guesses alone. A day synced in from another device shows the
+  answers only — the server keeps marks, not guesses. A "Finish the Lyric"
+  answer is read from the lyrics again (they are never saved).
 - **The four choices** are computed, not stored (`src/lib/question.ts`): the
   right answer plus three from albums of the same genre and era, in an order
   fixed per question. The Track List never offers another album by the same

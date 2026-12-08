@@ -214,7 +214,13 @@ describe('the results recap', () => {
       await next(i === 4)
     }
 
-    const want = [['✗ river', '✗ stone'], ['✗ lantern'], [], [], []]
+    const want = [
+      ['✗ river', '✗ stone'],
+      ['💡 Hint taken', '✗ lantern'],
+      [],
+      [],
+      [],
+    ]
     // A question with no wrong guess has nothing to open.
     expect(toggles()).toHaveLength(2)
     seeAll()

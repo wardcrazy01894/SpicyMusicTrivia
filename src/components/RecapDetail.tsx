@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import type { QuestionState } from '../lib/game'
+import { type QuestionState, recapSteps } from '../lib/game'
 import { pickFinish } from '../lib/lyrics'
 import type { Question } from '../lib/question'
 import { useLyrics } from './QuestionCard'
@@ -14,7 +14,8 @@ interface Props {
 
 /**
  * Under a question on the results screen: the answer, and — behind "See
- * guesses" — the wrong guesses the player made on the way.
+ * guesses" — the wrong guesses made and hints taken on the way, in order
+ * (src/lib/game.ts `recapSteps`).
  */
 export function RecapDetail({ question, state, synced }: Props) {
   const { kind, song } = question
@@ -30,11 +31,10 @@ export function RecapDetail({ question, state, synced }: Props) {
           : '',
     [kind, question.answer, lyrics, song],
   )
-  // A save is read back unchecked (src/lib/storage.ts): a bad one says nothing.
-  const wrong =
-    !synced && Array.isArray(state.wrong) && state.wrong.length > 0
-      ? state.wrong
-      : null
+  const steps = useMemo(
+    () => (synced ? [] : recapSteps(state)),
+    [synced, state],
+  )
   // The guesses are folded away until asked for, one question at a time.
   const [open, setOpen] = useState(false)
   const guessesId = useId()
@@ -46,7 +46,7 @@ export function RecapDetail({ question, state, synced }: Props) {
           <span className="hint-label">Answer</span> <strong>{answer}</strong>
         </p>
       )}
-      {wrong && (
+      {steps.length > 0 && (
         <button
           type="button"
           className="guess-toggle"
@@ -57,13 +57,19 @@ export function RecapDetail({ question, state, synced }: Props) {
           {open ? 'Hide guesses' : 'See guesses'}
         </button>
       )}
-      {open && wrong && (
-        <div id={guessesId} className="wrong" aria-label="Wrong guesses">
-          {wrong.map((w, i) => (
-            <span key={i} className="chip">
-              ✗ {w}
-            </span>
-          ))}
+      {open && steps.length > 0 && (
+        <div id={guessesId} className="wrong">
+          {steps.map((s, i) =>
+            s.kind === 'hint' ? (
+              <span key={i} className="chip hint">
+                💡 Hint taken
+              </span>
+            ) : (
+              <span key={i} className="chip">
+                ✗ {s.text}
+              </span>
+            ),
+          )}
         </div>
       )}
     </div>

@@ -1404,6 +1404,12 @@ textarea {
 .recap-detail .wrong {
   margin-top: 0;
 }
+/* A hint taken, among the wrong guesses: not a miss, so not red. */
+.chip.hint {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+}
 
 /* ---- stats ----------------------------------------------------------------- */
 .stats {
