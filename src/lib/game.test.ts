@@ -207,6 +207,17 @@ describe('the steps shown under a question in the recap', () => {
     expect(q.done).toBe(true)
     expect(recapSteps(q)).toEqual(['a', 'b', 'c', 'd'].map(wrong))
   })
+  it('places hints before a wrong guess the question ended on', () => {
+    let q = newQuestion()
+    for (let i = 0; i < 3; i++) q = takeHint(q)
+    q = guess(q, false, 'd')
+    expect(q.done).toBe(true)
+    expect(recapSteps(q)).toEqual([hint, hint, hint, wrong('d')])
+  })
+  it('keeps the order when it ended in "I don’t know"', () => {
+    const q = giveUp(takeHint(guess(newQuestion(), false, 'No')))
+    expect(recapSteps(q)).toEqual([wrong('No'), hint])
+  })
   it('an older save whose hints cannot be placed shows its wrong guesses only', () => {
     const q: QuestionState = {
       ...newQuestion(),
