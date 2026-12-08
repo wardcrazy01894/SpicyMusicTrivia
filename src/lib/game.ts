@@ -20,6 +20,12 @@ export interface QuestionState {
   stage: Stage
   /** Wrong guesses so far, as they were entered, in order. */
   wrong: string[]
+  /** The stage each of `wrong` was entered at (a hint can be taken without
+   *  guessing, so it is not the guess's place in the list). Absent in saves
+   *  from before it was recorded (2026-12-08). */
+  wrongAt?: Stage[]
+  /** The right answer as it was entered, once given. Absent as `wrongAt` is. */
+  right?: string
   done: boolean
   correct: boolean
   gaveUp: boolean
@@ -45,10 +51,26 @@ export function guess(
 ): QuestionState {
   if (q.done) return q
   if (right)
-    return { ...q, done: true, correct: true, points: STAGE_POINTS[q.stage] }
+    return {
+      ...q,
+      done: true,
+      correct: true,
+      points: STAGE_POINTS[q.stage],
+      right: entered,
+    }
   const wrong = [...q.wrong, entered]
-  if (q.stage === LAST_STAGE) return { ...q, wrong, done: true }
-  return { ...q, wrong, stage: (q.stage + 1) as Stage }
+  // A game begun before stages were recorded has guesses with no stage: its
+  // list is left absent rather than filled in out of step.
+  const at = stagesOf(q)
+  const next = { ...q, wrong, ...(at ? { wrongAt: [...at, q.stage] } : {}) }
+  if (q.stage === LAST_STAGE) return { ...next, done: true }
+  return { ...next, stage: (q.stage + 1) as Stage }
+}
+
+/** The recorded stage of each wrong guess, or null if it is not all there. */
+function stagesOf(q: QuestionState): Stage[] | null {
+  const at = q.wrongAt ?? []
+  return Array.isArray(at) && at.length === q.wrong.length ? at : null
 }
 
 /** Ask for the next hint without guessing. No-op at the last stage. */
@@ -69,6 +91,60 @@ export function giveUp(q: QuestionState): QuestionState {
  */
 export function untouched(q: QuestionState): boolean {
   return !q.done && q.stage === 0 && q.wrong.length === 0
+}
+
+/** What happened at one stage of a finished question. */
+export interface Rung {
+  stage: Stage
+  /** right / wrong: a guess; hint: moved on without guessing; pass: "I
+   *  don't know". */
+  outcome: 'right' | 'wrong' | 'hint' | 'pass'
+  /** The guess as entered (absent for a right answer from an older save). */
+  entered?: string
+}
+
+/**
+ * A finished question as it was played: one rung per stage reached, in
+ * order, for the results recap. Null while it is still being played, and for
+ * a save from before the stages were recorded whose wrong guesses could have
+ * been made at more than one stage — the recap lists those without a stage
+ * rather than invent one.
+ */
+export function ladder(q: QuestionState): Rung[] | null {
+  // A save is read back unchecked (src/lib/storage.ts): a bad one says nothing.
+  if (!q.done || !Array.isArray(q.wrong)) return null
+  const missedTap = !q.correct && !q.gaveUp
+  let at = q.wrong.length ? stagesOf(q) : []
+  if (!at) {
+    // Only one way it can have gone: every stage climbed was a wrong guess.
+    const typed = q.wrong.length - (missedTap ? 1 : 0)
+    if (typed === q.stage) at = q.wrong.map((_, i) => i as Stage)
+    else if (typed === 0) at = [q.stage]
+    else return null
+  }
+  const rungs: Rung[] = []
+  for (let s = 0 as Stage; s < q.stage; s++) {
+    const i = at.indexOf(s)
+    rungs.push(
+      i === -1
+        ? { stage: s, outcome: 'hint' }
+        : { stage: s, outcome: 'wrong', entered: q.wrong[i] },
+    )
+  }
+  if (q.correct)
+    rungs.push({
+      stage: q.stage,
+      outcome: 'right',
+      ...(typeof q.right === 'string' ? { entered: q.right } : {}),
+    })
+  else if (q.gaveUp) rungs.push({ stage: q.stage, outcome: 'pass' })
+  else
+    rungs.push({
+      stage: q.stage,
+      outcome: 'wrong',
+      entered: q.wrong[q.wrong.length - 1],
+    })
+  return rungs
 }
 
 export function totalPoints(qs: QuestionState[]): number {

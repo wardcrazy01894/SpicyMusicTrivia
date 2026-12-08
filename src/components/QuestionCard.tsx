@@ -47,7 +47,7 @@ type Lyrics =
   | { status: 'ready'; plain: string }
 
 /** The song's lyrics, fetched when a lyric question is on screen. */
-function useLyrics(id: number | undefined): [Lyrics, () => void] {
+export function useLyrics(id: number | undefined): [Lyrics, () => void] {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{ key: string; lyrics: Lyrics }>()
   const key = `${id}:${attempt}`
