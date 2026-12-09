@@ -71,7 +71,7 @@ export function RecapRow({ question, state, synced, onOpen, children }: Props) {
             aria-describedby={openId}
             onClick={() => setOpen((o) => !o)}
           >
-            <span className="guess-verb">{open ? 'Hide' : 'See'}</span> {toggle}
+            {open ? 'Hide' : 'See'} {toggle}
           </button>
         )}
         <span className="pts">+{state.points}</span>

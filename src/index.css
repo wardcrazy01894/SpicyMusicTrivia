@@ -1421,19 +1421,12 @@ textarea {
 .guess-toggle[aria-expanded='true']::after {
   content: '▾';
 }
-/* A phone has no room for the verb beside a song's name: "Guesses ▸". It is
-   still there to be read out. */
+/* A phone shows the same "See guesses" a wide screen does. What gives way is
+   the name beside it, which wraps onto a second line instead of being cut. */
 @media (max-width: 460px) {
-  .guess-verb {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .guess-toggle {
-    text-transform: capitalize;
+  .recap-row .recap-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .recap-row {
     gap: 6px;
