@@ -752,7 +752,7 @@ list of its own to complete.
 Claude's reading of "high in the charts", not the owner's; the owner
 corrected it and the remaining songs were added.)
 
-Where that leaves each decade (7,606 songs; 6,732 chart entries, a song
+Where that leaves each decade (7,611 songs; 6,732 chart entries, a song
 that charted in two years counted twice):
 
 | Decade | Chart entries in | Not in |
