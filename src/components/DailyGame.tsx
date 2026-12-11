@@ -44,9 +44,9 @@ interface Props {
    *  its own lineup, save, streak and leaderboard (src/lib/board.ts). The
    *  caller only opens a daily that exists (dailyAvailable) or is finished. */
   filter: Filter
-  /** The game's Deep Cuts daily instead: the medium and hard albums, a board
-   *  of its own that ignores `filter` (src/lib/daily.ts). The caller only
-   *  opens one from its start date on. */
+  /** The game's Deep Cuts daily instead: medium and hard questions every
+   *  day, a board of its own for that `filter` (src/lib/daily.ts). The
+   *  caller only opens one from its start date on. */
   deep?: boolean
   dateKey: string
   /** False for ?date= playtest days: nothing is recorded or submitted. */

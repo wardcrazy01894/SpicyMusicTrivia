@@ -10,6 +10,7 @@ import {
   within,
 } from '@testing-library/react'
 import type { Mode } from '../types'
+import { boardId } from '../lib/board'
 import type { Filter } from '../lib/filter'
 
 vi.stubEnv('VITE_API_ENDPOINT', 'https://api.test')
@@ -204,7 +205,7 @@ describe('Leaderboard', () => {
       worker({
         clip: [
           { board: 'clip~live', total: 40 },
-          { board: 'clip~deep~d1990', total: 40 },
+          { board: 'clip~d1990~deep', total: 40 },
           { board: 'clip', total: 12 },
           { board: 'tracks~d1990', total: 9 },
           { board: 'clip~d1990', total: 7 },
@@ -264,7 +265,7 @@ describe('Leaderboard', () => {
     ])
   })
 
-  it('under a finished Deep Cuts daily it is that game’s Deep Cuts board, whatever music is ticked', async () => {
+  it('under a finished Deep Cuts daily it is that game’s Deep Cuts board for the music ticked', async () => {
     const f = worker(CLIP)
     vi.stubGlobal('fetch', f)
     render(
@@ -276,14 +277,16 @@ describe('Leaderboard', () => {
         token={TOKEN}
       />,
     )
-    expect(await screen.findByText('on clip~deep')).toBeTruthy()
+    const board = boardId('clip', ROCK, true)
+    expect(board).toMatch(/^clip~deep~/)
+    expect(await screen.findByText(`on ${board}`)).toBeTruthy()
     expect(
       screen.getByRole('heading', {
-        name: /Needle Drop · Deep Cuts leaderboard/,
+        name: /Needle Drop · Deep Cuts · .* leaderboard/,
       }),
     ).toBeTruthy()
     expect(screen.queryByRole('group')).toBeNull()
-    expect(asked(f)).toEqual(['clip~deep'])
+    expect(asked(f)).toEqual([board])
     expect(listed(f)).toEqual([])
   })
 

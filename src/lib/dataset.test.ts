@@ -21,6 +21,7 @@ import {
   dateSeed,
   dailyAvailable,
   deepCooldownWindow,
+  tierPlan,
   eraPlan,
   dayLineups,
   lineupFor,
@@ -29,7 +30,7 @@ import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
 import { PINNED_LINEUPS, pinnedLineup } from './pins'
-import { parseBoard } from './board'
+import { boardId, parseBoard } from './board'
 import { buildQuestion } from './question'
 import { matchKey } from './text'
 
@@ -298,17 +299,17 @@ describe('a year of Deep Cuts dailies on the real catalogue', () => {
     }
   })
 
-  it('every game gets five medium or hard questions of the right kinds, by five artists, every day', () => {
+  it('every game gets five questions of the right kinds, by five artists, every day: three planned for medium and hard, never easy', () => {
     const asked = new Set<string>()
     for (const mode of MODES)
       year(mode).forEach((lineup, n) => {
         const at = `${mode} day ${n}`
         expect(lineup, at).toHaveLength(QUESTIONS_PER_DAY)
         expect(new Set(lineup.map((it) => it.key)).size, at).toBe(5)
-        expect(
-          lineup.every((it) => it.tier === 'medium' || it.tier === 'hard'),
-          at,
-        ).toBe(true)
+        const plan = tierPlan(`${mode}~deep:${date(n)}`)
+        lineup.forEach((it, slot) => {
+          if (plan[slot]) expect(it.tier, at).not.toBe('easy')
+        })
         expect(new Set(lineup.map((it) => it.artist)).size, at).toBe(5)
         if (isMixed(mode))
           expect(new Set(lineup.map((it) => it.kind)).size, at).toBe(5)
@@ -343,7 +344,7 @@ describe('a year of Deep Cuts dailies on the real catalogue', () => {
       )
   })
 
-  it('never asks what an official daily asks: the two draw from different tiers', () => {
+  it('never asks what an official daily asks that day, whichever game', () => {
     for (let n = 0; n < 60; n++) {
       const official = new Set(
         MODES.flatMap((m) => dayLineups(ix, date(n))[m].map((it) => it.key)),
@@ -352,6 +353,60 @@ describe('a year of Deep Cuts dailies on the real catalogue', () => {
         for (const it of lineupFor(ix, mode, NO_FILTER, date(n), true)!)
           expect(official.has(it.key)).toBe(false)
     }
+  })
+})
+
+describe('filtered Deep Cuts dailies on the real catalogue', () => {
+  const date = (n: number) => addDays(DEEP_START_DATE_KEY, n)
+  // Everything one tick can ask for.
+  const filters: Filter[] = [
+    ...decades(ix, 5).map((d) => ({ decades: [d], genres: [] })),
+    ...GENRES.map((g) => ({ decades: [], genres: [g] })),
+  ]
+
+  it('where one is offered: that music only, planned slots never easy, nothing back inside its window', () => {
+    let offered = 0
+    for (const f of filters)
+      for (const mode of MODES) {
+        if (!dailyAvailable(ix, mode, f, true)) {
+          expect(lineupFor(ix, mode, f, date(0), true)).toBeNull()
+          continue
+        }
+        offered++
+        const board = boardId(mode, f, true)
+        const window = deepCooldownWindow(ix, mode, f)
+        expect(window, board).toBeGreaterThanOrEqual(MIN_FILTERED_WINDOW)
+        const last = new Map<string, number>()
+        for (let n = 0; n < 45; n++) {
+          const lineup = lineupFor(ix, mode, f, date(n), true)!
+          const own = lineupFor(ix, mode, f, date(n)) ?? []
+          const plan = tierPlan(`${board}:${date(n)}`)
+          expect(lineup, board).toHaveLength(QUESTIONS_PER_DAY)
+          lineup.forEach((it, slot) => {
+            expect(matches(f, it), board).toBe(true)
+            if (plan[slot])
+              expect(it.tier, `${board} day ${n}`).not.toBe('easy')
+            expect(own.some((o) => o.key === it.key)).toBe(false)
+            const before = last.get(it.key)
+            if (before !== undefined)
+              expect(n - before, `${board} ${it.key}`).toBeGreaterThan(window)
+            last.set(it.key, n)
+          })
+        }
+      }
+    // Most one-tick filters have a Deep Cuts daily for most games.
+    expect(offered).toBeGreaterThan((filters.length * MODES.length) / 2)
+  })
+
+  it('everyone’s Deep Cuts asks a hard question every day', () => {
+    for (const mode of ['mix', 'clip', 'tracks'] as const)
+      for (let n = 0; n < 60; n++)
+        expect(
+          lineupFor(ix, mode, NO_FILTER, date(n), true)!.some(
+            (it) => it.tier === 'hard',
+          ),
+          `${mode} day ${n}`,
+        ).toBe(true)
   })
 })
 

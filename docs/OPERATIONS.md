@@ -126,7 +126,8 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   boards (`clip~deep`, playable from 2026-12-10) need a worker deployed
   since _they_ were added: redeploy it (`npm run worker:deploy`, no
   migration) before that date, or every Deep Cuts result is refused as an
-  unknown board. Deploy the worker
+  unknown board. Filtered Deep Cuts boards (`clip~deep~d1980~grock`,
+  2026-12-11) need a worker deployed since that day, the same way. Deploy the worker
   **before** (or right after) merging such a change: a result the worker
   refuses is only re-sent while its day is still inside the −2…+1 window.
 - Browsing every board of a game (`/boards`, the chips on the leaderboard

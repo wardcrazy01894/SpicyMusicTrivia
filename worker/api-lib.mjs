@@ -42,18 +42,17 @@ export const GENRE_SLUGS = [
 ]
 export const MAX_BOARD_ID = 200
 /**
- * A game's Deep Cuts daily is `<game>~deep` — the second daily, drawn from the
- * medium and hard albums. It is never filtered (`mix~deep~d1980` is no
- * board). Its first day mirrors DEEP_START_DATE_KEY in src/lib/daily.ts
- * (worker/api.test.mjs holds the two to each other): there is no deep daily
- * before it, so no result for one is taken.
+ * A game's Deep Cuts daily is `<game>~deep` — the second daily, with medium
+ * and hard questions every day — and under a player's music
+ * `<game>~deep~d…~g…`: `~deep` straight after the game, then the filter
+ * (`mix~d1980~deep` is no board). Its first day mirrors DEEP_START_DATE_KEY
+ * in src/lib/daily.ts (worker/api.test.mjs holds the two to each other):
+ * there is no deep daily before it, so no result for one is taken.
  */
 export const DEEP_SUFFIX = '~deep'
 export const DEEP_START_DATE_KEY = '2026-12-10'
 export const isDeepBoard = (id) =>
-  typeof id === 'string' &&
-  id.endsWith(DEEP_SUFFIX) &&
-  BOARDS.has(id.slice(0, -DEEP_SUFFIX.length))
+  isBoard(id) && `~${id.split('~')[1]}` === DEEP_SUFFIX
 
 /** True for a strictly increasing list of numbers. */
 const ascending = (list) => list.every((n, i) => i === 0 || n > list[i - 1])
@@ -61,13 +60,12 @@ const ascending = (list) => list.every((n, i) => i === 0 || n > list[i - 1])
 /**
  * Is this a board the client could have built? A known game, optionally
  * followed by a filter in its ONE canonical spelling — so a filter can never
- * be split across two leaderboards by ticking it in a different order — or
- * a game's Deep Cuts board.
+ * be split across two leaderboards by ticking it in a different order. A
+ * Deep Cuts board has `~deep` between the two.
  */
 export function isBoard(id) {
   if (typeof id !== 'string' || id.length > MAX_BOARD_ID) return false
-  if (isDeepBoard(id)) return true
-  const m = /^([a-z]+)(?:~d([0-9.]+))?(?:~g([a-z.]+))?$/.exec(id)
+  const m = /^([a-z]+)(?:~deep)?(?:~d([0-9.]+))?(?:~g([a-z.]+))?$/.exec(id)
   if (!m || !BOARDS.has(m[1])) return false
   if (m[2] !== undefined) {
     const parts = m[2].split('.')
@@ -772,7 +770,9 @@ export async function readBoard(db, board, date, playerId = null) {
 /**
  * Every board of one game with at least one result that day, and how many
  * players each has: the game's own (`clip`), one per music filter
- * (`clip~d1980~grock`) and its Deep Cuts board (`clip~deep`). Most players first, ties by id, at most BOARDS_LIMIT.
+ * (`clip~d1980~grock`) and its Deep Cuts boards (`clip~deep`,
+ * `clip~deep~d1980~grock`). Most players first, ties by id, at most
+ * BOARDS_LIMIT.
  *
  * Reads that day's rows only, through the (date, board) index of migration
  * 0003: the game's own board, and the ids from `clip~` up to (not including)

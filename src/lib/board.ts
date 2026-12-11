@@ -8,8 +8,10 @@
  *   mix~d1980.1990~gpop.rock   … and only Pop or Rock
  *   mix~ghiphop                … any decade, only Hip-Hop
  *   mix~deep                   the Mixtape's Deep Cuts daily (medium and hard
- *                              albums; never filtered — `mix~deep~d1980` is
- *                              not a board)
+ *                              questions every day), everyone's
+ *   mix~deep~d1980~grock       … of the 80s, only Rock: `~deep` comes first,
+ *                              then the filter (`mix~d1980~deep` is not a
+ *                              board)
  *
  * Decades ascending, genres in GENRES order, by their GENRE_SLUG. One filter
  * has exactly one id (`canonical`), and an unfiltered daily keeps the plain
@@ -44,14 +46,13 @@ export function boardId(
   filter: Filter = NO_FILTER,
   deep = false,
 ): BoardId {
-  // Deep Cuts is one board for everyone: it never carries a filter.
-  if (deep) return `${mode}~${DEEP_SUFFIX}`
   const f = canonical(filter)
   const d = f.decades.length ? `~d${f.decades.join('.')}` : ''
   const g = f.genres.length
     ? `~g${f.genres.map((x) => GENRE_SLUG[x]).join('.')}`
     : ''
-  return `${mode}${d}${g}` as BoardId
+  // Deep Cuts: `~deep`, then the music — a filtered Deep Cuts board.
+  return `${mode}${deep ? `~${DEEP_SUFFIX}` : ''}${d}${g}` as BoardId
 }
 
 /**
@@ -64,10 +65,10 @@ export function parseBoard(
   if (typeof id !== 'string' || id.length > MAX_BOARD_ID) return null
   const [mode, ...parts] = id.split('~')
   if (!isMode(mode)) return null
-  // Deep Cuts: `~deep` and nothing else — with a filter, or twice, it is no
-  // board at all.
-  if (parts.includes(DEEP_SUFFIX))
-    return parts.length === 1 ? { mode, filter: NO_FILTER, deep: true } : null
+  // Deep Cuts: `~deep` straight after the game (anywhere else, or twice, it
+  // is no board at all: it is no `d` or `g` part below).
+  const deep = parts[0] === DEEP_SUFFIX
+  if (deep) parts.shift()
   let decades: number[] = []
   let genres: Genre[] = []
   for (const part of parts) {
@@ -80,7 +81,8 @@ export function parseBoard(
   // Anything sloppy (an unknown genre, a repeat, the wrong order, a part
   // given twice) does not survive being written out again.
   const filter = canonical(sanitize({ decades, genres }))
-  return boardId(mode, filter) === id ? { mode, filter } : null
+  if (boardId(mode, filter, deep) !== id) return null
+  return deep ? { mode, filter, deep } : { mode, filter }
 }
 
 export function isBoardId(id: unknown): id is BoardId {
@@ -90,7 +92,8 @@ export function isBoardId(id: unknown): id is BoardId {
 /** One chip on the leaderboard screen: a board of the game being looked at. */
 export interface BoardChoice {
   id: BoardId
-  /** "Everyone", "Deep Cuts", or the filter in words ("80s · Rock"). */
+  /** "Everyone", "Deep Cuts", the filter in words ("80s · Rock"), or a
+   *  filtered Deep Cuts board ("Deep Cuts · 80s · Rock"). */
   label: string
   /** Players that day; null when the worker could not say. */
   total: number | null
@@ -99,8 +102,9 @@ export interface BoardChoice {
 /**
  * The boards to offer for a game, in order: Everyone (the game's own board),
  * then the player's own music if any is ticked — there even with nobody on
- * it yet — then the game's Deep Cuts board once it has a result, then every
- * other board the worker listed, most players first (ties by id).
+ * it yet — then the game's Deep Cuts board (everyone's) once it has a result,
+ * then every other board the worker listed, filtered Deep Cuts boards among
+ * them, most players first (ties by id).
  *
  * `listed` is `/boards`' answer and is not trusted: an id this build cannot
  * read (a kind of board added later), another game's, a repeat or a bad
@@ -130,21 +134,22 @@ export function boardChoices(
     .sort(
       (a, b) => totals.get(b)! - totals.get(a)! || (a < b ? -1 : a > b ? 1 : 0),
     )
+  const label = (id: BoardId) => {
+    if (id === mode) return 'Everyone'
+    const b = parseBoard(id)!
+    const music = isActive(b.filter) ? describe(b.filter) : ''
+    return b.deep ? ['Deep Cuts', music].filter(Boolean).join(' · ') : music
+  }
   return [...first, ...rest].map((id) => ({
     id,
-    label:
-      id === mode
-        ? 'Everyone'
-        : id === deep
-          ? 'Deep Cuts'
-          : describe(parseBoard(id)!.filter),
+    label: label(id),
     total: known ? (totals.get(id) ?? 0) : null,
   }))
 }
 
 /**
- * The music half of an id (`~d1980~grock`, or `~deep` for Deep Cuts; '' for
- * the game's own board).
+ * The music half of an id (`~d1980~grock`; `~deep` or `~deep~d1980` for
+ * Deep Cuts; '' for the game's own board).
  */
 export function boardSuffix(id: BoardId): string {
   const at = id.indexOf('~')
@@ -168,12 +173,16 @@ export function chooseBoard(
   return choices.find((c) => c.id === wanted)?.id ?? mode
 }
 
-/** "Needle Drop", "Needle Drop · 80s · Rock" or "Needle Drop · Deep Cuts". */
+/** "Needle Drop", "Needle Drop · 80s · Rock", "Needle Drop · Deep Cuts" or
+ *  "Needle Drop · Deep Cuts · 80s · Rock". */
 export function boardLabel(id: BoardId): string {
   const b = parseBoard(id)
   if (!b) return ''
-  if (b.deep) return `${MODE_LABEL[b.mode]} · Deep Cuts`
-  return isActive(b.filter)
-    ? `${MODE_LABEL[b.mode]} · ${describe(b.filter)}`
-    : MODE_LABEL[b.mode]
+  return [
+    MODE_LABEL[b.mode],
+    b.deep ? 'Deep Cuts' : '',
+    isActive(b.filter) ? describe(b.filter) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }

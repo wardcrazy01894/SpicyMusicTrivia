@@ -975,7 +975,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
       'Bonus track',
     ])
     expect(shelf().textContent).toContain(
-      'The same games, without the household names.',
+      'The same games, dug deeper: tougher questions every day.',
     )
     const buttons = within(shelf()).getAllByRole('button')
     expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
@@ -989,8 +989,8 @@ describe('Deep Cuts (TODAY is its first day)', () => {
       'Deep Cuts Decade Roulette: play',
       'Deep Cuts Whose Album?: play',
     ])
-    // Nothing ticked: nothing to say about the music filter.
-    expect(shelf().textContent).not.toMatch(/ignores/)
+    // Nothing ticked: nothing to say about the music.
+    expect(shelf().textContent).not.toMatch(/Playing/)
     // It does not give the tiers away either.
     expect(shelf().textContent).not.toMatch(/\b(easy|medium|hard)\b/i)
   })
@@ -1008,7 +1008,9 @@ describe('Deep Cuts (TODAY is its first day)', () => {
       TODAY,
       true,
     )!
-    expect(lineup.every((it) => it.tier !== 'easy')).toBe(true)
+    expect(
+      lineup.filter((it) => it.tier !== 'easy').length,
+    ).toBeGreaterThanOrEqual(3)
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
     expect(screen.getByRole('status').textContent).toContain(
       roomyIx.album.get(lineup[0].id)!.n,
@@ -1048,21 +1050,41 @@ describe('Deep Cuts (TODAY is its first day)', () => {
     )
   })
 
-  it('ignores the music filter, and says so when one is ticked', async () => {
+  it('plays the music that is ticked: that filter’s own Deep Cuts board, and says so (issue #83)', async () => {
     serve(roomy)
-    localStorage.setItem(
-      'smt:v1:prefs',
-      JSON.stringify({ decades: [], genres: ['Rock'] }),
-    )
+    const rock = { decades: [], genres: ['Rock' as const] }
+    localStorage.setItem('smt:v1:prefs', JSON.stringify(rock))
     render(<App />)
     await home()
-    expect(shelf().textContent).toMatch(/Deep Cuts ignores your music/)
-    fireEvent.click(deepButton(/Track List: play/))
-    expect(screen.getByText('Track List · Deep Cuts · 1 of 5')).toBeTruthy()
+    expect(shelf().textContent).toMatch(/Playing Rock\./)
+    // 25 medium/hard Rock artists: 150 songs, but only 50 albums — too few
+    // for a week of Track List without a repeat.
+    expect(deepButton(/Track List: not enough music/)).toHaveProperty(
+      'disabled',
+      true,
+    )
+    fireEvent.click(deepButton(/Needle Drop: play/))
+    expect(
+      screen.getByText('Needle Drop · Deep Cuts · Rock · 1 of 5'),
+    ).toBeTruthy()
+    const lineup = lineupFor(roomyIx, 'clip', rock, TODAY, true)!
+    expect(lineup.every((it) => it.genre === 'Rock')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'I don’t know' }))
+    expect(screen.getByRole('status').textContent).toContain(
+      roomyIx.song.get(lineup[0].id)!.n,
+    )
     expect(
       Object.keys(localStorage).filter((k) => k.includes('daily:')),
-    ).toEqual([`smt:v1:daily:tracks~deep:${TODAY}`])
+    ).toEqual([`smt:v1:daily:clip~deep~grock:${TODAY}`])
+  })
+
+  it('a filtered Deep Cuts link goes into that board, with its music for the visit', async () => {
+    serve(roomy)
+    window.history.replaceState(null, '', '?play=clip~deep~grock')
+    render(<App />)
+    expect(
+      await screen.findByText('Needle Drop · Deep Cuts · Rock · 1 of 5'),
+    ).toBeTruthy()
   })
 
   it('is not there before its start date: the shelf says when it starts', async () => {
