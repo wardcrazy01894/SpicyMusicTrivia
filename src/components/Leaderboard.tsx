@@ -16,8 +16,8 @@ interface Props {
   mode: Mode
   /** The player's music: a filtered daily has a leaderboard of its own. */
   filter?: Filter
-  /** Under a finished Deep Cuts daily: that game's Deep Cuts board (it has
-   *  no filtered boards). On the standalone screen Deep Cuts is a chip. */
+  /** Under a finished Deep Cuts daily: that game's Deep Cuts board for
+   *  `filter`. On the standalone screen the Deep Cuts boards are chips. */
   deep?: boolean
   dateKey: string
   token: string

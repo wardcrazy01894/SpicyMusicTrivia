@@ -27,8 +27,8 @@ preview and artwork files, and the numeric id of each song's LRCLIB record.
 One album per line: `tier | artist | album | year | hits (;-separated)`.
 
 - **tier** — `E` easy (a household name; dailies draw only from these), `M`
-  medium, `H` hard (free play, and the Deep Cuts dailies, which draw only
-  from these two). `D` is easy within its decade: a hit of its time that is
+  medium, `H` hard (free play, and the Deep Cuts dailies, which plan one
+  hard and two medium questions a day). `D` is easy within its decade: a hit of its time that is
   no household name now. It is built as a medium album marked `de`, and a
   daily for decades the player picked counts it as easy (PLAN §Filtered
   dailies). `G` is the same for a genre: easy within its genre (`ge`), for
@@ -719,8 +719,10 @@ Deezer's [guidelines](https://developers.deezer.com/guidelines) and
 and id formats, every reference resolves, every game has a deep enough easy
 pool, every question builds with four distinct choices, and a simulated year
 of dailies never repeats a question inside its cooldown. The same for a year
-of Deep Cuts dailies from their start date: every game gets five medium or
-hard questions by five artists, and rests each for at least a week.
+of Deep Cuts dailies from their start date: every game gets five questions
+by five artists, the three planned slots never easy and a hard one every
+day, and rests each for at least a week. Every one-tick filter's Deep Cuts
+boards are played for 45 days the same way.
 Filtered dailies are guarded too: one is on offer exactly when its pool can
 rest a question for a week by ten artists (`MIN_FILTERED_WINDOW`,
 `MIN_FILTERED_ARTISTS`), every one on offer plays 120 days without asking

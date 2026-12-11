@@ -105,8 +105,23 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
         expect(boardId(mode, NO_FILTER, true)).toBe(`${mode}~deep`)
     })
 
-    it('never carries a filter: Deep Cuts is one board for everyone', () => {
-      expect(boardId('clip', { decades: [1980], genres: ['Rock'] }, true)).toBe(
+    it('carries the player’s music after ~deep: a filtered Deep Cuts board', () => {
+      const rock = { decades: [1980], genres: ['Rock' as const] }
+      expect(boardId('clip', rock, true)).toBe('clip~deep~d1980~grock')
+      expect(boardId('mix', { decades: [1990, 1980], genres: [] }, true)).toBe(
+        'mix~deep~d1980.1990',
+      )
+      expect(parseBoard('clip~deep~d1980~grock')).toEqual({
+        mode: 'clip',
+        filter: rock,
+        deep: true,
+      })
+      expect(boardLabel('clip~deep~d1980~grock')).toBe(
+        'Needle Drop · Deep Cuts · 80s · Rock',
+      )
+      expect(boardSuffix('clip~deep~d1980~grock')).toBe('~deep~d1980~grock')
+      // Every genre ticked is no filter: everyone's Deep Cuts.
+      expect(boardId('clip', { decades: [], genres: [...GENRES] }, true)).toBe(
         'clip~deep',
       )
     })
@@ -121,13 +136,15 @@ describe('board ids (they key every save, streak and leaderboard row)', () => {
       expect(parseBoard('clip~d1980')?.deep).toBeUndefined()
     })
 
-    it('refuses a deep id with anything else on it', () => {
+    it('refuses a deep id that is not exactly the game, ~deep, then a canonical filter', () => {
       for (const bad of [
-        'mix~deep~d1980',
         'mix~d1980~deep',
         'mix~deep~deep',
-        'mix~deep~grock',
         'mix~grock~deep',
+        'mix~deep~d1990.1980',
+        'mix~deep~grock~d1980',
+        'mix~deep~d1980~deep',
+        'mix~deep~gnope',
         'mix~deep~',
         'mix~deep.',
         'mix~Deep',
@@ -211,6 +228,27 @@ describe('boardChoices (the chips on the leaderboard screen)', () => {
     ])
   })
 
+  it('a filtered Deep Cuts board is listed with the rest, under its own name', () => {
+    expect(
+      boardChoices('clip', ROCK, [
+        { board: 'clip~deep~d1990', total: 7 },
+        { board: 'clip~deep', total: 2 },
+        { board: 'clip', total: 5 },
+        { board: 'clip~deep~d1980~grock', total: 1 },
+      ]),
+    ).toEqual([
+      { id: 'clip', label: 'Everyone', total: 5 },
+      { id: 'clip~d1980~grock', label: '80s · Rock', total: 0 },
+      { id: 'clip~deep', label: 'Deep Cuts', total: 2 },
+      { id: 'clip~deep~d1990', label: 'Deep Cuts · 90s', total: 7 },
+      {
+        id: 'clip~deep~d1980~grock',
+        label: 'Deep Cuts · 80s · Rock',
+        total: 1,
+      },
+    ])
+  })
+
   it('no Deep Cuts chip with nobody on it (before it starts, or nobody yet), or without a list', () => {
     expect(
       ids(boardChoices('clip', ROCK, [{ board: 'clip', total: 5 }])),
@@ -243,7 +281,7 @@ describe('boardChoices (the chips on the leaderboard screen)', () => {
       ids(
         boardChoices('clip', NO_FILTER, [
           { board: 'clip~live', total: 9 },
-          { board: 'clip~deep~d1980', total: 9 },
+          { board: 'clip~d1980~deep', total: 9 },
           { board: 'mix~deep', total: 9 },
           { board: 'mix~d1980', total: 9 },
           { board: 'clip~d1990.1980', total: 9 },

@@ -189,8 +189,19 @@ describe('validation', () => {
     expect(validateScore({ ...good, board: 'clip~deep' }, now).error).toBe(
       'date out of range',
     )
+    // A filtered Deep Cuts board is a deep board too: same first day.
     expect(
       validateScore({ ...good, board: 'clip~deep~d1980', date: day(0) }, first)
+        .ok,
+    ).toBe(true)
+    expect(
+      validateScore(
+        { ...good, board: 'clip~deep~d1980~grock', date: day(-1) },
+        first,
+      ).error,
+    ).toBe('date out of range')
+    expect(
+      validateScore({ ...good, board: 'clip~d1980~deep', date: day(0) }, first)
         .error,
     ).toBe('unknown board')
   })
@@ -232,12 +243,17 @@ describe('validation', () => {
       '',
       7,
       null,
-      // Deep Cuts: the game, then ~deep, and never a filter.
+      // Deep Cuts: the game, then ~deep, then (optionally) a filter.
       'mix~deep~d1980',
+      'mix~deep~grock',
+      'mix~deep~d1980.1990~gpop.rock',
       'mix~d1980~deep',
       'mix~deep~deep',
-      'mix~deep~grock',
       'mix~grock~deep',
+      'mix~deep~d1990.1980',
+      'mix~deep~grock~d1980',
+      'mix~deep~d1980~deep',
+      'mix~deep~gnope',
       'mix~deep~',
       'mix~deep.',
       'mix~Deep',
@@ -251,8 +267,17 @@ describe('validation', () => {
       ids.push(boardId(mode, { decades: [], genres: [] }, true))
       expect(isBoard(`${mode}~deep`)).toBe(true)
     }
-    for (const bad of ['mix~deep~d1980', 'mix~d1980~deep', 'mix~deep~deep'])
+    for (const bad of [
+      'mix~d1980~deep',
+      'mix~deep~deep',
+      'mix~deep~d1980~deep',
+    ])
       expect(isBoard(bad), bad).toBe(false)
+    for (const good of ['mix~deep~d1980', 'clip~deep~d1980~grock'])
+      expect(isBoard(good), good).toBe(true)
+    for (const mode of MODES)
+      for (const g of GENRES)
+        ids.push(boardId(mode, { decades: [1970, 2010], genres: [g] }, true))
     for (const mode of MODES)
       for (const g of GENRES)
         ids.push(boardId(mode, { decades: [1970, 2010], genres: [g] }))
@@ -794,12 +819,15 @@ describe('every board of a game on a day (real SQL)', () => {
     await raw('clip~deep', 2)
     await raw('clip~d1990', 3)
     await raw('mix~deep', 1)
-    // Never a board: Deep Cuts with a filter.
+    // A filtered Deep Cuts board is a board too…
     await raw('clip~deep~d1980', 1)
+    // …but never with the filter first.
+    await raw('clip~d1980~deep', 1)
     expect(await listBoards(db, 'clip', day)).toEqual([
       { board: 'clip~deep', total: 2 },
       { board: 'clip', total: 1 },
       { board: 'clip~d1990', total: 1 },
+      { board: 'clip~deep~d1980', total: 1 },
     ])
   })
 

@@ -147,7 +147,7 @@ describe('gameFromScore', () => {
       gameFromScore(roomy, { ...deep, date: '2026-12-09' }, TODAY),
     ).toBeNull()
     expect(
-      gameFromScore(roomy, { ...deep, board: 'clip~deep~d1980' }, TODAY),
+      gameFromScore(roomy, { ...deep, board: 'clip~d1980~deep' }, TODAY),
     ).toBeNull()
   })
   it('refuses rows this build cannot show', () => {

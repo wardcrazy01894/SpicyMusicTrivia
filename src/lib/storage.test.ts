@@ -156,7 +156,7 @@ describe('filtered dailies are saved apart from the game’s own', () => {
     expect(loadStats('clip~deep').current).toBe(4)
     expect(loadStats('clip').current).toBe(0)
     // Not a board: never listed, whatever is stored under it.
-    localStorage.setItem('smt:v1:daily:clip~deep~d1980:2026-12-03', '{}')
+    localStorage.setItem('smt:v1:daily:clip~d1980~deep:2026-12-03', '{}')
     expect(dailyBoards('2026-12-03').sort()).toEqual(['clip', 'clip~deep'])
   })
   it('lists every save on the device, oldest first, ignoring junk', () => {
@@ -172,7 +172,7 @@ describe('filtered dailies are saved apart from the game’s own', () => {
     localStorage.setItem('other:daily:clip:2026-12-05', JSON.stringify(plain))
     localStorage.setItem('smt:v1:daily:nfl:2026-12-03', JSON.stringify(plain))
     localStorage.setItem(
-      'smt:v1:daily:clip~deep~d1980:2026-12-03',
+      'smt:v1:daily:clip~d1980~deep:2026-12-03',
       JSON.stringify(plain),
     )
     localStorage.setItem('smt:v1:daily:clip:2026-13-45', JSON.stringify(plain))

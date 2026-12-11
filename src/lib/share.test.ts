@@ -105,11 +105,22 @@ describe('share link: straight into the same daily', () => {
       expect({ mode, filter, ...(deep ? { deep } : {}) }).toEqual(parseBoard(b))
     }
   })
+  it('a filtered Deep Cuts link carries its music', () => {
+    expect(shareUrl('https://example.test/', 'clip~deep~d1980~grock')).toBe(
+      'https://example.test/?play=clip~deep~d1980~grock',
+    )
+    expect(readLink('?play=clip~deep~d1980~grock')).toEqual({
+      mode: 'clip',
+      filter: { decades: [1980], genres: ['Rock'] },
+      deep: true,
+    })
+  })
   it('still reads the music-only links shared before (no game: home screen)', () => {
     expect(readLink('?music=d1980~grock')).toEqual({
       filter: { decades: [1980], genres: ['Rock'] },
     })
     expect(readLink('?music=deep')).toBeNull()
+    expect(readLink('?music=deep~d1980')).toBeNull()
   })
   it('ignores a link with nothing, junk, or not exactly canonical', () => {
     expect(readLink('')).toBeNull()
@@ -118,7 +129,7 @@ describe('share link: straight into the same daily', () => {
     expect(readLink('?play=nope')).toBeNull()
     expect(readLink('?play=mix~gnope')).toBeNull()
     expect(readLink('?play=mix~d1990.1980')).toBeNull()
-    expect(readLink('?play=mix~deep~d1980')).toBeNull()
+    expect(readLink('?play=mix~d1980~deep')).toBeNull()
     expect(readLink('?play=mix~' + 'd1980.'.repeat(100))).toBeNull()
     expect(readLink('?music=')).toBeNull()
     expect(readLink('?music=gnope')).toBeNull()

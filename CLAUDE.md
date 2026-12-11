@@ -85,16 +85,17 @@ requirement, pinned by `src/App.render.test.tsx`.
   never an edit to days already played.
 - **The Deep Cuts draw decides puzzles too.** Never move
   `DEEP_START_DATE_KEY` (2026-12-10; the worker holds a copy) back, and from
-  that day on treat it, `DEEP_TIERS`, the `~deep` board id and the deep
-  cooldown rule like the list above. `selectBoard`'s `preferred` parameter
+  that day on treat it, `DEEP_TIERS`, `tierPlan` (one hard slot, two
+  medium: `DEEP_HARD_SLOTS`, `DEEP_MEDIUM_SLOTS`), the `~deep` board id and
+  the deep cooldown rule like the list above. `selectBoard`'s `preferred` parameter
   must keep defaulting to the easy tier — that default is every official
   and filtered daily.
 - **Never rename a mode id** (`mix`, `tracks`, `cover`, `clip`, `finish`,
   `lyric`, `eras`, `spin`): it keys every save, streak and leaderboard row.
   A new game goes at the END of `MODES` (a day's games are drawn in that
   order) and needs the worker redeployed for its board. Board ids are just
-  as fixed: `<mode>`, `<mode>~d…~g…` (filtered) and `<mode>~deep` (Deep
-  Cuts, never filtered).
+  as fixed: `<mode>`, `<mode>~d…~g…` (filtered), `<mode>~deep` (Deep
+  Cuts) and `<mode>~deep~d…~g…` (Deep Cuts under a filter: `~deep` first).
 - **Filtered dailies are puzzles too, with saves of their own.** A board id
   (`src/lib/board.ts`: `mix~d1980~grock`) keys a filtered daily's save,
   streak and leaderboard, so never change its spelling, a `GENRE_SLUG`, or

@@ -223,7 +223,7 @@ describe('buildStats', () => {
     it('a save whose board is not one is ignored', () => {
       const bad = {
         ...game('clip', TODAY, '44444'),
-        board: 'clip~deep~d1980',
+        board: 'clip~d1980~deep',
       } as unknown as DailyGame
       const worse = { ...game('clip', TODAY, '44444'), mode: 'nope' }
       const s = buildStats(

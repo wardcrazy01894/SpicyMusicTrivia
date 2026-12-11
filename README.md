@@ -70,9 +70,9 @@ when we have enough of that music for nothing to repeat within a week —
 otherwise the button says "Not enough music", and free play still works.
 
 **Deep Cuts.** From December 10, 2026 every game has a second daily: the
-same games, without the household names. One a day each, the same five for
-everyone (your music filter doesn't apply), with its own streak and
-leaderboard.
+same games, dug deeper — every day plans one hard question and two medium
+ones. One a day each, with its own streak and leaderboard, and it follows
+your music filter like the dailies do (where we have enough of that music).
 
 ## 🌶️ Fewer hints, more points
 

@@ -127,10 +127,7 @@ export function App() {
    *  Until then an auto-update reload would lose the link: it waits. */
   const [linkDone, setLinkDone] = useState(() => !link?.mode)
   const [visit, setVisit] = useState<Filter | undefined>(() =>
-    // Deep Cuts ignores the music: nothing to borrow.
-    link && !link.deep && !sameFilter(link.filter, loadFilter())
-      ? link.filter
-      : undefined,
+    link && !sameFilter(link.filter, loadFilter()) ? link.filter : undefined,
   )
   useEffect(() => {
     const { search, pathname, hash } = window.location
@@ -390,7 +387,7 @@ export function App() {
   /**
    * What a game's daily button says, from the save on this device — for the
    * board the player's music picks (the game's own daily when nothing is
-   * ticked), or for the game's Deep Cuts board, which ignores the music.
+   * ticked), or for the game's Deep Cuts board under that same music.
    */
   const dailyState = (mode: Mode, deep = false) => {
     const board = boardId(mode, music, deep)
@@ -770,7 +767,8 @@ export function App() {
             <h3 className="shelf-title">Deep Cuts</h3>
             <section className="mode deep-cuts wide">
               <p className="muted">
-                The same games, without the household names.
+                The same games, dug deeper: tougher questions every day.
+                {isActive(music) && ` Playing ${describe(music)}.`}
               </p>
               {deepOpen(dateKey) ? (
                 <>
@@ -813,8 +811,6 @@ export function App() {
                   <p className="muted small">
                     One a day for each game, with its own streak and
                     leaderboard.
-                    {isActive(music) &&
-                      ' Deep Cuts ignores your music: it is the same five for everyone.'}
                   </p>
                 </>
               ) : (
