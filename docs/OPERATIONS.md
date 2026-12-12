@@ -141,7 +141,7 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   deployed since that route was added: `npm run worker:deploy`, before or
   after the site change — an older worker's rows carry no `id`, so the site
   shows no 📊. Migration `0005_scores_by_player.sql` adds the index that
-  keeps the route cheap (`npm run worker:migrate`); the route works without
+  keeps the route cheap (`npm run worker:migrate`, best run first); the route works without
   it, walking the whole `scores` table for each answer.
 - Guesses on the leaderboard (a name opens that player's guesses) need
   migration `0004_guesses.sql` (`scores.guesses`) **and** a worker deployed

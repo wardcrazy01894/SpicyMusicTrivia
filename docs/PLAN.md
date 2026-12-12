@@ -814,7 +814,9 @@ with a result on that board that day** (anyone else, or an id that does not
 exist, is a 404), so what it serves is about someone already listed on a
 board the caller can read, and a player who is on no board cannot be looked
 up. It needs no token: like a board, it is public. It serves scores, marks
-and streaks — never guesses, so nothing in it names an answer and it is not
+and streaks, each under its board's id — so which filtered and Deep Cuts
+dailies a player plays (their music, as a board id spells it) is visible
+too, as it already is on those boards — never guesses, so nothing in it names an answer and it is not
 held back the way guesses are — and never a username or a token. The id is
 the one thing here that tells two players of the same display name apart,
 and that ties a player's rows on different days together; that is the

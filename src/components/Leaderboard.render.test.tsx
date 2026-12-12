@@ -570,9 +570,9 @@ describe('Leaderboard', () => {
         answer(200, ADA),
       )
       render(board())
-      fireEvent.click(
-        await screen.findByRole('button', { name: 'Ada’s stats' }),
-      )
+      const opener = await screen.findByRole('button', { name: 'Ada’s stats' })
+      opener.focus()
+      fireEvent.click(opener)
       const dialog = await screen.findByRole('dialog', { name: 'Ada’s stats' })
       const sent = f.mock.calls.filter((c) => c[0].endsWith('/player'))
       expect(sent).toHaveLength(1)
@@ -604,8 +604,13 @@ describe('Leaderboard', () => {
         }),
       ).toBeTruthy()
 
+      // Focus went into the dialog, and comes back to the row it was opened from.
+      expect(document.activeElement).toBe(dialog)
       fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
       expect(screen.queryByRole('dialog')).toBeNull()
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Ada’s stats' }),
+      )
     })
 
     it('a row with no id (an older worker) has no stats to open', async () => {

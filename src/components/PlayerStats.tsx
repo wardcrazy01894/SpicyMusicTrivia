@@ -46,9 +46,16 @@ export function PlayerStats({
 
   // Focus goes into the dialog — the box itself, at its top, not the Close
   // button a long way down it — so Escape closes it and a screen reader
-  // starts reading here.
+  // starts reading here. On closing it goes back to where it was: the row's
+  // 📊, so a keyboard user keeps their place on a long board.
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => box.current?.focus(), [])
+  useEffect(() => {
+    const before = document.activeElement
+    box.current?.focus()
+    return () => {
+      if (before instanceof HTMLElement) before.focus()
+    }
+  }, [])
 
   const title = `${name}’s stats`
   return (
