@@ -65,6 +65,9 @@ export interface BoardEntry {
   marks: string
   streak: number
   you?: boolean
+  /** The row's id: what this player's stats are asked for with
+   *  (`fetchPlayer`). Absent from a worker that predates them. */
+  id?: number
   /** This player's guesses, where the worker has them and lets the caller
    *  see them. Untrusted: `readGuesses` (src/lib/guesses.ts) reads it. */
   guesses?: unknown
@@ -90,6 +93,20 @@ export function fetchBoard(board: BoardId, date: string, token?: string) {
  */
 export function fetchBoards(mode: Mode, date: string) {
   return post<{ boards: unknown }>('/boards', { mode, date })
+}
+
+/**
+ * The stats of a player on a board: `id` is their row's in that board's
+ * answer for that day. Their streaks and results are the worker's word —
+ * `serverStats` (src/lib/stats.ts) reads them. A worker that predates the
+ * route answers 404, like a row that is not on that board.
+ */
+export function fetchPlayer(board: BoardId, date: string, id: number) {
+  return post<{ name: string; streaks: unknown; scores: unknown }>('/player', {
+    board,
+    date,
+    id,
+  })
 }
 
 /** A streak as the server keeps it (one per board, per player). */

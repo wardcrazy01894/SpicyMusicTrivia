@@ -3,6 +3,9 @@
  * device (`daily:<board>:<date>` saves) and the stored streaks
  * (`stats:<board>`), so the history is per device while a streak follows the
  * account (src/lib/sync.ts folds the server's into the stored one).
+ *
+ * Another player's (a leaderboard row's 📊) are the same numbers, counted
+ * from what the worker keeps of them instead: `serverStats`.
  */
 import type { Mode } from '../types'
 import { MODES } from '../types'
@@ -220,12 +223,81 @@ export function buildStats(
   statsOf: (board: BoardId) => Stats,
   today: string,
 ): PlayerStats {
+  return countDays(saves.map(dayOf), statsOf, today)
+}
+
+const NO_STREAK: Stats = {
+  current: 0,
+  best: 0,
+  lastDate: '',
+  played: 0,
+  totalPoints: 0,
+}
+const isCount = (n: unknown): n is number =>
+  typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
+
+/** One of the worker's result rows, as a day; null for anything else. */
+function dayOfRow(row: unknown): Day | null {
+  if (!row || typeof row !== 'object') return null
+  const { board, date, marks } = row as Record<string, unknown>
+  if (!parseBoard(board)) return null
+  if (typeof date !== 'string' || !isValidDateKey(date)) return null
+  if (typeof marks !== 'string' || marks.length !== QUESTIONS_PER_DAY)
+    return null
+  const read = [...marks]
+  if (!read.every((m): m is Mark => (MARKS as readonly string[]).includes(m)))
+    return null
+  return {
+    board: board as BoardId,
+    dateKey: date,
+    marks: read,
+    points: read.reduce((sum, m) => sum + pointsOf(m), 0),
+  }
+}
+
+/**
+ * Another player's stats, from what the worker keeps of them (`/player`:
+ * their streaks and their results, as board, day and marks) — counted the
+ * way this device's own saves are. Both lists are the worker's word, not
+ * ours: anything that does not read as a streak or a result is skipped.
+ * `today` is the VIEWER's local day: it ends the strip and decides whether
+ * a streak is still alive.
+ */
+export function serverStats(
+  streaks: unknown,
+  scores: unknown,
+  today: string,
+): PlayerStats {
+  const stored = new Map<BoardId, Stats>()
+  for (const row of Array.isArray(streaks) ? streaks : []) {
+    if (!row || typeof row !== 'object') continue
+    const { board, current, best, last } = row as Record<string, unknown>
+    if (!parseBoard(board) || !isCount(current) || !isCount(best)) continue
+    if (typeof last !== 'string' || !isValidDateKey(last)) continue
+    stored.set(board as BoardId, {
+      ...NO_STREAK,
+      current,
+      best,
+      lastDate: last,
+    })
+  }
+  return countDays(
+    (Array.isArray(scores) ? scores : []).map(dayOfRow),
+    (board) => stored.get(board) ?? NO_STREAK,
+    today,
+  )
+}
+
+function countDays(
+  days: readonly (Day | null)[],
+  statsOf: (board: BoardId) => Stats,
+  today: string,
+): PlayerStats {
   const byBoard = new Map<BoardId, Day[]>()
   const seen = new Set<string>()
   const dates = new Set<string>()
   const summary = { days: 0, dailies: 0, totalPoints: 0, perfect: 0 }
-  for (const save of saves) {
-    const day = dayOf(save)
+  for (const day of days) {
     if (!day) continue
     const key = `${day.board}:${day.dateKey}`
     if (seen.has(key)) continue

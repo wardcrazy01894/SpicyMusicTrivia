@@ -40,31 +40,32 @@ real songs. Never mock the unit under test.
 
 ## Docs stay current in the same PR
 
-| Change touches…                                                                         | Update / verify                                    |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `src/lib/game.ts` (ladder, points)                                                      | PLAN §Game rules, README table, worker MARK_POINTS |
-| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                        | PLAN §Game rules (the stage table)                 |
-| `src/lib/lyrics.ts`, `lyricsApi.ts`                                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics           |
-| `src/lib/daily.ts`                                                                      | PLAN §Daily selection (and §Deep Cuts)             |
-| `src/lib/pins.ts`                                                                       | PLAN §A day's catalogue                            |
-| `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`                   | PLAN §Free-play filters                            |
-| `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`                      | PLAN §Filtered dailies + §Daily selection + §API   |
-| `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                            | PLAN §Storage                                      |
-| `src/lib/stats.ts`, `Stats.tsx`, `allDailies`                                           | PLAN §Stats                                        |
-| `src/lib/version.ts`, the version-json plugin                                           | PLAN §Auto-update                                  |
-| `src/lib/catalogDay.ts`, `scripts/catalog-days.mjs`, `scripts/lib/catalog-days.mjs`     | PLAN §A day's catalogue + OPERATIONS §Live site    |
-| `worker/*`, `src/lib/api.ts`, `sync.ts`, `prefs.ts`, Leaderboard, AccountDialog         | PLAN §API + `worker/README.md` + OPERATIONS        |
-| `src/lib/guesses.ts`, worker `validateGuesses` / `readBoard`, the rows in `Leaderboard` | PLAN §API (Guesses) + `worker/README.md`           |
-| `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                                    | PLAN §Bug reports + OPERATIONS §Bug reports        |
-| `worker/migrations/*`                                                                   | OPERATIONS §API worker (run the migration!)        |
-| `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json`                 | `docs/DATA.md`; album counts in README             |
-| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                                | PLAN §Bonus track / §Easter eggs                   |
-| `src/types.ts` (`Mode`, `MODES`, labels)                                                | PLAN §The games; worker `BOARDS`                   |
-| `.github/workflows/*`, `scripts/protect-main.sh`                                        | OPERATIONS + this file's CI list                   |
-| `vite.config.ts` (`base`), `index.html`, `public/manifest.*`                            | OPERATIONS §Custom domain                          |
-| `.github/dependabot.yml`                                                                | OPERATIONS §Dependency updates                     |
-| `eslint.config.js`                                                                      | A comment in the config saying why                 |
-| `package.json` scripts / engines                                                        | README + this file's command list                  |
+| Change touches…                                                                         | Update / verify                                            |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `src/lib/game.ts` (ladder, points)                                                      | PLAN §Game rules, README table, worker MARK_POINTS         |
+| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                        | PLAN §Game rules (the stage table)                         |
+| `src/lib/lyrics.ts`, `lyricsApi.ts`                                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics                   |
+| `src/lib/daily.ts`                                                                      | PLAN §Daily selection (and §Deep Cuts)                     |
+| `src/lib/pins.ts`                                                                       | PLAN §A day's catalogue                                    |
+| `src/lib/filter.ts`, `FilterPanel.tsx`, the panel in `FreePlay`/`App`                   | PLAN §Free-play filters                                    |
+| `src/lib/board.ts`, `lineupFor`/`dailyAvailable`, worker `isBoard`                      | PLAN §Filtered dailies + §Daily selection + §API           |
+| `src/lib/storage.ts`, `resume.ts`, `share.ts`, `freeplay.ts`                            | PLAN §Storage                                              |
+| `src/lib/stats.ts`, `Stats.tsx`, `allDailies`                                           | PLAN §Stats                                                |
+| `PlayerStats.tsx`, `serverStats`, worker `readPlayer` / the `id` on a board row         | PLAN §Stats (Another player's) + §API + `worker/README.md` |
+| `src/lib/version.ts`, the version-json plugin                                           | PLAN §Auto-update                                          |
+| `src/lib/catalogDay.ts`, `scripts/catalog-days.mjs`, `scripts/lib/catalog-days.mjs`     | PLAN §A day's catalogue + OPERATIONS §Live site            |
+| `worker/*`, `src/lib/api.ts`, `sync.ts`, `prefs.ts`, Leaderboard, AccountDialog         | PLAN §API + `worker/README.md` + OPERATIONS                |
+| `src/lib/guesses.ts`, worker `validateGuesses` / `readBoard`, the rows in `Leaderboard` | PLAN §API (Guesses) + `worker/README.md`                   |
+| `worker/bug-lib.mjs`, `src/lib/report.ts`, BugReport                                    | PLAN §Bug reports + OPERATIONS §Bug reports                |
+| `worker/migrations/*`                                                                   | OPERATIONS §API worker (run the migration!)                |
+| `scripts/*`, `data/albums.psv`, `data/pins.json`, `public/catalog.json`                 | `docs/DATA.md`; album counts in README                     |
+| `src/lib/mash.ts`, `eggs.ts`, `Mash.tsx`                                                | PLAN §Bonus track / §Easter eggs                           |
+| `src/types.ts` (`Mode`, `MODES`, labels)                                                | PLAN §The games; worker `BOARDS`                           |
+| `.github/workflows/*`, `scripts/protect-main.sh`                                        | OPERATIONS + this file's CI list                           |
+| `vite.config.ts` (`base`), `index.html`, `public/manifest.*`                            | OPERATIONS §Custom domain                                  |
+| `.github/dependabot.yml`                                                                | OPERATIONS §Dependency updates                             |
+| `eslint.config.js`                                                                      | A comment in the config saying why                         |
+| `package.json` scripts / engines                                                        | README + this file's command list                          |
 
 The footer's last line is **"A Spicy Al Software Solution"** — a hard
 requirement, pinned by `src/App.render.test.tsx`.

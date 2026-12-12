@@ -28,6 +28,7 @@ All routes are `POST` with JSON:
 | `/score`    | `token, board, date, score, marks, guesses?` | `rank, total, score, streak`                 |
 | `/board`    | `board, date, token?`                        | `total, entries[], locked?`                  |
 | `/boards`   | `mode, date`                                 | `boards[]` of `board, total`                 |
+| `/player`   | `board, date, id`                            | `name, streaks[], scores[]`                  |
 | `/me`       | `token`                                      | `name, username, prefs, streaks[], scores[]` |
 | `/prefs`    | `token, prefs`                               | `prefs` (as stored)                          |
 | `/name`     | `token, name`                                | `name, username`                             |
@@ -65,6 +66,15 @@ after it); otherwise entries carry none and the answer has `locked: true`.
 every board of that game with at least one result that day (its Deep Cuts
 boards, `<game>~deep` and `<game>~deep~d…~g…`, among them) and how many
 players it has: most players first, ties by id, at most 100. Counts only.
+
+`/player` is the stats of one player on a board: `id` is the `id` of an
+entry in `/board`'s answer for that `board` and `date` (every entry carries
+one). It returns the display name, every streak (`board, current, best,
+last`) and the results still kept (`board, date, marks`), newest first, at
+most 1,500 — for a player **with a result on that board that day**, and a
+404 for anyone else. No token, no guesses, never a username. Migration
+`0005_scores_by_player.sql` adds the `(player_id, date)` index it reads
+through; it answers the same without it.
 
 `prefs` is the player's music preferences, `{ decades: number[], genres:
 string[] }` — decades 1900–2100 in tens, genres from `GENRE_NAMES` (the
