@@ -5,6 +5,7 @@ import { squares } from '../lib/share'
 import {
   type BoardStats,
   type GameStats,
+  type PlayerStats,
   MARKS,
   MARK_LABEL,
   MAX_DAY_POINTS,
@@ -68,13 +69,14 @@ function Strip({ stats }: { stats: BoardStats }) {
   )
 }
 
-/** A board's charts: how its questions were answered, and its last 30 days. */
-function Charts({ stats }: { stats: BoardStats }) {
+/** A board's charts: how its questions were answered, and its last 30 days.
+ *  `own`: the viewer's own stats, not another player's. */
+function Charts({ stats, own }: { stats: BoardStats; own: boolean }) {
   const answered = MARKS.reduce((sum, m) => sum + stats.marks[m], 0)
   const id = `stat-marks-${stats.board}`
   return (
     <>
-      <h4 id={id}>How you answered</h4>
+      <h4 id={id}>How {own ? 'you' : 'they'} answered</h4>
       <ul className="stat-marks" aria-labelledby={id}>
         {MARKS.map((m) => (
           <li key={m}>
@@ -101,7 +103,15 @@ function Charts({ stats }: { stats: BoardStats }) {
  * A game's other dailies, a row each. A row opens that daily's charts right
  * under it — the ones the game's own daily has above — and closes them again.
  */
-function Others({ name, others }: { name: string; others: BoardStats[] }) {
+function Others({
+  name,
+  others,
+  own,
+}: {
+  name: string
+  others: BoardStats[]
+  own: boolean
+}) {
   const [open, setOpen] = useState<ReadonlySet<BoardId>>(new Set())
   const toggle = (board: BoardId) =>
     setOpen((was) => {
@@ -147,7 +157,7 @@ function Others({ name, others }: { name: string; others: BoardStats[] }) {
             {isOpen && (
               <tr className="stat-detail" id={detail}>
                 <td colSpan={5}>
-                  <Charts stats={o} />
+                  <Charts stats={o} own={own} />
                   <dl className="stat-tiles">
                     <div>
                       <dt>Best streak</dt>
@@ -168,7 +178,7 @@ function Others({ name, others }: { name: string; others: BoardStats[] }) {
   )
 }
 
-function GameCard({ game }: { game: GameStats }) {
+function GameCard({ game, own }: { game: GameStats; own: boolean }) {
   const name = MODE_LABEL[game.mode]
   return (
     <section className="stat-card">
@@ -176,7 +186,9 @@ function GameCard({ game }: { game: GameStats }) {
         <span aria-hidden="true">{MODE_EMOJI[game.mode]}</span> {name}
       </h3>
       {game.played === 0 && (
-        <p className="muted small">No {name} daily finished here yet.</p>
+        <p className="muted small">
+          No {name} daily finished{own ? ' here' : ''} yet.
+        </p>
       )}
       {(game.played > 0 || game.bestStreak > 0) && (
         <dl className="stat-tiles">
@@ -206,41 +218,36 @@ function GameCard({ game }: { game: GameStats }) {
           </div>
         </dl>
       )}
-      {game.played > 0 && <Charts stats={game} />}
-      {game.others.length > 0 && <Others name={name} others={game.others} />}
+      {game.played > 0 && <Charts stats={game} own={own} />}
+      {game.others.length > 0 && (
+        <Others name={name} others={game.others} own={own} />
+      )}
     </section>
   )
 }
 
 /**
- * The player's own scores and streaks, per game — built from this device's
- * saves (src/lib/stats.ts); nothing is fetched.
+ * The numbers themselves: all games, then a card per game known. `own` is
+ * the viewer's own stats (the page above); without it they are another
+ * player's (PlayerStats.tsx), and the wording says "they".
  */
-export function Stats({ today, username }: Props) {
-  // Read once, on opening: nothing is played while this screen is up.
-  const [stats] = useState(() =>
-    buildStats(
-      // Signed in: a day that belongs to another account on this device is
-      // not this player's. Signed out there is no telling, so all count.
-      allDailies().filter((g) => !username || !g.owner || g.owner === username),
-      loadStats,
-      today,
-    ),
-  )
+export function StatsBody({
+  stats,
+  own = false,
+}: {
+  stats: PlayerStats
+  own?: boolean
+}) {
   const cards = stats.games.filter(known)
   const unplayed = stats.games.filter((g) => !known(g))
   const { summary } = stats
   return (
-    <section className="stats">
-      <h2>Your stats</h2>
-      <p className="muted small">
-        Counted from the dailies finished on this device: history is per device;
-        streaks follow your account. Signed in, another account’s days are left
-        out.
-      </p>
+    <>
       {cards.length === 0 ? (
         <p className="muted">
-          Nothing here yet. Finish a daily and it shows up here.
+          {own
+            ? 'Nothing here yet. Finish a daily and it shows up here.'
+            : 'Nothing on record yet.'}
         </p>
       ) : (
         <>
@@ -266,7 +273,7 @@ export function Stats({ today, username }: Props) {
             </dl>
           </section>
           {cards.map((g) => (
-            <GameCard key={g.mode} game={g} />
+            <GameCard key={g.mode} game={g} own={own} />
           ))}
           {unplayed.length > 0 && (
             <p className="muted small">
@@ -276,6 +283,34 @@ export function Stats({ today, username }: Props) {
           )}
         </>
       )}
+    </>
+  )
+}
+
+/**
+ * The player's own scores and streaks, per game — built from this device's
+ * saves (src/lib/stats.ts); nothing is fetched.
+ */
+export function Stats({ today, username }: Props) {
+  // Read once, on opening: nothing is played while this screen is up.
+  const [stats] = useState(() =>
+    buildStats(
+      // Signed in: a day that belongs to another account on this device is
+      // not this player's. Signed out there is no telling, so all count.
+      allDailies().filter((g) => !username || !g.owner || g.owner === username),
+      loadStats,
+      today,
+    ),
+  )
+  return (
+    <section className="stats">
+      <h2>Your stats</h2>
+      <p className="muted small">
+        Counted from the dailies finished on this device: history is per device;
+        streaks follow your account. Signed in, another account’s days are left
+        out.
+      </p>
+      <StatsBody stats={stats} own />
     </section>
   )
 }

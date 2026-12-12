@@ -12,6 +12,9 @@
  *              caller who finished that daily, or once the day is over)
  *   /boards    { mode, date }                       → { boards[] } (every
  *              board of that game with a result that day, and its player count)
+ *   /player    { board, date, id }                  → { name, streaks[],
+ *              scores[] }  (the stats of a player on that board that day;
+ *              `id` is their row's in /board; anyone else is a 404)
  *   /me        { token }                            → { name, username,
  *              prefs, streaks[], scores[] }
  *   /prefs     { token, prefs }                     → { prefs }  (the music
@@ -54,6 +57,8 @@ import {
   readBoard,
   listBoards,
   validateBoardsQuery,
+  readPlayer,
+  validatePlayerQuery,
   readProgress,
   validatePrefs,
   savePrefs,
@@ -178,6 +183,14 @@ export default {
             ok: true,
             boards: await listBoards(db, v.value.mode, v.value.date),
           })
+        }
+        case '/player': {
+          const v = validatePlayerQuery(body)
+          if (!v.ok) return bad(v)
+          const { board, date, id } = v.value
+          const player = await readPlayer(db, board, date, id)
+          if (!player) return reply({ error: 'not found' }, 404)
+          return reply({ ok: true, ...player })
         }
         case '/me': {
           if (!isValidToken(body.token))

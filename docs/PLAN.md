@@ -593,6 +593,19 @@ follows the account; the page says so in one line.
 Games with nothing known are named in one closing line; with nothing played
 at all the page is an empty state.
 
+**Another player's stats.** Every row of a leaderboard ends in a 📊 that
+opens that player's stats in a dialog over the board (`PlayerStats.tsx`):
+the same cards as the page above (`StatsBody`), worded "they". These are
+not counted from a device — the viewer has none of that player's saves —
+but from what the worker keeps of them (`/player`, §API): `serverStats`
+(`src/lib/stats.ts`, pure) reads their results (board, day, marks) and
+streaks, skipping anything that does not read as one, and counts them
+exactly as `buildStats` counts saves. So unlike a player's own page it
+covers every device they played on, and reaches back as far as results are
+kept (400 days). The strips end on the viewer's own local day. A row from a
+worker that predates the route has no 📊; an answer that does not come is
+one line, "These stats are unavailable right now."
+
 ## Auto-update (no stale tabs)
 
 Every build bakes a build id into the bundle (commit hash + CI run number)
@@ -614,6 +627,7 @@ GitHub Pages (static)                 Cloudflare (free tier)
 │ public/catalog.json      │ ───────▶ │  /score /board /me     │
 └──────────────────────────┘  JSON    │  /name /register /prefs│
    │ artwork + 30 s previews          │  /login /logout /bug   │
+   │                                  │  /boards /player       │
    │   streamed from Apple            │ D1 (SQLite)            │
    │ lyrics fetched from LRCLIB       └────────────────────────┘
    ▼
@@ -790,6 +804,24 @@ loading leave the name plain text. A question the viewer's catalogue lacks
 is listed as "No longer in the catalogue", with its guesses. What players
 type is shown to other players as plain text, unfiltered — the site is for
 adults, and titles and lyrics are what gets typed.
+
+**A player's stats** (`/player`): `{board, date, id}` → `{name, streaks,
+scores}` — the display name, every streak, and the results still kept as
+`{board, date, marks}`, newest first, at most 1,500 (`PLAYER_SCORES_LIMIT`).
+`id` is the `id` of a row in `/board`'s answer: each entry carries its
+player's row number for exactly this. The route answers only for **a player
+with a result on that board that day** (anyone else, or an id that does not
+exist, is a 404), so what it serves is about someone already listed on a
+board the caller can read, and a player who is on no board cannot be looked
+up. It needs no token: like a board, it is public. It serves scores, marks
+and streaks, each under its board's id — so which filtered and Deep Cuts
+dailies a player plays (their music, as a board id spells it) is visible
+too, as it already is on those boards — never guesses, so nothing in it names an answer and it is not
+held back the way guesses are — and never a username or a token. The id is
+the one thing here that tells two players of the same display name apart,
+and that ties a player's rows on different days together; that is the
+point of a stats page, and accepted. One read by primary key, then the
+player's own rows through the `(player_id, date)` index (migration 0005).
 
 **Abuse controls:** fails closed without the rate-limit binding; 60
 requests/min per IP; 5 login attempts/min; 5 bug reports/min; server-side

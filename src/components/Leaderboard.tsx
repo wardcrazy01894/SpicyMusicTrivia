@@ -14,6 +14,8 @@ import {
 } from '../lib/board'
 import { type Filter, NO_FILTER } from '../lib/filter'
 import { squares } from '../lib/share'
+import { getDateKey } from '../lib/daily'
+import { PlayerStats } from './PlayerStats'
 
 interface Props {
   /** The catalogue, to name the questions behind a row's guesses. Without
@@ -33,6 +35,8 @@ interface Props {
   onModeChange?: (m: Mode) => void
   /** How long to wait for the list of boards before going on without it. */
   listWaitMs?: number
+  /** The viewer's real local day, for a player's stats (default: now's). */
+  today?: string
 }
 
 /** A list of boards that has not come by now is treated as not coming. */
@@ -40,7 +44,8 @@ const LIST_WAIT_MS = 4000
 
 const players = (n: number) => `${n} player${n === 1 ? '' : 's'}`
 
-/** The day's board for a game: rank, name, squares, score, streak. */
+/** The day's board for a game: rank, name, squares, score, streak, and a
+ *  button that opens that player's stats. */
 export function Leaderboard({
   ix,
   mode,
@@ -51,6 +56,7 @@ export function Leaderboard({
   refreshKey,
   onModeChange,
   listWaitMs = LIST_WAIT_MS,
+  today,
 }: Props) {
   // On the standalone screen anyone can look at any board of the game that
   // has a result today: everyone's, their own music's, Deep Cuts, other
@@ -139,6 +145,15 @@ export function Leaderboard({
   const [opened, setOpened] = useState<{ key: string; row: number }>()
   const openRow = opened?.key === key ? opened.row : -1
   const guessesId = useId()
+  // The row whose player's stats are open, over the page: the board and day
+  // it was on go with it, since its id is only good for those.
+  const [stats, setStats] = useState<{
+    board: typeof id
+    dateKey: string
+    id: number
+    name: string
+    today: string
+  }>()
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>
@@ -233,6 +248,28 @@ export function Leaderboard({
                     <span className="fire">
                       {e.streak > 1 ? `🔥${e.streak}` : ''}
                     </span>
+                    {typeof e.id === 'number' ? (
+                      <button
+                        type="button"
+                        className="quiet stats-open"
+                        aria-label={`${e.name}’s stats`}
+                        title="See stats"
+                        onClick={() =>
+                          setStats({
+                            board: id,
+                            dateKey,
+                            id: e.id as number,
+                            name: e.name,
+                            // The real local day, never a practice day.
+                            today: today ?? getDateKey(),
+                          })
+                        }
+                      >
+                        📊
+                      </button>
+                    ) : (
+                      <span />
+                    )}
                   </div>
                   {ix && played && open && (
                     <PlayedList
@@ -255,6 +292,7 @@ export function Leaderboard({
           )}
         </>
       )}
+      {stats && <PlayerStats {...stats} onClose={() => setStats(undefined)} />}
     </section>
   )
 }

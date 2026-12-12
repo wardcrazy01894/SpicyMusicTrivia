@@ -529,4 +529,123 @@ describe('Leaderboard', () => {
       expect(screen.queryByText(/Finish this daily to see/)).toBeNull()
     })
   })
+
+  describe('a player’s stats', () => {
+    const row = (name: string, more: object = {}) => ({
+      name,
+      score: 500,
+      marks: '44444',
+      streak: 2,
+      ...more,
+    })
+    /** A worker with one board, and `/player` answering `player`. */
+    const serving = (entries: object[], player: () => unknown) => {
+      const f = vi.fn(async (url: string, _init: RequestInit) =>
+        url.endsWith('/player')
+          ? (player() as ReturnType<typeof answer>)
+          : answer(200, { ok: true, total: entries.length, entries }),
+      )
+      vi.stubGlobal('fetch', f)
+      return f
+    }
+    const ADA = {
+      ok: true,
+      name: 'Ada',
+      streaks: [{ board: 'clip', current: 2, best: 5, last: DAY }],
+      scores: [
+        { board: 'clip', date: DAY, marks: '44444' },
+        { board: 'clip', date: '2026-12-09', marks: '43210' },
+        { board: 'mix~deep', date: DAY, marks: '00001' },
+      ],
+    }
+    const board = () => (
+      <Leaderboard mode="clip" dateKey={DAY} token={TOKEN} today={DAY} />
+    )
+    const value = (within_: HTMLElement, term: string) =>
+      within(within_).getByText(term, { selector: 'dt' }).nextElementSibling
+        ?.textContent
+
+    it('a row opens its player’s stats: asked for by the row, shown in a dialog', async () => {
+      const f = serving([row('Ada', { id: 7 }), row('Bo', { id: 9 })], () =>
+        answer(200, ADA),
+      )
+      render(board())
+      const opener = await screen.findByRole('button', { name: 'Ada’s stats' })
+      opener.focus()
+      fireEvent.click(opener)
+      const dialog = await screen.findByRole('dialog', { name: 'Ada’s stats' })
+      const sent = f.mock.calls.filter((c) => c[0].endsWith('/player'))
+      expect(sent).toHaveLength(1)
+      expect(JSON.parse(String(sent[0][1].body))).toEqual({
+        board: 'clip',
+        date: DAY,
+        id: 7,
+      })
+      const all = (
+        await within(dialog).findByRole('heading', {
+          level: 3,
+          name: 'All games',
+        })
+      ).closest('section')!
+      expect(value(all, 'Dailies finished')).toBe('3')
+      expect(value(all, 'Total points')).toBe('775')
+      const clip = within(dialog)
+        .getByRole('heading', { level: 3, name: /Needle Drop/ })
+        .closest('section')!
+      expect(value(clip, 'Days played')).toBe('2')
+      expect(value(clip, 'Streak')).toBe('🔥 2')
+      expect(value(clip, 'Best streak')).toBe('5')
+      // Theirs, not the viewer's: said so, and nothing about "this device".
+      expect(within(dialog).getByText('How they answered')).toBeTruthy()
+      expect(within(dialog).queryByText(/this device|your/i)).toBeNull()
+      expect(
+        within(dialog).getByRole('table', {
+          name: 'Other Daily Mixtape dailies',
+        }),
+      ).toBeTruthy()
+
+      // Focus went into the dialog, and comes back to the row it was opened from.
+      expect(document.activeElement).toBe(dialog)
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Ada’s stats' }),
+      )
+    })
+
+    it('a row with no id (an older worker) has no stats to open', async () => {
+      serving([row('Ada')], () => answer(404, { error: 'not found' }))
+      render(board())
+      expect(await screen.findByText('Ada')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: /stats/ })).toBeNull()
+    })
+
+    it('says so when the stats do not come, and when there are none', async () => {
+      let reply = answer(404, { error: 'not found' })
+      serving([row('Ada', { id: 7 })], () => reply)
+      render(board())
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Ada’s stats' }),
+      )
+      expect(
+        await screen.findByText('These stats are unavailable right now.'),
+      ).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      reply = answer(200, { ok: true, name: 'Ada', streaks: [], scores: 'x' })
+      fireEvent.click(screen.getByRole('button', { name: 'Ada’s stats' }))
+      expect(await screen.findByText('Nothing on record yet.')).toBeTruthy()
+    })
+
+    it('Escape closes the dialog', async () => {
+      serving([row('Ada', { id: 7 })], () => answer(200, ADA))
+      render(board())
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Ada’s stats' }),
+      )
+      const dialog = await screen.findByRole('dialog')
+      fireEvent.keyDown(dialog, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+  })
 })

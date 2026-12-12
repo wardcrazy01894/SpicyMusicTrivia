@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MODES } from '../types'
 import type { BoardId } from './board'
 import { newQuestion } from './game'
-import { STRIP_DAYS, buildStats, dayLabel } from './stats'
+import { STRIP_DAYS, buildStats, dayLabel, serverStats } from './stats'
 import type { DailyGame, Stats } from './storage'
 import { questionFromMark } from './sync'
 
@@ -241,5 +241,85 @@ describe('dayLabel', () => {
     expect(dayLabel('2026-12-18')).toBe('Dec 18')
     expect(dayLabel('2027-01-01')).toBe('Jan 1')
     expect(dayLabel('2026-03-09')).toBe('Mar 9')
+  })
+})
+
+describe('serverStats (another player’s, from the worker’s rows)', () => {
+  const row = (board: string, date: string, marks: string) => ({
+    board,
+    date,
+    marks,
+  })
+  const SCORES = [
+    row('clip', '2026-12-20', '44444'),
+    row('clip', '2026-12-19', '43210'),
+    row('clip~deep', '2026-12-20', '00001'),
+    row('mix~d1980~grock', '2026-12-18', '33333'),
+  ]
+  const STREAKS = [
+    { board: 'clip', current: 6, best: 8, last: '2026-12-20' },
+    { board: 'mix~d1980~grock', current: 3, best: 3, last: '2026-12-18' },
+  ]
+
+  it('counts the rows exactly as the same days saved on a device would be', () => {
+    const stored = (b: BoardId): Stats => {
+      const s = STREAKS.find((x) => x.board === b)
+      return s
+        ? { ...NONE, current: s.current, best: s.best, lastDate: s.last }
+        : NONE
+    }
+    const saves = SCORES.map((r) => game(r.board as BoardId, r.date, r.marks))
+    const theirs = serverStats(STREAKS, SCORES, TODAY)
+    expect(theirs).toEqual(buildStats(saves, stored, TODAY))
+    expect(theirs.summary).toEqual({
+      days: 3,
+      dailies: 4,
+      totalPoints: 500 + 250 + 25 + 375,
+      perfect: 1,
+    })
+    const clip = theirs.games.find((g) => g.mode === 'clip')!
+    expect(clip).toMatchObject({ played: 2, streak: 6, bestStreak: 8 })
+    expect(clip.others.map((o) => o.board)).toEqual(['clip~deep'])
+    // A streak that ended shows as 0; its best stands.
+    expect(theirs.games.find((g) => g.mode === 'mix')!.others[0]).toMatchObject(
+      { streak: 0, bestStreak: 3 },
+    )
+  })
+
+  it('skips anything that is not a result or a streak', () => {
+    const s = serverStats(
+      [
+        null,
+        { board: 'nope', current: 9, best: 9, last: TODAY },
+        { board: 'clip', current: -1, best: 2, last: TODAY },
+        { board: 'clip', current: '5', best: 5, last: TODAY },
+        { board: 'mix', current: 2, best: 2.5, last: TODAY },
+        { board: 'cover', current: 2, best: 2, last: 'yesterday' },
+      ],
+      [
+        null,
+        'clip',
+        row('nope', TODAY, '44444'),
+        row('clip', '2026-02-30', '44444'),
+        row('clip', TODAY, '4444'),
+        row('clip', TODAY, '44445'),
+        { board: 'clip', date: TODAY, marks: 44444 },
+        row('mix', TODAY, '11111'),
+      ],
+      TODAY,
+    )
+    expect(s.summary).toEqual({
+      days: 1,
+      dailies: 1,
+      totalPoints: 125,
+      perfect: 0,
+    })
+    for (const g of s.games) expect(g.bestStreak).toBe(g.mode === 'mix' ? 1 : 0)
+  })
+
+  it('is empty for an answer that is not lists at all', () => {
+    expect(serverStats(undefined, { scores: [] }, TODAY)).toEqual(
+      buildStats([], none, TODAY),
+    )
   })
 })
