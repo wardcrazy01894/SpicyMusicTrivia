@@ -166,6 +166,16 @@ export function QuestionCard({
         </div>
       )}
 
+      {/* The song is named already, so there is nothing to hold back: the
+          whole preview, from the start. Not every song has one. */}
+      {kind === 'year' && song?.p && (
+        <ClipPlayer
+          key={song.id}
+          song={song}
+          seconds={CLIP_SECONDS[LAST_STAGE]}
+        />
+      )}
+
       {yearWindow && (
         <ul className="hints">
           <li>

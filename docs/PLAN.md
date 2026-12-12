@@ -23,7 +23,7 @@ accident.
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
 | 📀 Whose Album?     | `whose`  | the album's track list, hits blacked out | the artist (autocomplete)        |
-| 📅 What Year?       | `year`   | a song's title and its artist            | the year it came out (typed)     |
+| 📅 What Year?       | `year`   | a song's title, its artist and its clip  | the year it came out (typed)     |
 
 The home screen leads with **Needle Drop** (the headliner), then the Daily
 Mixtape, then the other six games (Whose Album? beside its sibling, Track
@@ -228,12 +228,12 @@ None of it touches a score or a lineup. Add to it freely; keep it subtle.
 One ladder for every kind (`src/lib/game.ts`): the earlier you answer, the
 more it is worth.
 
-| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    | Whose Album?     | What Year?       |
-| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- | ---------------- | ---------------- |
-| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       | deep cuts only   | song and artist  |
-| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      | + the hits       | a 10-year window |
-| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year | + album and year | a 5-year window  |
-| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    | four artists     | three years: tap |
+| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    | Whose Album?     | What Year?         |
+| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- | ---------------- | ------------------ |
+| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       | deep cuts only   | song, artist, clip |
+| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      | + the hits       | a 10-year window   |
+| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year | + album and year | a 5-year window    |
+| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    | four artists     | three years: tap   |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
   artist or track title in the catalogue. Song suggestions leave out tracks
@@ -269,7 +269,9 @@ more it is worth.
   stage 0, as bars as wide as the title. A track carrying the album's own
   title stays blacked out until the reveal. An album needs at least four
   tracks left on show to be asked.
-- **What Year?:** the song's title and artist are the whole question; the
+- **What Year?:** the song's title and artist are the question, with its
+  clip to play — all 30 seconds from the start, since the song is named
+  already (a song with no preview is asked without one); the
   answer is the release year the catalogue holds for it — its album's, or
   for a songs-only record the song's own (DATA §The seed). It is typed:
   digits only, and exactly four make a guess; only the exact year is right.
