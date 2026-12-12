@@ -263,7 +263,8 @@ export function Leaderboard({
  * Another player's day, under their row: each question asked, how it went
  * (its square), and the wrong guesses made and hints taken on the way — the
  * chips of the results recap (RecapRow). The worker only sends this to
- * someone who has finished the daily, so naming the answers spoils nothing.
+ * someone with a result on the board (or once the day is over), so an
+ * honest player is never shown answers to a daily still ahead of them.
  */
 function PlayedList({
   id,

@@ -774,7 +774,7 @@ rebuilt from another device or an old save whose hints cannot be placed.
 The worker keeps them beside the result (`scores.guesses`, migration 0004)
 after checking the shape against the marks (`validateGuesses`: a question
 got right at stage _n_ has exactly _n_ steps, a missed one at most four;
-printable text only); bad guesses are dropped and the score stands. They
+printable text only, 3,000 characters of JSON at most); bad guesses are dropped and the score stands. They
 are written once: a result from before guesses were kept gains them when
 its device sends the same marks again, and a row's guesses are never
 replaced. Signing in after playing carries them to the account.

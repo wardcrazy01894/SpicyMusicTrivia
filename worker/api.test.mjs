@@ -29,6 +29,7 @@ import {
   validatePrefs,
   GENRE_NAMES,
   validateGuesses,
+  MAX_GUESSES_JSON,
   adoptAnonymous,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
@@ -1153,6 +1154,15 @@ describe('guesses on the leaderboard', () => {
       expect(validateGuesses(with_(long(MAX_GUESS)), MARKS)).not.toBeNull()
       expect(validateGuesses(with_(long(MAX_GUESS + 1)), MARKS)).toBeNull()
     })
+    it('takes twenty guesses of full length, and nothing padded out with escapes', () => {
+      const full = (ch) =>
+        SENT.map((q) => ({ ...q, s: Array(4).fill(ch.repeat(MAX_GUESS)) }))
+      const json = validateGuesses(full('é'), '00000')
+      expect(json).not.toBeNull()
+      expect(json.length).toBeLessThan(MAX_GUESSES_JSON)
+      // A quote is two characters of JSON: this is not what anyone typed.
+      expect(validateGuesses(full('"'), '00000')).toBeNull()
+    })
     it('refuses anything else', () => {
       const edit = (i, q) => SENT.map((x, j) => (j === i ? { ...x, ...q } : x))
       for (const bad of [
@@ -1268,7 +1278,7 @@ describe('guesses on the leaderboard', () => {
     const body = { board: 'mix', date, score: SCORE, marks: MARKS }
     const long = SENT.map((q) => ({
       ...q,
-      s: q.s.map((x) => (x === null ? x : '\ud83c'.repeat(MAX_GUESS))),
+      s: q.s.map((x) => (x === null ? x : 'é'.repeat(MAX_GUESS))),
     }))
     // The largest guesses a client can send still fit in a request.
     const a = await post('/score', { ...body, token: tok('a'), guesses: long })

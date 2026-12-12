@@ -85,6 +85,10 @@ export const QUESTIONS = 5
 /** Longest guess kept, in UTF-16 units. Mirrors MAX_GUESS in
  *  src/lib/guesses.ts (worker/api.test.mjs holds the two to each other). */
 export const MAX_GUESS = 80
+/** Longest stored guesses, as JSON: well above twenty full-length guesses
+ *  (~2,100 characters), well below what escapes could spell them with — a
+ *  board serves up to TOP_LIMIT of these in one answer. */
+export const MAX_GUESSES_JSON = 3000
 /** A question's key as the client writes it: `<kind>:<id>`. */
 const QUESTION_KEY = /^[a-z]+:[A-Za-z0-9_.-]{1,48}$/
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */
@@ -195,7 +199,8 @@ export function validateGuesses(raw, marks) {
     }
     out.push({ k: q.k, s: [...q.s] })
   }
-  return JSON.stringify(out)
+  const json = JSON.stringify(out)
+  return json.length > MAX_GUESSES_JSON ? null : json
 }
 
 export function validateScore(body, now = new Date()) {
