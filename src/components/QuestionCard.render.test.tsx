@@ -105,6 +105,56 @@ describe('Whose Album? (issue #71)', () => {
   })
 })
 
+describe('What Year?', () => {
+  const q = buildQuestion(ix, 'year:s5000')!
+  const year = Number(q.answer)
+  const [ten, five, three] = q.windows!.map(([lo, hi]) => `${lo} – ${hi}`)
+
+  it('names the song and the artist, then narrows: ten years, five, three to tap', () => {
+    vi.useFakeTimers()
+    render(<Harness k="year:s5000" />)
+    expect(screen.getByText(/What year did it come out\?/)).toBeTruthy()
+    expect(screen.getByText('“Amber Song 0-0”')).toBeTruthy()
+    expect(screen.getByText('The Ambers')).toBeTruthy()
+    expect(screen.queryByText(String(year))).toBeNull()
+
+    hint(/Narrow it to 10 years \(75 pts\)/)
+    expect(screen.getByText(ten)).toBeTruthy()
+    hint(/Narrow it to 5 years \(50 pts\)/)
+    expect(screen.getByText(five)).toBeTruthy()
+    expect(screen.queryByText(ten)).toBeNull()
+    hint(/Narrow it to 3 years \(25 pts\)/)
+    expect(screen.getByText(three)).toBeTruthy()
+    const taps = screen
+      .getAllByRole('button')
+      .filter((b) => b.className === 'choice')
+    expect(taps.map((b) => b.textContent)).toEqual(q.choices)
+    act(() => {
+      vi.advanceTimersByTime(CHOICE_ARM_MS)
+    })
+    fireEvent.click(screen.getByRole('button', { name: String(year) }))
+    expect(screen.getByText('+25')).toBeTruthy()
+    vi.useRealTimers()
+  })
+
+  it('takes a typed year — four digits, nothing else — and a wrong one costs the stage', () => {
+    const states: QuestionState[] = []
+    render(<Harness k="year:s5000" onState={(s) => states.push(s)} />)
+    const box = screen.getByLabelText(/What year did it come out\?/)
+    const go = screen.getByRole('button', { name: 'Guess' })
+    fireEvent.change(box, { target: { value: '198' } })
+    expect((go as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(box, { target: { value: String(year + 1) } })
+    fireEvent.click(go)
+    expect(last(states).stage).toBe(1)
+    expect(last(states).wrong).toEqual([String(year + 1)])
+    fireEvent.change(box, { target: { value: String(year) } })
+    fireEvent.click(go)
+    expect(last(states)).toMatchObject({ correct: true, points: 75 })
+    expect(screen.getByText('+75')).toBeTruthy()
+  })
+})
+
 describe('Track List', () => {
   it('hides the hits first, shows them at hint 1, and names the artist at hint 2', () => {
     render(<Harness k="tracks:al1000" />)

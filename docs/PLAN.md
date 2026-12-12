@@ -2,27 +2,32 @@
 
 ## The games
 
-Six kinds of question, and three games that mix five of them. Internally a
+Seven kinds of question, and three games that mix five of them. Internally a
 kind is a `Kind` and a game is a `Mode` (`src/types.ts`); the mode id (`mix`,
-`tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`, `spin`, `whose`) keys
-every save, streak and leaderboard — never rename one. `KINDS` is the five
-the mixed games draw one of each from; Whose Album? (`whose`, added for
-issue #71, appended at the end of `MODES`) is in `ALL_KINDS` only and never
-in a mixed game, so adding it re-rolled none of the others.
+`tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`, `spin`, `whose`,
+`year`) keys every save, streak and leaderboard — never rename one. `KINDS`
+is the five the decade games draw one of each from (and the Mixtape did,
+until 2026-12-15). Whose Album? (`whose`, added for issue #71) and What
+Year? (`year`) were each appended at the end of `MODES` and are in
+`ALL_KINDS`, so adding them re-rolled none of the others. `MIX_KINDS` is the
+seven the Mixtape picks its five from since 2026-12-15 (§Daily selection):
+a list of its own, so a kind added later does not join the Mixtape by
+accident.
 
 | Game                | Id       | You see                                  | You answer                       |
 | ------------------- | -------- | ---------------------------------------- | -------------------------------- |
-| 📼 Daily Mixtape    | `mix`    | one question of each kind below          | —                                |
+| 📼 Daily Mixtape    | `mix`    | five of the kinds below, a clip always   | —                                |
 | 💿 Track List       | `tracks` | the album's track list, hits blacked out | the album (autocomplete)         |
 | 🖼️ Cover Story      | `cover`  | a pixelated album cover, nothing else    | the artist (autocomplete)        |
 | 🎧 Needle Drop      | `clip`   | two seconds of a song                    | the song title (autocomplete)    |
 | 🎤 Finish the Lyric | `finish` | a line with its ending missing           | the missing words (typed freely) |
 | ✍️ Who Sang It?     | `lyric`  | the first two lines of a song            | the artist (autocomplete)        |
 | 📀 Whose Album?     | `whose`  | the album's track list, hits blacked out | the artist (autocomplete)        |
+| 📅 What Year?       | `year`   | a song's title and its artist            | the year it came out (typed)     |
 
 The home screen leads with **Needle Drop** (the headliner), then the Daily
-Mixtape, then the other five games (Whose Album? beside its sibling, Track
-List). That is presentation only: the order a
+Mixtape, then the other six games (Whose Album? beside its sibling, Track
+List; What Year? last). That is presentation only: the order a
 day's games are drawn in (`MODES`) is unchanged.
 
 Every game also has a **Deep Cuts** daily from 2026-12-10 — a second daily
@@ -103,7 +108,11 @@ asked in the last week comes back** (a cooldown of at least seven days,
 `MIN_FILTERED_WINDOW` — with `cooldownFor` that is 67 questions for a
 single-kind game, which takes five a day from one pool, and 14 of each kind
 for a mixed one, which takes one a day from each) by at least ten different
-artists (`MIN_FILTERED_ARTISTS`). Better "not enough music yet" than a daily
+artists (`MIN_FILTERED_ARTISTS`). For the Mixtape "each kind" is all seven
+`MIX_KINDS` from 2026-12-15 and the five `KINDS` before it, so
+`dailyAvailable` takes the day; the later rule asks for everything the
+earlier one did, so a board with a daily on a day had one on every day
+before it. Better "not enough music yet" than a daily
 that repeats within days (the owner's rule, 2026-12-03; it was "never
 yesterday's" before). Otherwise that game's daily button is disabled ("Not
 enough music") and the panel says why; free play still works.
@@ -189,7 +198,7 @@ filtered board's test, but counting the **medium and hard questions only**
 (the easy ones are in the draw, and a Deep Cuts daily must not lean on
 them): ten artists and a cooldown of at least a week
 (`MIN_FILTERED_WINDOW`: 67 questions for a single-kind game, 14 of each kind
-for the Mixtape; with nothing ticked, 14 of each kind in every era for a
+for the Mixtape — of all seven it draws from since 2026-12-15; with nothing ticked, 14 of each kind in every era for a
 decade game), the cooldown being the one that daily is really drawn with;
 with nothing ticked every game's is the full 30 days today). On the 🏆 screen a game's Deep Cuts board is one
 of the chips ("Deep Cuts"; a filtered one is "Deep Cuts · 80s · Rock"),
@@ -219,12 +228,12 @@ None of it touches a score or a lineup. Add to it freely; keep it subtle.
 One ladder for every kind (`src/lib/game.ts`): the earlier you answer, the
 more it is worth.
 
-| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    | Whose Album?     |
-| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- | ---------------- |
-| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       | deep cuts only   |
-| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      | + the hits       |
-| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year | + album and year |
-| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    | four artists     |
+| Stage | Points | Track List        | Cover Story             | Needle Drop       | Finish the Lyric | Who Sang It?    | Whose Album?     | What Year?       |
+| ----- | ------ | ----------------- | ----------------------- | ----------------- | ---------------- | --------------- | ---------------- | ---------------- |
+| 0     | 100    | deep cuts only    | 16-pixel cover          | 2 seconds         | the line         | two lines       | deep cuts only   | song and artist  |
+| 1     | 75     | + the hits        | 32 pixels + year, genre | 6 s + year, genre | + the artist     | four lines      | + the hits       | a 10-year window |
+| 2     | 50     | + artist and year | 72 pixels + three songs | 15 s + the artist | + the song       | + song and year | + album and year | a 5-year window  |
+| 3     | 25     | four albums       | four artists            | 30 s, four songs  | four endings     | four artists    | four artists     | three years: tap |
 
 - **Typed answers** use autocomplete (`src/lib/search.ts`) over every album,
   artist or track title in the catalogue. Song suggestions leave out tracks
@@ -260,6 +269,25 @@ more it is worth.
   stage 0, as bars as wide as the title. A track carrying the album's own
   title stays blacked out until the reveal. An album needs at least four
   tracks left on show to be asked.
+- **What Year?:** the song's title and artist are the whole question; the
+  answer is the release year the catalogue holds for it — its album's, or
+  for a songs-only record the song's own (DATA §The seed). It is typed:
+  digits only, and exactly four make a guess; only the exact year is right.
+  Each hint narrows a window that holds the year: ten years, then five
+  inside those, then three inside those — and the last stage's choices are
+  those three years, in order (three taps, not four). Where the windows
+  fall says nothing about where the year is in them (`yearWindows`,
+  `src/lib/question.ts`): the year is at any of the ten's places, as the
+  question's key decides — the same for everyone; the five is the half of
+  the ten that holds the year, so the year is as likely at any of the
+  five; the three is the first or the last three of the five (three cannot
+  be cut evenly out of five: the year both hold is half as likely as the
+  other two). No window reaches past the newest year in the catalogue (it
+  slides back and keeps its width — so a refresh that brings a newer year
+  can move the windows of the newest songs). Only
+  the narrowest window so far is on show. Every song in the catalogue can
+  be asked, clip and lyrics or not, at the song's own tier. The windows are
+  part of the puzzle, like the four choices: never change them casually.
 - **Whose Album?:** the same sleeve, but the artist is the answer. The hits
   are blacked out at stage 0; a track that names the artist (`namesArtist`:
   the whole name less a leading "The", or a distinctive word of four letters
@@ -359,12 +387,26 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   locks away more than 60% of the game's easy pool (`cooldownFor`).
 - **Fallbacks**, in order: an easy item by an unused artist → any easy item →
   any tier → a recent item. A full lineup always comes back.
-- **The Mixtape** has one slot per kind, in an order set by the day. So do
-  the decade games, whose slots are also tied to an era (`eraPlan`); if an
-  era has nothing left the slot falls back to any era. They are drawn last
-  (new games are appended to `MODES`, so adding one never changes the
-  others' lineups) and their cooldown is what the thinnest kind-and-era cell
-  can sustain (`cooldownWindow`).
+- **The Mixtape is five different kinds a day, a Needle Drop always**
+  (`kindPlan`). From 2026-12-15 (`MIX_SHUFFLE_START_DATE_KEY` — never move
+  it back; the days before it stay as drawn) the day picks four of the
+  other six `MIX_KINDS` to go with the clip, and the order of the five: so
+  some days have a What Year?, some a Whose Album?, some both lyric games
+  and some neither. Until then it was one of each of the five `KINDS`, in
+  an order set by the day. The rule goes by the date in the seed, so every
+  Mixtape follows it — official, filtered and Deep Cuts. Its cooldown is
+  what the thinnest of the kinds it draws from can sustain at one a day
+  (`cooldownWindow`, `kindsOf`): all seven since that day, though a kind is
+  asked four days in six. Because the Mixtape is drawn first and the day's
+  games keep off each other's artists, **every game's lineup from
+  2026-12-15 on is different from what it would have been** — not just the
+  Mixtape's. No day before it changed.
+- **The decade games** have one slot per kind of the five `KINDS`, in an
+  order set by the day, and each slot is also tied to an era (`eraPlan`);
+  if an era has nothing left the slot falls back to any era. They are drawn
+  after the single games (new games are appended to `MODES`, so adding one
+  never changes the others' lineups) and their cooldown is what the thinnest
+  kind-and-era cell can sustain (`cooldownWindow`).
 - Lineups are computed by walking forward from puzzle #1 (`EPOCH_DATE_KEY`,
   2026-12-03, the day the site opened — it was the 1st until that night,
   when the owner asked that opening day be #1; every time zone had reached

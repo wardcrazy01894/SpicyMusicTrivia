@@ -10,8 +10,10 @@ describe('free play', () => {
     expect(new Set(freePool(ix, 'tracks').map((i) => i.tier))).toEqual(
       new Set(['easy', 'medium', 'hard']),
     )
-    expect(new Set(freePool(ix, 'mix').map((i) => i.kind)).size).toBe(5)
-    expect(freePool(ix, 'mix')).toHaveLength(20 * 2 + 60 * 3)
+    expect(new Set(freePool(ix, 'mix').map((i) => i.kind)).size).toBe(7)
+    expect(freePool(ix, 'mix')).toHaveLength(20 * 3 + 60 * 4)
+    // The decade games keep to their five.
+    expect(new Set(freePool(ix, 'spin').map((i) => i.kind)).size).toBe(5)
   })
   it('never repeats a recent question while the pool lasts', () => {
     const seen: string[] = []

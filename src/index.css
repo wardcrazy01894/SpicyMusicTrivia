@@ -472,6 +472,9 @@ button.link {
 .mode-whose {
   --tint: #ff9f43;
 }
+.mode-year {
+  --tint: #7fd65a;
+}
 .mode-crates {
   --tint: #c58cff;
 }
@@ -1109,6 +1112,25 @@ button.link {
   padding: 0 6px;
 }
 
+/* What Year?: the song being dated */
+.year-song {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 18px 14px;
+  text-align: center;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+}
+.year-song strong {
+  font-family: var(--display);
+  font-size: 1.35rem;
+}
+.year-song span {
+  opacity: 0.8;
+}
+
 /* hints, wrong guesses */
 .hints {
   list-style: none;
@@ -1216,6 +1238,10 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+/* What Year?: three years, side by side */
+.kind-year .choices {
+  grid-template-columns: repeat(3, 1fr);
 }
 .choice {
   min-height: 56px;

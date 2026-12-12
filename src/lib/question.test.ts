@@ -3,7 +3,13 @@ import { KINDS } from '../types'
 import { buildIndex } from './catalog'
 import { hashString } from './daily'
 import { pickFinish } from './lyrics'
-import { buildQuestion, isRight, recapLabel, withFinish } from './question'
+import {
+  buildQuestion,
+  isRight,
+  recapLabel,
+  withFinish,
+  yearWindows,
+} from './question'
 import { FAKE_LYRICS, makeCatalog } from '../test/fixture'
 
 const ix = buildIndex(makeCatalog(30, 20))
@@ -102,6 +108,93 @@ describe('buildQuestion', () => {
       .filter((c) => c !== q.answer)
       .map((c) => ix.catalog.albums.find((a) => a.n === c)!)
     expect(others.every((a) => a.g === mine.g)).toBe(true)
+  })
+})
+
+describe('What Year? (the year a song came out)', () => {
+  it('asks the year of the song’s record, typed exactly', () => {
+    const q = buildQuestion(ix, 'year:s5000')!
+    const year = ix.album.get('al1000')!.y
+    expect(q.kind).toBe('year')
+    expect(q.song?.id).toBe('s5000')
+    expect(q.answer).toBe(String(year))
+    expect(isRight(q, String(year))).toBe(true)
+    expect(isRight(q, ` ${year} `)).toBe(true)
+    expect(isRight(q, String(year + 1))).toBe(false)
+    expect(recapLabel(q)).toBe('“Amber Song 0-0” — The Ambers')
+  })
+
+  it('ends on three choices: the years of its three-year window, in order', () => {
+    for (const item of ix.pools.year) {
+      const q = buildQuestion(ix, item.key)!
+      const [, , [lo, hi]] = q.windows!
+      expect(q.choices).toEqual([lo, lo + 1, hi].map(String))
+      expect(q.choices).toContain(q.answer)
+      expect(isRight(q, q.answer, true)).toBe(true)
+    }
+  })
+
+  it('narrows to ten years, then five, then three — each inside the last, the year in all', () => {
+    const starts = new Set<number>()
+    for (const y of [1964, 1987, 2003])
+      for (let n = 0; n < 500; n++) {
+        const key = `year:s${n}`
+        const w = yearWindows(key, y, 2026)
+        expect(w.map(([lo, hi]) => hi - lo + 1)).toEqual([10, 5, 3])
+        w.forEach(([lo, hi], i) => {
+          expect(lo <= y && y <= hi).toBe(true)
+          if (i > 0) {
+            expect(lo).toBeGreaterThanOrEqual(w[i - 1][0])
+            expect(hi).toBeLessThanOrEqual(w[i - 1][1])
+          }
+        })
+        starts.add(y - w[0][0])
+        expect(yearWindows(key, y, 2026)).toEqual(w)
+      }
+    // The year sits anywhere in its ten: the window gives nothing away.
+    expect(starts.size).toBe(10)
+  })
+
+  it('gives nothing away by where the year sits: evenly spread in the ten and in the five', () => {
+    const N = 6000
+    const in10 = Array<number>(10).fill(0)
+    const in5 = Array<number>(5).fill(0)
+    const in3 = Array<number>(3).fill(0)
+    for (let n = 0; n < N; n++) {
+      const [ten, five, three] = yearWindows(`year:s${n}`, 1985, 2026)
+      in10[1985 - ten[0]]++
+      in5[1985 - five[0]]++
+      in3[1985 - three[0]]++
+      // The five is a half of the ten; the three an end of the five.
+      expect([ten[0], ten[0] + 5]).toContain(five[0])
+      expect([five[0], five[0] + 2]).toContain(three[0])
+    }
+    // Each place within a fifth of its even share (summed offsets, the
+    // first way this was written, put the middle at twice the ends).
+    for (const n of in10) expect(Math.abs(n - N / 10)).toBeLessThan(N / 50)
+    for (const n of in5) expect(Math.abs(n - N / 5)).toBeLessThan(N / 25)
+    // Three cannot be cut evenly out of five: the shared middle year of the
+    // five is the last of one three and the first of the other, so no place
+    // in the three is likelier than two in five.
+    for (const n of in3) expect(n / N).toBeLessThan(0.43)
+  })
+
+  it('never reaches past the newest year in the catalogue', () => {
+    for (const key of ['year:s1', 'year:s2', 'year:s3', 'year:s4', 'year:s5'])
+      for (const y of [2024, 2025, 2026]) {
+        const w = yearWindows(key, y, 2026)
+        expect(w.map(([lo, hi]) => hi - lo + 1)).toEqual([10, 5, 3])
+        for (const [lo, hi] of w) {
+          expect(hi).toBeLessThanOrEqual(2026)
+          expect(lo <= y && y <= hi).toBe(true)
+        }
+        expect(w[1][0]).toBeGreaterThanOrEqual(w[0][0])
+        expect(w[2][0]).toBeGreaterThanOrEqual(w[1][0])
+      }
+    const newest = Math.max(...ix.catalog.albums.map((a) => a.y))
+    for (const item of ix.pools.year)
+      for (const [, hi] of buildQuestion(ix, item.key)!.windows!)
+        expect(hi).toBeLessThanOrEqual(newest)
   })
 })
 

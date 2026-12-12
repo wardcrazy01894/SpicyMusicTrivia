@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ERAS, KINDS, MODES, eraOf, isMixed } from '../types'
+import { ERAS, KINDS, MIX_KINDS, MODES, eraOf, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
   COOLDOWN_DAYS,
@@ -8,6 +8,7 @@ import {
   EPOCH_DATE_KEY,
   MIN_FILTERED_ARTISTS,
   MIN_FILTERED_WINDOW,
+  MIX_SHUFFLE_START_DATE_KEY,
   QUESTIONS_PER_DAY,
   addDays,
   cooldownFor,
@@ -67,11 +68,12 @@ describe('kindPlan', () => {
   it('is five of a kind for a single game', () => {
     expect(kindPlan('clip', 'x')).toEqual(Array(5).fill('clip'))
   })
-  it('is one of each for the Mixtape, in an order set by the day', () => {
+  it('is five different kinds for the Mixtape, in an order set by the day', () => {
     const orders = new Set<string>()
     for (let d = 0; d < 20; d++) {
       const plan = kindPlan('mix', dateSeed('mix', addDays(EPOCH_DATE_KEY, d)))
-      expect([...plan].sort()).toEqual([...KINDS].sort())
+      expect(new Set(plan).size).toBe(5)
+      expect(plan).toContain('clip')
       orders.add(plan.join())
     }
     expect(orders.size).toBeGreaterThan(5)
@@ -89,8 +91,8 @@ describe('cooldownFor', () => {
   })
 })
 
-describe('"Whose Album?" joins at the end (issue #71)', () => {
-  it("keeps KINDS (the mixed games' plan) and appends the new game to MODES", () => {
+describe('new games join at the end ("Whose Album?", issue #71; "What Year?")', () => {
+  it("keeps KINDS (the decade games' plan) and appends each new game to MODES", () => {
     expect(KINDS).toEqual(['tracks', 'cover', 'clip', 'finish', 'lyric'])
     expect(MODES).toEqual([
       'mix',
@@ -102,38 +104,217 @@ describe('"Whose Album?" joins at the end (issue #71)', () => {
       'eras',
       'spin',
       'whose',
+      'year',
     ])
   })
 
   it("leaves every older game's lineups exactly as they were drawn without it", () => {
     const ix = buildIndex(makeCatalog(60, 45))
-    const older = MODES.filter((m) => m !== 'whose')
-    // drawDay as it was before the new game: the same walk, older games only.
-    const history: Record<string, string[]>[] = []
-    for (let n = 0; n < 45; n++) {
-      const date = addDays(EPOCH_DATE_KEY, n)
-      const used = new Set<string>()
-      const today: Record<string, string[]> = {}
-      for (const mode of older) {
-        const window = cooldownWindow(ix, mode)
-        const recent = new Set(
-          (window > 0 ? history.slice(-window) : []).flatMap((d) => d[mode]),
-        )
-        today[mode] = selectBoard(
-          ix.pools,
-          mode,
-          dateSeed(mode, date),
-          recent,
-          used,
-        ).map((it) => it.key)
+    for (const added of ['whose', 'year'] as const) {
+      const older = MODES.slice(0, MODES.indexOf(added))
+      // drawDay as it was before the new game: the same walk, older games only.
+      const history: Record<string, string[]>[] = []
+      for (let n = 0; n < 45; n++) {
+        const date = addDays(EPOCH_DATE_KEY, n)
+        const used = new Set<string>()
+        const today: Record<string, string[]> = {}
+        for (const mode of older) {
+          const window = cooldownWindow(ix, mode, date)
+          const recent = new Set(
+            (window > 0 ? history.slice(-window) : []).flatMap((d) => d[mode]),
+          )
+          today[mode] = selectBoard(
+            ix.pools,
+            mode,
+            dateSeed(mode, date),
+            recent,
+            used,
+          ).map((it) => it.key)
+        }
+        history.push(today)
+        const now = dayLineups(ix, date)
+        for (const mode of older)
+          expect(
+            now[mode].map((it) => it.key),
+            `${mode} ${date}`,
+          ).toEqual(today[mode])
       }
-      history.push(today)
-      const now = dayLineups(ix, date)
-      for (const mode of older)
+    }
+  })
+})
+
+describe('the shuffled Mixtape (five of the seven kinds a day, from its start date)', () => {
+  const START = MIX_SHUFFLE_START_DATE_KEY
+  const before = addDays(START, -1)
+
+  it('pins its start date and the kinds it draws from (they decide puzzles)', () => {
+    expect(START).toBe('2026-12-15')
+    expect(MIX_KINDS).toEqual([
+      'tracks',
+      'cover',
+      'clip',
+      'finish',
+      'lyric',
+      'whose',
+      'year',
+    ])
+  })
+
+  it('leaves every day before it exactly as it was drawn', () => {
+    expect(kindPlan('mix', 'mix:2026-12-03')).toEqual([
+      'clip',
+      'tracks',
+      'finish',
+      'cover',
+      'lyric',
+    ])
+    expect(kindPlan('mix', 'mix:2026-12-14')).toEqual([
+      'tracks',
+      'clip',
+      'cover',
+      'lyric',
+      'finish',
+    ])
+    expect(kindPlan('mix', 'mix~d1980:2026-12-14')).toEqual([
+      'cover',
+      'finish',
+      'lyric',
+      'tracks',
+      'clip',
+    ])
+    expect(kindPlan('mix', 'mix~deep:2026-12-14')).toEqual([
+      'tracks',
+      'lyric',
+      'clip',
+      'cover',
+      'finish',
+    ])
+    const ix = buildIndex(makeCatalog(60, 45))
+    expect(dailyLineup(ix, 'mix', '2026-12-12').map((it) => it.key)).toEqual([
+      'tracks:al1027',
+      'lyric:s5161',
+      'finish:s5069',
+      'clip:s5256',
+      'cover:al1003',
+    ])
+    expect(dailyLineup(ix, 'mix', before).map((it) => it.key)).toEqual([
+      'tracks:al1054',
+      'clip:s5260',
+      'cover:al1013',
+      'lyric:s5252',
+      'finish:s5157',
+    ])
+  })
+
+  it('from then on: five different kinds, a Needle Drop always, the rest by the day', () => {
+    for (const board of ['mix', 'mix~d1980', 'mix~deep', 'mix~deep~grock']) {
+      const seen = new Set<string>()
+      const sets = new Set<string>()
+      const clipAt = new Set<number>()
+      for (let n = 0; n < 120; n++) {
+        const plan = kindPlan('mix', `${board}:${addDays(START, n)}`)
+        expect(plan).toHaveLength(5)
+        expect(new Set(plan).size).toBe(5)
+        expect(plan).toContain('clip')
+        for (const k of plan) {
+          expect(MIX_KINDS).toContain(k)
+          seen.add(k)
+        }
+        sets.add([...plan].sort().join())
+        clipAt.add(plan.indexOf('clip'))
+      }
+      expect(seen.size).toBe(7)
+      // Four of the other six: fifteen ways, and a year meets most of them.
+      expect(sets.size).toBeGreaterThan(10)
+      expect(clipAt.size).toBe(5)
+    }
+  })
+
+  it('leaves the decade games one of each of the five, as ever', () => {
+    for (const mode of ['eras', 'spin'] as const)
+      for (let n = 0; n < 30; n++)
         expect(
-          now[mode].map((it) => it.key),
-          `${mode} ${date}`,
-        ).toEqual(today[mode])
+          [...kindPlan(mode, dateSeed(mode, addDays(START, n)))].sort(),
+        ).toEqual([...KINDS].sort())
+  })
+
+  it('draws the official Mixtape by the plan, without repeats inside its cooldown', () => {
+    const ix = buildIndex(makeCatalog(60, 45))
+    for (let n = 0; n < 40; n++) {
+      const date = addDays(START, n)
+      const today = dailyLineup(ix, 'mix', date)
+      expect(today.map((it) => it.kind)).toEqual(
+        kindPlan('mix', dateSeed('mix', date)),
+      )
+      const window = cooldownWindow(ix, 'mix', date)
+      expect(window).toBeGreaterThan(5)
+      // (Days before the epoch are plain draws: no cooldown reaches them.)
+      for (let back = 1; back <= Math.min(window, 12 + n); back++) {
+        const earlier = new Set(
+          dailyLineup(ix, 'mix', addDays(date, -back)).map((it) => it.key),
+        )
+        expect(today.filter((it) => earlier.has(it.key))).toEqual([])
+      }
+    }
+  })
+
+  it('counts all seven kinds in the Mixtape’s cooldown from then on', () => {
+    // Twelve easy songs to date: the thinnest of the seven pools.
+    const c = makeCatalog(60, 45)
+    const keep = new Set(c.albums.slice(0, 4).map((al) => al.id))
+    const ix = buildIndex(c)
+    const thin = {
+      ...ix,
+      pools: {
+        ...ix.pools,
+        year: ix.pools.year.filter((it) => keep.has(ix.song.get(it.id)!.al)),
+      },
+    }
+    expect(cooldownWindow(thin, 'mix', before)).toBe(
+      cooldownWindow(ix, 'mix', before),
+    )
+    expect(cooldownWindow(thin, 'mix', START)).toBe(cooldownFor(12, 1))
+    expect(cooldownWindow(thin, 'eras', START)).toBe(
+      cooldownWindow(ix, 'eras', START),
+    )
+  })
+
+  it('a filtered Mixtape needs enough of all seven kinds from then on, of the five before', () => {
+    // A filter under which the five have plenty and "Whose Album?" nothing:
+    // on every 80s album, the tracks that are not hits name the artist.
+    const c = makeCatalog(140, 120)
+    for (const al of c.albums)
+      if (al.y >= 1980 && al.y < 1990) {
+        const by = c.artists.find((a) => a.id === al.a)!.n
+        al.tr = al.tr.map((t, i) => (al.h.includes(i) ? t : `${by} Jam ${i}`))
+      }
+    const ix = buildIndex(c)
+    const eighties: Filter = { decades: [1980], genres: [] }
+    expect(dailyAvailable(ix, 'mix', eighties, false, before)).toBe(true)
+    expect(lineupFor(ix, 'mix', eighties, before)).toHaveLength(5)
+    expect(dailyAvailable(ix, 'mix', eighties, false, START)).toBe(false)
+    expect(dailyAvailable(ix, 'mix', eighties)).toBe(false)
+    expect(lineupFor(ix, 'mix', eighties, START)).toBeNull()
+    // The decade games go on as they were.
+    expect(dailyAvailable(ix, 'spin', eighties, false, START)).toBe(
+      dailyAvailable(ix, 'spin', eighties, false, before),
+    )
+  })
+
+  it('a filtered and a Deep Cuts Mixtape follow the plan too', () => {
+    const ix = buildIndex(makeCatalog(220, 150))
+    const rock: Filter = { decades: [], genres: ['Rock'] }
+    for (const [f, deep] of [
+      [rock, false],
+      [NO_FILTER, true],
+    ] as const) {
+      expect(dailyAvailable(ix, 'mix', f, deep, START)).toBe(true)
+      for (let n = 0; n < 20; n++) {
+        const date = addDays(START, n)
+        expect(
+          lineupFor(ix, 'mix', f, date, deep)!.map((it) => it.kind),
+        ).toEqual(kindPlan('mix', `${boardId('mix', f, deep)}:${date}`))
+      }
     }
   })
 })
@@ -179,9 +360,9 @@ describe('dayLineups', () => {
 
   it('does not repeat a question inside a game’s cooldown window', () => {
     for (const mode of MODES) {
-      const window = cooldownWindow(ix, mode)
-      expect(window).toBeGreaterThan(5)
       for (let n = 0; n < 60; n++) {
+        const window = cooldownWindow(ix, mode, day(n))
+        expect(window).toBeGreaterThan(5)
         const today = dailyLineup(ix, mode, day(n)).map((it) => it.key)
         for (let back = 1; back <= Math.min(window, n); back++) {
           const earlier = new Set(
@@ -318,11 +499,9 @@ describe('filtered dailies', () => {
           expect(new Set(lineup.map((it) => it.key)).size).toBe(5)
           expect(lineup.every((it) => matches(f, it))).toBe(true)
           expect(lineup.every((it) => it.tier === 'easy')).toBe(true)
-          if (isMixed(mode))
-            expect(lineup.map((it) => it.kind).sort()).toEqual(
-              [...KINDS].sort(),
-            )
-          else expect(lineup.every((it) => it.kind === mode)).toBe(true)
+          expect(lineup.map((it) => it.kind)).toEqual(
+            kindPlan(mode, `${boardId(mode, f)}:${day(n)}`),
+          )
         }
   })
 
@@ -656,7 +835,9 @@ describe('spareFor (the swap for a question that cannot be asked)', () => {
           // What the draw itself was resting: the game's cooldown window (a
           // filtered board's is at least a week).
           const window =
-            f === NO_FILTER ? cooldownWindow(ix, mode) : MIN_FILTERED_WINDOW
+            f === NO_FILTER
+              ? cooldownWindow(ix, mode, day(n))
+              : MIN_FILTERED_WINDOW
           for (let back = 1; back <= Math.min(n, window); back++)
             keys(mode, f, n - back).forEach((k) => recent.add(k))
           for (let slot = 0; slot < QUESTIONS_PER_DAY; slot++) {
@@ -854,9 +1035,9 @@ describe('Deep Cuts dailies (a second daily per game: medium and hard questions 
         expect(count(lineup, 'medium')).toBeGreaterThanOrEqual(2)
         easy += count(lineup, 'easy')
         expect(new Set(lineup.map((it) => it.artist)).size, mode).toBe(5)
-        if (isMixed(mode))
-          expect(lineup.map((it) => it.kind).sort()).toEqual([...KINDS].sort())
-        else expect(lineup.every((it) => it.kind === mode)).toBe(true)
+        expect(lineup.map((it) => it.kind)).toEqual(
+          kindPlan(mode, `${mode}~deep:${day(n)}`),
+        )
       }
     // The open slots take anything: easy questions are in Deep Cuts too.
     expect(easy).toBeGreaterThan(0)
@@ -1033,7 +1214,7 @@ describe('Deep Cuts dailies (a second daily per game: medium and hard questions 
     // The window comes from the medium/hard pool, not the easy one.
     const lopsided = buildIndex(makeCatalog(100, 20))
     expect(deepCooldownWindow(lopsided, 'clip')).toBeGreaterThan(
-      cooldownWindow(lopsided, 'clip'),
+      cooldownWindow(lopsided, 'clip', DEEP_START_DATE_KEY),
     )
   })
 

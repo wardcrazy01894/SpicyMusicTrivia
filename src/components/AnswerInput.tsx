@@ -11,6 +11,8 @@ interface Props {
   placeholder: string
   /** Accessible name of the box ("Album", "Artist", …). */
   label: string
+  /** The answer is a year: digits only, and four of them make a guess. */
+  year?: boolean
   disabled?: boolean
   onGuess: (entered: string) => void
 }
@@ -22,7 +24,7 @@ interface Props {
  * list: whatever was typed is the guess.
  */
 export function AnswerInput(props: Props) {
-  const { names, exclude, placeholder, label, disabled, onGuess } = props
+  const { names, exclude, placeholder, label, year, disabled, onGuess } = props
   const [text, setText] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [active, setActive] = useState(0)
@@ -42,7 +44,11 @@ export function AnswerInput(props: Props) {
     setText(name)
     inputRef.current?.focus()
   }
-  const ready = names ? picked !== null : text.trim() !== ''
+  const ready = names
+    ? picked !== null
+    : year
+      ? /^\d{4}$/.test(text)
+      : text.trim() !== ''
   const submit = () => {
     if (!ready) return
     onGuess(names ? picked! : text.trim())
@@ -77,8 +83,9 @@ export function AnswerInput(props: Props) {
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
+          {...(year ? { inputMode: 'numeric' as const, maxLength: 4 } : {})}
           onChange={(e) => {
-            setText(e.target.value)
+            setText(year ? e.target.value.replace(/\D/g, '') : e.target.value)
             setPicked(null)
             setActive(0)
           }}

@@ -12,7 +12,7 @@ export interface Item {
   /** `<kind>:<album or song id>` — what a saved lineup stores. */
   key: string
   kind: Kind
-  /** Album id (tracks, cover, whose) or song id (clip, finish, lyric). */
+  /** Album id (tracks, cover, whose) or song id (clip, finish, lyric, year). */
   id: string
   tier: Tier
   /** Easy within its decade (Album.de): easy where the player picked decades. */
@@ -149,6 +149,7 @@ export function buildIndex(catalog: Catalog): Index {
     finish: [],
     lyric: [],
     whose: [],
+    year: [],
   }
   // `own` is a song: one with a rating of its own (Song.t) is asked at it,
   // flags and all; any other song, and every album, at the album's.
@@ -186,6 +187,9 @@ export function buildIndex(catalog: Catalog): Index {
     if (s.p) add('clip', s.id, al, s)
     if (s.ly && s.lm?.includes('f')) add('finish', s.id, al, s)
     if (s.ly && s.lm?.includes('o')) add('lyric', s.id, al, s)
+    // Its title and artist are the whole question: every song can be dated
+    // (a songs-only record's year is the song's own, docs/DATA.md).
+    add('year', s.id, al, s)
   }
   const item = new Map<string, Item>()
   for (const kind of ALL_KINDS)

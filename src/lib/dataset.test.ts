@@ -6,9 +6,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import type { Catalog } from '../types'
-import { KINDS, MODES, isMixed } from '../types'
+import { KINDS, MIX_KINDS, MODES, isMixed } from '../types'
 import { buildIndex } from './catalog'
 import {
+  COOLDOWN_DAYS,
   easyUnder,
   DEEP_START_DATE_KEY,
   EPOCH_DATE_KEY,
@@ -160,6 +161,25 @@ describe('catalog.json', () => {
     }
   })
 
+  it('can date every song: three years to choose from, the right one among them, none in the future', () => {
+    const newest = Math.max(...catalog.albums.map((al) => al.y))
+    expect(ix.pools.year).toHaveLength(catalog.songs.length)
+    for (const item of ix.pools.year) {
+      const q = buildQuestion(ix, item.key)
+      expect(q, item.key).not.toBeNull()
+      expect(q!.choices, item.key).toHaveLength(3)
+      expect(q!.choices, item.key).toContain(q!.answer)
+      expect(Number(q!.choices[2]), item.key).toBeLessThanOrEqual(newest)
+    }
+  })
+
+  it('has a deep enough easy pool of every kind the Mixtape draws from', () => {
+    for (const kind of MIX_KINDS) {
+      const easy = ix.pools[kind].filter((it) => it.tier === 'easy').length
+      expect(cooldownFor(easy, 1), kind).toBe(COOLDOWN_DAYS)
+    }
+  })
+
   it('builds every question in every pool, with four distinct choices', () => {
     for (const kind of KINDS)
       for (const item of ix.pools[kind]) {
@@ -236,9 +256,10 @@ describe('a year of dailies on the real catalogue', () => {
 
   it('no game repeats a question inside its cooldown window', () => {
     for (const mode of MODES) {
-      const window = cooldownWindow(ix, mode)
       const last = new Map<string, number>()
       days.forEach((day, n) => {
+        // The day's own window: the Mixtape's changed when it was shuffled.
+        const window = cooldownWindow(ix, mode, addDays(EPOCH_DATE_KEY, n))
         for (const it of day[mode]) {
           const before = last.get(it.key)
           if (before !== undefined)

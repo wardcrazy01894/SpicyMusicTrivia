@@ -86,15 +86,33 @@ export interface Catalog {
  *   finish  a lyric with a gap        → type the missing words
  *   lyric   the opening lines         → name the artist
  *   whose   the track list            → name the artist
+ *   year    a song's title and artist → name the year it came out
  *
- * KINDS is the one-of-each plan of the mixed games (the Mixtape and the
- * decade games), so it stays these five: adding to it would re-roll every
- * mixed daily. "Whose Album?" (whose) has a game of its own and is in
- * ALL_KINDS — the pools, the index — but never in a mixed game.
+ * KINDS is the one-of-each plan of the decade games (and of the Mixtape
+ * until it was shuffled), so it stays these five: adding to it would
+ * re-roll every one of those dailies. "Whose Album?" (whose) and "What
+ * Year?" (year) have games of their own and are in ALL_KINDS — the pools,
+ * the index.
+ *
+ * MIX_KINDS is what the Mixtape picks its five from, from
+ * MIX_SHUFFLE_START_DATE_KEY (src/lib/daily.ts): a Needle Drop always, and
+ * four of the other six. It decides those days' puzzles: a new kind does
+ * NOT join it by being added to ALL_KINDS, and adding one needs a start
+ * date of its own.
  */
-export type Kind = 'tracks' | 'cover' | 'clip' | 'finish' | 'lyric' | 'whose'
+export type Kind =
+  'tracks' | 'cover' | 'clip' | 'finish' | 'lyric' | 'whose' | 'year'
 export const KINDS: Kind[] = ['tracks', 'cover', 'clip', 'finish', 'lyric']
-export const ALL_KINDS: Kind[] = [...KINDS, 'whose']
+export const ALL_KINDS: Kind[] = [...KINDS, 'whose', 'year']
+export const MIX_KINDS: readonly Kind[] = [
+  'tracks',
+  'cover',
+  'clip',
+  'finish',
+  'lyric',
+  'whose',
+  'year',
+]
 
 /**
  * An era: the five stretches of time the decade games are played over. The
@@ -119,7 +137,7 @@ export function eraOf(year: number): Era {
 }
 
 /**
- * A game: the Mixtape (one question of each kind), five of one kind, or one
+ * A game: the Mixtape (five questions of five kinds), five of one kind, or one
  * of the two decade games — the Time Machine (one question per era, oldest
  * first) and Decade Roulette (five spins of the wheel). The id keys
  * everything a daily owns — its save, streak and leaderboard (the worker's
@@ -127,7 +145,7 @@ export function eraOf(year: number): Era {
  * games are drawn in this order, so appending never changes the others.
  */
 export type Mode = 'mix' | Kind | 'eras' | 'spin'
-export const MODES: Mode[] = ['mix', ...KINDS, 'eras', 'spin', 'whose']
+export const MODES: Mode[] = ['mix', ...KINDS, 'eras', 'spin', 'whose', 'year']
 /** The games whose five questions are of five different kinds. */
 export const isMixed = (mode: Mode): mode is 'mix' | 'eras' | 'spin' =>
   mode === 'mix' || mode === 'eras' || mode === 'spin'
@@ -146,6 +164,7 @@ export const MODE_LABEL: Record<Mode, string> = {
   eras: 'Time Machine',
   spin: 'Decade Roulette',
   whose: 'Whose Album?',
+  year: 'What Year?',
 }
 export const MODE_EMOJI: Record<Mode, string> = {
   mix: '📼',
@@ -157,9 +176,10 @@ export const MODE_EMOJI: Record<Mode, string> = {
   eras: '⏳',
   spin: '🎰',
   whose: '📀',
+  year: '📅',
 }
 export const MODE_BLURB: Record<Mode, string> = {
-  mix: 'One of everything: an album, a cover, a clip and two lyrics.',
+  mix: 'Five different games a day: a clip always, the rest a surprise.',
   tracks: 'Here’s the track list. Name the album.',
   cover: 'A pixelated album cover, and nothing else. Name the artist.',
   clip: 'A couple of seconds of a song. Name that tune.',
@@ -168,6 +188,7 @@ export const MODE_BLURB: Record<Mode, string> = {
   eras: 'Five questions, five eras: start in the 60s and ride to today.',
   spin: 'Spin the wheel. Wherever it stops, that’s your decade.',
   whose: 'Here’s the track list. Name the artist.',
+  year: 'Here’s a song. What year did it come out?',
 }
 
 /**
