@@ -28,12 +28,18 @@ import {
   DEEP_START_DATE_KEY,
   validatePrefs,
   GENRE_NAMES,
+  validateGuesses,
+  MAX_GUESSES_JSON,
+  adoptAnonymous,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
 import { boardId, parseBoard } from '../src/lib/board.ts'
 import { DEEP_START_DATE_KEY as CLIENT_DEEP_START } from '../src/lib/daily.ts'
 import { GENRES, canonical, sanitize } from '../src/lib/filter.ts'
 import { MODES } from '../src/types.ts'
+import { MAX_GUESS, guessesOf, readGuesses } from '../src/lib/guesses.ts'
+import { giveUp, guess, newQuestion, takeHint } from '../src/lib/game.ts'
+import { marks as marksOf } from '../src/lib/share.ts'
 
 /** Minimal D1-shaped adapter over node:sqlite running the REAL migrations. */
 function d1(db) {
@@ -1100,5 +1106,187 @@ describe('music preferences on the account', () => {
     expect(me.body).toMatchObject({ ok: true, username: 'early', prefs: null })
     expect(warn).toHaveBeenCalledOnce()
     warn.mockRestore()
+  })
+})
+
+describe('guesses on the leaderboard', () => {
+  const NOW = new Date('2026-12-11T15:00:00Z')
+  const day = '2026-12-11'
+  const wrong = (q, text) => guess(q, false, text)
+  const right = (q) => guess(q, true, 'Right One')
+  /** A day as the client holds it, each question played a different way. */
+  const GAME = {
+    mode: 'mix',
+    dateKey: day,
+    lineup: ['tracks:al1', 'cover:al2', 'clip:s3', 'finish:s4', 'lyric:s5'],
+    questions: [
+      right(newQuestion()),
+      right(wrong(newQuestion(), 'Amber Nights')),
+      right(wrong(takeHint(newQuestion()), 'Bison Nights')),
+      giveUp(takeHint(newQuestion())),
+      wrong(wrong(wrong(wrong(newQuestion(), 'one'), 'two'), 'three'), 'tap'),
+    ],
+  }
+  const MARKS = marksOf(GAME.questions)
+  const SENT = guessesOf(GAME)
+  const SCORE = scoreForMarks(MARKS)
+  const sub = async (t, guesses, over = {}) => {
+    const p = await ensurePlayer(db, tok(t), NOW.getTime())
+    await submitAndRank(
+      db,
+      { board: 'mix', date: day, score: SCORE, marks: MARKS, guesses, ...over },
+      p.id,
+      NOW.getTime(),
+    )
+    return p
+  }
+  const stored = (v) => (v === null ? null : JSON.parse(v))
+
+  describe('validateGuesses', () => {
+    it('takes exactly what the client sends, and the client reads it back', () => {
+      const json = validateGuesses(SENT, MARKS)
+      expect(stored(json)).toEqual(SENT)
+      expect(readGuesses(stored(json), MARKS)).toHaveLength(5)
+    })
+    it('takes a guess as long as the client ever sends, and none longer', () => {
+      const long = (n) => [{ ...SENT[1], s: ['x'.repeat(n)] }]
+      const with_ = (q) => [SENT[0], ...q, ...SENT.slice(2)]
+      expect(validateGuesses(with_(long(MAX_GUESS)), MARKS)).not.toBeNull()
+      expect(validateGuesses(with_(long(MAX_GUESS + 1)), MARKS)).toBeNull()
+    })
+    it('takes twenty guesses of full length, and nothing padded out with escapes', () => {
+      const full = (ch) =>
+        SENT.map((q) => ({ ...q, s: Array(4).fill(ch.repeat(MAX_GUESS)) }))
+      const json = validateGuesses(full('é'), '00000')
+      expect(json).not.toBeNull()
+      expect(json.length).toBeLessThan(MAX_GUESSES_JSON)
+      // A quote is two characters of JSON: this is not what anyone typed.
+      expect(validateGuesses(full('"'), '00000')).toBeNull()
+    })
+    it('refuses anything else', () => {
+      const edit = (i, q) => SENT.map((x, j) => (j === i ? { ...x, ...q } : x))
+      for (const bad of [
+        undefined,
+        null,
+        'x',
+        {},
+        [],
+        SENT.slice(1),
+        [...SENT, SENT[0]],
+        edit(0, { k: 'no key' }),
+        edit(0, { k: 'tracks:' + 'a'.repeat(100) }),
+        edit(0, { k: 7 }),
+        edit(1, { s: 'Amber Nights' }),
+        edit(1, { s: [7] }),
+        edit(1, { s: ['line\nbreak'] }),
+        // A question got right at the second stage has one step before it.
+        edit(1, { s: [] }),
+        edit(1, { s: ['a', 'b'] }),
+        // A missed question has at most one step per stage.
+        edit(4, { s: ['a', 'b', 'c', 'd', 'e'] }),
+      ])
+        expect(validateGuesses(bad, MARKS)).toBeNull()
+    })
+    it('a score with bad guesses is still a score, without them', () => {
+      const v = validateScore(
+        {
+          token: tok('a'),
+          board: 'mix',
+          date: day,
+          marks: MARKS,
+          score: SCORE,
+          guesses: [{ k: 'x' }],
+        },
+        NOW,
+      )
+      expect(v).toMatchObject({ ok: true, value: { guesses: null } })
+    })
+  })
+
+  it('someone who finished the daily sees the guesses of everyone on its board', async () => {
+    await sub('a', validateGuesses(SENT, MARKS))
+    const b = await sub('b', null)
+    const board = await readBoard(db, 'mix', day, b.id, NOW)
+    expect(board.locked).toBeUndefined()
+    expect(board.entries.map((e) => e.guesses)).toEqual([SENT, undefined])
+  })
+  it('nobody else does while the day is still being played somewhere', async () => {
+    await sub('a', validateGuesses(SENT, MARKS))
+    const other = await ensurePlayer(db, tok('c'), NOW.getTime())
+    for (const viewer of [null, other.id]) {
+      const board = await readBoard(db, 'mix', day, viewer, NOW)
+      expect(board.locked).toBe(true)
+      expect(board.entries).toHaveLength(1)
+      expect(board.entries[0]).not.toHaveProperty('guesses')
+    }
+    // The day after is still that day somewhere on Earth…
+    const next = new Date('2026-12-12T23:59:00Z')
+    expect((await readBoard(db, 'mix', day, null, next)).locked).toBe(true)
+  })
+  it('anyone does once the day is over everywhere', async () => {
+    await sub('a', validateGuesses(SENT, MARKS))
+    const later = new Date('2026-12-13T00:00:00Z')
+    const board = await readBoard(db, 'mix', day, null, later)
+    expect(board.locked).toBeUndefined()
+    expect(board.entries[0].guesses).toEqual(SENT)
+  })
+  it('a result sent again fills in guesses it did not have, and never replaces any', async () => {
+    const a = await sub('a', null)
+    const read = async () =>
+      (await readBoard(db, 'mix', day, a.id, NOW)).entries[0].guesses
+    expect(await read()).toBeUndefined()
+    await sub('a', validateGuesses(SENT, MARKS))
+    expect(await read()).toEqual(SENT)
+    const other = SENT.map((q) => ({ ...q, k: 'cover:zz' }))
+    await sub('a', validateGuesses(other, MARKS))
+    expect(await read()).toEqual(SENT)
+  })
+  it('guesses for a different result than the one that stands are not kept', async () => {
+    const a = await sub('a', null)
+    await sub(
+      'a',
+      validateGuesses(
+        SENT.map((q) => ({ ...q, s: [] })),
+        '44444',
+      ),
+      {
+        marks: '44444',
+        score: 500,
+      },
+    )
+    const board = await readBoard(db, 'mix', day, a.id, NOW)
+    expect(board.entries[0]).not.toHaveProperty('guesses')
+  })
+  it('a stored value that is not guesses is served as none', async () => {
+    const a = await sub('a', '{"not":"a list"}')
+    const board = await readBoard(db, 'mix', day, a.id, NOW)
+    expect(board.entries[0]).not.toHaveProperty('guesses')
+  })
+  it('signing in after playing takes the guesses along with the result', async () => {
+    await sub('a', validateGuesses(SENT, MARKS))
+    const acct = await ensurePlayer(db, tok('b'), NOW.getTime())
+    await registerAccount(db, acct, 'keeper', PASS)
+    expect(await adoptAnonymous(db, tok('a'), acct.id, NOW.getTime())).toBe(
+      true,
+    )
+    const board = await readBoard(db, 'mix', day, acct.id, NOW)
+    expect(board.entries).toHaveLength(1)
+    expect(board.entries[0].guesses).toEqual(SENT)
+  })
+  it('/score takes guesses and /board serves them to a player on that board', async () => {
+    const date = today()
+    const body = { board: 'mix', date, score: SCORE, marks: MARKS }
+    const long = SENT.map((q) => ({
+      ...q,
+      s: q.s.map((x) => (x === null ? x : 'é'.repeat(MAX_GUESS))),
+    }))
+    // The largest guesses a client can send still fit in a request.
+    const a = await post('/score', { ...body, token: tok('a'), guesses: long })
+    expect(a.body).toMatchObject({ ok: true, rank: 1 })
+    const seen = await post('/board', { board: 'mix', date, token: tok('a') })
+    expect(seen.body.entries[0].guesses).toEqual(long)
+    const anon = await post('/board', { board: 'mix', date })
+    expect(anon.body.locked).toBe(true)
+    expect(anon.body.entries[0]).not.toHaveProperty('guesses')
   })
 })

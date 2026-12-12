@@ -18,6 +18,7 @@ import {
   totalPoints,
   untouched,
 } from '../lib/game'
+import { guessesOf } from '../lib/guesses'
 import { type Question, buildQuestion, recapLabel } from '../lib/question'
 import { resumable } from '../lib/resume'
 import {
@@ -159,6 +160,8 @@ export function DailyGame(props: Props) {
       date: dateKey,
       score: total,
       marks: marks(game.questions),
+      // What was guessed on the way: a row on the board opens to show it.
+      guesses: guessesOf(game) ?? undefined,
     }).then((r) => {
       if (!live || !r.ok) return
       setStanding({ rank: r.rank, total: r.total, streak: r.streak })
@@ -315,6 +318,7 @@ export function DailyGame(props: Props) {
         <p className="muted small">A new set drops at midnight, your time.</p>
         {apiEnabled && official && (
           <Leaderboard
+            ix={ix}
             mode={mode}
             filter={filter}
             deep={deep}

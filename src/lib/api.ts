@@ -6,6 +6,7 @@
 import type { Mode } from '../types'
 import type { BoardId } from './board'
 import type { Filter } from './filter'
+import type { Guesses } from './guesses'
 
 export const API_BASE = (import.meta.env.VITE_API_ENDPOINT ?? '').replace(
   /\/+$/,
@@ -52,6 +53,8 @@ export function submitScore(b: {
   date: string
   score: number
   marks: string
+  /** What was guessed on the way (src/lib/guesses.ts), when it is known. */
+  guesses?: Guesses
 }) {
   return post<Standing>('/score', b)
 }
@@ -62,10 +65,17 @@ export interface BoardEntry {
   marks: string
   streak: number
   you?: boolean
+  /** This player's guesses, where the worker has them and lets the caller
+   *  see them. Untrusted: `readGuesses` (src/lib/guesses.ts) reads it. */
+  guesses?: unknown
 }
 export interface Board {
   total: number
   entries: BoardEntry[]
+  /** The guesses are kept back: they name the day's answers, so they are
+   *  for players who have finished this daily (or anyone, once the day is
+   *  over everywhere). Absent from a worker that predates guesses. */
+  locked?: boolean
 }
 export function fetchBoard(board: BoardId, date: string, token?: string) {
   // The token rides in a POST body, never a URL (URLs end up in logs).

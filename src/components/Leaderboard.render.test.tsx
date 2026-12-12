@@ -11,7 +11,11 @@ import {
 } from '@testing-library/react'
 import type { Mode } from '../types'
 import { boardId } from '../lib/board'
+import { buildIndex } from '../lib/catalog'
+import { dailyLineup } from '../lib/daily'
 import type { Filter } from '../lib/filter'
+import { recapLabel, buildQuestion } from '../lib/question'
+import { makeCatalog } from '../test/fixture'
 
 vi.stubEnv('VITE_API_ENDPOINT', 'https://api.test')
 const { Leaderboard } = await import('./Leaderboard')
@@ -422,5 +426,107 @@ describe('Leaderboard', () => {
     )
     expect(await screen.findByText('on clip')).toBeTruthy()
     expect(chips()).toEqual(['Everyone'])
+  })
+
+  describe('guesses', () => {
+    const ix = buildIndex(makeCatalog(40, 30))
+    const keys = dailyLineup(ix, 'mix', DAY).map((it) => it.key)
+    const label = (key: string) => recapLabel(buildQuestion(ix, key)!)
+    const GUESSES = [
+      { k: keys[0], s: [] },
+      { k: keys[1], s: ['Amber Mistake'] },
+      { k: keys[2], s: [null, 'Bison Mistake'] },
+      { k: keys[3], s: [null] },
+      { k: 'tracks:gone', s: ['one', 'two', 'three', 'four'] },
+    ]
+    const row = (name: string, more: object = {}) => ({
+      name,
+      score: 225,
+      marks: '43200',
+      streak: 0,
+      ...more,
+    })
+    const serving = (body: object) =>
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => answer(200, { ok: true, total: 2, ...body })),
+      )
+    const board = () => (
+      <Leaderboard mode="mix" dateKey={DAY} token={TOKEN} ix={ix} />
+    )
+
+    it('a name with guesses behind it opens them: each question, its mistakes and hints', async () => {
+      serving({
+        entries: [row('Ada', { guesses: GUESSES }), row('Bo', { you: true })],
+      })
+      render(board())
+      const ada = await screen.findByRole('button', { name: /Ada/ })
+      expect(ada.getAttribute('aria-expanded')).toBe('false')
+      // No guesses came for Bo: just a name, as before.
+      expect(screen.queryByRole('button', { name: /Bo/ })).toBeNull()
+      expect(screen.queryByText('✗ Amber Mistake')).toBeNull()
+
+      fireEvent.click(ada)
+      expect(ada.getAttribute('aria-expanded')).toBe('true')
+      const list = screen.getByRole('list', { name: 'Ada’s guesses' })
+      const items = within(list).getAllByRole('listitem')
+      expect(items).toHaveLength(5)
+      for (const i of [0, 1, 2, 3])
+        expect(items[i].textContent).toContain(label(keys[i]))
+      expect(within(items[0]).queryByText(/✗|Hint/)).toBeNull()
+      expect(within(items[1]).getByText('✗ Amber Mistake')).toBeTruthy()
+      expect(
+        within(items[2])
+          .getAllByText(/✗|Hint/)
+          .map((c) => c.textContent),
+      ).toEqual(['💡 Hint taken', '✗ Bison Mistake'])
+      expect(within(items[3]).getByText('💡 Hint taken')).toBeTruthy()
+      // A question this catalogue does not have still shows what was guessed.
+      expect(items[4].textContent).toContain('No longer in the catalogue')
+      expect(within(items[4]).getAllByText(/✗/)).toHaveLength(4)
+
+      fireEvent.click(ada)
+      expect(screen.queryByRole('list', { name: 'Ada’s guesses' })).toBeNull()
+    })
+
+    it('one row is open at a time', async () => {
+      serving({
+        entries: [
+          row('Ada', { guesses: GUESSES }),
+          row('Cy', { guesses: GUESSES }),
+        ],
+      })
+      render(board())
+      fireEvent.click(await screen.findByRole('button', { name: /Ada/ }))
+      fireEvent.click(screen.getByRole('button', { name: /Cy/ }))
+      expect(screen.queryByRole('list', { name: 'Ada’s guesses' })).toBeNull()
+      expect(screen.getByRole('list', { name: 'Cy’s guesses' })).toBeTruthy()
+    })
+
+    it('guesses that do not read as guesses leave the name as it was', async () => {
+      serving({ entries: [row('Ada', { guesses: [{ k: 'x' }] })] })
+      render(board())
+      expect(await screen.findByText('Ada')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: /Ada/ })).toBeNull()
+    })
+
+    it('without the catalogue there is nothing to name the questions with: no button', async () => {
+      serving({ entries: [row('Ada', { guesses: GUESSES })] })
+      render(<Leaderboard mode="mix" dateKey={DAY} token={TOKEN} />)
+      expect(await screen.findByText('Ada')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: /Ada/ })).toBeNull()
+    })
+
+    it('says how to see the guesses while the board keeps them back', async () => {
+      serving({ entries: [row('Ada')], locked: true })
+      render(board())
+      expect(await screen.findByText('Ada')).toBeTruthy()
+      expect(screen.getByText(/Finish this daily to see/)).toBeTruthy()
+      cleanup()
+      serving({ entries: [row('Ada')] })
+      render(board())
+      expect(await screen.findByText('Ada')).toBeTruthy()
+      expect(screen.queryByText(/Finish this daily to see/)).toBeNull()
+    })
   })
 })

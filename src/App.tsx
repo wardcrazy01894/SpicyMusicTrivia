@@ -924,6 +924,7 @@ export function App() {
         {ix && view.screen === 'mash' && <Mash ix={ix} />}
         {view.screen === 'board' && (
           <Leaderboard
+            ix={ix}
             mode={view.mode}
             filter={music}
             dateKey={dateKey}
