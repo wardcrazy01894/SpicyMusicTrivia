@@ -11,8 +11,9 @@
  */
 
 // One per daily game (`Mode` in src/types.ts): the Mixtape, the five
-// single-kind dailies, the two decade games and Whose Album?. An id keys every save, streak and leaderboard row, so
-// never rename one; a new game only has to be listed.
+// single-kind dailies, the two decade games, Whose Album? and What Year?. An
+// id keys every save, streak and leaderboard row, so never rename one; a new
+// game only has to be listed.
 export const BOARDS = new Set([
   'mix',
   'tracks',
@@ -23,6 +24,7 @@ export const BOARDS = new Set([
   'eras',
   'spin',
   'whose',
+  'year',
 ])
 /**
  * A filtered daily is a board of its own (src/lib/board.ts): a game id, then

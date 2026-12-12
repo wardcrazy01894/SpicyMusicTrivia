@@ -406,7 +406,7 @@ export function App() {
       blocked:
         !!ix &&
         !done &&
-        !dailyAvailable(ix, mode, music, deep) &&
+        !dailyAvailable(ix, mode, music, deep, dateKey) &&
         // The rule DailyGame resumes a save by (src/lib/resume.ts).
         !(started && !!saved && resumable(ix, saved)),
       points: saved ? totalPoints(saved.questions) : 0,
@@ -661,8 +661,9 @@ export function App() {
             <h3 className="shelf-title">Or pick your game</h3>
             <div className="modes">
               {/* Needle Drop has the top of the page to itself; Whose
-                  Album? sits beside its sibling, Track List. */}
-              {KINDS.filter((k) => k !== 'clip')
+                  Album? sits beside its sibling, Track List; What Year?
+                  comes last. */}
+              {[...KINDS.filter((k) => k !== 'clip'), 'year' as const]
                 .flatMap((k): Kind[] => (k === 'tracks' ? [k, 'whose'] : [k]))
                 .map((kind: Kind) => {
                   const d = dailyState(kind)

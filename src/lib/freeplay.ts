@@ -1,6 +1,6 @@
 /** Free play: an endless shuffled run through a game's pool — pure given `rand`. */
 import type { Mode } from '../types'
-import { KINDS, isMixed } from '../types'
+import { KINDS, MIX_KINDS, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 
 /** How many recent questions are kept out of the next draw. */
@@ -8,7 +8,10 @@ export const RECENT_WINDOW = 150
 
 /** Everything a game can ask in free play: every tier, not just the easy one. */
 export function freePool(ix: Index, mode: Mode): Item[] {
-  return isMixed(mode) ? KINDS.flatMap((k) => ix.pools[k]) : ix.pools[mode]
+  if (!isMixed(mode)) return ix.pools[mode]
+  // The Mixtape deals from every kind it can be made of; the decade games
+  // from their five.
+  return (mode === 'mix' ? MIX_KINDS : KINDS).flatMap((k) => ix.pools[k])
 }
 
 /**

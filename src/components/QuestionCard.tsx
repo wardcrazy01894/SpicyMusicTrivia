@@ -128,7 +128,14 @@ export function QuestionCard({
     ],
     lyric: [{ at: 2, label: 'Song', value: `${song?.n ?? ''} (${album.y})` }],
     whose: [{ at: 2, label: 'Album', value: `${album.n} · ${album.y}` }],
+    // One line, the narrowest window so far (yearWindow, below): the hints
+    // replace each other, and the reveal has the year itself.
+    year: [],
   }[kind]
+  const yearWindow =
+    kind === 'year' && !done && stage >= 1
+      ? question.windows?.[stage - 1]
+      : undefined
 
   const submit = (entered: string, tapped = false) =>
     onChange(guess(state, isRight(q, entered, tapped), entered))
@@ -150,6 +157,24 @@ export function QuestionCard({
           showHits={stage >= 1}
           done={done}
         />
+      )}
+
+      {kind === 'year' && song && (
+        <div className="year-song">
+          <strong>“{song.n}”</strong>
+          <span>{artist.n}</span>
+        </div>
+      )}
+
+      {yearWindow && (
+        <ul className="hints">
+          <li>
+            <span className="hint-label">Between</span>
+            <span className="hint-value">
+              {yearWindow[0]} – {yearWindow[1]}
+            </span>
+          </li>
+        </ul>
       )}
 
       {kind === 'cover' && (
@@ -305,6 +330,7 @@ export function QuestionCard({
               exclude={state.wrong}
               placeholder={PLACEHOLDER[kind]}
               label={PROMPT[kind]}
+              year={kind === 'year'}
               disabled={waiting || broken}
               onGuess={submit}
             />

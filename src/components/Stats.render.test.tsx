@@ -225,7 +225,7 @@ describe('Stats', () => {
     it('names the games not played yet, in one line', () => {
       expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3)
       expect(screen.getByText(/^Not played yet:/).textContent).toBe(
-        'Not played yet: Track List, Cover Story, Finish the Lyric, Who Sang It?, Time Machine, Decade Roulette, Whose Album?.',
+        'Not played yet: Track List, Cover Story, Finish the Lyric, Who Sang It?, Time Machine, Decade Roulette, Whose Album?, What Year?.',
       )
     })
   })

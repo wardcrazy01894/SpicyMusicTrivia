@@ -169,6 +169,24 @@ describe('buildIndex', () => {
     expect(ids).not.toContain(c.albums[2].id)
     expect(ids).toHaveLength(9)
   })
+  it('builds a "What Year?" pool: every song, clip and lyrics or not, rated as the song is', () => {
+    expect(ix.pools.year).toHaveLength(ix.catalog.songs.length)
+    expect(ix.pools.year[0]).toMatchObject({
+      key: 'year:s5000',
+      kind: 'year',
+      id: 's5000',
+      artist: 'artist-0',
+      year: ix.album.get('al1000')!.y,
+    })
+    const c = makeCatalog(6, 4)
+    delete c.songs[0].p
+    delete c.songs[0].ly
+    c.songs[1].t = 'hard'
+    c.albums[2].so = 1
+    const x = buildIndex(c)
+    expect(x.pools.year).toHaveLength(c.songs.length)
+    expect(x.item.get('year:s5001')?.tier).toBe('hard')
+  })
   it('makes sorted, de-duplicated autocomplete lists', () => {
     const c = makeCatalog(3, 3)
     c.albums[1].tr[9] = c.albums[0].tr[0].toUpperCase()

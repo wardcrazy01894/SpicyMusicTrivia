@@ -82,9 +82,11 @@ describe('App', () => {
       screen.getByRole('button', { name: 'Play today’s Needle Drop' }),
     ).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Play daily' })).toHaveLength(
-      7,
+      8,
     )
-    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(9)
+    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(
+      10,
+    )
     // No API configured here: nothing offers an account for the music.
     expect(screen.queryByText(/keep your music preferences/)).toBeNull()
   })
@@ -753,10 +755,12 @@ describe('filtered dailies', () => {
     const blocked = screen.getAllByRole('button', {
       name: 'Not enough music',
     }) as HTMLButtonElement[]
-    expect(blocked).toHaveLength(9)
+    expect(blocked).toHaveLength(10)
     expect(blocked.every((b) => b.disabled)).toBe(true)
     expect(screen.getByText(/don’t have enough Country/)).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(9)
+    expect(screen.getAllByRole('button', { name: 'Free play' })).toHaveLength(
+      10,
+    )
   })
 
   it('a filtered daily already started can be finished even if the catalogue no longer has enough for one', async () => {
@@ -794,7 +798,7 @@ describe('filtered dailies', () => {
     fireEvent.click(screen.getByRole('button', { name: '← All games' }))
     expect(
       screen.getAllByRole('button', { name: 'Not enough music' }),
-    ).toHaveLength(8)
+    ).toHaveLength(9)
   })
 
   it('a malformed save never opens a daily that has no lineup', async () => {
@@ -832,7 +836,7 @@ describe('filtered dailies', () => {
     await home()
     expect(
       screen.getAllByRole('button', { name: 'Not enough music' }),
-    ).toHaveLength(9)
+    ).toHaveLength(10)
   })
 
   it('a ticked decade the panel would not offer can still be unticked', async () => {
@@ -988,6 +992,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
       'Deep Cuts Time Machine: play',
       'Deep Cuts Decade Roulette: play',
       'Deep Cuts Whose Album?: play',
+      'Deep Cuts What Year?: play',
     ])
     // Nothing ticked: nothing to say about the music.
     expect(shelf().textContent).not.toMatch(/Playing/)
@@ -1046,7 +1051,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
     expect(deepButton(/Track List: done · 0 points/)).toBeTruthy()
     expect(deepButton(/Cover Story: play/)).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Play daily' })).toHaveLength(
-      7,
+      8,
     )
   })
 
@@ -1108,7 +1113,7 @@ describe('Deep Cuts (TODAY is its first day)', () => {
     render(<App />)
     await home()
     const buttons = within(shelf()).getAllByRole<HTMLButtonElement>('button')
-    expect(buttons).toHaveLength(9)
+    expect(buttons).toHaveLength(10)
     expect(buttons.every((b) => b.disabled)).toBe(true)
     expect(buttons[0].getAttribute('aria-label')).toBe(
       'Deep Cuts Daily Mixtape: not enough music',

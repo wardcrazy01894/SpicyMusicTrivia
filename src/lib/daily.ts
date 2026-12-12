@@ -27,7 +27,7 @@
  * The day rolls over at the PLAYER'S local midnight (Wordle-style).
  */
 import type { Era, Kind, Mode, Tier } from '../types'
-import { ALL_KINDS, ERAS, KINDS, MODES, isMixed } from '../types'
+import { ALL_KINDS, ERAS, KINDS, MIX_KINDS, MODES, isMixed } from '../types'
 import type { Index, Item } from './catalog'
 import { boardId } from './board'
 import { type Filter, NO_FILTER, canonical, isActive, matches } from './filter'
@@ -110,18 +110,59 @@ export function dateSeed(mode: Mode, dateKey: string): string {
 }
 
 /**
+ * The first day of the shuffled Mixtape: from it on, a day's Mixtape (the
+ * official one, and every filtered and Deep Cuts one) is five of the seven
+ * MIX_KINDS — a Needle Drop always, four of the other six by the day —
+ * instead of one each of the five KINDS. Never move it back, and treat it
+ * like the epoch: the days before it stay as they were drawn.
+ */
+export const MIX_SHUFFLE_START_DATE_KEY = '2026-12-15'
+
+/** Is this day's Mixtape a shuffled one? */
+export function mixShuffled(dateKey: string): boolean {
+  return isValidDateKey(dateKey) && dateKey >= MIX_SHUFFLE_START_DATE_KEY
+}
+
+/** The kind every Mixtape has (the shuffled ones too). */
+const MIX_ALWAYS: Kind = 'clip'
+
+/**
+ * The kinds a game's questions can be of on a day: its own, for a game of
+ * one kind; the five KINDS for the decade games; for the Mixtape the five
+ * until it was shuffled, and the seven MIX_KINDS since. What its cooldown
+ * and a filtered board's "enough music" are counted over.
+ */
+export function kindsOf(mode: Mode, dateKey: string): readonly Kind[] {
+  if (!isMixed(mode)) return [mode]
+  return mode === 'mix' && mixShuffled(dateKey) ? MIX_KINDS : KINDS
+}
+
+/** The day a seed is for: every seed ends `:<date>`. */
+const seedDate = (seed: string) => seed.slice(seed.lastIndexOf(':') + 1)
+
+/**
  * The kind of question in each slot. A single-kind game: that kind, five
- * times. The Mixtape and the decade games: one of each, in an order decided
- * by the day (and the game: the seed carries its id).
+ * times. The decade games: one of each of the five KINDS, in an order
+ * decided by the day (and the game: the seed carries its id). The Mixtape
+ * was that too; from MIX_SHUFFLE_START_DATE_KEY it is a Needle Drop and the
+ * day's pick of four of the other six MIX_KINDS, in the day's order.
  */
 export function kindPlan(mode: Mode, seed: string): Kind[] {
   if (!isMixed(mode))
     return Array.from({ length: QUESTIONS_PER_DAY }, () => mode)
-  return [...KINDS].sort(
-    (a, b) =>
-      hashString(`${seed}|${a}`) - hashString(`${seed}|${b}`) ||
-      (a < b ? -1 : 1),
-  )
+  const by = (salt: string) => (a: Kind, b: Kind) =>
+    hashString(`${seed}|${salt}${a}`) - hashString(`${seed}|${salt}${b}`) ||
+    (a < b ? -1 : 1)
+  const kinds =
+    mode === 'mix' && mixShuffled(seedDate(seed))
+      ? [
+          MIX_ALWAYS,
+          ...MIX_KINDS.filter((k) => k !== MIX_ALWAYS)
+            .sort(by('pick|'))
+            .slice(0, QUESTIONS_PER_DAY - 1),
+        ]
+      : [...KINDS]
+  return kinds.sort(by(''))
 }
 
 /**
@@ -262,30 +303,36 @@ export function selectBoard(
 }
 
 /**
- * A game's cooldown: what its thinnest pool can sustain. A single-kind game
- * takes five a day from one pool; a mixed game one a day from each kind's;
- * a decade game one a day from each kind's share of an era.
+ * A game's cooldown on a day: what its thinnest pool can sustain. A
+ * single-kind game takes five a day from one pool; the Mixtape at most one
+ * a day from each kind it draws from (kindsOf: the day decides which
+ * kinds); a decade game one a day from each kind's share of an era.
  */
-export function cooldownWindow(ix: Index, mode: Mode): number {
+export function cooldownWindow(ix: Index, mode: Mode, dateKey: string): number {
   return windowOf(
     (kind, era) =>
       ix.pools[kind].filter(
         (it) => it.tier === 'easy' && (!era || it.era === era),
       ).length,
     mode,
+    kindsOf(mode, dateKey),
   )
 }
 
-/** The same rule for any pool: `count` says how many a kind (and era) has. */
+/**
+ * The same rule for any pool: `count` says how many a kind (and era) has,
+ * `kinds` which kinds the game draws from that day (kindsOf).
+ */
 function windowOf(
   count: (kind: Kind, era?: Era) => number,
   mode: Mode,
+  kinds: readonly Kind[],
 ): number {
   if (!isMixed(mode)) return cooldownFor(count(mode), QUESTIONS_PER_DAY)
   if (mode === 'mix')
-    return Math.min(...KINDS.map((k) => cooldownFor(count(k), 1)))
+    return Math.min(...kinds.map((k) => cooldownFor(count(k), 1)))
   return Math.min(
-    ...KINDS.flatMap((k) => ERAS.map((e) => cooldownFor(count(k, e), 1))),
+    ...kinds.flatMap((k) => ERAS.map((e) => cooldownFor(count(k, e), 1))),
   )
 }
 
@@ -299,7 +346,7 @@ function drawDay(
   const usedArtists = new Set<string>()
   const day = {} as DayLineups
   for (const mode of MODES) {
-    const window = cooldownWindow(ix, mode)
+    const window = cooldownWindow(ix, mode, dateKey)
     const recent = new Set(
       (window > 0 ? history.slice(-window) : []).flatMap((d) =>
         d[mode].map((it) => it.key),
@@ -345,29 +392,72 @@ export function dailyLineup(ix: Index, mode: Mode, dateKey: string): Item[] {
 // lineup never depends on a filtered one, and a filtered board has its own
 // cooldown history, walked from the epoch the first time it is asked for.
 
+/** What a board can sustain, drawing from one set of kinds. */
+interface BoardRule {
+  window: number
+  /** Enough questions and artists for a daily (dailyAvailable). */
+  available: boolean
+}
+
 /** A board drawn on its own: its pools, its cooldown, its days so far. */
 interface BoardWalk {
   /** Per kind: the questions the board draws from (a filtered board: the
    *  EASY ones that pass the filter; Deep Cuts: everything that does). */
   pools: Record<Kind, Item[]>
-  window: number
-  /** Enough questions and artists for a daily (dailyAvailable). */
-  available: boolean
+  /** The board's rule for the kinds it draws from on a day (kindsOf): one
+   *  for every game but the Mixtape, which has had two. */
+  rule: (dateKey: string) => BoardRule
   history: Item[][]
 }
 type FilteredWalk = BoardWalk
+
+/** A walk's `rule`: `judge` works a rule out, once per set of kinds. */
+function ruleBy(
+  mode: Mode,
+  judge: (kinds: readonly Kind[]) => BoardRule,
+): BoardWalk['rule'] {
+  const known = new Map<readonly Kind[], BoardRule>()
+  return (dateKey) => {
+    const kinds = kindsOf(mode, dateKey)
+    // kindsOf hands back one of a few fixed lists — or, for a game of one
+    // kind, a fresh one that only ever says the same thing.
+    const key = kinds.length === 1 ? ONE_KIND : kinds
+    let rule = known.get(key)
+    if (!rule) known.set(key, (rule = judge(kinds)))
+    return rule
+  }
+}
+const ONE_KIND: readonly Kind[] = []
+
+/** The day a walk is judged on when none is given: the lasting rule. */
+const LASTING = MIX_SHUFFLE_START_DATE_KEY
 const filteredWalks = new WeakMap<Index, Map<string, FilteredWalk>>()
 
 /**
  * A filtered board's cooldown: what the thinnest pool it draws from can
  * sustain — five a day from one kind's questions, or one a day from each
- * kind's. (The decade games' eras are not counted: under a filter an era
- * that has run dry just hands its slot to another.)
+ * of the `kinds` a mixed game draws from (kindsOf). (The decade games' eras
+ * are not counted: under a filter an era that has run dry just hands its
+ * slot to another.)
  */
-function filteredWindow(pools: Record<Kind, Item[]>, mode: Mode): number {
+function filteredWindow(
+  pools: Record<Kind, Item[]>,
+  mode: Mode,
+  kinds: readonly Kind[],
+): number {
   return isMixed(mode)
-    ? Math.min(...KINDS.map((k) => cooldownFor(pools[k].length, 1)))
+    ? Math.min(...kinds.map((k) => cooldownFor(pools[k].length, 1)))
     : cooldownFor(pools[mode].length, QUESTIONS_PER_DAY)
+}
+
+/** The fewest different artists any of these kinds' pools holds. */
+function fewestArtists(
+  pools: Record<Kind, Item[]>,
+  kinds: readonly Kind[],
+): number {
+  return Math.min(
+    ...kinds.map((k) => new Set(pools[k].map((it) => it.artist)).size),
+  )
 }
 
 /**
@@ -425,17 +515,17 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
       pools[kind] = ix.pools[kind].filter(
         (it) => easyUnder(filter, it) && matches(filter, it),
       )
-    const window = filteredWindow(pools, mode)
-    const artists = Math.min(
-      ...(isMixed(mode) ? KINDS : [mode]).map(
-        (k) => new Set(pools[k].map((it) => it.artist)).size,
-      ),
-    )
     walk = {
       pools,
-      window,
-      available:
-        window >= MIN_FILTERED_WINDOW && artists >= MIN_FILTERED_ARTISTS,
+      rule: ruleBy(mode, (kinds) => {
+        const window = filteredWindow(pools, mode, kinds)
+        return {
+          window,
+          available:
+            window >= MIN_FILTERED_WINDOW &&
+            fewestArtists(pools, kinds) >= MIN_FILTERED_ARTISTS,
+        }
+      }),
       history: [],
     }
     boards.set(board, walk)
@@ -455,17 +545,22 @@ function filteredWalk(ix: Index, mode: Mode, filter: Filter): FilteredWalk {
  * easy ones are in the draw, but a Deep Cuts daily must not lean on them),
  * with the cooldown that daily really has (deepCooldownWindow — with no
  * filter, a decade game needs every era able to rest a question for a
- * week). It says nothing about the date — see deepOpen.
+ * week). It says nothing about whether Deep Cuts has begun — see deepOpen.
+ *
+ * `dateKey` is the day asked about. It matters for the Mixtape alone, which
+ * needs enough of all seven MIX_KINDS from MIX_SHUFFLE_START_DATE_KEY and
+ * of the five KINDS before it; left out, the lasting rule is the answer.
  */
 export function dailyAvailable(
   ix: Index,
   mode: Mode,
   filter: Filter,
   deep = false,
+  dateKey: string = LASTING,
 ): boolean {
   const f = canonical(filter)
-  if (deep) return deepWalk(ix, mode, f).available
-  return !isActive(f) || filteredWalk(ix, mode, f).available
+  if (deep) return deepWalk(ix, mode, f).rule(dateKey).available
+  return !isActive(f) || filteredWalk(ix, mode, f).rule(dateKey).available
 }
 
 /**
@@ -510,7 +605,9 @@ function drawLineup(
   if (deep) return deepLineup(ix, mode, f, dateKey)
   if (!isActive(f)) return dailyLineup(ix, mode, dateKey)
   const walk = filteredWalk(ix, mode, f)
-  if (!walk.available) return null
+  // A board with a daily that day has had one every day before it: the
+  // Mixtape's later rule asks for everything its first did, and more.
+  if (!walk.rule(dateKey).available) return null
   const board = boardId(mode, f)
   const draw = (date: string, history: Item[][]) =>
     selectBoard(
@@ -518,7 +615,9 @@ function drawLineup(
       mode,
       `${board}:${date}`,
       new Set(
-        history.slice(-walk.window).flatMap((d) => d.map((it) => it.key)),
+        history
+          .slice(-walk.rule(date).window)
+          .flatMap((d) => d.map((it) => it.key)),
       ),
       // Nothing is shared with the day's other boards: only this lineup's
       // own artists are kept apart.
@@ -622,32 +721,35 @@ function deepWalk(ix: Index, mode: Mode, f: Filter): BoardWalk {
       pools[kind] = ix.pools[kind].filter((it) => matches(f, it))
       harder[kind] = pools[kind].filter((it) => DEEP_TIERS.includes(it.tier))
     }
-    const artists = Math.min(
-      ...(isMixed(mode) ? KINDS : [mode]).map(
-        (k) => new Set(harder[k].map((it) => it.artist)).size,
-      ),
-    )
-    // What the medium and hard questions could sustain if every slot took
-    // one — so a planned slot always has one to take. With no filter it is
-    // the official rule (cooldownWindow): a decade game counts each era,
-    // because there a slot stays in its era. Under a filter it is a
-    // filtered board's rule: an era that has run dry hands its slot on.
-    const window = isActive(f)
-      ? filteredWindow(harder, mode)
-      : windowOf(
-          (kind, era) =>
-            harder[kind].filter((it) => !era || it.era === era).length,
-          mode,
-        )
     walk = {
       pools,
-      window,
-      // Offered on the same terms as a filtered board — nothing from the
-      // last week comes back, by enough different artists — judged by the
-      // very window it is drawn with: a decade game with one thin era (less
-      // than a week of cooldown there) is not offered at all.
-      available:
-        window >= MIN_FILTERED_WINDOW && artists >= MIN_FILTERED_ARTISTS,
+      rule: ruleBy(mode, (kinds) => {
+        // What the medium and hard questions could sustain if every slot
+        // took one — so a planned slot always has one to take. With no
+        // filter it is the official rule (cooldownWindow): a decade game
+        // counts each era, because there a slot stays in its era. Under a
+        // filter it is a filtered board's rule: an era that has run dry
+        // hands its slot on.
+        const window = isActive(f)
+          ? filteredWindow(harder, mode, kinds)
+          : windowOf(
+              (kind, era) =>
+                harder[kind].filter((it) => !era || it.era === era).length,
+              mode,
+              kinds,
+            )
+        return {
+          window,
+          // Offered on the same terms as a filtered board — nothing from
+          // the last week comes back, by enough different artists — judged
+          // by the very window it is drawn with: a decade game with one
+          // thin era (less than a week of cooldown there) is not offered
+          // at all.
+          available:
+            window >= MIN_FILTERED_WINDOW &&
+            fewestArtists(harder, kinds) >= MIN_FILTERED_ARTISTS,
+        }
+      }),
       history: [],
     }
     boards.set(board, walk)
@@ -655,13 +757,15 @@ function deepWalk(ix: Index, mode: Mode, f: Filter): BoardWalk {
   return walk
 }
 
-/** How many past lineups a game's Deep Cuts daily keeps out. */
+/** How many past lineups a game's Deep Cuts daily keeps out on a day (the
+ *  Mixtape's count changed when it was shuffled; left out: the lasting one). */
 export function deepCooldownWindow(
   ix: Index,
   mode: Mode,
   filter: Filter = NO_FILTER,
+  dateKey: string = LASTING,
 ): number {
-  return deepWalk(ix, mode, canonical(filter)).window
+  return deepWalk(ix, mode, canonical(filter)).rule(dateKey).window
 }
 
 /**
@@ -690,20 +794,22 @@ function deepLineup(
 ): Item[] | null {
   if (!deepOpen(dateKey)) return null
   const walk = deepWalk(ix, mode, f)
-  if (!walk.available) return null
+  // As on a filtered board: offered that day, it was offered every day before.
+  if (!walk.rule(dateKey).available) return null
   const board = boardId(mode, f, true)
   const index = daysBetween(DEEP_START_DATE_KEY, dateKey)
   while (walk.history.length <= index) {
     const date = addDays(DEEP_START_DATE_KEY, walk.history.length)
     const seed = `${board}:${date}`
+    const { window } = walk.rule(date)
     walk.history.push(
       selectBoard(
         walk.pools,
         mode,
         seed,
         new Set([
-          ...(walk.window > 0 ? walk.history.slice(-walk.window) : []).flatMap(
-            (d) => d.map((it) => it.key),
+          ...(window > 0 ? walk.history.slice(-window) : []).flatMap((d) =>
+            d.map((it) => it.key),
           ),
           ...ownDailies(ix, mode, f, date),
         ]),
@@ -767,7 +873,9 @@ export function spareFor(
   const era = eraPlan(mode, seed)[slot]
 
   // What the draw had to rest that day: the lineups in its cooldown window.
-  const window = walk ? walk.window : cooldownWindow(ix, mode)
+  const window = walk
+    ? walk.rule(dateKey).window
+    : cooldownWindow(ix, mode, dateKey)
   const index = daysBetween(
     deep ? DEEP_START_DATE_KEY : EPOCH_DATE_KEY,
     dateKey,

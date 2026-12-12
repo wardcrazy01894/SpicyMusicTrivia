@@ -23,7 +23,13 @@ export interface Question {
   accept: string[]
   /** Four options for the last stage (empty for finish until lyrics load). */
   choices: string[]
+  /** What Year?: the ten-, five- and three-year windows its hints narrow
+   *  to, each `[first, last]` (yearWindows). */
+  windows?: YearWindow[]
 }
+
+/** A run of years, first and last included. */
+export type YearWindow = [number, number]
 
 /** Which autocomplete list a kind's answer box uses (null: free text). */
 export const ANSWER_LIST: Record<
@@ -36,6 +42,7 @@ export const ANSWER_LIST: Record<
   finish: null,
   lyric: 'artistNames',
   whose: 'artistNames',
+  year: null,
 }
 
 export const PROMPT: Record<Kind, string> = {
@@ -45,6 +52,7 @@ export const PROMPT: Record<Kind, string> = {
   finish: 'How does the line end?',
   lyric: 'Who sang it?',
   whose: 'Whose album is this?',
+  year: 'What year did it come out?',
 }
 
 export const PLACEHOLDER: Record<Kind, string> = {
@@ -54,6 +62,7 @@ export const PLACEHOLDER: Record<Kind, string> = {
   finish: 'Type the missing words…',
   lyric: 'Type an artist…',
   whose: 'Type an artist…',
+  year: 'Type a year…',
 }
 
 /** The button that buys the next hint, by kind and current stage. */
@@ -64,6 +73,54 @@ export const NEXT_HINT: Record<Kind, [string, string, string]> = {
   finish: ['Show the artist', 'Show the song', 'Show 4 choices'],
   lyric: ['Show two more lines', 'Show the song', 'Show 4 choices'],
   whose: ['Show the hits', 'Show the album', 'Show 4 choices'],
+  year: [
+    'Narrow it to 10 years',
+    'Narrow it to 5 years',
+    'Narrow it to 3 years',
+  ],
+}
+
+/** How many years wide What Year?'s window is after each hint. */
+export const YEAR_SPANS = [10, 5, 3] as const
+
+/**
+ * What Year?'s hints: a ten-year window, a five-year one inside it and a
+ * three-year one inside that (the last stage's three choices), each holding
+ * the year. Where the year sits in each is decided by the question's key —
+ * the same for everyone, and anywhere from first to last, so a window never
+ * points at its middle. None reaches past `newest` (the newest year in the
+ * catalogue): a window running into years that have not happened would give
+ * those away, so it slides back and keeps its width.
+ *
+ * Part of the puzzle, like a question's choices: never change it casually.
+ */
+export function yearWindows(
+  key: string,
+  year: number,
+  newest: number,
+): YearWindow[] {
+  const windows: YearWindow[] = []
+  // Narrowest first: each wider one is placed around the one before.
+  let lo = year
+  let span = 1
+  for (const next of [...YEAR_SPANS].reverse()) {
+    lo -= hashString(`${key}|within|${next}`) % (next - span + 1)
+    span = next
+    const over = Math.max(0, lo + span - 1 - newest)
+    windows.unshift([lo - over, lo - over + span - 1])
+  }
+  return windows
+}
+
+/** The newest release year in a catalogue (worked out once per index). */
+const newestYears = new WeakMap<Index, number>()
+function newestYear(ix: Index): number {
+  let y = newestYears.get(ix)
+  if (y === undefined) {
+    y = ix.catalog.albums.reduce((max, al) => Math.max(max, al.y), 0)
+    newestYears.set(ix, y)
+  }
+  return y
 }
 
 /** Seconds of the clip you may hear at each stage. */
@@ -175,6 +232,20 @@ export function buildQuestion(ix: Index, key: string): Question | null {
       ]),
     }
   if (!song) return null
+  if (kind === 'year') {
+    const windows = yearWindows(key, album.y, newestYear(ix))
+    const [first, last] = windows[windows.length - 1]
+    return {
+      ...base,
+      answer: String(album.y),
+      accept: [matchKey(String(album.y))],
+      // The three years left, in order: a shuffle would only hide the window.
+      choices: Array.from({ length: last - first + 1 }, (_, i) =>
+        String(first + i),
+      ),
+      windows,
+    }
+  }
   if (kind === 'clip')
     return {
       ...base,

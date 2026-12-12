@@ -43,7 +43,7 @@ real songs. Never mock the unit under test.
 | Change touches…                                                                         | Update / verify                                            |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `src/lib/game.ts` (ladder, points)                                                      | PLAN §Game rules, README table, worker MARK_POINTS         |
-| `src/lib/question.ts`, `QuestionCard`, `TrackList`, `ClipPlayer`                        | PLAN §Game rules (the stage table)                         |
+| `src/lib/question.ts`, `QuestionCard`, `AnswerInput`, `TrackList`, `ClipPlayer`         | PLAN §Game rules (the stage table)                         |
 | `src/lib/lyrics.ts`, `lyricsApi.ts`                                                     | PLAN §Game rules (Lyrics) + DATA §Lyrics                   |
 | `src/lib/daily.ts`                                                                      | PLAN §Daily selection (and §Deep Cuts)                     |
 | `src/lib/pins.ts`                                                                       | PLAN §A day's catalogue                                    |
@@ -79,12 +79,19 @@ requirement, pinned by `src/App.render.test.tsx`.
   account in good standing — for the same reason the README carries no
   third-party badges or brand logos, and says in so many words that nothing
   is downloaded.
-- **Never change `hashString`, `dateSeed`, `kindPlan`, `eraPlan`, `ERAS`, `COOLDOWN_DAYS`,
+- **Never change `hashString`, `dateSeed`, `kindPlan`, `MIX_KINDS`, `eraPlan`, `ERAS`, `COOLDOWN_DAYS`,
   `COOLDOWN_SHARE`, the order of `MODES`/`KINDS` or `EPOCH_DATE_KEY`
   casually** — they decide every day's puzzle; changing them re-rolls
   today's game under people mid-play. Golden-value tests pin the hash and
   seed. A change to how days are drawn needs a start date in the future,
   never an edit to days already played.
+- **The Mixtape's shuffle decides puzzles too.** Never move
+  `MIX_SHUFFLE_START_DATE_KEY` (2026-12-15) back; from that day the Mixtape
+  is five of the seven `MIX_KINDS` (a clip always), and before it one of
+  each of the five `KINDS` — both rules stay in `kindPlan` for good. A new
+  kind joins `ALL_KINDS`, never `MIX_KINDS`, unless it comes with a start
+  date of its own. What Year?'s windows (`yearWindows`, `YEAR_SPANS`) are
+  part of its questions the way the four choices are.
 - **The Deep Cuts draw decides puzzles too.** Never move
   `DEEP_START_DATE_KEY` (2026-12-10; the worker holds a copy) back, and from
   that day on treat it, `DEEP_TIERS`, `tierPlan` (one hard slot, two
@@ -93,7 +100,7 @@ requirement, pinned by `src/App.render.test.tsx`.
   must keep defaulting to the easy tier — that default is every official
   and filtered daily.
 - **Never rename a mode id** (`mix`, `tracks`, `cover`, `clip`, `finish`,
-  `lyric`, `eras`, `spin`): it keys every save, streak and leaderboard row.
+  `lyric`, `eras`, `spin`, `whose`, `year`): it keys every save, streak and leaderboard row.
   A new game goes at the END of `MODES` (a day's games are drawn in that
   order) and needs the worker redeployed for its board. Board ids are just
   as fixed: `<mode>`, `<mode>~d…~g…` (filtered), `<mode>~deep` (Deep
