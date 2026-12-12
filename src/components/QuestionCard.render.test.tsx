@@ -137,6 +137,35 @@ describe('What Year?', () => {
     vi.useRealTimers()
   })
 
+  it('plays the song’s clip, all thirty seconds from the start — or none for a song without one', () => {
+    render(<Harness k="year:s5000" />)
+    expect(screen.getByRole('button', { name: 'Play 30 seconds' })).toBeTruthy()
+    expect(screen.getByText(/courtesy of iTunes/)).toBeTruthy()
+    hint(/Narrow it to 10 years/)
+    expect(screen.getByRole('button', { name: 'Play 30 seconds' })).toBeTruthy()
+    cleanup()
+
+    const c = makeCatalog(30, 20)
+    delete c.songs[0].p
+    const x = buildIndex(c)
+    const Card = () => {
+      const [state, setState] = useState(newQuestion)
+      return (
+        <QuestionCard
+          ix={x}
+          question={buildQuestion(x, 'year:s5000')!}
+          state={state}
+          onChange={setState}
+        />
+      )
+    }
+    render(<Card />)
+    expect(screen.getByText('“Amber Song 0-0”')).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: /^Play \d+ seconds/ }),
+    ).toBeNull()
+  })
+
   it('takes a typed year — four digits, nothing else — and a wrong one costs the stage', () => {
     const states: QuestionState[] = []
     render(<Harness k="year:s5000" onState={(s) => states.push(s)} />)

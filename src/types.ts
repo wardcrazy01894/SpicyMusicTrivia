@@ -188,7 +188,7 @@ export const MODE_BLURB: Record<Mode, string> = {
   eras: 'Five questions, five eras: start in the 60s and ride to today.',
   spin: 'Spin the wheel. Wherever it stops, that’s your decade.',
   whose: 'Here’s the track list. Name the artist.',
-  year: 'Here’s a song. What year did it come out?',
+  year: 'Here’s a song, and its clip. What year did it come out?',
 }
 
 /**
