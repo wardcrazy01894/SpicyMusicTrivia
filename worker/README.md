@@ -23,18 +23,18 @@ npm run worker:dev        # http://localhost:8787
 
 All routes are `POST` with JSON:
 
-| Route       | Body                               | Returns                                      |
-| ----------- | ---------------------------------- | -------------------------------------------- |
-| `/score`    | `token, board, date, score, marks` | `rank, total, score, streak`                 |
-| `/board`    | `board, date, token?`              | `total, entries[]`                           |
-| `/boards`   | `mode, date`                       | `boards[]` of `board, total`                 |
-| `/me`       | `token`                            | `name, username, prefs, streaks[], scores[]` |
-| `/prefs`    | `token, prefs`                     | `prefs` (as stored)                          |
-| `/name`     | `token, name`                      | `name, username`                             |
-| `/register` | `token, username, pass`            | `name, username`                             |
-| `/login`    | `username, pass, token?`           | `token, name, username`                      |
-| `/logout`   | `token`                            | —                                            |
-| `/bug`      | `message, context, logs`           | `url` of the GitHub issue                    |
+| Route       | Body                                         | Returns                                      |
+| ----------- | -------------------------------------------- | -------------------------------------------- |
+| `/score`    | `token, board, date, score, marks, guesses?` | `rank, total, score, streak`                 |
+| `/board`    | `board, date, token?`                        | `total, entries[], locked?`                  |
+| `/boards`   | `mode, date`                                 | `boards[]` of `board, total`                 |
+| `/me`       | `token`                                      | `name, username, prefs, streaks[], scores[]` |
+| `/prefs`    | `token, prefs`                               | `prefs` (as stored)                          |
+| `/name`     | `token, name`                                | `name, username`                             |
+| `/register` | `token, username, pass`                      | `name, username`                             |
+| `/login`    | `username, pass, token?`                     | `token, name, username`                      |
+| `/logout`   | `token`                                      | —                                            |
+| `/bug`      | `message, context, logs`                     | `url` of the GitHub issue                    |
 
 `board` is one of `mix`, `tracks`, `cover`, `clip`, `finish`, `lyric`, `eras`,
 `spin`, `whose`
@@ -49,6 +49,17 @@ filter (`clip~deep~d1980~grock`; `~deep` comes first — `mix~d1980~deep` is
 not a board). `/score` refuses a Deep Cuts result dated before
 `DEEP_START_DATE_KEY` (2026-12-10, the same constant as in
 `src/lib/daily.ts`) with `date out of range`. Anything else is a 400.
+
+`guesses` is what the player guessed on the way to the result: five
+`{ k, s }`, one per question — `k` its key (`clip:123`), `s` the steps
+before it ended, each a wrong guess as entered (at most 80 characters, no
+control characters) or `null` for a hint taken. They must fit the marks
+(`validateGuesses`); guesses that do not are dropped and the score is taken
+without them. They are stored once, beside the result whose marks they were
+sent with (`scores.guesses`, migration 0004). `/board` puts them on each
+entry **only for a caller whose token has a result on that board that
+day**, or for anyone once the day is over everywhere (the second UTC day
+after it); otherwise entries carry none and the answer has `locked: true`.
 
 `/boards` takes a `mode` — a bare game id, never a filtered board — and lists
 every board of that game with at least one result that day (its Deep Cuts

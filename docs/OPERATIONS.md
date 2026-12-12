@@ -137,6 +137,15 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   without player counts. Migration `0003_scores_by_day.sql` adds the index
   that keeps the route cheap (`npm run worker:migrate`); the route works
   without it, reading more rows than it needs to.
+- Guesses on the leaderboard (a name opens that player's guesses) need
+  migration `0004_guesses.sql` (`scores.guesses`) **and** a worker deployed
+  since: `npm run worker:migrate`, **then** `npm run worker:deploy`, both
+  before the site change merges. The order matters — the new worker reads
+  and writes that column on every `/score` and `/board`, so deployed first
+  it answers 503 until the migration is run. An older worker with the new
+  site is harmless but pointless: it ignores the guesses (and refuses a
+  score whose guesses push it past its 2 KB cap; the site sends it again on
+  a later visit).
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other

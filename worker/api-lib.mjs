@@ -82,6 +82,11 @@ export function isBoard(id) {
 }
 
 export const QUESTIONS = 5
+/** Longest guess kept, in UTF-16 units. Mirrors MAX_GUESS in
+ *  src/lib/guesses.ts (worker/api.test.mjs holds the two to each other). */
+export const MAX_GUESS = 80
+/** A question's key as the client writes it: `<kind>:<id>`. */
+const QUESTION_KEY = /^[a-z]+:[A-Za-z0-9_.-]{1,48}$/
 /** Points per mark character ('4' = no hints … '1' = multiple choice). */
 export const MARK_POINTS = { 4: 100, 3: 75, 2: 50, 1: 25, 0: 0 }
 export const TOP_LIMIT = 50
@@ -162,6 +167,37 @@ export function scoreForMarks(marks) {
   return [...marks].reduce((sum, m) => sum + MARK_POINTS[m], 0)
 }
 
+/**
+ * The guesses behind a result (`Guesses` in src/lib/guesses.ts), as the row
+ * stores them: compact JSON, or null for anything that is not exactly one
+ * `{ k, s }` per question — `k` the question's key, `s` what happened before
+ * it ended, in order: a wrong guess as entered (a short string of printable
+ * text) or null for a hint taken. The steps must be ones the marks allow: a
+ * question got right at stage n has exactly n before it, a missed one at
+ * most one per stage. Never an error: bad guesses are dropped and the score
+ * stands without them. This text is shown to other players, as text.
+ */
+export function validateGuesses(raw, marks) {
+  if (!Array.isArray(raw) || raw.length !== QUESTIONS) return null
+  const stages = Object.keys(MARK_POINTS).length - 1
+  const out = []
+  for (const [i, q] of raw.entries()) {
+    if (!q || typeof q.k !== 'string' || !QUESTION_KEY.test(q.k)) return null
+    if (!Array.isArray(q.s)) return null
+    const mark = Number(marks[i])
+    if (mark > 0 ? q.s.length !== stages - mark : q.s.length > stages)
+      return null
+    for (const step of q.s) {
+      if (step === null) continue
+      if (typeof step !== 'string' || step.length > MAX_GUESS) return null
+      // eslint-disable-next-line no-control-regex -- control characters are the point
+      if (/[\u0000-\u001f\u007f]/.test(step)) return null
+    }
+    out.push({ k: q.k, s: [...q.s] })
+  }
+  return JSON.stringify(out)
+}
+
 export function validateScore(body, now = new Date()) {
   if (!isValidToken(body?.token)) return fail(400, 'invalid token')
   const board = String(body?.board ?? '')
@@ -182,7 +218,14 @@ export function validateScore(body, now = new Date()) {
   if (body?.score !== scoreForMarks(marks)) return fail(400, 'invalid score')
   return {
     ok: true,
-    value: { token: body.token, board, date, marks, score: body.score },
+    value: {
+      token: body.token,
+      board,
+      date,
+      marks,
+      score: body.score,
+      guesses: validateGuesses(body?.guesses, marks),
+    },
   }
 }
 
@@ -581,8 +624,8 @@ export async function adoptAnonymous(db, deviceToken, accountId, now) {
   if (!from || from.username || from.id === accountId) return false
   await db
     .prepare(
-      `INSERT OR IGNORE INTO scores (board, date, player_id, score, marks, created_at)
-       SELECT board, date, ?2, score, marks, created_at FROM scores WHERE player_id = ?1`,
+      `INSERT OR IGNORE INTO scores (board, date, player_id, score, marks, created_at, guesses)
+       SELECT board, date, ?2, score, marks, created_at, guesses FROM scores WHERE player_id = ?1`,
     )
     .bind(from.id, accountId)
     .run()
@@ -651,10 +694,15 @@ export async function logoutToken(db, token) {
 /**
  * Store the player's result for (board, date) — the FIRST one stands — and
  * return the standing of whatever is stored. Ties share a rank.
+ *
+ * `guesses` (JSON from validateGuesses, or null) are kept beside the result
+ * they belong to: written once, on a row that has none and whose marks are
+ * the ones sent. So a result from before guesses were kept gains them when
+ * its device sends it again, and nothing ever replaces a row's guesses.
  */
 export async function submitAndRank(
   db,
-  { board, date, score, marks },
+  { board, date, score, marks, guesses = null },
   playerId,
   now,
 ) {
@@ -674,8 +722,16 @@ export async function submitAndRank(
          (SELECT COUNT(*) FROM scores WHERE board = ?1 AND date = ?2) AS total`,
     )
     .bind(board, date, playerId)
-  const results = await db.batch([insert, standing])
-  const row = results[1].results[0]
+  const keep = db
+    .prepare(
+      `UPDATE scores SET guesses = ?4 WHERE board = ?1 AND date = ?2
+         AND player_id = ?3 AND guesses IS NULL AND marks = ?5`,
+    )
+    .bind(board, date, playerId, guesses, marks)
+  const results = await db.batch(
+    guesses === null ? [insert, standing] : [insert, keep, standing],
+  )
+  const row = results.at(-1).results[0]
   return {
     score: Number(row.score),
     rank: Number(row.better) + 1,
@@ -731,9 +787,22 @@ export async function updateStreak(db, { board, date }, playerId, now) {
  * latest day they played — an older day's board shows 0, since streak history
  * is not kept), plus the caller's own row when they are outside the top. Never exposes ids,
  * usernames or tokens.
+ *
+ * A row also carries its player's `guesses` (see validateGuesses) where it
+ * has them — but they name the day's answers, so only for a caller with a
+ * result of their own on this board that day, or once that day is over
+ * everywhere (`dayIsOver`). Otherwise no row has any and the board says
+ * `locked: true`.
  */
-export async function readBoard(db, board, date, playerId = null) {
+export async function readBoard(
+  db,
+  board,
+  date,
+  playerId = null,
+  now = new Date(),
+) {
   const cols = `p.name AS name, s.score AS score, s.marks AS marks, s.player_id AS pid,
+    s.guesses AS guesses,
     CASE WHEN st.last_played_date = s.date THEN st.current ELSE 0 END AS streak`
   const from = `FROM scores s JOIN players p ON p.id = s.player_id
     LEFT JOIN streaks st ON st.board = s.board AND st.player_id = s.player_id`
@@ -754,17 +823,46 @@ export async function readBoard(db, board, date, playerId = null) {
     )
     .bind(board, date, playerId ?? -1)
   const [topRes, countRes, mineRes] = await db.batch([top, count, mine])
-  const shape = (r) => ({
-    name: r.name || 'Anonymous',
-    score: Number(r.score),
-    marks: r.marks,
-    streak: Number(r.streak) || 0,
-    ...(playerId != null && r.pid === playerId ? { you: true } : {}),
-  })
-  const entries = topRes.results.map(shape)
   const own = mineRes.results[0]
+  const open = !!own || dayIsOver(date, now)
+  const shape = (r) => {
+    const guesses = open ? storedGuesses(r) : null
+    return {
+      name: r.name || 'Anonymous',
+      score: Number(r.score),
+      marks: r.marks,
+      streak: Number(r.streak) || 0,
+      ...(guesses ? { guesses } : {}),
+      ...(playerId != null && r.pid === playerId ? { you: true } : {}),
+    }
+  }
+  const entries = topRes.results.map(shape)
   if (own && !entries.some((e) => e.you)) entries.push(shape(own))
-  return { total: Number(countRes.results[0].total) || 0, entries }
+  return {
+    total: Number(countRes.results[0].total) || 0,
+    entries,
+    ...(open ? {} : { locked: true }),
+  }
+}
+
+/**
+ * Is puzzle day `date` over for every player? It is each player's LOCAL day,
+ * and the last place on Earth (UTC−12) leaves it at noon UTC the day after:
+ * so, from the UTC day after that one.
+ */
+export function dayIsOver(date, now) {
+  return date < previousDateKey(utcDateKey(now))
+}
+
+/** A score row's guesses, re-checked against its marks; null for none. */
+function storedGuesses(row) {
+  if (typeof row.guesses !== 'string') return null
+  try {
+    const raw = JSON.parse(row.guesses)
+    return validateGuesses(raw, row.marks) === null ? null : raw
+  } catch {
+    return null
+  }
 }
 
 /**

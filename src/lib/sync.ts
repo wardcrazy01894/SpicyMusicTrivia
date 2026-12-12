@@ -22,6 +22,7 @@ import {
   STAGE_POINTS,
   totalPoints,
 } from './game'
+import { guessesOf } from './guesses'
 import { marks } from './share'
 import {
   type DailyGame,
@@ -254,6 +255,7 @@ export async function syncProgress(
       date: game.dateKey,
       score: totalPoints(game.questions),
       marks: marks(game.questions),
+      guesses: guessesOf(game) ?? undefined,
     })
     if (!r.ok) {
       // A 4xx is the server saying no (e.g. the day is outside its window):

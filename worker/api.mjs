@@ -4,8 +4,12 @@
  * entry exports only `default` (the Workers runtime rejects other exports).
  *
  * Routes (all POST, JSON in/out; a token never travels in a URL):
- *   /score     { token, board, date, score, marks } → { rank, total, streak }
- *   /board     { board, date, token? }              → { total, entries[] }
+ *   /score     { token, board, date, score, marks, guesses? } → { rank,
+ *              total, streak }  (guesses: what was guessed on the way, kept
+ *              beside the result; bad ones are dropped, never an error)
+ *   /board     { board, date, token? }              → { total, entries[],
+ *              locked? }  (an entry carries its player's guesses only for a
+ *              caller who finished that daily, or once the day is over)
  *   /boards    { mode, date }                       → { boards[] } (every
  *              board of that game with a result that day, and its player count)
  *   /me        { token }                            → { name, username,
@@ -65,6 +69,9 @@ import {
 } from './bug-lib.mjs'
 
 const MAX_BODY_BYTES = 2_000
+/** A score carries its guesses: up to 20, of MAX_GUESS UTF-16 units each,
+ *  which JSON can spell with six bytes apiece. */
+const MAX_SCORE_BODY_BYTES = 12_000
 
 function json(obj, status, headers) {
   return new Response(JSON.stringify(obj), {
@@ -97,7 +104,12 @@ export default {
 
     const route = new URL(request.url).pathname.replace(/\/+$/, '')
     // A bug report carries a message and session logs; everything else is tiny.
-    const maxBytes = route === '/bug' ? MAX_BUG_BODY_BYTES : MAX_BODY_BYTES
+    const maxBytes =
+      route === '/bug'
+        ? MAX_BUG_BODY_BYTES
+        : route === '/score'
+          ? MAX_SCORE_BODY_BYTES
+          : MAX_BODY_BYTES
 
     // Cheap early reject on the declared size; the real check is on the bytes read.
     if (parseInt(request.headers.get('Content-Length') || '0', 10) > maxBytes)
@@ -155,6 +167,7 @@ export default {
             v.value.board,
             v.value.date,
             me?.id ?? null,
+            now,
           )
           return reply({ ok: true, ...board })
         }

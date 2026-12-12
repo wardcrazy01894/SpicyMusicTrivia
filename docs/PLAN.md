@@ -249,7 +249,7 @@ more it is worth.
   `ladder` rebuilds the order from them. A save from before that
   (2026-12-08) shows its hints only when it can have gone one way; otherwise
   its wrong guesses alone. A day synced in from another device shows the
-  answers only — the server keeps marks, not guesses. A "Finish the Lyric"
+  answers only — the guesses made there are not brought over. A "Finish the Lyric"
   answer is read from the lyrics again (they are never saved).
 - **The four choices** are computed, not stored (`src/lib/question.ts`): the
   right answer plus three from albums of the same genre and era, in an order
@@ -527,7 +527,7 @@ it was started on, so a catalogue update can't change a game in progress —
 a question swapped for a spare is replaced in that lineup, and its slot is
 listed in `swapped`; each question keeps its guesses and the stage each was
 made at, for the results recap; a day synced in from another device shows
-the day's own lineup and no guesses, since the server only knows the marks),
+the day's own lineup and no guesses, since a sync brings over the marks only),
 `stats:<board>` (streak, best, played, points), `free:<mode>`, `identity` (API
 token, display name, username), `volume`, `prefs` (the music preferences),
 `prefs:unsent` (the account a change to them was made under, until the
@@ -762,9 +762,39 @@ characters `0`–`4` and `score` must equal what the marks add up to
 (`MARK_POINTS` in the worker mirrors `STAGE_POINTS` in the client). The date
 must be within UTC today −2…+1. The first result stands.
 
+**Guesses.** A name on a leaderboard opens to show how that player's day
+went: each question they were asked with its square, and under it the wrong
+guesses they made and the hints they took, in order — the same chips as the
+results recap (`Leaderboard.tsx`). One row is open at a time. A finished
+daily is sent with its guesses (`guessesOf` in `src/lib/guesses.ts`): one
+`{k, s}` per question, `k` the question's key (lineups can differ between
+players: a swapped lyric, a pinned day) and `s` its steps — a wrong guess as
+entered, cut to 80 characters, or `null` for a hint. None are sent for a day
+rebuilt from another device or an old save whose hints cannot be placed.
+The worker keeps them beside the result (`scores.guesses`, migration 0004)
+after checking the shape against the marks (`validateGuesses`: a question
+got right at stage _n_ has exactly _n_ steps, a missed one at most four;
+printable text only); bad guesses are dropped and the score stands. They
+are written once: a result from before guesses were kept gains them when
+its device sends the same marks again, and a row's guesses are never
+replaced. Signing in after playing carries them to the account.
+
+Guesses name the day's answers, so `/board` serves them **only to a caller
+with a result of their own on that board that day**, or to anyone once the
+day is over everywhere (from the second UTC day after it — `dayIsOver`).
+Otherwise no row carries any and the answer says `locked: true`; the screen
+then shows names as before and one line, "Finish this daily to see what
+everyone guessed." A row without guesses (an older result, an older
+worker), guesses that do not read (`readGuesses`), or a catalogue still
+loading leave the name plain text. A question the viewer's catalogue lacks
+is listed as "No longer in the catalogue", with its guesses. What players
+type is shown to other players as plain text, unfiltered — the site is for
+adults, and titles and lyrics are what gets typed.
+
 **Abuse controls:** fails closed without the rate-limit binding; 60
 requests/min per IP; 5 login attempts/min; 5 bug reports/min; server-side
-Origin allowlist; 2 KB body cap. **Anti-cheat is a non-goal:** scores are
+Origin allowlist; 2 KB body cap (12 KB for `/score`, which carries the
+guesses). **Anti-cheat is a non-goal:** scores are
 computed in the browser and the answers ship in `catalog.json`. It is a game
 among friends.
 

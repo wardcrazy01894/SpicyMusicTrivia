@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { Mode } from '../types'
 import { MODES, MODE_EMOJI, MODE_LABEL } from '../types'
 import { type Board, fetchBoard, fetchBoards } from '../lib/api'
+import type { Index } from '../lib/catalog'
+import { type Played, readGuesses } from '../lib/guesses'
+import { buildQuestion, recapLabel } from '../lib/question'
 import {
   boardChoices,
   boardId,
@@ -13,6 +16,9 @@ import { type Filter, NO_FILTER } from '../lib/filter'
 import { squares } from '../lib/share'
 
 interface Props {
+  /** The catalogue, to name the questions behind a row's guesses. Without
+   *  it (still loading) the rows are names only. */
+  ix?: Index | null
   mode: Mode
   /** The player's music: a filtered daily has a leaderboard of its own. */
   filter?: Filter
@@ -36,6 +42,7 @@ const players = (n: number) => `${n} player${n === 1 ? '' : 's'}`
 
 /** The day's board for a game: rank, name, squares, score, streak. */
 export function Leaderboard({
+  ix,
   mode,
   filter = NO_FILTER,
   deep = false,
@@ -110,7 +117,11 @@ export function Leaderboard({
       if (!live) return
       setLoaded(
         r.ok
-          ? { key, board: { total: r.total, entries: r.entries }, error: '' }
+          ? {
+              key,
+              board: { total: r.total, entries: r.entries, locked: r.locked },
+              error: '',
+            }
           : {
               key,
               board: null,
@@ -122,6 +133,12 @@ export function Leaderboard({
       live = false
     }
   }, [waiting, id, dateKey, key, token, refreshKey])
+
+  // The row whose guesses are open, and on which board: one at a time, and
+  // never carried over to the next board's rows.
+  const [opened, setOpened] = useState<{ key: string; row: number }>()
+  const openRow = opened?.key === key ? opened.row : -1
+  const guessesId = useId()
 
   // Rank = 1 + number of strictly better scores (ties share a rank).
   const rankOf = (score: number) =>
@@ -181,24 +198,127 @@ export function Leaderboard({
       {board && board.entries.length > 0 && (
         <>
           <ol className="board-rows">
-            {board.entries.map((e, i) => (
-              <li key={i} className={e.you ? 'you' : undefined}>
-                <span className="rank">{rankOf(e.score)}</span>
-                <span className="who">
-                  {e.name}
-                  {e.you && <span className="muted"> (you)</span>}
-                </span>
-                <span className="sq">{squares(e.marks)}</span>
-                <span className="pts">{e.score}</span>
-                <span className="fire">
-                  {e.streak > 1 ? `🔥${e.streak}` : ''}
-                </span>
-              </li>
-            ))}
+            {board.entries.map((e, i) => {
+              // What this player guessed, when the worker sent it and the
+              // catalogue is here to name the questions.
+              const played = ix ? readGuesses(e.guesses, e.marks) : null
+              const open = !!played && i === openRow
+              const you = e.you && <span className="muted"> (you)</span>
+              return (
+                <li key={i} className={e.you ? 'you' : undefined}>
+                  <div className="board-row">
+                    <span className="rank">{rankOf(e.score)}</span>
+                    {played ? (
+                      <button
+                        type="button"
+                        className="who who-open"
+                        aria-expanded={open}
+                        aria-controls={open ? guessesId : undefined}
+                        title="See guesses"
+                        onClick={() =>
+                          setOpened(open ? undefined : { key, row: i })
+                        }
+                      >
+                        {e.name}
+                        {you}
+                      </button>
+                    ) : (
+                      <span className="who">
+                        {e.name}
+                        {you}
+                      </span>
+                    )}
+                    <span className="sq">{squares(e.marks)}</span>
+                    <span className="pts">{e.score}</span>
+                    <span className="fire">
+                      {e.streak > 1 ? `🔥${e.streak}` : ''}
+                    </span>
+                  </div>
+                  {ix && played && open && (
+                    <PlayedList
+                      id={guessesId}
+                      ix={ix}
+                      name={e.name}
+                      marks={e.marks}
+                      played={played}
+                    />
+                  )}
+                </li>
+              )
+            })}
           </ol>
           <p className="muted small">{players(board.total)} today</p>
+          {board.locked && (
+            <p className="muted small">
+              Finish this daily to see what everyone guessed.
+            </p>
+          )}
         </>
       )}
     </section>
+  )
+}
+
+/**
+ * Another player's day, under their row: each question asked, how it went
+ * (its square), and the wrong guesses made and hints taken on the way — the
+ * chips of the results recap (RecapRow). The worker only sends this to
+ * someone who has finished the daily, so naming the answers spoils nothing.
+ */
+function PlayedList({
+  id,
+  ix,
+  name,
+  marks,
+  played,
+}: {
+  id: string
+  ix: Index
+  name: string
+  marks: string
+  played: Played[]
+}) {
+  return (
+    <ol id={id} className="board-guesses" aria-label={`${name}’s guesses`}>
+      {played.map((p, i) => {
+        // Their lineup is theirs (a swapped question, another catalogue
+        // day): a question this catalogue lacks still shows its guesses.
+        const question = buildQuestion(ix, p.key)
+        return (
+          <li key={i}>
+            <span className="played-line">
+              <span>{squares(marks[i])}</span>
+              {question ? (
+                <>
+                  <span title={MODE_LABEL[question.kind]}>
+                    {MODE_EMOJI[question.kind]}
+                  </span>
+                  <span className="played-name">{recapLabel(question)}</span>
+                </>
+              ) : (
+                <span className="played-name muted">
+                  No longer in the catalogue
+                </span>
+              )}
+            </span>
+            {p.steps.length > 0 && (
+              <span className="wrong">
+                {p.steps.map((s, j) =>
+                  s.kind === 'hint' ? (
+                    <span key={j} className="chip hint">
+                      💡 Hint taken
+                    </span>
+                  ) : (
+                    <span key={j} className="chip">
+                      ✗ {s.text}
+                    </span>
+                  ),
+                )}
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
