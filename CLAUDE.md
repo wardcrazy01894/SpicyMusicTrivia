@@ -88,7 +88,9 @@ requirement, pinned by `src/App.render.test.tsx`.
 - **The Mixtape's shuffle decides puzzles too.** Never move
   `MIX_SHUFFLE_START_DATE_KEY` (2026-12-15) back; from that day the Mixtape
   is five of the seven `MIX_KINDS` (a clip always), and before it one of
-  each of the five `KINDS` — both rules stay in `kindPlan` for good. A new
+  each of the five `KINDS` — both rules stay in `kindPlan` for good. The
+  Mixtape is drawn first and shares its artists with the day's other
+  games, so a change to its plan re-rolls all of them. A new
   kind joins `ALL_KINDS`, never `MIX_KINDS`, unless it comes with a start
   date of its own. What Year?'s windows (`yearWindows`, `YEAR_SPANS`) are
   part of its questions the way the four choices are.

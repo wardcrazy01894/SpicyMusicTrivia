@@ -275,11 +275,16 @@ more it is worth.
   digits only, and exactly four make a guess; only the exact year is right.
   Each hint narrows a window that holds the year: ten years, then five
   inside those, then three inside those — and the last stage's choices are
-  those three years, in order (three taps, not four). Where the year sits
-  in each window is decided by the question's key (`yearWindows`,
-  `src/lib/question.ts`): the same for everyone, and anywhere from first to
-  last, so a window never points at its middle. No window reaches past the
-  newest year in the catalogue (it slides back and keeps its width). Only
+  those three years, in order (three taps, not four). Where the windows
+  fall says nothing about where the year is in them (`yearWindows`,
+  `src/lib/question.ts`): the year is at any of the ten's places, as the
+  question's key decides — the same for everyone; the five is the half of
+  the ten that holds the year, so the year is as likely at any of the
+  five; the three is the first or the last three of the five (three cannot
+  be cut evenly out of five: the year both hold is half as likely as the
+  other two). No window reaches past the newest year in the catalogue (it
+  slides back and keeps its width — so a refresh that brings a newer year
+  can move the windows of the newest songs). Only
   the narrowest window so far is on show. Every song in the catalogue can
   be asked, clip and lyrics or not, at the song's own tier. The windows are
   part of the puzzle, like the four choices: never change them casually.
@@ -392,7 +397,10 @@ it may use. Ranks are per item, so adding albums does not reshuffle the rest.
   Mixtape follows it — official, filtered and Deep Cuts. Its cooldown is
   what the thinnest of the kinds it draws from can sustain at one a day
   (`cooldownWindow`, `kindsOf`): all seven since that day, though a kind is
-  asked four days in six.
+  asked four days in six. Because the Mixtape is drawn first and the day's
+  games keep off each other's artists, **every game's lineup from
+  2026-12-15 on is different from what it would have been** — not just the
+  Mixtape's. No day before it changed.
 - **The decade games** have one slot per kind of the five `KINDS`, in an
   order set by the day, and each slot is also tied to an era (`eraPlan`);
   if an era has nothing left the slot falls back to any era. They are drawn

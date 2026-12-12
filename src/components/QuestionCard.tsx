@@ -360,7 +360,7 @@ export function QuestionCard({
 export const CHOICE_ARM_MS = 400
 
 /**
- * The four multiple-choice buttons. They appear exactly where the hint button
+ * The multiple-choice buttons (four; three years in What Year?). They appear exactly where the hint button
  * was, so a double-tap on "Show 4 choices" would land on an answer: taps are
  * ignored for a beat after mounting.
  */

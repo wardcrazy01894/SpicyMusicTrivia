@@ -155,6 +155,30 @@ describe('What Year? (the year a song came out)', () => {
     expect(starts.size).toBe(10)
   })
 
+  it('gives nothing away by where the year sits: evenly spread in the ten and in the five', () => {
+    const N = 6000
+    const in10 = Array<number>(10).fill(0)
+    const in5 = Array<number>(5).fill(0)
+    const in3 = Array<number>(3).fill(0)
+    for (let n = 0; n < N; n++) {
+      const [ten, five, three] = yearWindows(`year:s${n}`, 1985, 2026)
+      in10[1985 - ten[0]]++
+      in5[1985 - five[0]]++
+      in3[1985 - three[0]]++
+      // The five is a half of the ten; the three an end of the five.
+      expect([ten[0], ten[0] + 5]).toContain(five[0])
+      expect([five[0], five[0] + 2]).toContain(three[0])
+    }
+    // Each place within a fifth of its even share (summed offsets, the
+    // first way this was written, put the middle at twice the ends).
+    for (const n of in10) expect(Math.abs(n - N / 10)).toBeLessThan(N / 50)
+    for (const n of in5) expect(Math.abs(n - N / 5)).toBeLessThan(N / 25)
+    // Three cannot be cut evenly out of five: the shared middle year of the
+    // five is the last of one three and the first of the other, so no place
+    // in the three is likelier than two in five.
+    for (const n of in3) expect(n / N).toBeLessThan(0.43)
+  })
+
   it('never reaches past the newest year in the catalogue', () => {
     for (const key of ['year:s1', 'year:s2', 'year:s3', 'year:s4', 'year:s5'])
       for (const y of [2024, 2025, 2026]) {

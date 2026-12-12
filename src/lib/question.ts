@@ -21,7 +21,8 @@ export interface Question {
   answer: string
   /** matchKeys that count as right. */
   accept: string[]
-  /** Four options for the last stage (empty for finish until lyrics load). */
+  /** The options for the last stage: four (three years for What Year?;
+   *  none for finish until its lyrics load). */
   choices: string[]
   /** What Year?: the ten-, five- and three-year windows its hints narrow
    *  to, each `[first, last]` (yearWindows). */
@@ -86,11 +87,24 @@ export const YEAR_SPANS = [10, 5, 3] as const
 /**
  * What Year?'s hints: a ten-year window, a five-year one inside it and a
  * three-year one inside that (the last stage's three choices), each holding
- * the year. Where the year sits in each is decided by the question's key —
- * the same for everyone, and anywhere from first to last, so a window never
- * points at its middle. None reaches past `newest` (the newest year in the
- * catalogue): a window running into years that have not happened would give
- * those away, so it slides back and keeps its width.
+ * the year.
+ *
+ * Where the windows fall must say nothing about where the year is in them:
+ *   - the ten: the year is at any of its ten places, as the question's key
+ *     decides (the same for everyone);
+ *   - the five: the half of the ten the year is in — so, seeing both, the
+ *     year is as likely at any of the five. (Any other way of placing a
+ *     five inside the ten leans the year to its middle: summing offsets,
+ *     the first way this was written, made the middle three times as
+ *     likely as an end.)
+ *   - the three: the first or the last three of the five, whichever holds
+ *     the year (the key decides for the middle year, which both hold).
+ *     Three cannot be cut evenly out of five; this is the flattest there
+ *     is — the shared year is half as likely as the other two.
+ *
+ * None reaches past `newest` (the newest year in the catalogue): a window
+ * running into years that have not happened would give those away, so it
+ * slides back and keeps its width.
  *
  * Part of the puzzle, like a question's choices: never change it casually.
  */
@@ -99,17 +113,29 @@ export function yearWindows(
   year: number,
   newest: number,
 ): YearWindow[] {
-  const windows: YearWindow[] = []
-  // Narrowest first: each wider one is placed around the one before.
-  let lo = year
-  let span = 1
-  for (const next of [...YEAR_SPANS].reverse()) {
-    lo -= hashString(`${key}|within|${next}`) % (next - span + 1)
-    span = next
+  const [TEN, FIVE, THREE] = YEAR_SPANS
+  const inTen = hashString(`${key}|ten`) % TEN
+  const ten = year - inTen
+  const five = ten + (inTen < FIVE ? 0 : FIVE)
+  const inFive = year - five
+  const last = FIVE - THREE
+  const three =
+    five +
+    (inFive < last
+      ? 0
+      : inFive >= THREE
+        ? last
+        : hashString(`${key}|three`) % 2 === 0
+          ? 0
+          : last)
+  return [
+    [ten, TEN],
+    [five, FIVE],
+    [three, THREE],
+  ].map(([lo, span]): YearWindow => {
     const over = Math.max(0, lo + span - 1 - newest)
-    windows.unshift([lo - over, lo - over + span - 1])
-  }
-  return windows
+    return [lo - over, lo - over + span - 1]
+  })
 }
 
 /** The newest release year in a catalogue (worked out once per index). */

@@ -853,7 +853,7 @@ export function App() {
                   Every question starts bare and is worth 100 points. Each hint
                   you take drops it: 75, then 50.
                 </li>
-                <li>The last hint is four choices to tap, for 25.</li>
+                <li>The last hint is a few choices to tap, for 25.</li>
                 <li>
                   A wrong typed guess uses up a hint. A wrong tap, or “I don’t
                   know”, ends it for 0.
