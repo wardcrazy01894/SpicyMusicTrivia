@@ -1037,6 +1037,25 @@ button.link {
   font-family: var(--display);
   font-size: 1.05rem;
 }
+/* The needle's position, draggable. Taller than the bar it holds, so a
+   thumb can land on it; `touch-action` keeps a drag from scrolling the page. */
+.clip-scrub {
+  padding: 10px 0;
+  margin: -10px 0;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 999px;
+}
+.clip-scrub[aria-disabled='true'] {
+  cursor: default;
+}
+.clip-scrub:focus-visible {
+  outline: none;
+}
+.clip-scrub:focus-visible .clip-bar {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
 .clip-bar {
   position: relative;
   height: 14px;
