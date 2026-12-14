@@ -89,6 +89,7 @@ export function ClipPlayer({ song, seconds }: Props) {
     clearTimeout(stall.current)
     clearTimeout(cutoff.current)
     cutoff.current = undefined
+    want.current = null
     audioRef.current?.pause()
     setPlaying(false)
   }
@@ -118,6 +119,7 @@ export function ClipPlayer({ song, seconds }: Props) {
     // Not implemented in some test/embedded environments.
     Promise.resolve(audio.play?.()).catch(() => {
       clearTimeout(stall.current)
+      want.current = null
       setPlaying(false)
     })
   }
@@ -140,7 +142,10 @@ export function ClipPlayer({ song, seconds }: Props) {
     if (!audio || failed) return
     setAt(t)
     if (!playing) {
-      cue.current = t
+      // A stalled clip is still loading (`want` is set): if its sound comes
+      // after all, it comes here. Otherwise this is for the next play.
+      if (want.current !== null) want.current = t
+      else cue.current = t
       return
     }
     if (t >= seconds) return stop()
@@ -208,6 +213,11 @@ export function ClipPlayer({ song, seconds }: Props) {
         // Before any sound, that is not Apple stalling: no stall message.
         onPause={() => {
           clearTimeout(stall.current)
+          // No sound is running now: the next play starts its own timer,
+          // and `seek` reads a set cutoff as "the sound has started".
+          clearTimeout(cutoff.current)
+          cutoff.current = undefined
+          want.current = null
           setPlaying(false)
         }}
         onEnded={() => setPlaying(false)}
@@ -244,6 +254,8 @@ export function ClipPlayer({ song, seconds }: Props) {
           aria-valuenow={Math.round(shown)}
           aria-valuetext={`${Math.round(shown)} of ${seconds} seconds`}
           onPointerDown={(e) => {
+            // Left button, finger or pen: a right click is not a drag.
+            if (e.button !== 0) return
             dragging.current = true
             // Keeps the drag when the finger slides off the bar.
             e.currentTarget.setPointerCapture?.(e.pointerId)

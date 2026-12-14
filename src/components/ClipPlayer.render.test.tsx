@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { Song } from '../types'
+import { CLIP_STALL_MS } from '../lib/clip'
 import { ClipPlayer } from './ClipPlayer'
 
 const SONG: Song = {
@@ -83,7 +84,7 @@ describe('ClipPlayer scrubbing', () => {
     expect(screen.getByRole('button', { name: 'Stop the clip' })).toBeTruthy()
   })
 
-  it('applies the seek once the preview has loaded, if it was not ready', () => {
+  it('makes the seek again when the sound comes, if a phone dropped it', () => {
     render(<ClipPlayer song={SONG} seconds={15} />)
     fireEvent.pointerDown(bar(), { clientX: 100 })
     fireEvent.pointerUp(bar(), { clientX: 100 })
@@ -104,6 +105,79 @@ describe('ClipPlayer scrubbing', () => {
     fireEvent.keyDown(bar(), { key: 'End' })
     expect(bar().getAttribute('aria-valuenow')).toBe('6')
     fireEvent.keyDown(bar(), { key: 'Home' })
+    expect(bar().getAttribute('aria-valuenow')).toBe('0')
+  })
+
+  it('lifts the needle on time after a seek: the rest of the clip, no more', () => {
+    vi.useFakeTimers()
+    try {
+      render(<ClipPlayer song={SONG} seconds={15} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 15 seconds' }))
+      fireEvent.playing(audio())
+      fireEvent.pointerDown(bar(), { clientX: 50 })
+      act(() => void vi.advanceTimersByTime(9_900))
+      expect(screen.getByRole('button', { name: 'Stop the clip' })).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(200))
+      expect(
+        screen.getByRole('button', { name: 'Play 15 seconds' }),
+      ).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops the record when the needle is dragged to the end mid-play', () => {
+    render(<ClipPlayer song={SONG} seconds={6} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Play 6 seconds' }))
+    fireEvent.playing(audio())
+    fireEvent.pointerDown(bar(), { clientX: 200 })
+    expect(screen.getByRole('button', { name: 'Play 6 seconds' })).toBeTruthy()
+  })
+
+  it('honours a drag made while a stalled clip is still loading', () => {
+    vi.useFakeTimers()
+    try {
+      render(<ClipPlayer song={SONG} seconds={15} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Play 15 seconds' }))
+      act(() => void vi.advanceTimersByTime(CLIP_STALL_MS))
+      fireEvent.pointerDown(bar(), { clientX: 100 })
+      // The sound comes after all, from the top.
+      audio().currentTime = 0
+      fireEvent.playing(audio())
+      expect(audio().currentTime).toBe(10)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('still repeats a dropped seek on a play that follows a system pause', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Play 15 seconds' }))
+    fireEvent.playing(audio())
+    // A call comes in: the system pauses the sound, not the player.
+    fireEvent.pause(audio())
+    fireEvent.click(screen.getByRole('button', { name: 'Play 15 seconds' }))
+    fireEvent.pointerDown(bar(), { clientX: 100 })
+    audio().currentTime = 0
+    fireEvent.playing(audio())
+    expect(audio().currentTime).toBe(10)
+  })
+
+  it('does not replay an old seek after the player stopped the record', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    fireEvent.pointerDown(bar(), { clientX: 100 })
+    fireEvent.pointerUp(bar(), { clientX: 100 })
+    fireEvent.click(screen.getByRole('button', { name: 'Play 15 seconds' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop the clip' }))
+    audio().currentTime = 0
+    fireEvent.loadedMetadata(audio())
+    expect(audio().currentTime).toBe(0)
+  })
+
+  it('leaves the needle alone on a right click', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    fireEvent.pointerDown(bar(), { clientX: 100, button: 2 })
+    fireEvent.pointerMove(bar(), { clientX: 120 })
     expect(bar().getAttribute('aria-valuenow')).toBe('0')
   })
 })

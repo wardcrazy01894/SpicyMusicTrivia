@@ -1044,6 +1044,10 @@ button.link {
   margin: -10px 0;
   cursor: pointer;
   touch-action: none;
+  /* A long press drags the needle: no text selection, no iOS callout. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   border-radius: 999px;
 }
 .clip-scrub[aria-disabled='true'] {
