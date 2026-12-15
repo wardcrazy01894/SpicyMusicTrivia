@@ -273,6 +273,11 @@ export function ClipPlayer({ song, seconds }: Props) {
           }}
           onPointerUp={() => (dragging.current = false)}
           onPointerCancel={() => (dragging.current = false)}
+          // A captured pointer never "leaves" the bar, so this only fires
+          // for a drag that has no capture: it ends at the edge, because
+          // the up that would end it may land where the bar cannot hear it.
+          onPointerLeave={() => (dragging.current = false)}
+          onLostPointerCapture={() => (dragging.current = false)}
           onKeyDown={(e) => {
             const to =
               e.key === 'ArrowRight' || e.key === 'ArrowUp'
