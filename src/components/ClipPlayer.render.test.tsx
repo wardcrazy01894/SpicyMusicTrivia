@@ -174,6 +174,29 @@ describe('ClipPlayer scrubbing', () => {
     expect(audio().currentTime).toBe(0)
   })
 
+  it('ends the drag at the bar’s edge when the pointer could not be captured', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    // Capture fails (the pointer is no longer active): the up that ends the
+    // drag may then land off the bar, where the bar never hears it.
+    bar().setPointerCapture = () => {
+      throw new DOMException('No active pointer', 'NotFoundError')
+    }
+    fireEvent.pointerDown(bar(), { clientX: 100 })
+    expect(bar().getAttribute('aria-valuenow')).toBe('10')
+    fireEvent.pointerLeave(bar())
+    // Back over the bar with nothing pressed: a hover, not a drag.
+    fireEvent.pointerMove(bar(), { clientX: 200 })
+    expect(bar().getAttribute('aria-valuenow')).toBe('10')
+  })
+
+  it('ends the drag when the capture is lost', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    fireEvent.pointerDown(bar(), { clientX: 100 })
+    fireEvent.lostPointerCapture(bar())
+    fireEvent.pointerMove(bar(), { clientX: 200 })
+    expect(bar().getAttribute('aria-valuenow')).toBe('10')
+  })
+
   it('leaves the needle alone on a right click', () => {
     render(<ClipPlayer song={SONG} seconds={15} />)
     fireEvent.pointerDown(bar(), { clientX: 100, button: 2 })
