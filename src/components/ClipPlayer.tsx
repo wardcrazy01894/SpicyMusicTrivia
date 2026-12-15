@@ -257,8 +257,15 @@ export function ClipPlayer({ song, seconds }: Props) {
             // Left button, finger or pen: a right click is not a drag.
             if (e.button !== 0) return
             dragging.current = true
-            // Keeps the drag when the finger slides off the bar.
-            e.currentTarget.setPointerCapture?.(e.pointerId)
+            // Keeps the drag when the finger slides off the bar. Capture is a
+            // nicety: it throws NotFoundError when the pointer is no longer
+            // active (already lifted, or a synthetic event), and the seek
+            // must not be lost to that.
+            try {
+              e.currentTarget.setPointerCapture?.(e.pointerId)
+            } catch {
+              // No capture: the drag just ends at the bar's edge.
+            }
             seekToPointer(e)
           }}
           onPointerMove={(e) => {
