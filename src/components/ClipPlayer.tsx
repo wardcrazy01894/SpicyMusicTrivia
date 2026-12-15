@@ -3,7 +3,7 @@ import type { Song } from '../types'
 import { PREVIEW_COURTESY, PREVIEW_PREFIX } from '../types'
 import { CLIP_SECONDS } from '../lib/question'
 import { canSetVolume } from '../lib/audio'
-import { CLIP_STALL_MS, clipTrouble } from '../lib/clip'
+import { CLIP_STALL_MS, clipTrouble, scrubTime, startAt } from '../lib/clip'
 import { loadVolume, saveVolume } from '../lib/storage'
 import { log } from '../lib/log'
 
@@ -34,13 +34,22 @@ async function freshPreview(song: Song): Promise<string | null> {
 
 /**
  * The record player: plays the song's 30-second preview from the start and
- * lifts the needle after `seconds`. The preview is streamed straight from
- * Apple — nothing is downloaded or stored.
+ * lifts the needle after `seconds`. The bar under the title is the needle's
+ * position: drag it (within `seconds`) and the next tap on the record plays
+ * from there. The preview is streamed straight from Apple — nothing is
+ * downloaded or stored.
  */
 export function ClipPlayer({ song, seconds }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [at, setAt] = useState(0)
+  // Where the player dragged the needle to while the record was still: the
+  // next play starts there. Null: they didn't, and it starts at the top.
+  const cue = useRef<number | null>(null)
+  // Where the running play was told to be. A phone may drop a seek made
+  // before the preview has loaded; it is made again once the sound comes.
+  const want = useRef<number | null>(null)
+  const dragging = useRef(false)
   const [src, setSrc] = useState(PREVIEW_PREFIX + (song.p ?? ''))
   const [failed, setFailed] = useState(false)
   // Tapped, but no sound came: Apple's server hung. Not final, unlike failed.
@@ -80,6 +89,7 @@ export function ClipPlayer({ song, seconds }: Props) {
     clearTimeout(stall.current)
     clearTimeout(cutoff.current)
     cutoff.current = undefined
+    want.current = null
     audioRef.current?.pause()
     setPlaying(false)
   }
@@ -87,12 +97,15 @@ export function ClipPlayer({ song, seconds }: Props) {
     const audio = audioRef.current
     if (!audio) return
     if (playing) return stop()
+    const from = startAt(cue.current, seconds)
+    cue.current = null
+    want.current = from
     try {
-      audio.currentTime = 0
+      audio.currentTime = from
     } catch {
-      // Not seekable yet — it starts from 0 anyway.
+      // Not seekable yet: `settle` seeks once it is.
     }
-    setAt(0)
+    setAt(from)
     setPlaying(true)
     setStalled(false)
     clearTimeout(stall.current)
@@ -106,9 +119,55 @@ export function ClipPlayer({ song, seconds }: Props) {
     // Not implemented in some test/embedded environments.
     Promise.resolve(audio.play?.()).catch(() => {
       clearTimeout(stall.current)
+      want.current = null
       setPlaying(false)
     })
   }
+
+  /** Makes a seek the browser dropped (asked before the preview loaded). */
+  const settle = (audio: HTMLAudioElement) => {
+    const t = want.current
+    want.current = null
+    if (t === null || Math.abs(audio.currentTime - t) < 0.5) return
+    try {
+      audio.currentTime = t
+    } catch {
+      // Still not seekable: play on from where it is.
+    }
+  }
+
+  /** Moves the needle: at once if the record is spinning, else for next play. */
+  const seek = (t: number) => {
+    const audio = audioRef.current
+    if (!audio || failed) return
+    setAt(t)
+    if (!playing) {
+      // A stalled clip is still loading (`want` is set): if its sound comes
+      // after all, it comes here. Otherwise this is for the next play.
+      if (want.current !== null) want.current = t
+      else cue.current = t
+      return
+    }
+    if (t >= seconds) return stop()
+    // No sound yet (still loading): the seek may be dropped, so it is made
+    // again when the sound comes. Once it is running, it lands as asked.
+    want.current = cutoff.current === undefined ? t : null
+    try {
+      audio.currentTime = t
+    } catch {
+      return
+    }
+    if (cutoff.current !== undefined) {
+      clearTimeout(cutoff.current)
+      cutoff.current = setTimeout(stop, (seconds - t) * 1000)
+    }
+  }
+  const seekToPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    if (box.width <= 0) return
+    seek(scrubTime((e.clientX - box.left) / box.width, seconds, FULL))
+  }
+  const shown = Math.min(at, seconds)
 
   const onError = async () => {
     clearTimeout(stall.current)
@@ -132,7 +191,11 @@ export function ClipPlayer({ song, seconds }: Props) {
         ref={audioRef}
         src={src}
         preload="auto"
+        onLoadedMetadata={(e) => settle(e.currentTarget)}
         onTimeUpdate={(e) => {
+          // A dropped seek leaves the sound at 0 for a moment: the bar
+          // stays where the needle was put until `settle` has moved it.
+          if (want.current !== null) return
           const t = e.currentTarget.currentTime
           setAt(t)
           if (t >= limit.current) stop()
@@ -142,6 +205,7 @@ export function ClipPlayer({ song, seconds }: Props) {
           setStalled(false)
           setPlaying(true)
           clearTimeout(cutoff.current)
+          settle(e.currentTarget)
           const left = limit.current - e.currentTarget.currentTime
           cutoff.current = setTimeout(stop, Math.max(0, left * 1000))
         }}
@@ -149,6 +213,11 @@ export function ClipPlayer({ song, seconds }: Props) {
         // Before any sound, that is not Apple stalling: no stall message.
         onPause={() => {
           clearTimeout(stall.current)
+          // No sound is running now: the next play starts its own timer,
+          // and `seek` reads a set cutoff as "the sound has started".
+          clearTimeout(cutoff.current)
+          cutoff.current = undefined
+          want.current = null
           setPlaying(false)
         }}
         onEnded={() => setPlaying(false)}
@@ -175,28 +244,61 @@ export function ClipPlayer({ song, seconds }: Props) {
                 : `Tap the record: ${seconds} second${seconds === 1 ? '' : 's'}`}
         </div>
         <div
-          className="clip-bar"
-          role="progressbar"
-          aria-label="Clip progress"
+          className="clip-scrub"
+          role="slider"
+          tabIndex={failed ? -1 : 0}
+          aria-label="Clip position"
+          aria-disabled={failed || undefined}
           aria-valuemin={0}
-          aria-valuemax={FULL}
-          aria-valuenow={Math.round(Math.min(at, seconds))}
+          aria-valuemax={seconds}
+          aria-valuenow={Math.round(shown)}
+          aria-valuetext={`${Math.round(shown)} of ${seconds} seconds`}
+          onPointerDown={(e) => {
+            // Left button, finger or pen: a right click is not a drag.
+            if (e.button !== 0) return
+            dragging.current = true
+            // Keeps the drag when the finger slides off the bar.
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+            seekToPointer(e)
+          }}
+          onPointerMove={(e) => {
+            if (dragging.current) seekToPointer(e)
+          }}
+          onPointerUp={() => (dragging.current = false)}
+          onPointerCancel={() => (dragging.current = false)}
+          onKeyDown={(e) => {
+            const to =
+              e.key === 'ArrowRight' || e.key === 'ArrowUp'
+                ? shown + 1
+                : e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+                  ? shown - 1
+                  : e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? seconds
+                      : null
+            if (to === null) return
+            e.preventDefault()
+            seek(scrubTime(to / FULL, seconds, FULL))
+          }}
         >
-          <div
-            className="clip-allowed"
-            style={{ width: `${(seconds / FULL) * 100}%` }}
-          />
-          <div
-            className="clip-played"
-            style={{ width: `${(Math.min(at, seconds) / FULL) * 100}%` }}
-          />
-          {CLIP_SECONDS.slice(0, -1).map((s) => (
-            <span
-              key={s}
-              className="clip-tick"
-              style={{ left: `${(s / FULL) * 100}%` }}
+          <div className="clip-bar">
+            <div
+              className="clip-allowed"
+              style={{ width: `${(seconds / FULL) * 100}%` }}
             />
-          ))}
+            <div
+              className="clip-played"
+              style={{ width: `${(shown / FULL) * 100}%` }}
+            />
+            {CLIP_SECONDS.slice(0, -1).map((s) => (
+              <span
+                key={s}
+                className="clip-tick"
+                style={{ left: `${(s / FULL) * 100}%` }}
+              />
+            ))}
+          </div>
         </div>
         {adjustable && (
           <label className="volume">

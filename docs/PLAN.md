@@ -305,7 +305,11 @@ more it is worth.
   genuinely not in the page, not hidden by CSS. Self-titled albums are never
   asked.
 - **Needle Drop:** the 30-second preview is played from its start and
-  stopped at the stage's limit (`CLIP_SECONDS`). If a preview URL has gone
+  stopped at the stage's limit (`CLIP_SECONDS`). The progress bar is the
+  needle: drag or tap it (arrow keys too) to move within what the stage
+  allows, never past it (`scrubTime`), and the next tap on the record
+  plays from there; a needle left alone, or left at the end, plays from
+  the start (`startAt`). Dragging while the record spins seeks at once. If a preview URL has gone
   stale the player asks iTunes for the track's current one, once. If a
   tapped record stays silent for `CLIP_STALL_MS` (3 s; any longer
   and it looks broken), Apple's preview server is taken to be hanging (it
