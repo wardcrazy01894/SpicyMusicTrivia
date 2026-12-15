@@ -30,8 +30,15 @@ describe('Reel', () => {
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('with reduced motion (or no matchMedia) shows the result at once', () => {
+  // Both environments are set explicitly: jsdom >= 31.1 ships a real
+  // window.matchMedia (reporting no reduced-motion preference), so neither
+  // case can be left to whatever the test env happens to provide.
+  it.each([
+    ['reduced motion', () => ({ matches: true })],
+    ['no matchMedia', undefined],
+  ])('with %s shows the result at once', (_name, matchMedia) => {
     vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', matchMedia)
     const onDone = vi.fn()
     render(<Reel era="classic" onDone={onDone} />)
     expect(document.querySelector('.wheel-result')!.textContent).toBe(

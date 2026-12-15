@@ -519,6 +519,9 @@ describe('the decade games', () => {
   })
 
   it('Decade Roulette spins before each question and asks from where it stopped', async () => {
+    // Reduced motion, so the wheel shows its result at once. (jsdom >= 31.1
+    // has a real matchMedia that reports no preference; say so explicitly.)
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
     render(<App />)
     await home()
     fireEvent.click(
@@ -526,7 +529,6 @@ describe('the decade games', () => {
         name: 'Play daily',
       }),
     )
-    // jsdom has no matchMedia: the wheel shows its result at once.
     await screen.findByRole('button', { name: 'I don’t know' })
     const want = dailyLineup(ix, 'spin', TODAY).map((it) => it.era)
     const labels: Record<string, string> = {
