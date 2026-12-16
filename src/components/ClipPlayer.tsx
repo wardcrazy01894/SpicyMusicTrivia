@@ -273,11 +273,20 @@ export function ClipPlayer({ song, seconds }: Props) {
           }}
           onPointerUp={() => (dragging.current = false)}
           onPointerCancel={() => (dragging.current = false)}
-          // A captured pointer never "leaves" the bar, so this only fires
-          // for a drag that has no capture: it ends at the edge, because
-          // the up that would end it may land where the bar cannot hear it.
-          onPointerLeave={() => (dragging.current = false)}
-          onLostPointerCapture={() => (dragging.current = false)}
+          // A drag that has no capture ends at the bar's edge, because the up
+          // that would end it may land where the bar cannot hear it. A
+          // captured one must not: React makes this event from `pointerout`,
+          // and taking the capture fires one (no related target) at whatever
+          // inside the bar was pressed — a "leave" with the pointer still on.
+          onPointerLeave={(e) => {
+            if (!e.currentTarget.hasPointerCapture?.(e.pointerId))
+              dragging.current = false
+          }}
+          // It bubbles: only the bar's own capture ending ends the drag, not
+          // one a finger's press gave to something inside it.
+          onLostPointerCapture={(e) => {
+            if (e.target === e.currentTarget) dragging.current = false
+          }}
           onKeyDown={(e) => {
             const to =
               e.key === 'ArrowRight' || e.key === 'ArrowUp'

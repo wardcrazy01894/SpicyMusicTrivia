@@ -197,6 +197,32 @@ describe('ClipPlayer scrubbing', () => {
     expect(bar().getAttribute('aria-valuenow')).toBe('10')
   })
 
+  it('keeps a captured drag when the press landed on the bar’s inside', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    const inside = bar().querySelector('.clip-bar')!
+    let captured = false
+    bar().setPointerCapture = () => void (captured = true)
+    bar().hasPointerCapture = () => captured
+    // A real press lands on what is drawn inside the slider. Capturing the
+    // pointer moves it, as the browser sees it, from there to the slider:
+    // a `pointerout` with no related target, which React reads as the
+    // pointer leaving every ancestor — the slider too.
+    fireEvent.pointerDown(inside, { clientX: 100 })
+    fireEvent.pointerOut(inside, { relatedTarget: null })
+    fireEvent.pointerMove(bar(), { clientX: 200 })
+    expect(bar().getAttribute('aria-valuenow')).toBe('15')
+  })
+
+  it('keeps the drag when something inside the bar loses a capture', () => {
+    render(<ClipPlayer song={SONG} seconds={15} />)
+    // A finger's press is captured by what it touched; the slider taking the
+    // capture over makes that element lose it, and the event bubbles.
+    fireEvent.pointerDown(bar(), { clientX: 100 })
+    fireEvent.lostPointerCapture(bar().querySelector('.clip-bar')!)
+    fireEvent.pointerMove(bar(), { clientX: 120 })
+    expect(bar().getAttribute('aria-valuenow')).toBe('12')
+  })
+
   it('leaves the needle alone on a right click', () => {
     render(<ClipPlayer song={SONG} seconds={15} />)
     fireEvent.pointerDown(bar(), { clientX: 100, button: 2 })
