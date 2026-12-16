@@ -48,9 +48,10 @@ Free · no sign-up · no ads · five questions a day
 And a bonus track: **🎛️ DJ OAF — Do They Mash?** Two songs at random; could
 DJ OAF mash them together? (Take your time.)
 
-Every game has a **daily** — five household names, the same for everyone,
-new at your midnight — and **free play**, which digs through the whole
-crate, deep cuts included.
+Ten of the eleven games have a **daily** — five household names, the same
+for everyone, new at your midnight — and every game has **free play**, which
+digs through the whole crate, deep cuts included. (Decade Crates is free
+play only.)
 
 <div align="center">
 <img src="docs/screenshots/tracks.png" width="235" alt="Track List: a record sleeve with three hits blacked out" />
@@ -70,9 +71,9 @@ nothing and you play the one everybody plays. A filtered daily is only there
 when we have enough of that music for nothing to repeat within a week —
 otherwise the button says "Not enough music", and free play still works.
 
-**Deep Cuts.** From December 10, 2026 every game has a second daily: the
-same games, dug deeper — every day plans one hard question and two medium
-ones. One a day each, with its own streak and leaderboard, and it follows
+**Deep Cuts.** From December 10, 2026 every game with a daily has a second
+one, twenty dailies a day in all: the same games, dug deeper — every day
+plans one hard question and two medium ones. One a day each, with its own streak and leaderboard, and it follows
 your music filter like the dailies do (where we have enough of that music).
 
 ## 🌶️ Fewer hints, more points
