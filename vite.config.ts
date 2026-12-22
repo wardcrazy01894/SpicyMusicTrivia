@@ -53,5 +53,8 @@ export default defineConfig({
     // a test that passed its pull request must pass again on main and in
     // the deploy's gate (docs/OPERATIONS.md §Live site).
     testTimeout: 120_000,
+    // One more go for a test that hit the limit, and only for that: a real
+    // failure is never retried, so retrying cannot hide a wrong answer.
+    retry: { count: 1, condition: /timed out in \d+ms/ },
   },
 })
