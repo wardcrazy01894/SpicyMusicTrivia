@@ -16,7 +16,8 @@ changes get made.
     id), on the PR's merged tree. Add a step to the deploy → add it here.
   - **test** — `vitest run` (unit, render, worker SQL, dataset guards). No
     test may pass or fail on how long it took: a time limit is there to
-    stop a hang, and is set far above any real run.
+    stop a hang, and is set far above any real run. A test that hits the limit is
+    run once more; any other failure is never retried.
   - **secret scan** — gitleaks over the branch history.
 - **`main` must stay green.** The required checks are the gate: a tree
   that passed them must pass again when it runs on `main` and in the
