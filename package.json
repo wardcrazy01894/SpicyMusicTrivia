@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "build-catalog": "node scripts/build-catalog.mjs",
     "seed-from-charts": "node scripts/seed-from-charts.mjs",
+    "og-image": "node scripts/og-image.mjs",
     "worker:dev": "wrangler dev -c worker/wrangler.toml",
     "worker:deploy": "wrangler deploy -c worker/wrangler.toml",
     "worker:migrate": "wrangler d1 migrations apply smt-api --remote -c worker/wrangler.toml",

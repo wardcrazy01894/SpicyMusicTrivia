@@ -211,6 +211,26 @@ chrome --headless=new --default-background-color=00000000 \
 `src/lib/manifest.test.ts` checks every icon exists and is the size the
 manifest claims.
 
+## Share image (link-preview card)
+
+`public/og-image.png` (1200×630) is the picture X, iMessage, Slack and Discord
+show when someone posts a link to the site. **X shows no card at all for a
+page without one** — a reply linking here went out bare on 2026-12-23 because
+the page had the text tags only. `src/lib/socialCard.test.ts` now fails if the
+image, its tags or `summary_large_image` go missing.
+
+Its source is `scripts/og-image/index.html`; after a branding change run
+`npm run og-image` (a headless Chrome screenshot, `scripts/og-image.mjs`;
+`CHROME=` overrides the binary) and commit the PNG. The card carries the
+game's own name, mark and colours only: no album covers, artist names or
+lyrics. The `og:image`/`twitter:image` URLs in `index.html` are absolute and
+must be on the domain in `public/CNAME` (the test checks) — change them with
+the domain.
+
+X keeps a link's card for about a week, so a link posted before a change
+keeps its old look for a while; a new post of the same link, or one with
+`?v=2` on the end, picks up the new card.
+
 ## Custom domain
 
 **spicymusictrivia.com**, cut over on 2026-12-03 (the site's first day).
