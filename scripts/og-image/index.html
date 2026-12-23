@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+  Source for public/og-image.png (1200×630 social share card).
+  Regenerate with:  npm run og-image   (headless Chrome screenshot; see
+  docs/OPERATIONS.md §Share image). Fonts are the system stack so the render
+  needs no webfont download. No album covers, artist names or lyrics here: the
+  card is the game's own name, mark and colours only.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        color: #fff6ec;
+      }
+      body {
+        background:
+          radial-gradient(
+            ellipse at 85% 15%,
+            rgba(255, 61, 154, 0.22),
+            transparent 55%
+          ),
+          radial-gradient(
+            ellipse at 10% 95%,
+            rgba(255, 77, 46, 0.2),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #150a1f 0%, #1f0f2e 60%, #321b4b 100%);
+        display: flex;
+        align-items: center;
+        gap: 60px;
+        padding: 0 76px;
+        box-sizing: border-box;
+      }
+      .mark {
+        width: 280px;
+        height: 280px;
+        flex: none;
+      }
+      .mark svg {
+        width: 280px;
+        height: 280px;
+        display: block;
+      }
+      h1 {
+        margin: 0 0 18px;
+        font-size: 80px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -2px;
+      }
+      h1 .hot {
+        color: #ff4d2e;
+      }
+      .sub {
+        font-size: 36px;
+        line-height: 1.25;
+        margin: 0 0 30px;
+        opacity: 0.92;
+      }
+      .tag {
+        font-size: 26px;
+        font-weight: 700;
+        color: #ffc233;
+        margin: 0 0 8px;
+      }
+      .more {
+        font-size: 23px;
+        opacity: 0.8;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mark">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#e0431c" />
+        <rect
+          y="52"
+          width="64"
+          height="12"
+          fill="#a62a0b"
+          clip-path="inset(0 round 0 0 16px 16px)"
+        />
+        <g fill="#ffd23f">
+          <path d="M21 13 51 7v8L21 21z" />
+          <path d="M21 13h5v29h-5zM46 8h5v28h-5z" />
+          <ellipse
+            cx="17"
+            cy="42"
+            rx="9.5"
+            ry="7"
+            transform="rotate(-18 17 42)"
+          />
+          <ellipse
+            cx="42"
+            cy="36"
+            rx="9.5"
+            ry="7"
+            transform="rotate(-18 42 36)"
+          />
+        </g>
+        <text x="35" y="51" font-size="34" text-anchor="middle">🌶️</text>
+      </svg>
+    </div>
+    <div>
+      <h1><span class="hot">Spicy</span>MusicTrivia</h1>
+      <p class="sub">The daily music trivia game</p>
+      <p class="tag">Albums · covers · two-second clips · lyrics</p>
+      <p class="more">Fewer hints, more points · streaks · daily leaderboard</p>
+    </div>
+  </body>
+</html>

@@ -64,6 +64,7 @@ real songs. Never mock the unit under test.
 | `src/types.ts` (`Mode`, `MODES`, labels)                                                | PLAN §The games; worker `BOARDS`                           |
 | `.github/workflows/*`, `scripts/protect-main.sh`                                        | OPERATIONS + this file's CI list                           |
 | `vite.config.ts` (`base`), `index.html`, `public/manifest.*`                            | OPERATIONS §Custom domain                                  |
+| `scripts/og-image*`, `public/og-image.png`, the `og:`/`twitter:` tags in `index.html`   | OPERATIONS §Share image                                    |
 | `.github/dependabot.yml`                                                                | OPERATIONS §Dependency updates                             |
 | `eslint.config.js`                                                                      | A comment in the config saying why                         |
 | `package.json` scripts / engines                                                        | README + this file's command list                          |
@@ -159,6 +160,7 @@ npm run build
 npm run build-catalog                      # data pipeline (docs/DATA.md)
 npm run seed-from-charts -- --from Y --to Y  # candidate albums from chart lists
                                            # → data/candidates.psv, never the seed
+npm run og-image                           # re-render public/og-image.png (OPERATIONS §Share image)
 npm run worker:dev / worker:migrate:local  # API worker on :8787, local D1
 npm run worker:migrate / worker:deploy     # production — by hand, never CI
 ```

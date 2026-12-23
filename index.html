@@ -39,7 +39,32 @@
       property="og:description"
       content="Five music questions a day. Fewer hints, more points."
     />
-    <meta name="twitter:card" content="summary" />
+    <!-- og:image must be absolute; regenerate with `npm run og-image`. X
+         draws no card at all without an image (src/lib/socialCard.test.ts). -->
+    <meta
+      property="og:image"
+      content="https://spicymusictrivia.com/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SpicyMusicTrivia — the daily music trivia game"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://spicymusictrivia.com/og-image.png"
+    />
+    <meta
+      name="twitter:title"
+      content="SpicyMusicTrivia — albums, covers, clips and lyrics"
+    />
+    <meta
+      name="twitter:description"
+      content="Five music questions a day. Fewer hints, more points."
+    />
   </head>
   <body>
     <div id="root"></div>
