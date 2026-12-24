@@ -1374,7 +1374,11 @@ export function mergeCandidates(existing, fresh, covered) {
  * `existing` is the live catalogue: [{ artist (id), year, genre (iTunes
  * label), tier }]. `genreOf` is the app's own grouping (src/lib/filter.ts).
  */
-export function cellReport(candidates, existing, { genreOf, genres, need }) {
+export function cellReport(
+  candidates,
+  existing,
+  { genreOf, genres, need, easy: rule = YEAR_END_EASY },
+) {
   const order = genres ?? [
     ...new Set([
       ...existing.map((x) => genreOf(x.genre)),
@@ -1411,7 +1415,7 @@ export function cellReport(candidates, existing, { genreOf, genres, need }) {
   for (const c of candidates) {
     // A songs-only row is no album: it adds to no album count.
     if (c.songsOnly) continue
-    const easy = tierOf(c) === 'E'
+    const easy = tierOf(c, rule) === 'E'
     for (const key of cellsOf(c)) {
       const cell = at(key)
       if (easy) {

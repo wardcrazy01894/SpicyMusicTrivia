@@ -31,13 +31,19 @@ const YEAR = /\b(?:19|20)\d{2}\b/
  * FIRST reached number one in `year` (a song belongs to one year, however
  * long it stayed or however often it came back). `weeks` is all its weeks at
  * number one on the page; `top` marks the song the page daggers as
- * Billboard's number one of a whole year. `rank` orders the year: the
- * daggered song first, then the most weeks, then the earliest — so rank 1 is
- * the year's biggest song on that chart, and `--top N` its N biggest.
+ * Billboard's number one of a whole year — often the year AFTER the one it
+ * is filed under, so the mark moves no rank. `rank` orders the year: the
+ * most weeks at the top, then the earliest — so rank 1 is the year's
+ * longest-running number one, and `--top N` its N longest.
  *
  * Two layouts are read, told apart by their columns alone: song, artist,
  * "reached number one" (a full date), weeks; and issue date (no year: a
- * heading row gives it), song, artist, weeks.
+ * heading row gives it), song, artist, weeks. In the second, the page's
+ * very first row, when it is dated in the first week of a decade, is the
+ * song still at the top as the decade began: it is taken for the year
+ * before, as the first layout dates it, and so is on one decade's page for
+ * the years asked of it, not two. (A song that truly first got there that
+ * week would be lost with it. None has, on the pages read in 2026-12.)
  *
  * `problems` is the sanity check, as readChart's: no table, no number one
  * for the year, rows dropped for an empty song, artist or year.
@@ -77,6 +83,7 @@ export function readNumberOnes(wikitext, year) {
     /** Cells still spanning down from a row above, by column. */
     const spans = []
     let heading = null
+    let first = true
     for (const row of rows.slice(head + 1)) {
       if (!row.length) continue
       if (row.length === 1 && /^(?:19|20)\d{2}$/.test(row[0].text)) {
@@ -101,7 +108,15 @@ export function readNumberOnes(wikitext, year) {
         /"([^"]+)"/.exec(song)?.[1] ?? song.replace(/[†↑]/g, ''),
       )
       const artist = tidy(full[artistAt])
-      const at = Number(YEAR.exec(full[dateAt] ?? '')?.[0] ?? heading)
+      const dated = YEAR.exec(full[dateAt] ?? '')?.[0]
+      const held =
+        first &&
+        heading !== null &&
+        heading % 10 === 0 &&
+        !dated &&
+        /^January\s+[1-7]$/i.test(tidy(full[dateAt] ?? ''))
+      first = false
+      const at = Number(dated ?? (held ? heading - 1 : heading))
       const weeks = Number(/\d+/.exec(full[weeksAt] ?? '')?.[0] ?? 0)
       if (!title || !artist || !at) {
         dropped.push(title || artist || '?')
@@ -124,7 +139,7 @@ export function readNumberOnes(wikitext, year) {
     }
     const entries = [...songs.values()]
       .filter((s) => s.year === year)
-      .sort((a, b) => b.top - a.top || b.weeks - a.weeks || a.order - b.order)
+      .sort((a, b) => b.weeks - a.weeks || a.order - b.order)
       .map(({ order: _order, top, ...s }, i) => ({
         year: s.year,
         rank: i + 1,

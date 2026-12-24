@@ -506,9 +506,9 @@ Only puzzle #1 through a week ahead is accepted (`src/lib/day.ts`).
 ### A day's catalogue
 
 **A day's dailies are fixed at the player's own midnight.** A catalogue
-refresh never changes the lineups of a day that has begun anywhere: it is
+refresh does not change the lineups of a day that has begun anywhere: it is
 first played two days later (the owner's rule, in force from 1:30PM US
-Eastern on 2026-12-04).
+Eastern on 2026-12-04; the two dated exceptions are below).
 
 - **At deploy** (`scripts/catalog-days.mjs`, run by the deploy workflow;
   the rule is `planDays` in `scripts/lib/catalog-days.mjs`): every commit

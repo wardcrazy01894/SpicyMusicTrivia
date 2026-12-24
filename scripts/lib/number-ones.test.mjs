@@ -93,17 +93,18 @@ const brief = (entries) =>
   entries.map((e) => `${e.year}#${e.rank} ${e.artist} — ${e.title} ×${e.weeks}`)
 
 describe('readNumberOnes', () => {
-  it("gives a year's number ones, the year-end number one first, then by weeks at the top", () => {
+  it("gives a year's number ones, the most weeks at the top first", () => {
     const { entries, problems } = readNumberOnes(BY_SONG, 2004)
     expect(problems).toEqual([])
     expect(brief(entries)).toEqual([
-      '2004#1 The Plim Sollers — Zzyx Two ×3',
-      '2004#2 Odda Vank — Zzyx Three ×9',
+      '2004#1 Odda Vank — Zzyx Three ×9',
       // Two spells at number one are one song: 2 + 5 weeks.
-      '2004#3 Qvarn Harbors — Zzyx One ×7',
+      '2004#2 Qvarn Harbors — Zzyx One ×7',
+      '2004#3 The Plim Sollers — Zzyx Two ×3',
     ])
-    expect(entries[0].top).toBe(true)
-    expect(entries[1].top).toBeUndefined()
+    // The page's mark for Billboard's number one of a year is kept, and
+    // moves no rank: the year it is the mark OF is often the one after.
+    expect(entries.map((e) => e.top)).toEqual([undefined, undefined, true])
   })
 
   it('files a song under the year it first reached number one, and nowhere else', () => {
@@ -120,12 +121,51 @@ describe('readNumberOnes', () => {
     const { entries, problems } = readNumberOnes(BY_DATE, 2004)
     expect(problems).toEqual([])
     expect(brief(entries)).toEqual([
+      '2004#1 Qvarn Harbors — Zzyx One ×6',
       // Its week in 2005 counts: 2 + 1.
-      '2004#1 The Plim Sollers — Zzyx Two ×3',
-      '2004#2 Qvarn Harbors — Zzyx One ×6',
+      '2004#2 The Plim Sollers — Zzyx Two ×3',
     ])
     expect(brief(readNumberOnes(BY_DATE, 2005).entries)).toEqual([
       '2005#1 Odda Vank — Zzyx Five ×12',
+    ])
+  })
+
+  it("takes the song at the top in a decade's first week for the year before: it is on that decade's page too", () => {
+    const page = `{| class="wikitable"
+!Issue date
+!Song
+!Artist(s)
+!Weeks at number one
+|-
+!colspan=4|2010
+|-
+| January 2
+| "[[Zzyx Old]]"
+| [[Qvarn Harbors]]
+| 3
+|-
+| February 6
+| "[[Zzyx New]]"
+| [[Qvarn Harbors]]
+| 2
+|-
+!colspan=4|2011
+|-
+| January 1
+| "[[Zzyx Newer]]"
+| [[Qvarn Harbors]]
+| 2
+|}
+`
+    expect(brief(readNumberOnes(page, 2010).entries)).toEqual([
+      '2010#1 Qvarn Harbors — Zzyx New ×2',
+    ])
+    expect(brief(readNumberOnes(page, 2009).entries)).toEqual([
+      '2009#1 Qvarn Harbors — Zzyx Old ×3',
+    ])
+    // Only the page's first row: any other year's first week is its own.
+    expect(brief(readNumberOnes(page, 2011).entries)).toEqual([
+      '2011#1 Qvarn Harbors — Zzyx Newer ×2',
     ])
   })
 

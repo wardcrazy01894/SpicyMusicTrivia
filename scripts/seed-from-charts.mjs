@@ -306,8 +306,8 @@ function writeOut(ending) {
         : [
             `A GENRE chart: every song here reached number one on it. A place "2004 #2"`,
             `is the year the song first got there and its turn among that year's number`,
-            `ones — the one Billboard named the year's first, then the most weeks at the top.`,
-            `tier: E for a year's first, else M — and an M here is a hit of its genre:`,
+            `ones, the most weeks at the top first.`,
+            `tier: E for a year's longest run, else M — and an M here is a hit of its genre:`,
             'in the seed it is usually a B (easy for its decade or its genre);',
           ]),
       'M at most for a row noted "reissue of …" or "repackage? …": look before using it.',
@@ -492,7 +492,12 @@ if (flag('report'))
       tier: a.t,
     }))
     const { albums: fresh } = standing('finished')
-    const rows = cellReport(fresh, inCatalog, { genreOf, genres: GENRES, need })
+    const rows = cellReport(fresh, inCatalog, {
+      genreOf,
+      genres: GENRES,
+      need,
+      easy: chart.easy,
+    })
     console.log('\n' + formatReport(rows, need))
     const other = fresh.filter((a) => genreOf(a.genre) === 'Other')
     if (other.length)

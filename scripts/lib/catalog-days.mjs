@@ -7,7 +7,8 @@
  * on a UTC day is first played on the UTC day after next: the furthest-ahead
  * time zone (UTC+14) is never more than one calendar day ahead of UTC, so
  * that day has begun nowhere when the refresh merges, and every player
- * switches at their own midnight.
+ * switches at their own midnight. (EARLY, below, holds the owner's dated
+ * exceptions to that.)
  */
 
 /**
