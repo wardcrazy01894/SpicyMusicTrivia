@@ -422,7 +422,12 @@ does without. Last.fm needs a paid plan and Spotify an account: ruled out.
    `live or tribute`, `gone from the store` — are in the run's log, where
    it says why it went searching by title). The search answers with at
    most 200 songs, so for a very common title the act's own copy can fall
-   outside it: "no copy" means none among those. If the title search comes back
+   outside it: "no copy" means none among those — and not only for
+   common titles: of the 84 number ones the genre-chart runs of 2026-12-24
+   settled this way or left unmatched, 82 were in the store after all
+   (the store's song search had not named them), most on a plain studio
+   album. So read the list as "look by hand": the act's own songs
+   (`lookup?id=<artistId>&entity=song`) find what the search does not. If the title search comes back
    empty it is put to the canary like any other empty answer — except
    after a first search already proved empty: then the song is "iTunes had
    nothing" either way, and is asked again next run.
