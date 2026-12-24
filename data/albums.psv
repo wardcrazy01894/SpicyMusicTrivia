@@ -5422,19 +5422,19 @@ B|Modest Mouse|The Golden Casket|2021|We Are Between
 B|blink-182|ONE MORE TIME...|2023|+EDGING; +ONE MORE TIME
 B*|The Killers|Rebel Diamonds|2022|boy
 B*|Måneskin|RUSH!|2022|SUPERMODEL
-B|Dirty Heads|Midnight Control|2022|Rescue Me
+B*|Dirty Heads|Midnight Control|2022|Rescue Me
 B|Red Hot Chili Peppers|Unlimited Love|2022|Black Summer
 B|Bob Moses|The Silence in Between|2022|Love Brand New
 B|Panic! At the Disco|Viva Las Vengeance|2022|Viva Las Vengeance
 B|The Black Keys|Dropout Boogie|2022|Wild Child
-B|Weezer|SZNZ: Spring|2022|A Little Bit of Love
-B|Weezer|SZNZ: Summer|2022|Records
+B*|Weezer|SZNZ: Spring|2022|A Little Bit of Love
+B*|Weezer|SZNZ: Summer|2022|Records
 B|BoyWithUke|Serotonin Dreams|2022|Toxic
 B|Bad Omens|THE DEATH OF PEACE OF MIND|2022|Just Pretend
 B|Red Hot Chili Peppers|Return of the Dream Canteen|2022|Tippa My Tongue
 B|Death Cab for Cutie|Asphalt Meadows|2022|Here to Forever
 B|Fall Out Boy|So Much (For) Stardust|2023|Love From The Other Side
-B*|LINKIN PARK|Papercuts (Singles Collection 2000-2023)|2023|+Lost
+B*|LINKIN PARK|Papercuts (Singles Collection 2000-2023)|2023|+Lost; Friendly Fire
 B|Pierce the Veil|The Jaws of Life|2023|So Far So Fake
 B|Green Day|Saviors|2024|Dilemma
 B*|Dexter and The Moonrocks|Sad In Carolina - Single|2024|Sad In Carolina
@@ -5463,18 +5463,16 @@ B|Young the Giant|Victory Garden|2026|Different Kind Of Love
 B|almost monday|THANK GOD IT'S ALMOST MONDAY|2026|no more regrets
 B|Foo Fighters|Your Favorite Toy|2026|Window; Your Favorite Toy; Asking For A Friend
 # Mainstream Rock number ones, 2020–2026 (2026-12-24; docs/DATA.md §Genre charts)
-B*|Metallica|St. Anger|2003|All Within My Hands
 B|All Good Things|Machines|2017|For the Glory
 B|Bad Wolves|N.A.T.I.O.N.|2019|Sober; Killing Me Slowly
 B|AC/DC|POWER UP|2020|Shot in the Dark
-B|Breaking Benjamin|Aurora|2020|Far Away
+B*|Breaking Benjamin|Aurora|2020|Far Away
 B|Seether|Si Vis Pacem, Para Bellum|2020|Dangerous; Wasteland
 B*|Shinedown|Atlas Falls - Single|2020|Atlas Falls
 B|Corey Taylor|CMFT|2020|Black Eyes Blue
 B|Chris Cornell|No One Sings Like You Anymore, Vol. 1|2020|Patience
 B|Foo Fighters|Medicine At Midnight|2021|Shame Shame; Waiting On A War; Making A Fire
 B|Ayron Jones|Child Of The State|2021|Mercy
-B*|Papa Roach|Kill The Noise (Acoustic) - Single|2021|Kill The Noise (Acoustic)
 B|Chevelle|NIRATIAS|2021|Self Destructor
 B|Volbeat|Servant Of The Mind|2021|Wait A Minute My Girl; Shotgun Blues
 B|The Pretty Reckless|Death By Rock And Roll|2021|Only Love Can Save Me Now
@@ -5486,7 +5484,7 @@ B|Rise Against|Nowhere Generation|2021|Nowhere Generation
 B|Asking Alexandria|See What’s on the Inside|2021|Alone Again
 B|Shinedown|Planet Zero|2022|Planet Zero; A Symptom Of Being Human; Daylight
 B*|Godsmack|Lighting Up the Sky|2022|Surrender
-B|Papa Roach|Ego Trip|2022|Leave a Light On; Cut The Line; No Apologies
+B|Papa Roach|Ego Trip|2022|Leave a Light On; Cut The Line; No Apologies; Kill The Noise
 B|Three Days Grace|EXPLOSIONS|2022|Lifetime
 B|Disturbed|Divisive|2022|Unstoppable
 B|Ozzy Osbourne|Patient Number 9|2022|Patient Number 9
@@ -5511,7 +5509,6 @@ B|Pearl Jam|Dark Matter|2024|Dark Matter; Wreckage
 B|NOTHING MORE|CARNAL|2024|FREEFALL; IF IT DOESN’T HURT
 B|Wage War|STIGMA|2024|MAGNETIC
 B|Seether|The Surface Seems So Far|2024|Judas Mind
-B*|LINKIN PARK|Friendly Fire: A Cappella + Instrumental - Single|2024|Friendly Fire (A Cappella)
 B*|Daughtry|Pieces - Single|2024|Pieces
 B*|Halestorm & I Prevail|can u see me in the dark? - Single|2024|can u see me in the dark?
 B|Three Days Grace|Alienation|2025|Kill Me Fast; Mayday; Apologies
