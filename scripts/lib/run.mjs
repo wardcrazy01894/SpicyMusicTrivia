@@ -13,14 +13,12 @@
  */
 import {
   NO_COPY,
-  chartPage,
   dropKnown,
   inSeed,
   originalsOf,
   pickCopy,
   placeOf,
   rankAlbums,
-  readChart,
   rowsOf,
   settleEdition,
   songFile,
@@ -32,6 +30,7 @@ import {
   vetAlbum,
 } from './charts.mjs'
 import { albumLookups, notEmpty } from './lookups.mjs'
+import { CHARTS } from './number-ones.mjs'
 
 /** How many of a song's possible albums are looked up before giving up. */
 export const MAX_VETTED = 3
@@ -87,6 +86,8 @@ const message = (e) => String(e?.message ?? e)
  *   onYear(year)   after each year: the checkpoint
  *   wikiApi        where chart pages are asked for (the script's own tests
  *                  point it at a server of theirs)
+ *   source         which chart is read (CHARTS in number-ones.mjs; the
+ *                  year-end Hot 100 unless said)
  *   preflight      ask both canaries before anything else, and stop there if
  *                  either is not answered: a canary that has left the store
  *                  would otherwise make every absent song look like
@@ -105,6 +106,7 @@ export function createRun({
   onYear = () => {},
   wikiApi = WIKI_API,
   preflight = false,
+  source = CHARTS.hot100,
 }) {
   const run = {
     /** [{ year, status, why, problems, entries }] */
@@ -147,10 +149,13 @@ export function createRun({
 
   /** A year's chart: one of run.years' records. */
   async function chart(year) {
+    const page = source.page(year)
+    if (page === null)
+      return { year, status: 'absent', why: `no ${source.id} list for ${year}` }
     const got = await wiki.get(
-      `charts/wikipedia-${year}.json`,
+      source.file(year),
       `${wikiApi}?action=parse&prop=wikitext&format=json` +
-        `&formatversion=2&redirects=1&maxlag=5&page=${q(chartPage(year))}`,
+        `&formatversion=2&redirects=1&maxlag=5&page=${q(page)}`,
       {
         retry: (d) => ['maxlag', 'ratelimited'].includes(d?.error?.code),
         // An error answer (a list not written yet) is not kept: ask next run.
@@ -169,7 +174,7 @@ export function createRun({
         : { year, status: 'refused', why: `Wikipedia: ${code}` }
     }
     // The table only: the article's prose is never read.
-    return { year, status: 'ok', ...readChart(wikitext, year) }
+    return { year, status: 'ok', ...source.read(wikitext, year) }
   }
 
   /**

@@ -43,7 +43,9 @@ should print the short hash of `main`.
 
 **Which catalogue is live on which day.** The deploy also publishes
 `catalog-days.json` (docs/PLAN.md §A day's catalogue): a catalogue refresh
-is first played on the UTC day after next from its merge, and the
+is first played on the UTC day after next from its merge (but for the
+dated exceptions in `EARLY`, `scripts/lib/catalog-days.mjs`: 2026-12-24's
+refreshes, merged before 11PM US Eastern, were played on the 25th), and the
 catalogues still in use sit beside it in `catalogs/`. To see what is
 scheduled: `curl https://spicymusictrivia.com/catalog-days.json`. The step
 needs the repository's full history (`fetch-depth: 0` in the workflow) and

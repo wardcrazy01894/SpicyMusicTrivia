@@ -238,10 +238,43 @@ SEED_USER_AGENT='seed-from-charts/1.0 (you@example.org)' \
 
 (`caffeinate -i` keeps a Mac awake; the log is not for committing.)
 
+**Genre charts: `--chart alternative`, `--chart rock`.** The Hot 100 is
+where the catalogue began, and rock and alternative radio hits mostly never
+crossed over to it — in 2026-12 the 2010s had two rock albums. Wikipedia
+has no year-end lists for those charts, but it lists every song that
+reached **number one** on Billboard's Alternative Airplay (once Modern Rock
+Tracks, then Alternative Songs) and Mainstream Rock charts, a page a decade
+from the 1990s on (`CHARTS`, `readNumberOnes` in
+`scripts/lib/number-ones.mjs`; about 465 and 530 songs for 1990–2026).
+
+```bash
+npm run seed-from-charts -- --chart alternative --from 2000 --to 2009
+npm run seed-from-charts -- --chart rock --from 2000 --to 2009
+```
+
+- A song belongs to the year it FIRST reached number one. Its place in that
+  year (`2004 #2`) is its turn among the year's number ones, the most
+  weeks at the top first. So `--top 3` is a year's three longest runs. (The
+  pages also mark Billboard's number one of each year; it moves no rank —
+  it is often the mark of the year after the one the song is filed under —
+  and is kept on the entry as `top`.) The song still at number one as a
+  decade began is on two pages, and belongs to the earlier.
+- A genre chart writes to a file of its own, `data/candidates-<chart>.psv`
+  (the places of one chart mean nothing in another's file), merged into the
+  same way.
+- The tier it proposes is `E` only for a year's longest run, else `M` —
+  and an `M` there is a hit of its genre, usually a `B` in the seed. Which
+  few belong in the official daily is a person's call, as ever. `--report`
+  counts by the same rule.
+- A year the chart has no list for is `CHART NOT READ`, and a page whose
+  table gave no number one for a year, or a row without a song, an artist
+  or a year, is `CHART LOOKS WRONG`.
+
 **Sources — free, no key, no account.**
 
 - **Wikipedia**, through the MediaWiki API: the article
-  "Billboard Year-End Hot 100 singles of _year_", one call a year. Only the
+  "Billboard Year-End Hot 100 singles of _year_", one call a year (a genre
+  chart: its list of number ones, one call a decade). Only the
   table is read, and only its facts are kept — rank, title, artist. No
   article text is stored in the repository (the raw response stays in
   `data/raw/`, gitignored).
@@ -737,8 +770,9 @@ album can change upcoming lineups (never a game in progress — a started
 daily keeps its own lineup, as long as everything in it is still in the
 catalogue: removing or re-pinning an album resets a game in progress that
 was asking about it). A rebuild can merge at any hour: the deploy
-publishes it for the UTC day after next, and nobody's day in progress
-changes (PLAN §A day's catalogue).
+publishes it for the UTC day after next (the dated exceptions aside:
+2026-12-24's), and nobody's day in progress changes (PLAN §A day's
+catalogue).
 
 ## What is in, and what is left out (final as of 2026-12-04)
 

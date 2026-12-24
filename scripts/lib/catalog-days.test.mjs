@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LOCK_START, planDays } from './catalog-days.mjs'
+import { EARLY, LOCK_START, planDays } from './catalog-days.mjs'
 
 const c = (sha, date) => ({ sha, date })
 
@@ -147,5 +147,41 @@ describe('planDays (which catalogue each calendar day is played on)', () => {
     expect(() => planDays([c('a', 'yesterday')], { now: LOCK_START })).toThrow(
       /date/,
     )
+  })
+
+  it("the owner's exception of 2026-12-24: what merges before 11PM US Eastern is played the next day", () => {
+    expect(EARLY).toEqual([
+      {
+        since: '2026-12-24T00:00:00Z',
+        until: '2026-12-25T04:00:00Z',
+        from: '2026-12-25',
+      },
+    ])
+    const from = (date) => planDays([c('a', date)], { now: date })[0].from
+    // That afternoon, and the last minute before 11PM Eastern (04:00Z).
+    expect(from('2026-12-24T17:00:00Z')).toBe('2026-12-25')
+    expect(from('2026-12-25T03:59:59Z')).toBe('2026-12-25')
+    // From 11PM on, and the day before, the two days as ever.
+    expect(from('2026-12-25T04:00:00Z')).toBe('2026-12-27')
+    expect(from('2026-12-23T23:59:59Z')).toBe('2026-12-25')
+    expect(from('2026-12-26T12:00:00Z')).toBe('2026-12-28')
+    // Several that day share the one first day: only the last is played,
+    // and what was in effect before it is still published for the 24th.
+    expect(
+      planDays(
+        [
+          c('late', '2026-12-25T05:00:00Z'),
+          c('third', '2026-12-25T02:00:00Z'),
+          c('second', '2026-12-24T20:00:00Z'),
+          c('first', '2026-12-24T18:00:00Z'),
+          c('before', '2026-12-20T12:00:00Z'),
+        ],
+        { now: '2026-12-25T05:10:00Z' },
+      ),
+    ).toEqual([
+      { from: '2026-12-27', sha: 'late', file: 'catalog.json' },
+      { from: '2026-12-25', sha: 'third', file: 'catalogs/2026-12-25.json' },
+      { from: '2026-12-22', sha: 'before', file: 'catalogs/2026-12-22.json' },
+    ])
   })
 })

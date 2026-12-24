@@ -6,6 +6,11 @@
  *   npm run seed-from-charts -- --years 1984,2014 --top 25 --report
  *
  *   --from Y --to Y   the years to read (or --years Y,Y,…)
+ *   --chart NAME      which chart: hot100 (the year-end Hot 100, the default),
+ *                     alternative or rock — the songs that reached number one
+ *                     on Billboard's alternative and mainstream rock radio
+ *                     charts (lib/number-ones.mjs), 1990 on. A genre chart
+ *                     writes to data/candidates-NAME.psv
  *   --top N           only the top N of each year's list (default: all 100)
  *   --soundtracks     also take a soundtrack credited to the artist
  *   --report          print what the candidates would do to filtered dailies
@@ -15,7 +20,8 @@
  *                     rows in FILE.partial)
  *   --max-calls N     stop after N iTunes calls; run again to carry on
  *   --offline         cache only, no network        --refresh  ignore the cache
- *   --out FILE        where to write (default data/candidates.psv)
+ *   --out FILE        where to write (default data/candidates.psv; for a
+ *                     genre chart data/candidates-NAME.psv)
  *   --raw DIR         the cache (default data/raw)
  *   --seed FILE       the seed to compare with (default data/albums.psv);
  *                     read, never written
@@ -79,9 +85,7 @@ import { fileURLToPath } from 'node:url'
 import './lib/ts-imports.mjs'
 import { parseSeed } from './lib/catalog.mjs'
 import {
-  EASY_MIN_HITS,
   NO_COPY,
-  EASY_TOP_RANK,
   cellReport,
   dropKnown,
   formatCandidates,
@@ -96,6 +100,7 @@ import {
   tierOf,
 } from './lib/charts.mjs'
 import { ITUNES_POLICY, WIKI_POLICY, createFetcher } from './lib/fetcher.mjs'
+import { CHARTS, chartNamed } from './lib/number-ones.mjs'
 import { WIKI_API, createRun } from './lib/run.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -123,8 +128,19 @@ const soundtracks = flag('soundtracks')
 const replace = flag('replace')
 const top = whole('top', Infinity)
 const maxCalls = whole('max-calls', Infinity)
+const chart = chartNamed(option('chart'))
+if (!chart)
+  fail(
+    `--chart wants one of ${Object.keys(CHARTS).join(', ')}, got "${option('chart')}"`,
+  )
+const yearEnd = chart === CHARTS.hot100
 const RAW = path.resolve(root, option('raw') ?? 'data/raw')
-const outFile = path.resolve(root, option('out') ?? 'data/candidates.psv')
+// A genre chart's places ("2004#1") are its own: never the year-end file.
+const outFile = path.resolve(
+  root,
+  option('out') ??
+    (yearEnd ? 'data/candidates.psv' : `data/candidates-${chart.id}.psv`),
+)
 const rel = outFile.startsWith(root + path.sep)
   ? path.relative(root, outFile)
   : outFile
@@ -206,6 +222,7 @@ const { run, readYears, covered } = createRun({
   onYear: () => void writeOut('running'),
   wikiApi,
   preflight: true,
+  source: chart,
 })
 
 const span =
@@ -269,43 +286,59 @@ let replaced = false
  *  from a signal handler and a kill mid-write leaves the old file whole. */
 function writeOut(ending) {
   const now = standing(ending)
-  const easy = now.albums.filter((a) => tierOf(a) === 'E').length
+  const easy = now.albums.filter((a) => tierOf(a, chart.easy) === 'E').length
   const flagged = now.albums.filter(
-    (a) => a.notes?.length && tierOf({ ...a, notes: [] }) !== tierOf(a),
+    (a) =>
+      a.notes?.length &&
+      tierOf({ ...a, notes: [] }, chart.easy) !== tierOf(a, chart.easy),
   ).length
-  const text = formatCandidates(now.rows, [
-    'CANDIDATE albums, found by `npm run seed-from-charts` (docs/DATA.md).',
-    'Not the seed: nothing here is in the game. A row is moved to',
-    'data/albums.psv by hand, after a look, and only then built.',
-    '  tier | artist | album | year | hit songs | # where it comes from',
-    `tier: E when a song made the year-end top ${EASY_TOP_RANK} or ${EASY_MIN_HITS}+ songs charted, else M;`,
-    'M at most for a row noted "reissue of …" or "repackage? …": look before using it.',
-    'A star after the tier (E*, M*) is a SONGS-ONLY row: no studio album could',
-    'be matched ("songs only: <why>"), so the row names the record that carries',
-    'the hit — a single, a compilation — for the song games alone. The record is',
-    'never asked as an album.',
-    'A row noted "songs only: found by title…" was found by a search for the',
-    'title alone, on whatever copy by the act the store has; the note says so',
-    'when that copy is a remix, an edit, a re-recording or a live take.',
-    'The last field (best year-end rank, the iTunes collection matched, its',
-    'genre, "at": the chart place of each hit as year#rank, notes) is ignored',
-    'by the build.',
-    `Year-end charts read: ${span}` +
-      (top === Infinity ? '' : `, top ${top}`) +
-      (soundtracks ? ', soundtracks allowed' : '') +
-      `. ${count(now.albums.length, 'album')} (${easy} E, ${now.albums.length - easy} M)` +
-      ` and ${count(now.songs.length, 'songs-only row')}` +
-      (now.kept ? `, ${now.kept} of them kept from earlier runs` : '') +
-      '.',
-    ...(flagged
-      ? [`${flagged} would be E but for a reissue or repackage note.`]
-      : []),
-    ...now.status.notes,
-    ...now.status.lines,
-    // No rows, and nothing the seed parser reads: work for a person.
-    ...hitsToAddLines(now.adds),
-    ...noCopyLines(now.noCopy),
-  ])
+  const text = formatCandidates(
+    now.rows,
+    [
+      'CANDIDATE albums, found by `npm run seed-from-charts` (docs/DATA.md).',
+      'Not the seed: nothing here is in the game. A row is moved to',
+      'data/albums.psv by hand, after a look, and only then built.',
+      '  tier | artist | album | year | hit songs | # where it comes from',
+      ...(yearEnd
+        ? [
+            `tier: E when a song made the year-end top ${chart.easy.top} or ${chart.easy.minHits}+ songs charted, else M;`,
+          ]
+        : [
+            `A GENRE chart: every song here reached number one on it. A place "2004 #2"`,
+            `is the year the song first got there and its turn among that year's number`,
+            `ones, the most weeks at the top first.`,
+            `tier: E for a year's longest run, else M — and an M here is a hit of its genre:`,
+            'in the seed it is usually a B (easy for its decade or its genre);',
+          ]),
+      'M at most for a row noted "reissue of …" or "repackage? …": look before using it.',
+      'A star after the tier (E*, M*) is a SONGS-ONLY row: no studio album could',
+      'be matched ("songs only: <why>"), so the row names the record that carries',
+      'the hit — a single, a compilation — for the song games alone. The record is',
+      'never asked as an album.',
+      'A row noted "songs only: found by title…" was found by a search for the',
+      'title alone, on whatever copy by the act the store has; the note says so',
+      'when that copy is a remix, an edit, a re-recording or a live take.',
+      'The last field (best year-end rank, the iTunes collection matched, its',
+      'genre, "at": the chart place of each hit as year#rank, notes) is ignored',
+      'by the build.',
+      `${chart.label} read: ${span}` +
+        (top === Infinity ? '' : `, top ${top}`) +
+        (soundtracks ? ', soundtracks allowed' : '') +
+        `. ${count(now.albums.length, 'album')} (${easy} E, ${now.albums.length - easy} M)` +
+        ` and ${count(now.songs.length, 'songs-only row')}` +
+        (now.kept ? `, ${now.kept} of them kept from earlier runs` : '') +
+        '.',
+      ...(flagged
+        ? [`${flagged} would be E but for a reissue or repackage note.`]
+        : []),
+      ...now.status.notes,
+      ...now.status.lines,
+      // No rows, and nothing the seed parser reads: work for a person.
+      ...hitsToAddLines(now.adds),
+      ...noCopyLines(now.noCopy),
+    ],
+    chart.easy,
+  )
   const tmp = `${outFile}.${process.pid}.tmp`
   writeFileSync(tmp, text)
   replaced =
@@ -459,7 +492,12 @@ if (flag('report'))
       tier: a.t,
     }))
     const { albums: fresh } = standing('finished')
-    const rows = cellReport(fresh, inCatalog, { genreOf, genres: GENRES, need })
+    const rows = cellReport(fresh, inCatalog, {
+      genreOf,
+      genres: GENRES,
+      need,
+      easy: chart.easy,
+    })
     console.log('\n' + formatReport(rows, need))
     const other = fresh.filter((a) => genreOf(a.genre) === 'Other')
     if (other.length)

@@ -19,6 +19,13 @@ import { actKey, sameAct, sameTitle } from './match.mjs'
  */
 export const EASY_TOP_RANK = 10
 export const EASY_MIN_HITS = 2
+/**
+ * That rule as tierOf takes it. Another chart has its own (`easy` of a
+ * chart in number-ones.mjs): on a list of number ones every song is rank
+ * one of some week, so only the year's first is easy and a second hit says
+ * nothing.
+ */
+export const YEAR_END_EASY = { top: EASY_TOP_RANK, minHits: EASY_MIN_HITS }
 /** Fewer tracks than this is a single or an EP, not an album (as the build). */
 export const MIN_TRACKS = 5
 
@@ -129,7 +136,7 @@ function template(body) {
 }
 
 /** Wikitext without references, templates, links and emphasis. */
-function plainText(wikitext) {
+export function plainText(wikitext) {
   let s = wikitext
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<ref[^>]*\/>/gi, '')
@@ -150,7 +157,7 @@ function plainText(wikitext) {
 const tidy = (s) => s.replace(/\s+/g, ' ').trim()
 
 /** One table row → its cells: { text, rowspan }. */
-function cells(row) {
+export function cells(row) {
   const out = []
   for (const line of row.split('\n')) {
     const lead = line[0]
@@ -1061,12 +1068,13 @@ export function groupAlbums(picks) {
 const CAPPED = /^(reissue of|repackage)/
 
 /**
- * 'E' or 'M', by the rule at the top of this file — and never 'E' for a row
- * noted as a reissue or a repackage: a person decides what that one is.
+ * 'E' or 'M', by the rule at the top of this file (or `easy`, the rule of
+ * another chart: `{ top, minHits }`) — and never 'E' for a row noted as a
+ * reissue or a repackage: a person decides what that one is.
  */
-export function tierOf(album) {
+export function tierOf(album, easy = YEAR_END_EASY) {
   if (album.notes?.some((n) => CAPPED.test(n))) return 'M'
-  return album.bestRank <= EASY_TOP_RANK || album.hits.length >= EASY_MIN_HITS
+  return album.bestRank <= easy.top || album.hits.length >= easy.minHits
     ? 'E'
     : 'M'
 }
@@ -1204,7 +1212,7 @@ export function noCopyLines(entries) {
  * A songs-only row has a star after its tier ("M*", the tier being tierOf's
  * as for an album) and says why in its notes ("songs only: single").
  */
-export function formatCandidates(albums, header = []) {
+export function formatCandidates(albums, header = [], easy = YEAR_END_EASY) {
   const rows = [...albums]
     .sort(
       (a, b) =>
@@ -1216,7 +1224,7 @@ export function formatCandidates(albums, header = []) {
       const hits = a.hits.map((h) => field(h).replace(/;/g, ','))
       const more = hits.length > 1 ? `, ${hits.length} charting songs` : ''
       return [
-        tierOf(a) + (a.songsOnly ? '*' : ''),
+        tierOf(a, easy) + (a.songsOnly ? '*' : ''),
         field(a.artist),
         field(a.album),
         a.year,
@@ -1366,7 +1374,11 @@ export function mergeCandidates(existing, fresh, covered) {
  * `existing` is the live catalogue: [{ artist (id), year, genre (iTunes
  * label), tier }]. `genreOf` is the app's own grouping (src/lib/filter.ts).
  */
-export function cellReport(candidates, existing, { genreOf, genres, need }) {
+export function cellReport(
+  candidates,
+  existing,
+  { genreOf, genres, need, easy: rule = YEAR_END_EASY },
+) {
   const order = genres ?? [
     ...new Set([
       ...existing.map((x) => genreOf(x.genre)),
@@ -1403,7 +1415,7 @@ export function cellReport(candidates, existing, { genreOf, genres, need }) {
   for (const c of candidates) {
     // A songs-only row is no album: it adds to no album count.
     if (c.songsOnly) continue
-    const easy = tierOf(c) === 'E'
+    const easy = tierOf(c, rule) === 'E'
     for (const key of cellsOf(c)) {
       const cell = at(key)
       if (easy) {
