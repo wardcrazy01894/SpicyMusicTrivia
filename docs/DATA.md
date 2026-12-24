@@ -238,10 +238,41 @@ SEED_USER_AGENT='seed-from-charts/1.0 (you@example.org)' \
 
 (`caffeinate -i` keeps a Mac awake; the log is not for committing.)
 
+**Genre charts: `--chart alternative`, `--chart rock`.** The Hot 100 is
+where the catalogue began, and rock and alternative radio hits mostly never
+crossed over to it — in 2026-12 the 2010s had two rock albums. Wikipedia
+has no year-end lists for those charts, but it lists every song that
+reached **number one** on Billboard's Alternative Airplay (once Modern Rock
+Tracks, then Alternative Songs) and Mainstream Rock charts, a page a decade
+from the 1990s on (`CHARTS`, `readNumberOnes` in
+`scripts/lib/number-ones.mjs`; about 465 and 530 songs for 1990–2026).
+
+```bash
+npm run seed-from-charts -- --chart alternative --from 2000 --to 2009
+npm run seed-from-charts -- --chart rock --from 2000 --to 2009
+```
+
+- A song belongs to the year it FIRST reached number one. Its place in that
+  year (`2004 #2`) is its turn among the year's number ones: the song the
+  page marks as Billboard's number one of a whole year first, then the most
+  weeks at the top. So `--top 3` is a year's three biggest.
+- A genre chart writes to a file of its own, `data/candidates-<chart>.psv`
+  (the places of one chart mean nothing in another's file), merged into the
+  same way.
+- The tier it proposes is `E` only for a year's first, else `M` — and an
+  `M` there is a hit of its genre, usually a `B` in the seed. Which few
+  belong in the official daily is a person's call, as ever: Billboard's
+  number one of 2004 was "Megalomaniac", the song everybody knows from that
+  list "Boulevard of Broken Dreams".
+- A year the chart has no list for is `CHART NOT READ`, and a page whose
+  table gave no number one for a year, or a row without a song, an artist
+  or a year, is `CHART LOOKS WRONG`.
+
 **Sources — free, no key, no account.**
 
 - **Wikipedia**, through the MediaWiki API: the article
-  "Billboard Year-End Hot 100 singles of _year_", one call a year. Only the
+  "Billboard Year-End Hot 100 singles of _year_", one call a year (a genre
+  chart: its list of number ones, one call a decade). Only the
   table is read, and only its facts are kept — rank, title, artist. No
   article text is stored in the repository (the raw response stays in
   `data/raw/`, gitignored).

@@ -131,7 +131,9 @@ requirement, pinned by `src/App.render.test.tsx`.
   deploy publishes it for the UTC day after next, and each browser moves to
   it at its own midnight (PLAN §A day's catalogue; `planDays`,
   `pickCatalog`, `LEAD_DAYS`, `LOCK_START` — never shorten the lead or move
-  the lock casually). From its first day it changes upcoming lineups, as a
+  the lock casually; `EARLY` holds the owner's dated exceptions, 2026-12-24's
+  so far, and is never added to for a day that has begun where somebody
+  plays). From its first day it changes upcoming lineups, as a
   rebuild always has; a game someone has started keeps its own lineup.
   The lock begins at 1:30PM US Eastern on 2026-12-04: that one morning's
   refreshes were let through at once, with the boards already played that
@@ -160,6 +162,7 @@ npm run build
 npm run build-catalog                      # data pipeline (docs/DATA.md)
 npm run seed-from-charts -- --from Y --to Y  # candidate albums from chart lists
                                            # → data/candidates.psv, never the seed
+                                           # (--chart alternative|rock: number ones)
 npm run og-image                           # re-render public/og-image.png (OPERATIONS §Share image)
 npm run worker:dev / worker:migrate:local  # API worker on :8787, local D1
 npm run worker:migrate / worker:deploy     # production — by hand, never CI

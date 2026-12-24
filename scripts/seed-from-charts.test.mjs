@@ -428,6 +428,56 @@ describe('seed-from-charts, run', () => {
     ])
   }, 30_000)
 
+  it("reads a genre chart with --chart: a year's number ones, easy only for the year's first", () => {
+    const { 'charts/wikipedia-1984.json': _hot100, ...rest } = WHOLE
+    const box = sandbox({
+      ...rest,
+      'charts/wikipedia-alternative-2000s.json': {
+        parse: {
+          wikitext:
+            '{| class="wikitable"\n! Song !! Artist !! Reached number one !! Weeks at number one\n' +
+            '|-\n| "[[Zzyx Rivers]]" || [[Qvarn Harbors]] || {{dts|2004|01|03}} || 2\n' +
+            '|-\n| "[[Zzyx Lanterns]]" || [[Qvarn Harbors]] || {{dts|2004|02|07}} || 9\n' +
+            '|-\n| "[[Zzyx Ferry]]" || [[Wumpet Vell]] || {{dts|2004|03|06}} || 20\n' +
+            '|-\n| "[[Zzyx Later]]" || [[Qvarn Harbors]] || {{dts|2005|02|05}} || 1\n|}\n',
+        },
+      },
+    })
+    const got = runScript(box, '--years', '2004', '--chart', 'alternative')
+    expect(got.status).toBe(0)
+    // The year's turns go by weeks at the top: Ferry (20), Lanterns (9),
+    // Rivers (2). Two number ones on one album are no reason to call it
+    // easy — only the year's first would be — where a row of the year-end
+    // chart with these places would be an E twice over.
+    expect(rowsOf(box.out)).toEqual([
+      'M|Qvarn Harbors|Harborlight|1983|Zzyx Lanterns; Zzyx Rivers|# 2004 #2, 2 charting songs; itunes 7; genre Pop; at 2004#2 2004#3',
+    ])
+    const text = readFileSync(box.out, 'utf8')
+    expect(text).toMatch(
+      /^# A GENRE chart: every song here reached number one/m,
+    )
+    expect(text).toMatch(
+      /^# Alternative number ones read: 2004\. 1 album \(0 E, 1 M\)/m,
+    )
+    expect(got.stdout).toMatch(/COMPLETE/)
+  })
+
+  it('refuses a chart it does not know', () => {
+    const box = sandbox(WHOLE)
+    const got = spawnSync(
+      process.execPath,
+      [script, '--offline', '--raw', box.raw, '--years', '2004'].concat([
+        '--chart',
+        'polka',
+      ]),
+      { encoding: 'utf8' },
+    )
+    expect(got.status).toBe(2)
+    expect(got.stderr).toMatch(
+      /--chart wants one of hot100, alternative, rock, got "polka"/,
+    )
+  })
+
   it('refuses to take SEED_WIKI_API anywhere but this machine', () => {
     for (const elsewhere of [
       'https://example.org/w/api.php',

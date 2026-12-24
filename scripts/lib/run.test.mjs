@@ -13,6 +13,7 @@ import {
   SAME_ERROR_STOP,
   createRun,
 } from './run.mjs'
+import { CHARTS } from './number-ones.mjs'
 
 const POLICY = {
   gapMs: 1000,
@@ -195,6 +196,7 @@ function harness(net, options = {}) {
     say: (line) => lines.push(line),
     onYear: options.onYear,
     preflight: options.preflight,
+    source: options.source,
   })
   const searchesOf = (byTitle) => (title) =>
     asked.filter(
@@ -1014,5 +1016,68 @@ describe('a song no album and no record was found for', () => {
     })
     await h.readYears([1984])
     expect(two(h)).toMatchObject({ album: { collectionId: 45 } })
+  })
+})
+
+describe('a run over a genre chart', () => {
+  /** A decade's number ones: [title, date, weeks]. */
+  const numberOnes = (rows) => ({
+    parse: {
+      wikitext:
+        '{| class="wikitable"\n! Song !! Artist !! Reached number one !! Weeks at number one\n' +
+        rows
+          .map(
+            ([t, date, weeks]) =>
+              `|-\n! scope="row"| "[[${t}]]"\n| [[${ACT}]]\n| {{dts|format=mdy|${date}}}\n| ${weeks}\n`,
+          )
+          .join('') +
+        '|}\n',
+    },
+  })
+  const DECADE = numberOnes([
+    ['Zzyx One', '2004|01|03', 2],
+    ['Zzyx Two', '2004|02|07', 9],
+    ['Zzyx Three', '2005|03|05', 4],
+    ['Zzyx Four', '2005|06|04', 1],
+  ])
+  const net = { ...NET, charts: { 2000: DECADE } }
+
+  it("reads a year's number ones off the decade's page, and the page once for all its years", async () => {
+    const h = harness(net, { source: CHARTS.alternative })
+    await h.readYears([2004, 2005])
+    expect(h.run.years).toMatchObject([
+      { year: 2004, status: 'ok', problems: [] },
+      { year: 2005, status: 'ok', problems: [] },
+    ])
+    // The most weeks at the top first, within each year.
+    expect(titles(h.run.picks)).toEqual([
+      'Zzyx Two',
+      'Zzyx One',
+      'Zzyx Three',
+      'Zzyx Four',
+    ])
+    expect([...h.covered()].sort()).toEqual([
+      '2004#1',
+      '2004#2',
+      '2005#1',
+      '2005#2',
+    ])
+    expect(h.asked.filter((a) => a.url.includes('wikipedia'))).toHaveLength(1)
+    expect([...h.files.keys()]).toContain(
+      '/raw/charts/wikipedia-alternative-2000s.json',
+    )
+    expect(decodeURIComponent(h.asked[0].url)).toContain(
+      'page=List of Billboard Modern Rock Tracks number ones of the 2000s',
+    )
+  })
+
+  it('does not ask Wikipedia for a year the chart has no list for', async () => {
+    const h = harness(net, { source: CHARTS.alternative })
+    await h.readYears([1975])
+    expect(h.run.years).toEqual([
+      { year: 1975, status: 'absent', why: 'no alternative list for 1975' },
+    ])
+    expect(h.asked).toEqual([])
+    expect(h.status().complete).toBe(false)
   })
 })

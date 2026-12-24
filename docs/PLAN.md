@@ -527,7 +527,16 @@ Eastern on 2026-12-04).
   never fail it: a commit is taken to have merged no earlier than anything
   older, so a refresh can only wait longer. What merged before the
   lock began (`LOCK_START`) is in effect at once.
-- **The one exception: 2026-12-04, and its pins** (`src/lib/pins.ts`). The
+- **A second exception: 2026-12-24** (`EARLY` in
+  `scripts/lib/catalog-days.mjs`). The owner's call that day, while the
+  rock and alternative number ones were being added: a refresh merged
+  before 11PM US Eastern (04:00 UTC on the 25th) is first played on the
+  25th, a day early. Every player was in the Americas, where the 25th had
+  begun nowhere by then; for a player east of there it was under way, and
+  that day's lineups could change under them — the price, and why it is a
+  dated exception and not the rule. No pins: no day that had begun for a
+  player was touched. From 11PM on, the two days as ever.
+- **The first exception: 2026-12-04, and its pins** (`src/lib/pins.ts`). The
   lock was first set for 8AM that day. The owner then made the whole day an
   exception — the catalogue was growing by a third and almost nobody was
   playing — so its refreshes took effect as they deployed. `LOCK_START`

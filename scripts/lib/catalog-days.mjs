@@ -25,6 +25,35 @@ export const LOCK_START = '2026-12-04T18:30:00Z'
 /** How many UTC days after its merge a refresh is first played. */
 export const LEAD_DAYS = 2
 
+/**
+ * The owner's exceptions to the lead, each for a stretch of one day: a
+ * refresh merged from `since` up to `until` is first played on `from`.
+ *
+ * 2026-12-24 (the owner's call, that day): what merges before 11PM US
+ * Eastern is played on the 25th, a day early. Every player was in the
+ * Americas, where the 25th had begun nowhere by then — the deploy has the
+ * hour to midnight Eastern to finish. For a player east of there the 25th
+ * was under way, and its lineups could change under them: the price, and
+ * why this is a dated exception and not the rule. Never add one for a day
+ * that has begun where somebody plays, and never edit one that has passed
+ * (the deploy works every version's day out anew from the history).
+ */
+export const EARLY = [
+  {
+    since: '2026-12-24T00:00:00Z',
+    until: '2026-12-25T04:00:00Z',
+    from: '2026-12-25',
+  },
+]
+
+/** The day a refresh merged at `at` (ms) is first played, the lock aside. */
+function firstDay(at) {
+  const early = EARLY.find(
+    (e) => at >= Date.parse(e.since) && at < Date.parse(e.until),
+  )
+  return early ? early.from : utcDay(at + LEAD_DAYS * DAY_MS)
+}
+
 /** A date before any day played: "in effect at once". */
 const ALWAYS = '2026-12-01'
 
@@ -73,7 +102,7 @@ export function planDays(
   }
   const versions = []
   for (const { sha, at } of merged) {
-    const from = at < lockMs ? ALWAYS : utcDay(at + LEAD_DAYS * DAY_MS)
+    const from = at < lockMs ? ALWAYS : firstDay(at)
     if (versions.at(-1)?.from === from) continue
     versions.push({
       from,
