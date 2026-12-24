@@ -132,7 +132,7 @@ E|Coldplay|Parachutes|2000|Yellow; Trouble
 E|Coldplay|Viva la Vida or Death and All His Friends|2008|Viva la Vida; Violet Hill
 E|The Killers|Hot Fuss|2004|Mr. Brightside; Somebody Told Me; All These Things That I've Done
 E|Linkin Park|Hybrid Theory|2000|In the End; Crawling; One Step Closer
-E|Linkin Park|Meteora|2003|Numb; Somewhere I Belong; Faint; Breaking the Habit
+E|Linkin Park|Meteora|2003|Numb; Somewhere I Belong; Faint; Breaking the Habit; -Lying from You
 E|blink-182|Enema of the State|1999|All the Small Things; What's My Age Again?; Adam's Song
 E|Foo Fighters|The Colour and the Shape|1997|Everlong; My Hero; Monkey Wrench
 B|Radiohead|OK Computer|1997|Karma Police; Paranoid Android; No Surprises
@@ -251,7 +251,7 @@ B|Sheryl Crow|Tuesday Night Music Club|1993|All I Wanna Do; Strong Enough
 B|Céline Dion|Falling into You|1996|Because You Loved Me; It's All Coming Back to Me Now; All By Myself
 B|Santana|Supernatural|1999|Smooth; Maria Maria
 B|Creed|Human Clay|1999|Higher; With Arms Wide Open
-B|Nickelback|Silver Side Up|2001|How You Remind Me; Too Bad
+B|Nickelback|Silver Side Up|2001|+How You Remind Me; Too Bad
 E|Evanescence|Fallen|2003|Bring Me to Life; My Immortal; Going Under
 B|Norah Jones|Come Away with Me|2002|Don't Know Why; Come Away with Me
 B|John Mayer|Continuum|2006|Waiting on the World to Change; Gravity; Slow Dancing in a Burning Room
@@ -263,7 +263,7 @@ H|Vampire Weekend|Vampire Weekend|2008|A-Punk; Oxford Comma
 B|MGMT|Oracular Spectacular|2007|Kids; Electric Feel; Time to Pretend
 B|Foster the People|Torches|2011|Pumped Up Kicks; Helena Beat
 B|The Black Keys|El Camino|2011|Lonely Boy; Gold on the Ceiling
-B|Kings of Leon|Only by the Night|2008|Use Somebody; Sex on Fire
+B|Kings of Leon|Only by the Night|2008|+Use Somebody; Sex on Fire; Notion
 E|twenty one pilots|Blurryface|2015|Stressed Out; Ride; Tear in My Heart
 B|Lizzo|Cuz I Love You|2019|Juice; Tempo
 E|Doja Cat|Planet Her|2021|Kiss Me More; Woman; Need to Know; -You Right; -Get Into It (Yuh)
@@ -329,7 +329,7 @@ B|Jimmy Eat World|Bleed American|2001|The Middle; Sweetness
 B|Sum 41|All Killer No Filler|2001|Fat Lip; In Too Deep
 B|The Offspring|Americana|1998|Pretty Fly (For a White Guy); Why Don't You Get a Job?; The Kids Aren't Alright
 B|System of a Down|Toxicity|2001|Chop Suey!; Toxicity; Aerials
-H|Incubus|Make Yourself|1999|Drive; Pardon Me
+H|Incubus|Make Yourself|1999|+Drive; Pardon Me
 B|The Fray|How to Save a Life|2005|How to Save a Life; Over My Head (Cable Car)
 B|OneRepublic|Dreaming Out Loud|2007|Apologize; Stop and Stare
 B|Train|Drops of Jupiter|2001|Drops of Jupiter
@@ -551,9 +551,9 @@ B|Dido|No Angel|1999|Thank You; Here with Me
 E|U2|All That You Can't Leave Behind|2000|Beautiful Day; Elevation; Walk On
 E|Bon Jovi|Crush|2000|It's My Life; Thank You for Loving Me
 E|Red Hot Chili Peppers|By the Way|2002|By the Way; Can't Stop; The Zephyr Song
-B|Red Hot Chili Peppers|Stadium Arcadium|2006|Dani California; Snow (Hey Oh); Tell Me Baby
-B|Foo Fighters|In Your Honor|2005|Best of You; DOA
-B|Foo Fighters|Echoes, Silence, Patience & Grace|2007|The Pretender; Long Road to Ruin
+B|Red Hot Chili Peppers|Stadium Arcadium|2006|+Dani California; Snow (Hey Oh); Tell Me Baby
+B|Foo Fighters|In Your Honor|2005|+Best of You; DOA
+B|Foo Fighters|Echoes, Silence, Patience & Grace|2007|+The Pretender; Long Road to Ruin; +Let It Die
 B|Missy Elliott|Miss E... So Addictive|2001|Get Ur Freak On; One Minute Man
 B|Aaliyah|Aaliyah|2001|Rock the Boat; More Than a Woman; We Need a Resolution; Try Again
 E|Destiny's Child|Survivor|2001|Survivor; Bootylicious; Independent Women, Pt. 1
@@ -570,7 +570,7 @@ E|Coldplay|X&Y|2005|Fix You; -Speed of Sound; Talk
 B|The Killers|Sam's Town|2006|When You Were Young; Read My Mind
 B|blink-182|Take Off Your Pants and Jacket|2001|The Rock Show; First Date; Stay Together for the Kids
 B|blink-182|blink-182|2003|I Miss You; Feeling This
-B|Linkin Park|Minutes to Midnight|2007|What I've Done; Bleed It Out; Shadow of the Day
+B|Linkin Park|Minutes to Midnight|2007|+What I've Done; Bleed It Out; Shadow of the Day
 B|Fall Out Boy|Infinity on High|2007|This Ain't a Scene, It's an Arms Race; Thnks fr th Mmrs
 B|Paramore|brand new eyes|2009|The Only Exception; Ignorance
 B|Avril Lavigne|Under My Skin|2004|My Happy Ending; Don't Tell Me
@@ -597,7 +597,7 @@ B|Natasha Bedingfield|Unwritten|2004|Unwritten; These Words
 B|Vanessa Carlton|Be Not Nobody|2002|A Thousand Miles; Ordinary Day
 B|Michelle Branch|The Spirit Room|2001|Everywhere; All You Wanted
 E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; -Far Away; -Savin' Me; -If Everyone Cared
-B|3 Doors Down|The Better Life|2000|Kryptonite; Loser; Be Like That
+B|3 Doors Down|The Better Life|2000|+Kryptonite; Loser; Be Like That
 B|Lifehouse|No Name Face|2000|Hanging by a Moment; Sick Cycle Carousel
 B|Hoobastank|The Reason|2003|The Reason; Same Direction
 B|The All-American Rejects|Move Along|2005|Move Along; Dirty Little Secret; It Ends Tonight
@@ -608,7 +608,7 @@ H|Death Cab for Cutie|Plans|2005|I Will Follow You into the Dark; Soul Meets Bod
 B|Muse|Black Holes and Revelations|2006|Supermassive Black Hole; Starlight; Knights of Cydonia
 B|Queens of the Stone Age|Songs for the Deaf|2002|No One Knows; Go with the Flow
 B|Audioslave|Audioslave|2002|Like a Stone; Cochise
-B|Jet|Get Born|2003|Are You Gonna Be My Girl; Look What You've Done
+B|Jet|Get Born|2003|Are You Gonna Be My Girl; Look What You've Done; Cold Hard Bitch
 B|Gnarls Barkley|St. Elsewhere|2006|Crazy; Smiley Faces
 E|Nelly|Nellyville|2002|Hot in Herre; Dilemma; Air Force Ones
 B|Eminem|Encore|2004|Just Lose It; Mockingbird; Like Toy Soldiers
@@ -864,10 +864,10 @@ B|Martina McBride|Evolution|1997|A Broken Wing; Wrong Again
 M|Clint Black|Killin' Time|1989|Killin' Time; A Better Man
 # 2000s
 B|The White Stripes|White Blood Cells|2001|Fell in Love with a Girl; Hotel Yorba
-B|Foo Fighters|One by One|2002|All My Life; Times Like These
+B|Foo Fighters|One by One|2002|+All My Life; Times Like These
 B|Incubus|Morning View|2001|Wish You Were Here; Nice to Know You
-B|Staind|Break the Cycle|2001|It's Been Awhile; Outside
-B|Puddle of Mudd|Come Clean|2001|Blurry; She Hates Me
+B|Staind|Break the Cycle|2001|+It's Been Awhile; Outside
+B|Puddle of Mudd|Come Clean|2001|+Blurry; She Hates Me
 E|Papa Roach|Infest|2000|Last Resort; Broken Home
 B|Limp Bizkit|Chocolate Starfish and the Hot Dog Flavored Water|2000|Rollin' (Air Raid Vehicle); My Way; Take a Look Around
 E|Disturbed|The Sickness|2000|Down with the Sickness; Stupify
@@ -1858,7 +1858,7 @@ E|Bruno Mars|The Romantic|2026|I Just Might; Risk It All
 E|Kehlani|Kehlani|2026|Folded
 B|STELLA LEFTY|Is This Heaven? (Extended)|2026|Boston
 E|Olivia Rodrigo|you seem pretty sad for a girl so in love|2026|drop dead; stupid song; the cure
-E|Drake|ICEMAN|2026|Janice STFU; -Ran To Atlanta; -National Treasures; -2 Hard 4 The Radio; -Whisper My Name
+E|Drake|ICEMAN|2026|Janice STFU; -Ran To Atlanta; -National Treasures; -2 Hard 4 The Radio; -Whisper My Name; -Shabang
 E|Luke Combs|The Way I Am|2026|Be By You; Sleepless in a Hotel Room; -Rethink Some Things; -Days Like These
 E|Ariana Grande|petal|2026|hate that i made you love me
 E|RAYE|THIS MUSIC MAY CONTAIN HOPE.|2026|WHERE IS MY HUSBAND!
@@ -2459,7 +2459,7 @@ B|Travis Tritt|Down the Road I Go|2000|It's a Great Day to Be Alive
 B|Debelah Morgan|Dance With Me|2000|Dance With Me
 B|Sammie|From the Bottom to the Top|2000|I Like It
 B|Bow Wow|Beware of Dog|2000|Bounce With Me
-B|Fuel|Something Like Human|2000|Hemorrhage (In My Hands)
+B|Fuel|Something Like Human|2000|+Hemorrhage (In My Hands)
 B*|Lenny Kravitz|I'll Be Waiting - EP|2000|Again
 B*|LeAnn Rimes|I Need You|2000|I Need You; Can't Fight the Moonlight
 B*|Next|Platinum & Gold Collection: Next|2000|Wifey
@@ -2542,7 +2542,7 @@ B|JAŸ-Z|The Blueprint 2: The Gift & the Curse|2002|03' Bonnie & Clyde; Excuse M
 B|N.O.R.E.|God's Favorite|2002|Nothin'
 B|Snoop Dogg|Paid Tha Cost to Be Da Bo$$|2002|Beautiful
 B|Musiq Soulchild|Juslisen|2002|Halfcrazy
-B|Trapt|Trapt|2002|Headstrong
+B|Trapt|Trapt|2002|+Headstrong
 B|Big Tymers|Hood Rich|2002|Still Fly (Edited)
 B|Jason Mraz|Waiting for My Rocket to Come|2002|The Remedy (I Won't Worry)
 B|Santana|Shaman|2002|Why Don't You & I; The Game of Love
@@ -2659,7 +2659,7 @@ E|The Pussycat Dolls|PCD|2005|Don't Cha; Buttons; Stickwitu; -Beep
 B|Lifehouse|Lifehouse|2005|You and Me
 B|Missy Elliott|The Cookbook|2005|Lose Control
 E|Rihanna|Music of the Sun|2005|Pon de Replay
-B|Weezer|Make Believe|2005|Beverly Hills
+B|Weezer|Make Believe|2005|Beverly Hills; Perfect Situation
 B|Rob Thomas|Something To Be|2005|Lonely No More
 B|Will Smith|Lost and Found|2005|Switch
 B|Bow Wow|Wanted|2005|Let Me Hold You; Like You
@@ -2828,7 +2828,7 @@ B|Colbie Caillat|Breakthrough|2009|Fallin' for You
 B|Fabolous|Loso's Way|2009|Throw It In the Bag
 B|Asher Roth|Asleep In the Bread Aisle|2009|I Love College
 B|Jason Aldean|Wide Open|2009|Big Green Tractor
-E|Green Day|21st Century Breakdown|2009|21 Guns
+E|Green Day|21st Century Breakdown|2009|21 Guns; -Know Your Enemy
 B|The-Dream|Love Vs Money|2009|Rockin' That Thang (Edited)
 B|Brad Paisley|American Saturday Night|2009|Then
 B|Rob Thomas|Cradlesong|2009|Her Diamonds
@@ -2838,7 +2838,7 @@ B|Jim Jones|Pray IV Reign|2009|Pop Champagne
 B|Maxwell|BLACKsummers'night|2009|Pretty Wings (Uncut)
 E*|Miley Cyrus|Hannah Montana: The Movie (Original Motion Picture Soundtrack)|2009|The Climb
 E*|Drake|So Far Gone|2009|Best I Ever Had
-B*|LINKIN PARK|New Divide - EP|2009|New Divide
+B*|LINKIN PARK|New Divide - EP|2009|+New Divide
 B|P!nk|Can't Take Me Home|2000|There You Go; Most Girls
 B|Lady A|Lady Antebellum|2008|I Run to You
 # --- The 2000s chart songs the script missed, found by hand (2026-12) ---
@@ -5200,3 +5200,42 @@ B*|Donna Fargo|The Best Of Donna Fargo|1973|Funny Face
 B*|Glenn Medeiros|Nothing's Gonna Change My Love for You|1987|Nothing's Gonna Change My Love for You
 B|Counting Crows|Hard Candy|2002|Big Yellow Taxi; American Girls
 B|Joni Mitchell|Ladies of the Canyon|1970|Big Yellow Taxi; Woodstock; The Circle Game
+# Alternative number ones, 2000–2009 (2026-12-24; docs/DATA.md §Genre charts)
+B*|Alien Ant Farm|Smooth Criminal - Single|2001|Smooth Criminal
+B|Unwritten Law|Elva|2001|Seein' Red
+B|P.O.D.|Satellite|2001|Youth of the Nation
+B*|Nirvana|Nirvana|2002|You Know You're Right
+B|Saliva|Back Into Your System|2002|Always
+B|Chevelle|Wonder What's Next|2002|Send the Pain Below
+B|Staind|14 Shades of Grey|2003|So Far Away
+B|Three Days Grace|Three Days Grace|2003|Just Like You
+B|A Perfect Circle|Thirteenth Step|2003|Weak and Powerless
+B|The Offspring|Splinter|2003|Hit That
+B|Jane's Addiction|Strays|2003|Just Because
+B|Velvet Revolver|Contraband|2004|Slither
+B|U2|How to Dismantle an Atomic Bomb|2004|Vertigo
+B|Beastie Boys|To the 5 Boroughs|2004|Ch-Check It Out
+B|Lostprophets|Start Something|2004|Last Train Home
+B*|311|50 First Dates (Love Songs from the Original Motion Picture)|2004|Love Song
+B|Jimmy Eat World|Futures|2004|Pain
+B|Nine Inch Nails|With Teeth|2005|The Hand That Feeds; Every Day Is Exactly the Same
+B|Audioslave|Out of Exile|2005|Be Yourself
+B|Thirty Seconds to Mars|A Beautiful Lie|2005|From Yesterday
+B|Beck|Guero|2005|E-Pro
+B|System of a Down|Hypnotize|2005|Hypnotize
+B|10 Years|The Autumn Effect|2005|Wasteland
+B|AFI|Decemberunderground|2006|Miss Murder
+B|Incubus|Light Grenades|2006|Anna Molly; Love Hurts
+B|Pearl Jam|Pearl Jam|2006|World Wide Suicide
+B|The Raconteurs|Broken Boy Soldiers|2006|Steady, As She Goes
+B|Seether|Finding Beauty In Negative Spaces|2007|Fake It; Rise Above This
+B|The White Stripes|Icky Thump|2007|Icky Thump
+B|Nine Inch Nails|Year Zero|2007|Survivalism
+B|Puddle of Mudd|Famous|2007|Psycho
+B|The Offspring|Rise and Fall, Rage and Grace|2008|+You're Gonna Go Far, Kid
+B|Staind|The Illusion of Progress|2008|Believe
+B|Anberlin|New Surrender|2008|Feel Good Drag
+B|Muse|The Resistance|2009|+Uprising
+B|Silversun Pickups|Swoon|2009|Panic Switch
+B|Alice in Chains|Black Gives Way To Blue|2009|Check My Brain
+B|Weezer|Weezer (Red Album)|2008|+Pork and Beans

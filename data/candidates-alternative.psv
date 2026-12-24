@@ -1,0 +1,73 @@
+# CANDIDATE albums, found by `npm run seed-from-charts` (docs/DATA.md).
+# Not the seed: nothing here is in the game. A row is moved to
+# data/albums.psv by hand, after a look, and only then built.
+#   tier | artist | album | year | hit songs | # where it comes from
+# A GENRE chart: every song here reached number one on it. A place "2004 #2"
+# is the year the song first got there and its turn among that year's number
+# ones, the most weeks at the top first.
+# tier: E for a year's longest run, else M — and an M here is a hit of its genre:
+# in the seed it is usually a B (easy for its decade or its genre);
+# M at most for a row noted "reissue of …" or "repackage? …": look before using it.
+# A star after the tier (E*, M*) is a SONGS-ONLY row: no studio album could
+# be matched ("songs only: <why>"), so the row names the record that carries
+# the hit — a single, a compilation — for the song games alone. The record is
+# never asked as an album.
+# A row noted "songs only: found by title…" was found by a search for the
+# title alone, on whatever copy by the act the store has; the note says so
+# when that copy is a remix, an edit, a re-recording or a live take.
+# The last field (best year-end rank, the iTunes collection matched, its
+# genre, "at": the chart place of each hit as year#rank, notes) is ignored
+# by the build.
+# Alternative number ones read: 2000–2009. 36 albums (1 E, 35 M) and 6 songs-only rows.
+# GONE FROM THE STORE: 1 album a search named has no record on iTunes any more — Get Born (itunes 2859605). The song went to the next album the search named, if there was one.
+# hits to add to rows already in the seed: 6
+#   Weezer | Weezer (Blue Album): Pork and Beans (2008 #1)
+#   Green Day | 21st Century Breakdown: Know Your Enemy (2009 #3)
+#   Weezer | Make Believe: Perfect Situation (2006 #5)
+#   Foo Fighters | Echoes, Silence, Patience & Grace: Let It Die (2008 #6)
+#   Linkin Park | Meteora: Lying from You (2004 #8)
+#   Kings of Leon | Only by the Night: Notion (2009 #10)
+# no copy by the act in the store: 1
+#   2005 #3 Nine Inch Nails — Only
+M*|Incubus|Live in Malaysia 2004|1983|Megalomaniac|# 2004 #2; itunes 163355854; genre Alternative; at 2004#2; songs only: found by title, a live take (no studio copy in the store)
+M|Pearl Jam|Ten Redux|1991|Brother|# 2009 #7; itunes 685575665; genre Rock; at 2009#7; reissue of Ten
+M*|Green Day|Holiday - Single|2000|Minority [Sept. 21, 2004 - Irving Plaza, NY]|# 2000 #5; itunes 106131134; genre Alternative; at 2000#5; songs only: found by title, a live take (no studio copy in the store)
+M*|Alien Ant Farm|Smooth Criminal - Single|2001|Smooth Criminal|# 2001 #5; itunes 406253452; genre Hard Rock; at 2001#5; songs only: soundtrack
+M|Unwritten Law|Elva|2001|Seein' Red|# 2002 #5; itunes 1440908350; genre Rock; at 2002#5; year from an earlier edition (itunes 1443822824)
+M|P.O.D.|Satellite|2001|Youth of the Nation|# 2002 #9; itunes 300206574; genre Hard Rock; at 2002#9
+M*|Nirvana|Nirvana|2002|You Know You're Right|# 2002 #6; itunes 1413920644; genre Alternative; at 2002#6; songs only: compilation
+M|Saliva|Back Into Your System|2002|Always|# 2003 #12; itunes 1422924587; genre Rock; at 2003#12
+M|Chevelle|Wonder What's Next|2002|Send the Pain Below|# 2003 #13; itunes 270139029; genre Hard Rock; at 2003#13
+M|Staind|14 Shades of Grey|2003|So Far Away|# 2003 #2; itunes 1291016; genre Hard Rock; at 2003#2
+M*|Jet|Are You Gonna Be My Girl|2003|Cold Hard Bitch|# 2004 #7; itunes 1388350872; genre Rock; at 2004#7; songs only: gone from the store
+M|Three Days Grace|Three Days Grace|2003|Just Like You|# 2004 #9; itunes 298376467; genre Hard Rock; at 2004#9
+M|A Perfect Circle|Thirteenth Step|2003|Weak and Powerless|# 2003 #11; itunes 723637755; genre Hard Rock; at 2003#11
+M|The Offspring|Splinter|2003|Hit That|# 2004 #12; itunes 1440891317; genre Rock; at 2004#12
+M|Jane's Addiction|Strays|2003|Just Because|# 2003 #14; itunes 716406320; genre Rock; at 2003#14
+M|Velvet Revolver|Contraband|2004|Slither|# 2004 #4; itunes 283567566; genre Hard Rock; at 2004#4
+M|U2|How to Dismantle an Atomic Bomb|2004|Vertigo|# 2004 #6; itunes 1440891249; genre Rock; at 2004#6
+M|Beastie Boys|To the 5 Boroughs|2004|Ch-Check It Out|# 2004 #11; itunes 724223066; genre Hip-Hop/Rap; at 2004#11
+M|Lostprophets|Start Something|2004|Last Train Home|# 2004 #14; itunes 430477027; genre Alternative; at 2004#14
+M*|311|50 First Dates (Love Songs from the Original Motion Picture)|2004|Love Song|# 2004 #15; itunes 79574240; genre Soundtrack; at 2004#15; songs only: soundtrack
+M|Jimmy Eat World|Futures|2004|Pain|# 2004 #17; itunes 1454825406; genre Alternative; at 2004#17
+M|Nine Inch Nails|With Teeth|2005|The Hand That Feeds; Every Day Is Exactly the Same|# 2005 #5, 2 charting songs; itunes 1440851583; genre Alternative; at 2005#5 2006#6
+M|Audioslave|Out of Exile|2005|Be Yourself|# 2005 #6; itunes 1440715095; genre Hard Rock; at 2005#6
+M|Thirty Seconds to Mars|A Beautiful Lie|2005|From Yesterday|# 2007 #6; itunes 1440839104; genre Rock; at 2007#6
+M|Beck|Guero|2005|E-Pro|# 2005 #8; itunes 1440809859; genre Rock; at 2005#8
+M|System Of A Down|Hypnotize|2005|Hypnotize|# 2006 #11; itunes 159457194; genre Hard Rock; at 2006#11
+M|10 Years|The Autumn Effect|2005|Wasteland|# 2006 #12; itunes 6813821038; genre Rock; at 2006#12
+M|AFI|Decemberunderground|2006|Miss Murder|# 2006 #3; itunes 1440776526; genre Rock; at 2006#3
+M|Incubus|Light Grenades|2006|Anna Molly; Love Hurts|# 2006 #4, 2 charting songs; itunes 204285054; genre Rock; at 2006#4 2009#5
+M|Pearl Jam|Pearl Jam|2006|World Wide Suicide|# 2006 #8; itunes 220206594; genre Alternative; at 2006#8
+M|The Raconteurs|Broken Boy Soldiers|2006|Steady, As She Goes|# 2006 #13; itunes 1552875310; genre Rock; at 2006#13
+M|Seether|Finding Beauty In Negative Spaces|2007|Fake It|# 2008 #3; itunes 1440772813; genre Hard Rock; at 2008#3
+M|The White Stripes|Icky Thump|2007|Icky Thump|# 2007 #5; itunes 1533513464; genre Alternative; at 2007#5
+M|Nine Inch Nails|Year Zero|2007|Survivalism|# 2007 #7; itunes 1440826538; genre Alternative; at 2007#7
+M|Puddle of Mudd|Famous|2007|Psycho|# 2008 #8; itunes 1440772112; genre Rock; at 2008#8
+M|The Offspring|Rise and Fall, Rage and Grace|2008|You're Gonna Go Far, Kid|# 2008 #2; itunes 1443721175; genre Rock; at 2008#2
+M|Staind|The Illusion of Progress|2008|Believe|# 2008 #7; itunes 287413565; genre Hard Rock; at 2008#7
+M|Anberlin|New Surrender|2008|Feel Good Drag|# 2009 #8; itunes 1443744986; genre Alternative; at 2009#8
+M|Seether|iTunes Originals: Seether|2008|Rise Above This|# 2008 #9; itunes 1443083530; genre Hard Rock; at 2008#9
+E|Muse|The Resistance|2009|Uprising|# 2009 #1; itunes 991509751; genre Alternative; at 2009#1
+M|Silversun Pickups|Swoon|2009|Panic Switch|# 2009 #9; itunes 1862919179; genre Rock; at 2009#9
+M|Alice In Chains|Black Gives Way To Blue|2009|Check My Brain|# 2009 #11; itunes 1751195189; genre Rock; at 2009#11
