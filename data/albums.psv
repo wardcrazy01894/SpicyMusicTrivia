@@ -250,7 +250,7 @@ B|Dave Matthews Band|Crash|1996|Crash into Me; Too Much; So Much to Say
 B|Sheryl Crow|Tuesday Night Music Club|1993|All I Wanna Do; Strong Enough
 B|Céline Dion|Falling into You|1996|Because You Loved Me; It's All Coming Back to Me Now; All By Myself
 B|Santana|Supernatural|1999|Smooth; Maria Maria
-B|Creed|Human Clay|1999|Higher; With Arms Wide Open
+B|Creed|Human Clay|1999|+Higher; With Arms Wide Open
 B|Nickelback|Silver Side Up|2001|+How You Remind Me; Too Bad; Never Again
 E|Evanescence|Fallen|2003|Bring Me to Life; My Immortal; Going Under
 B|Norah Jones|Come Away with Me|2002|Don't Know Why; Come Away with Me
@@ -597,7 +597,7 @@ B|Natasha Bedingfield|Unwritten|2004|Unwritten; These Words
 B|Vanessa Carlton|Be Not Nobody|2002|A Thousand Miles; Ordinary Day
 B|Michelle Branch|The Spirit Room|2001|Everywhere; All You Wanted
 E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; -Far Away; -Savin' Me; -If Everyone Cared; -Animals
-B|3 Doors Down|The Better Life|2000|+Kryptonite; Loser; Be Like That; Duck and Run
+B|3 Doors Down|The Better Life|2000|+Kryptonite; +Loser; Be Like That; Duck and Run
 B|Lifehouse|No Name Face|2000|Hanging by a Moment; Sick Cycle Carousel
 B|Hoobastank|The Reason|2003|The Reason; Same Direction
 B|The All-American Rejects|Move Along|2005|Move Along; Dirty Little Secret; It Ends Tonight
@@ -874,7 +874,7 @@ E|Disturbed|The Sickness|2000|Down with the Sickness; Stupify
 B|Creed|Weathered|2001|My Sacrifice; One Last Breath
 B|Daughtry|Daughtry|2006|It's Not Over; Home; Over You; Feels Like Tonight
 E|The Darkness|Permission to Land|2003|I Believe in a Thing Called Love; Growing on Me
-B|Three Days Grace|One-X|2006|Animal I Have Become; Pain; Never Too Late
+B|Three Days Grace|One-X|2006|Animal I Have Become; +Pain; Never Too Late
 B|Switchfoot|The Beautiful Letdown|2003|Meant to Live; Dare You to Move
 B|Franz Ferdinand|You Could Have It So Much Better|2005|Do You Want To; Walk Away
 B|Modest Mouse|We Were Dead Before the Ship Even Sank|2007|Dashboard; Missed the Boat
@@ -2781,7 +2781,7 @@ E|Natasha Bedingfield|Pocketful Of Sunshine|2008|Pocketful of Sunshine; -Love Li
 B|Mariah Carey|E=MC2|2008|Touch My Body
 E|Madonna|Hard Candy|2008|4 Minutes
 B|Finger Eleven|Them vs. You vs. Me|2007|Paralyzer
-B|Shinedown|The Sound of Madness|2008|Second Chance; Devour; Sound of Madness; The Crow & the Butterfly
+B|Shinedown|The Sound of Madness|2008|+Second Chance; Devour; Sound of Madness; The Crow & the Butterfly
 B|Kardinal Offishall|Not 4 Sale|2008|Dangerous
 B|3OH!3|Want|2008|Don't Trust Me
 B|Kevin Rudolf|In the City|2008|Let It Rock [Edited]
@@ -5249,7 +5249,7 @@ B|Nickelback|The Long Road|2003|Figured You Out
 B*|Puddle of Mudd|Best Of|2003|Away From Me
 B|Godsmack|Faceless|2003|Straight Out Of Line; I Stand Alone
 B|Chevelle|This Type of Thinking (Could Do Us In)|2004|Vitamin R (Leading Us Along)
-B|Shinedown|Us and Them|2005|Save Me
+B|Shinedown|Us and Them|2005|+Save Me
 B|Seether|Karma and Effect|2005|Remedy
 B|Disturbed|Ten Thousand Fists|2005|Land of Confusion
 B|Staind|Chapter V|2005|Right Here
