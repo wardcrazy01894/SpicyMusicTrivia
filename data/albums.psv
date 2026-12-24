@@ -39,7 +39,7 @@ E|Queen|News of the World|1977|We Will Rock You; We Are the Champions
 B|Queen|The Game|1980|Another One Bites the Dust; Crazy Little Thing Called Love
 E|Led Zeppelin|Led Zeppelin IV|1971|Stairway to Heaven; Black Dog; Rock and Roll
 E|U2|The Joshua Tree|1987|With or Without You; I Still Haven't Found What I'm Looking For; Where the Streets Have No Name
-B|U2|Achtung Baby|1991|One; Mysterious Ways
+B|U2|Achtung Baby|1991|+One; Mysterious Ways; The Fly; Even Better Than the Real Thing
 E|Bon Jovi|Slippery When Wet|1986|Livin' on a Prayer; You Give Love a Bad Name; Wanted Dead or Alive
 E|Def Leppard|Hysteria|1987|Pour Some Sugar on Me; Love Bites; Hysteria; -Armageddon It
 E|Journey|Escape|1981|Don't Stop Believin'; Open Arms; -Who's Crying Now
@@ -231,8 +231,8 @@ B|The Clash|London Calling|1979|London Calling; Train in Vain
 H|Ramones|Ramones|1976|Blitzkrieg Bop
 H|The Cure|Disintegration|1989|Lovesong; Pictures of You; Lullaby
 H|The Smiths|The Queen Is Dead|1986|There Is a Light That Never Goes Out; Bigmouth Strikes Again
-B|Depeche Mode|Violator|1990|Enjoy the Silence; Personal Jesus
-B|R.E.M.|Automatic for the People|1992|Everybody Hurts; Man on the Moon; Nightswimming
+B|Depeche Mode|Violator|1990|Enjoy the Silence; Personal Jesus; Policy of Truth
+B|R.E.M.|Automatic for the People|1992|Everybody Hurts; Man on the Moon; Nightswimming; Drive
 B|R.E.M.|Out of Time|1991|Losing My Religion; Shiny Happy People
 B|Soundgarden|Superunknown|1994|Black Hole Sun; Spoonman; Fell on Black Days
 H|Alice in Chains|Dirt|1992|Would?; Rooster; Them Bones
@@ -241,7 +241,7 @@ B|The Smashing Pumpkins|Siamese Dream|1993|Today; Disarm; Cherub Rock
 B|The Smashing Pumpkins|Mellon Collie and the Infinite Sadness|1995|1979; Tonight, Tonight; Bullet with Butterfly Wings
 B|Rage Against the Machine|Rage Against the Machine|1992|Killing in the Name; Bullet in the Head
 B|Sublime|Sublime|1996|What I Got; Santeria; Wrong Way
-B|Third Eye Blind|Third Eye Blind|1997|Semi-Charmed Life; Jumper; How's It Going to Be
+B|Third Eye Blind|Third Eye Blind|1997|+Semi-Charmed Life; Jumper; How's It Going to Be
 B|Matchbox Twenty|Yourself or Someone Like You|1996|3 AM; Push; Real World; Back 2 Good
 B|The Goo Goo Dolls|Dizzy Up the Girl|1998|Iris; Slide; Black Balloon; Broadway
 B|Hootie & The Blowfish|Cracked Rear View|1994|Only Wanna Be with You; Hold My Hand; Let Her Cry; Time
@@ -283,7 +283,7 @@ H|Joni Mitchell|Blue|1971|A Case of You; River; California
 H|Neil Young|Harvest|1972|Heart of Gold; Old Man
 H|Lynyrd Skynyrd|Second Helping|1974|Sweet Home Alabama
 B|Aerosmith|Toys in the Attic|1975|Walk This Way; Sweet Emotion
-H|Aerosmith|Pump|1989|Janie's Got a Gun; Love in an Elevator; What It Takes
+H|Aerosmith|Pump|1989|Janie's Got a Gun; Love in an Elevator; What It Takes; Dulcimer Stomp / The Other Side
 B|ZZ Top|Eliminator|1983|Sharp Dressed Man; Legs; Gimme All Your Lovin'
 B|Black Sabbath|Paranoid|1970|Paranoid; Iron Man; War Pigs
 H|Mötley Crüe|Dr. Feelgood|1989|Kickstart My Heart; Dr. Feelgood; Without You
@@ -514,7 +514,7 @@ B|Natalie Imbruglia|Left of the Middle|1997|Torn; Big Mistake
 B|Sarah McLachlan|Surfacing|1997|Angel; Building a Mystery; Adia
 H|Fiona Apple|Tidal|1996|Criminal; Shadowboxer
 B|Bush|Sixteen Stone|1994|Glycerine; Machinehead; Comedown
-B|Live|Throwing Copper|1994|Lightning Crashes; I Alone
+B|Live|Throwing Copper|1994|Lightning Crashes; I Alone; Selling the Drama
 B|Blues Traveler|four|1994|Run-Around; Hook
 B|Gin Blossoms|New Miserable Experience|1992|Hey Jealousy; Found Out About You
 B|Spin Doctors|Pocket Full of Kryptonite|1991|Two Princes; Little Miss Can't Be Wrong
@@ -817,12 +817,12 @@ E|Wilson Phillips|Wilson Phillips|1990|Hold On; Release Me; You're in Love; -Imp
 B|Counting Crows|Recovering the Satellites|1996|A Long December; Angels of the Silences
 B|Aerosmith|Nine Lives|1997|Pink; Falling in Love (Is Hard on the Knees)
 B|Bon Jovi|Keep the Faith|1992|Keep the Faith; Bed of Roses; In These Arms
-B|Van Halen|For Unlawful Carnal Knowledge|1991|Right Now; Poundcake; Top of the World
+B|Van Halen|For Unlawful Carnal Knowledge|1991|Right Now; Poundcake; Top of the World; Runaround
 B|Tom Petty|Wildflowers|1994|You Don't Know How It Feels; Wildflowers; You Wreck Me
 B|The Black Crowes|Shake Your Money Maker|1990|Hard to Handle; She Talks to Angels; Jealous Again
-B|Collective Soul|Collective Soul|1995|December; The World I Know; Gel
+B|Collective Soul|Collective Soul|1995|December; The World I Know; Gel; Where The River Flows
 B|Everclear|So Much for the Afterglow|1997|I Will Buy You a New Life; Father of Mine; Everything to Everyone
-B|Marcy Playground|Marcy Playground|1997|Sex and Candy; Saint Joe on the School Bus
+B|Marcy Playground|Marcy Playground|1997|+Sex and Candy; Saint Joe on the School Bus
 B|Fastball|All the Pain Money Can Buy|1998|The Way; Out of My Head
 M|Eve 6|Eve 6|1998|Inside Out; Leech
 B|Garbage|Garbage|1995|Only Happy When It Rains; Stupid Girl
@@ -2900,7 +2900,7 @@ B*|Luther Vandross|Love, Luther|1989|Here and Now
 B*|D-Mob|C'Mon and Get My Love (feat. Cathy Dennis) - Single|1989|C'Mon and Get My Love
 B*|Biz Markie|Just a Friend - EP|1989|Just a Friend
 E|C+C Music Factory|Gonna Make You Sweat|1990|Gonna Make You Sweat (Everybody Dance Now); -Here We Go, Let's Rock & Roll
-E|Sinéad O'Connor|I Do Not Want What I Haven't Got|1990|Nothing Compares 2 U
+E|Sinéad O'Connor|I Do Not Want What I Haven't Got|1990|Nothing Compares 2 U; -The Emperor's New Clothes
 B|Bell Biv DeVoe|Poison|1990|Poison; Do Me!
 B|Timmy T|Time After Time|1990|One More Try
 E|EXTREME|Extreme II: Pornograffitti|1990|More Than Words; -Hole Hearted
@@ -2909,7 +2909,7 @@ B|Hi-Five|Hi-Five|1990|I Like the Way (The Kissing Game); I Can't Wait Another M
 B|Billy Idol|Charmed Life|1990|Cradle of Love
 B|Surface|3 Deep|1990|The First Time
 B|Jon Bon Jovi & Alan Silvestri|Blaze of Glory (Inspired by the Film "Young Guns II")|1990|Blaze of Glory
-B|Damn Yankees|Damn Yankees|1990|High Enough
+B|Damn Yankees|Damn Yankees|1990|High Enough; Coming of Age
 B|Bette Midler|Some People's Lives|1990|From a Distance
 B|Heart|Brigade|1990|All I Wanna Do Is Make Love to You
 B|Whitney Houston|I'm Your Baby Tonight|1990|All the Man That I Need; I'm Your Baby Tonight
@@ -2940,7 +2940,7 @@ B|Black Box|Dreamland|1990|Everybody Everybody; Strike It Up
 B|Prince|Graffiti Bridge|1990|Round and Round; Thieves In the Temple
 B|Queensrÿche|Empire|1990|Silent Lucidity
 B|Paul Young|Other Voices|1990|Oh Girl
-B|INXS|X|1990|Disappear
+B|INXS|X|1990|Disappear; Suicide Blonde
 B|Deee-Lite|World Clique|1990|Groove Is In the Heart
 B|The Time|Pandemonium|1990|Jerk Out
 B|Warrant|Cherry Pie|1990|I Saw Red
@@ -3008,7 +3008,7 @@ B|Jade|Jade to the Max|1992|Don't Walk Away; I Wanna Love You; One Woman
 E|Right Said Fred|Up|1992|I'm Too Sexy
 B|CeCe Peniston|Finally|1992|Finally; We Got a Love Thang
 B|Patty Smyth|Patty Smyth|1992|Sometimes Love Just Ain't Enough
-B|Soul Asylum|Grave Dancers Union|1992|Runaway Train
+B|Soul Asylum|Grave Dancers Union|1992|Runaway Train; Somebody to Shove
 B|Exposé|Exposé|1992|I'll Never Get Over You Getting Over Me
 E|Snap!|The Madman's Return|1992|Rhythm Is a Dancer
 B|Céline Dion|Céline Dion|1992|If You Asked Me To
@@ -3030,7 +3030,7 @@ B|Jon Secada|Otro Dia Más Sin Verte|1992|Ángel
 B|Kenny G|Breathless|1992|Forever In Love
 B|Restless Heart|Big Iron Horses|1992|When She Cries
 B|N2Deep|Back to the Hotel|1992|Back to the Hotel
-B|Def Leppard|Adrenalize|1992|Have You Ever Needed Someone So Bad; Let's Get Rocked
+B|Def Leppard|Adrenalize|1992|Have You Ever Needed Someone So Bad; Let's Get Rocked; Stand Up (Kick Love Into Motion)
 B|FireHouse|Hold Your Fire|1992|When I Look Into Your Eyes
 B|Michael Bolton|Timeless (The Classics)|1992|To Love Somebody
 B|Go West|Indian Summer|1992|Faithful
@@ -3193,7 +3193,7 @@ B|Stevie B|Dream About You|1995|Dream About You; Funky Melody
 E|Rednex|Sex & Violins|1995|Cotton Eye Joe
 B|Ace of Base|The Bridge|1995|Beautiful Life
 B|Soul Asylum|Let Your Dim Light Shine|1995|Misery
-B|Van Halen|Balance|1995|Can't Stop Lovin' You
+B|Van Halen|Balance|1995|Can't Stop Lovin' You; Don't Tell Me (What Love Can Do)
 B*|Whitney Houston|WH1TNEY|1995|Exhale (Shoop Shoop); I Believe in You and Me
 B*|Brandy|Waiting To Exhale (Original Soundtrack Album)|1995|Sittin' Up In My Room
 B*|Bryan Adams|18 Til I Die|1995|Have You Ever Really Loved A Woman?
@@ -3237,8 +3237,8 @@ B|Hootie & The Blowfish|Fairweather Johnson|1996|Old Man & Me
 B|Montell Jordan|More...|1996|What's On Tonight
 B|Luscious Jackson|Fever In Fever Out|1996|Naked Eye
 B|Maxi Priest|Man With the Fun|1996|That Girl
-B|Metallica|Load|1996|Until It Sleeps
-B|The Cranberries|To the Faithful Departed|1996|When You're Gone; Free To Decide
+B|Metallica|Load|1996|Until It Sleeps; Hero of the Day
+B|The Cranberries|To the Faithful Departed|1996|When You're Gone; Free To Decide; Salvation
 E*|Eric Clapton|Phenomenon (Music from the Motion Picture)|1996|Change the World
 B*|Monica|The Nutty Professor (Soundtrack from the Motion Picture)|1996|Ain't Nobody
 B*|Barbra Streisand|Duets|1996|I Finally Found Someone
@@ -5535,3 +5535,128 @@ B|The Warning|Everything’s Falling|2026|Kerosene
 B|Nickelback|Everything Under The Sun|2026|Rattle The Cage
 B*|Staind|The Space Between The Darkness And The Light|2026|Ghosts
 B*|twenty one pilots|Level of Concern - Single|2020|+Level of Concern
+# Alternative number ones, 1990–1999 (2026-12-24; docs/DATA.md §Genre charts)
+B*|Lou Reed|Magic and Loss|1992|What's Good (The Thesis)
+B|The Sisters of Mercy|Vision Thing|1990|More
+B|Peter Murphy|Deep|1989|Cuts You Up
+B*|The Psychedelic Furs|Book of Days|1989|House
+B|Nirvana|Bleach|1989|About a Girl
+B|World Party|Goodbye Jumbo|1990|Way Down Now
+B|Concrete Blonde|Bloodletting|1990|Joey
+B|The Replacements|All Shook Down|1990|Merry Go Round
+B|Jane's Addiction|Ritual de lo Habitual|1990|Been Caught Stealing; Stop
+B*|The Cure|Mixed Up|1990|Never Enough
+B|Gene Loves Jezebel|Kiss of Life|1990|Jealous
+B|Midnight Oil|Blue Sky Mining|1990|Blue Sky Mine; Forgotten Years
+B|The Church|Gold Afternoon Fix|1990|Metropolis
+B|The Sundays|Reading, Writing And Arithmetic|1990|Here's Where The Story Ends
+B|David J|Songs from Another Season|1990|I’ll Be Your Chauffeur
+B|The Railway Children|Native Place|1990|Every Beat of the Heart
+B*|Siouxsie & The Banshees|Superstition|1991|Kiss Them For Me
+B|Robyn Hitchcock & The Egyptians|Perspex Island|1991|So You Think You're In Love
+B|Elvis Costello|Mighty Like a Rose|1991|The Other Side of Summer
+B|Big Audio Dynamite II|The Globe|1991|Rush
+B*|Simple Minds|Real Life|1991|See the Lights
+B|Electronic|Electronic|1991|Get the Message
+B|The Psychedelic Furs|World Outside|1991|Until She Comes
+B*|Morrissey|Your Arsenal (Definitive Master)|1992|Tomorrow
+B|The Sugarcubes|Stick Around for Joy|1992|Hit
+B|Peter Gabriel|Us|1992|Steam; Digging In the Dirt
+B|The B-52's|Good Stuff|1992|Good Stuff
+B|Blind Melon|Blind Melon|1992|No Rain
+B|Cracker|Cracker|1992|Teen Angst (What The World Needs Now)
+B|XTC|Nonsuch|1992|The Ballad of Peter Pumpkinhead
+B|Ned's Atomic Dustbin|Are You Normal?|1992|Not Sleeping Around
+B|10,000 Maniacs|Our Time In Eden|1992|These Are Days
+B|The Charlatans|Between 10th and 11th|1992|Weirdo
+B|Faith No More|Angel Dust|1992|Midlife Crisis
+B|Suzanne Vega|99.9 F|1992|Blood Makes Noise
+B|The Lemonheads|Come on Feel The Lemonheads|1993|Into Your Arms
+B|Jesus Jones|Perverse|1993|The Devil You Know
+B|New Order|Republic|1993|Regret
+B|Depeche Mode|Songs of Faith and Devotion|1993|I Feel You; Walking In My Shoes
+B*|Red Hot Chili Peppers|Coneheads (Music from the Motion Picture Soundtrack)|1993|Soul to Squeeze
+B|Belly|Star|1993|Feed the Tree
+B|The Juliana Hatfield Three|Become What You Are|1993|My Sister
+B|Morrissey|Vauxhall and I|1994|The More You Ignore Me, the Closer I Get
+B|Toad the Wet Sprocket|Dulcinea|1994|Fall Down
+B*|R.E.M.|What's the Frequency, Kenneth?|1994|What's the Frequency, Kenneth?
+B|R.E.M.|Monster|1994|Bang and Blame
+B|Tori Amos|Under the Pink|1994|God
+B|The Offspring|Smash|1994|Come Out and Play (Keep 'Em Separated)
+B*|Counting Crows|Films About Ghosts: The Best Of...|1994|Einstein on the Beach (For an Eggman)
+B|311|311|1995|Down
+B|Red Hot Chili Peppers|One Hot Minute|1995|My Friends
+B|Silverchair|Frogstomp|1995|Tomorrow
+B*|Green Day|Outtakes|1995|J.A.R. (Jason Andrew Relva) [Outtake]
+B*|The Presidents of the United States of America|The Presidents of The United States of America: Ten Year Super Bonus Special Anniversary Edition|1995|Lump
+B*|Bush|Razorblade Suitcase (In Addition)|1996|Swallowed
+B|Primitive Radio Gods|Rocket|1996|Standing Outside a Broken Phone Booth with Money in My Hand
+B|The Wallflowers|Bringing Down the Horse|1996|One Headlight
+B|Tracy Bonham|The Burdens of Being Upright|1996|Mother Mother
+B|Butthole Surfers|Electriclarryland|1996|Pepper
+B|Sugar Ray|Floored|1997|Fly
+B|Smash Mouth|Fush Yu Mang|1997|Walkin' On the Sun
+B|U2|Pop|1997|Discothèque; Staring at the Sun
+B|Live|Secret Samadhi|1997|Lakini's Juice
+B|The Mighty Mighty Bosstones|Let’s Face It|1997|The Impression That I Get
+B|Hole|Celebrity Skin|1998|Celebrity Skin
+B|Cake|Prolonging the Magic|1998|Never There
+B|Bush|The Science of Things|1999|The Chemicals Between Us
+B|Limp Bizkit|Significant Other|1999|Re-Arranged
+# Mainstream Rock number ones, 1990–1999 (2026-12-24; docs/DATA.md §Genre charts)
+B|Eric Clapton|Journeyman|1989|Bad Love
+B|The Rolling Stones|Steel Wheels|1989|Almost Hear You Sigh
+B|Robert Plant|Manic Nirvana|1990|Hurting Kind (I've Got My Eyes On You)
+B|ZZ Top|Recycler|1990|My Head's in Mississippi; Doubleback; Concrete and Steel
+B*|Johnny Van Zant|The Johnny Van Zant Collection|1990|Brickyard Road
+B|Bad Company|Holy Water|1990|Holy Water
+B|Steve Winwood|Refugees of the Heart|1990|One & Only Man
+B|Little Feat|Representing the Mambo|1990|Texas Twister
+B|Bruce Hornsby & The Range|Night On The Town|1990|Across the River
+B|The Allman Brothers Band|Seven Turns|1990|Good Clean Fun
+B|Yes|Union|1991|Lift Me Up
+B|Tom Petty & The Heartbreakers|Into the Great Wide Open|1991|Learning to Fly; Out In the Cold
+B|Rush|Roll the Bones|1991|Dreamline
+B|John Mellencamp|Whenever We Wanted|1991|Again Tonight; Get a Leg Up
+B*|The Rolling Stones|Flashpoint|1991|Highwire
+B|Dire Straits|On Every Street|1991|Heavy Fuel
+B|The Black Crowes|The Southern Harmony and Musical Companion|1992|Remedy; Hotel Illness; Thorn in My Pride; Sting Me
+B|Bad Company|Here Comes Trouble|1992|How About That
+B|Bruce Springsteen|Human Touch|1992|Human Touch
+B|EXTREME|III Sides to Every Story|1992|Rest In Peace
+B*|Aerosmith|Big Ones|1993|Deuces Are Wild
+B|Cry of Love|Brother|1993|Peace Pipe
+B|Rush|Counterparts|1993|Stick It Out
+B*|AC/DC|Backtracks|1993|Big Gun
+B|John Mellencamp|Human Wheels|1993|What If I Came Knocking
+B|Mick Jagger|Wandering Spirit|1993|Don't Tear Me Up
+B*|Van Halen|Live: Right Here, Right Now|1993|Won't Get Fooled Again
+B|Stone Temple Pilots|Purple|1994|Interstate Love Song; Vasoline
+B|Pearl Jam|Vitalogy|1994|Better Man
+B|Pink Floyd|The Division Bell|1994|Keep Talking
+B|Seven Mary Three|Churn|1994|Cumbersome
+B|ZZ Top|Antenna|1994|Pincushion
+B*|Alice in Chains|Jar of Flies - EP|1994|No Excuses
+B|Brother Cane|Seeds|1995|And Fools Shine On
+B|Spacehog|Resident Alien|1995|In the Meantime
+B|AC/DC|Ballbreaker|1995|Hard As a Rock
+B|Everclear|Sparkle And Fade|1995|Santa Monica
+B*|Van Halen|Best of Van Halen, Vol. 1|1996|Me Wise Magic
+B|Soundgarden|Down On the Upside|1996|Burden In My Hand; Blow Up the Outside World
+B|Tonic|Lemon Parade|1996|If You Could Only See
+B|Stone Temple Pilots|Tiny Music...Songs from the Vatican Gift Shop|1996|Trippin' On a Hole In a Paper Heart; Lady Picture Show; Big Bang Baby
+B|The Offspring|Ixnay on the Hombre|1996|Gone Away
+B|Rush|Test for Echo|1996|Test for Echo
+B|Days of the New|Days of the New|1997|Touch, Peel and Stand; The Down Town
+B|Sammy Hagar|Marching to Mars|1997|Little White Lie
+B|Collective Soul|Disciplined Breakdown|1997|Listen; Precious Declaration
+B|Creed|My Own Prison|1997|What's This Life For
+B*|Metallica|Garage Inc.|1998|Turn the Page
+B|Van Halen|Van Halen III|1998|Without You
+B|Brother Cane|Wishpool|1998|I Lie In the Bed I Make
+B|Jimmy Page & Robert Plant|Walking Into Clarksdale|1998|Most High
+B|Kiss|Psycho Circus|1998|Psycho Circus
+B|Collective Soul|Dosage|1999|Heavy
+B|Buckcherry|Buckcherry|1999|Lit Up
+B|Def Leppard|Euphoria|1999|Promises
