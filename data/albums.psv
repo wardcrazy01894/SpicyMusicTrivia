@@ -251,7 +251,7 @@ B|Sheryl Crow|Tuesday Night Music Club|1993|All I Wanna Do; Strong Enough
 B|Céline Dion|Falling into You|1996|Because You Loved Me; It's All Coming Back to Me Now; All By Myself
 B|Santana|Supernatural|1999|Smooth; Maria Maria
 B|Creed|Human Clay|1999|Higher; With Arms Wide Open
-B|Nickelback|Silver Side Up|2001|+How You Remind Me; Too Bad
+B|Nickelback|Silver Side Up|2001|+How You Remind Me; Too Bad; Never Again
 E|Evanescence|Fallen|2003|Bring Me to Life; My Immortal; Going Under
 B|Norah Jones|Come Away with Me|2002|Don't Know Why; Come Away with Me
 B|John Mayer|Continuum|2006|Waiting on the World to Change; Gravity; Slow Dancing in a Burning Room
@@ -596,8 +596,8 @@ B|Keane|Hopes and Fears|2004|Somewhere Only We Know; Everybody's Changing
 B|Natasha Bedingfield|Unwritten|2004|Unwritten; These Words
 B|Vanessa Carlton|Be Not Nobody|2002|A Thousand Miles; Ordinary Day
 B|Michelle Branch|The Spirit Room|2001|Everywhere; All You Wanted
-E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; -Far Away; -Savin' Me; -If Everyone Cared
-B|3 Doors Down|The Better Life|2000|+Kryptonite; Loser; Be Like That
+E|Nickelback|All the Right Reasons|2005|Photograph; Rockstar; -Far Away; -Savin' Me; -If Everyone Cared; -Animals
+B|3 Doors Down|The Better Life|2000|+Kryptonite; Loser; Be Like That; Duck and Run
 B|Lifehouse|No Name Face|2000|Hanging by a Moment; Sick Cycle Carousel
 B|Hoobastank|The Reason|2003|The Reason; Same Direction
 B|The All-American Rejects|Move Along|2005|Move Along; Dirty Little Secret; It Ends Tonight
@@ -867,7 +867,7 @@ B|The White Stripes|White Blood Cells|2001|Fell in Love with a Girl; Hotel Yorba
 B|Foo Fighters|One by One|2002|+All My Life; Times Like These
 B|Incubus|Morning View|2001|Wish You Were Here; Nice to Know You
 B|Staind|Break the Cycle|2001|+It's Been Awhile; Outside
-B|Puddle of Mudd|Come Clean|2001|+Blurry; She Hates Me
+B|Puddle of Mudd|Come Clean|2001|+Blurry; She Hates Me; Drift and Die
 E|Papa Roach|Infest|2000|Last Resort; Broken Home
 B|Limp Bizkit|Chocolate Starfish and the Hot Dog Flavored Water|2000|Rollin' (Air Raid Vehicle); My Way; Take a Look Around
 E|Disturbed|The Sickness|2000|Down with the Sickness; Stupify
@@ -2542,7 +2542,7 @@ B|JAŸ-Z|The Blueprint 2: The Gift & the Curse|2002|03' Bonnie & Clyde; Excuse M
 B|N.O.R.E.|God's Favorite|2002|Nothin'
 B|Snoop Dogg|Paid Tha Cost to Be Da Bo$$|2002|Beautiful
 B|Musiq Soulchild|Juslisen|2002|Halfcrazy
-B|Trapt|Trapt|2002|+Headstrong
+B|Trapt|Trapt|2002|+Headstrong; Still Frame
 B|Big Tymers|Hood Rich|2002|Still Fly (Edited)
 B|Jason Mraz|Waiting for My Rocket to Come|2002|The Remedy (I Won't Worry)
 B|Santana|Shaman|2002|Why Don't You & I; The Game of Love
@@ -2781,7 +2781,7 @@ E|Natasha Bedingfield|Pocketful Of Sunshine|2008|Pocketful of Sunshine; -Love Li
 B|Mariah Carey|E=MC2|2008|Touch My Body
 E|Madonna|Hard Candy|2008|4 Minutes
 B|Finger Eleven|Them vs. You vs. Me|2007|Paralyzer
-B|Shinedown|The Sound of Madness|2008|Second Chance
+B|Shinedown|The Sound of Madness|2008|Second Chance; Devour; Sound of Madness
 B|Kardinal Offishall|Not 4 Sale|2008|Dangerous
 B|3OH!3|Want|2008|Don't Trust Me
 B|Kevin Rudolf|In the City|2008|Let It Rock [Edited]
@@ -2790,7 +2790,7 @@ B|Webbie|Savage Life 2|2008|Independent
 B|T-Pain|Thr33 Ringz|2008|Can't Believe It
 E|The Pussycat Dolls|Doll Domination|2008|When I Grow Up; -I Hate This Part
 B|Colby O'Donis|Colby O|2008|What You Got [Main]
-B|Nickelback|Dark Horse|2008|Gotta Be Somebody; If Today Was Your Last Day
+B|Nickelback|Dark Horse|2008|Gotta Be Somebody; If Today Was Your Last Day; Something In Your Mouth
 B|3 Doors Down|3 Doors Down|2008|It's Not My Time
 E|Akon|Freedom|2008|-Beautiful; Right Now (Na Na Na)
 B|Secondhand Serenade|A Twist In My Story|2008|Fall For You
@@ -5212,7 +5212,7 @@ B|Three Days Grace|Three Days Grace|2003|Just Like You
 B|A Perfect Circle|Thirteenth Step|2003|Weak and Powerless
 B|The Offspring|Splinter|2003|Hit That
 B|Jane's Addiction|Strays|2003|Just Because
-B|Velvet Revolver|Contraband|2004|Slither
+B|Velvet Revolver|Contraband|2004|Slither; Fall to Pieces
 B|U2|How to Dismantle an Atomic Bomb|2004|Vertigo
 B|Beastie Boys|To the 5 Boroughs|2004|Ch-Check It Out
 B|Lostprophets|Start Something|2004|Last Train Home
@@ -5239,3 +5239,32 @@ B|Muse|The Resistance|2009|+Uprising
 B|Silversun Pickups|Swoon|2009|Panic Switch
 B|Alice in Chains|Black Gives Way To Blue|2009|Check My Brain
 B|Weezer|Weezer (Red Album)|2008|+Pork and Beans
+# Mainstream Rock number ones, 2000–2009 (2026-12-24; docs/DATA.md §Genre charts)
+B*|Metallica|S&M (Live)|1999|No Leaf Clover
+B*|Metallica|I Disappear - Single|2000|I Disappear
+B|AC/DC|Stiff Upper Lip|2000|Stiff Upper Lip
+B|Godsmack|Awake|2000|Awake
+B|Tantric|Tantric|2001|Breakdown
+B|Nickelback|The Long Road|2003|Figured You Out
+B*|Puddle of Mudd|Best Of|2003|Away From Me
+B|Godsmack|Faceless|2003|Straight Out Of Line; I Stand Alone
+B|Chevelle|This Type of Thinking (Could Do Us In)|2004|Vitamin R (Leading Us Along)
+B|Shinedown|Us and Them|2005|Save Me
+B|Seether|Karma and Effect|2005|Remedy
+B|Disturbed|Ten Thousand Fists|2005|Land of Confusion
+B|Staind|Chapter V|2005|Right Here
+B|Mudvayne|Lost and Found|2005|Happy?
+B|Breaking Benjamin|Phobia|2006|Breath
+B|Stone Sour|Come What(ever) May|2006|Through Glass
+B|Godsmack|IV|2006|Speak
+B|Ozzy Osbourne|Black Rain|2007|I Don't Wanna Stop
+B|Apocalyptica|Worlds Collide|2007|I Don't Care
+B|Disturbed|Indestructible|2008|Inside the Fire
+B|Metallica|Death Magnetic|2008|The Day That Never Comes; Cyanide
+B|AC/DC|Black Ice|2008|Rock 'N' Roll Train
+B|Theory of a Deadman|Scars & Souvenirs|2008|Bad Girlfriend
+B|Papa Roach|Metamorphosis|2009|Lifeline
+B*|Godsmack|The Oracle|2009|Whiskey Hangover
+B|Three Days Grace|Life Starts Now|2009|Break
+B|Breaking Benjamin|Dear Agony|2009|I Will Not Bow
+B|Cavo|Bright Nights * Dark Days|2009|Champagne
