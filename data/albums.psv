@@ -1006,8 +1006,8 @@ M|Brent Faiyaz|WASTELAND|2022|ALL MINE; GRAVITY
 B|PinkPantheress|Heaven knows|2023|Boy's a liar Pt. 2; Mosquito
 M|Lorde|Solar Power|2021|Solar Power; Mood Ring
 M|Paramore|This Is Why|2023|This Is Why; The News
-M|Foo Fighters|But Here We Are|2023|Rescued; Under You
-M|twenty one pilots|Scaled and Icy|2021|Shy Away; Saturday
+M|Foo Fighters|But Here We Are|2023|+Rescued; Under You; The Glass
+M|twenty one pilots|Scaled and Icy|2021|Shy Away; Saturday; The Outside
 M|twenty one pilots|Clancy|2024|Overcompensate; Next Semester
 B|Olivia Dean|The Art of Loving|2025|Man I Need; Nice to Each Other; So Easy (To Fall In Love); A Couple Minutes
 B|sombr|I Barely Know Her|2025|back to friends; undressed
@@ -1620,7 +1620,7 @@ B|Kelly Clarkson|Wrapped In Red|2013|Underneath the Tree
 B*|Ariana Grande|Santa Tell Me - Single|2013|Santa Tell Me
 B|Mac Miller|The Divine Feminine|2016|Cinderella
 B|Zara Larsson|So Good|2017|Lush Life
-B|Måneskin|Chosen|2017|Beggin'
+B|Måneskin|Chosen|2017|+Beggin'
 E|Dominic Fike|Don't Forget About Me, Demos|2018|Babydoll; -3 Nights
 E|Morgan Wallen|If I Know Me|2018|Chasin' You; Whiskey Glasses
 B|SHAED|MELT|2018|+Trampoline
@@ -1831,7 +1831,7 @@ E|PinkPantheress|Fancy That|2025|Stateside
 E|The Weeknd|Hurry Up Tomorrow|2025|Timeless; -Cry For Me
 E|Zara Larsson|Midnight Sun|2025|Midnight Sun
 E|PARTYNEXTDOOR & Drake|$ome $exy $ongs 4 U|2025|NOKIA; -SOMEBODY LOVES ME
-E|Myles Smith|A Minute, A Moment...|2025|Stargazing
+E|Myles Smith|A Minute, A Moment...|2025|Stargazing; -Nice To Meet You
 E|BigXthaPlug|I Hope You're Happy|2025|All The Way; -Hell At Night
 E|Gigi Perez|At The Beach, In Every Life|2025|Sailor Song
 B|Tems|Love Is A Kingdom|2025|What You Need
@@ -5311,12 +5311,12 @@ B|lovelytheband|Finding It Hard to Smile|2018|+Broken
 B|Two Feet|A 20 Something Fuck|2018|I Feel Like I'm Drowning
 B|Mumford & Sons|Delta|2018|Guiding Light
 B|Muse|Simulation Theory|2018|Thought Contagion
-B|Cage the Elephant|Social Cues|2019|Ready to Let Go; Social Cues
+B|Cage the Elephant|Social Cues|2019|Ready to Let Go; Social Cues; Skin and Bones
 B*|The Lumineers|III|2019|Gloria
 B|Matt Maeson|Bank on the Funeral|2019|Cringe
 B|Coldplay|Everyday Life|2019|Orphans
 B*|Lana Del Rey|Doin' Time - Single|2019|Doin' Time
-B|The Head and the Heart|Living Mirage|2019|Missed Connection
+B|The Head and the Heart|Living Mirage|2019|Missed Connection; Honeybee
 B|The Black Keys|Let's Rock|2019|Lo/Hi
 B|Weezer|Weezer (Teal Album)|2019|Africa
 # Mainstream Rock number ones, 2010–2019 (2026-12-24; docs/DATA.md §Genre charts)
@@ -5385,21 +5385,153 @@ B|Seether|Poison the Parish|2017|Let You Down
 B|Stone Sour|Hydrograd|2017|Song #3
 B|Foo Fighters|Concrete and Gold|2017|Run; The Sky Is a Neighborhood
 B|Disturbed|Evolution|2018|Are You Ready; No More; A Reason to Fight
-B|Five Finger Death Punch|And Justice for None|2018|Blue on Black; When the Seasons Change
+B|Five Finger Death Punch|And Justice for None|2018|Blue on Black; When the Seasons Change; I Refuse
 B|Ghost|Prequelle|2018|Rats; Dance Macabre
 B|Three Days Grace|Outsider|2018|The Mountain; Infra-Red
-B|Godsmack|When Legends Rise|2018|Bulletproof; When Legends Rise; Under Your Scars
+B|Godsmack|When Legends Rise|2018|Bulletproof; When Legends Rise; Under Your Scars; Unforgettable
 B|Bad Wolves|Disobey|2018|Zombie; Remember When
 B|Greta Van Fleet|Anthem of the Peaceful Army|2018|You're the One; When the Curtain Falls
 B|Halestorm|Vicious|2018|Uncomfortable
-B|Shinedown|ATTENTION ATTENTION|2018|GET UP; DEVIL; MONSTERS
+B|Shinedown|ATTENTION ATTENTION|2018|GET UP; DEVIL; MONSTERS; ATTENTION ATTENTION
 B|Pop Evil|Pop Evil|2018|Waking Lions
 B|Breaking Benjamin|Ember|2018|Torn In Two
-B|Volbeat|Rewind, Replay, Rebound|2019|Last Day Under the Sun
+B|Volbeat|Rewind, Replay, Rebound|2019|Last Day Under the Sun; Die to Live
 B*|Ozzy Osbourne|Ordinary Man|2019|Under the Graveyard
 B|The Glorious Sons|A War On Everything|2019|Panic Attack
 B|Rival Sons|Feral Roots|2019|Do Your Worst
 B|Badflower|OK, I'M SICK|2019|Heroin
 B*|Dirty Honey|Dirty Honey - EP|2019|When I'm Gone
-B*|Green Day|Father of All Motherfuckers|2019|Father of All...
-B|Papa Roach|Who Do You Trust?|2019|Come Around
+B*|Green Day|Father of All Motherfuckers|2019|Father of All...; Oh Yeah!
+B|Papa Roach|Who Do You Trust?|2019|Come Around; The Ending
+# Alternative number ones, 2020–2026 (2026-12-24; docs/DATA.md §Genre charts)
+B*|Absofacto|Thousand Peaces - EP|2015|Dissolve
+B*|Beach Weather|Pineapple Sunrise|2016|Sex, Drugs, Etc.
+B*|MEG MYERS|Running Up That Hill - Single|2019|Running Up That Hill
+B|White Reaper|You Deserve Love|2019|Might Be Right
+B*|Sub Urban|Cradles - Single|2019|Cradles
+B|Cannons|Shadows|2019|Fire for You
+B|All Time Low|Wake Up, Sunshine|2020|+Monsters
+B*|All Time Low|Tell Me I'm Alive|2023|Sleepwalking
+B|The Killers|Imploding the Mirage|2020|Caution
+B|I DONT KNOW HOW BUT THEY FOUND ME|RAZZMATAZZ|2020|Leave Me Alone
+B*|Weezer|Van Weezer|2020|Hero
+B*|Imagine Dragons|Follow You / Cutthroat - Single|2021|Follow You
+B|Weezer|OK Human|2021|All My Favorite Songs
+B*|The Lumineers|Brightside|2021|Brightside
+B|Modest Mouse|The Golden Casket|2021|We Are Between
+B|blink-182|ONE MORE TIME...|2023|+EDGING; +ONE MORE TIME
+B*|The Killers|Rebel Diamonds|2022|boy
+B*|Måneskin|RUSH!|2022|SUPERMODEL
+B*|Dirty Heads|Midnight Control|2022|Rescue Me
+B|Red Hot Chili Peppers|Unlimited Love|2022|Black Summer
+B|Bob Moses|The Silence in Between|2022|Love Brand New
+B|Panic! At the Disco|Viva Las Vengeance|2022|Viva Las Vengeance
+B|The Black Keys|Dropout Boogie|2022|Wild Child
+B*|Weezer|SZNZ: Spring|2022|A Little Bit of Love
+B*|Weezer|SZNZ: Summer|2022|Records
+B|BoyWithUke|Serotonin Dreams|2022|Toxic
+B|Bad Omens|THE DEATH OF PEACE OF MIND|2022|Just Pretend
+B|Red Hot Chili Peppers|Return of the Dream Canteen|2022|Tippa My Tongue
+B|Death Cab for Cutie|Asphalt Meadows|2022|Here to Forever
+B|Fall Out Boy|So Much (For) Stardust|2023|Love From The Other Side
+B*|LINKIN PARK|Papercuts (Singles Collection 2000-2023)|2023|+Lost; Friendly Fire
+B|Pierce the Veil|The Jaws of Life|2023|So Far So Fake
+B|Green Day|Saviors|2024|Dilemma
+B*|Dexter and The Moonrocks|Sad In Carolina - Single|2024|Sad In Carolina
+B|Cage the Elephant|Neon Pill|2024|Neon Pill; Rainbow; Metaverse
+B|Jack White|No Name|2024|That's How I'm Feeling
+B|almost monday|DIVE|2024|can't slow down
+B|The Black Keys|Ohio Players|2024|Beautiful People (Stay High)
+B|LINKIN PARK|From Zero|2024|Up From the Bottom; Heavy Is the Crown
+B|Justice|Hyperdrama|2024|Neverender
+B*|Jonah Kagen|Matches - Single|2024|God Needs The Devil
+B|Yellowcard|Better Days|2025|Better Days; Bedroom Posters
+B|The Lumineers|Automatic|2025|Same Old Song
+B|Mumford & Sons|RUSHMERE|2025|Rushmere
+B|YUNGBLUD|Idols|2025|Zombie
+B|The Black Keys|No Rain, No Flowers|2025|The Night Before
+B|twenty one pilots|Breach|2025|The Contract; City Walls
+B*|twenty one pilots|Drag Path - Single|2025|Drag Path
+B|Turnstile|NEVER ENOUGH|2025|NEVER ENOUGH
+B*|All Time Low|The Weather - Single|2025|The Weather
+B|Balu Brigada|Portal|2025|So Cold
+B|Djo|The Crux|2025|Basic Being Basic
+B*|Cage the Elephant|Dying In Reverse|2026|Beaches In Tennessee
+B*|Fall Out Boy|ACES - Single|2026|ACES
+B|Edgehill|Ode to the Greyhouse|2026|Doubletake
+B|Young the Giant|Victory Garden|2026|Different Kind Of Love
+B|almost monday|THANK GOD IT'S ALMOST MONDAY|2026|no more regrets
+B|Foo Fighters|Your Favorite Toy|2026|Window; Your Favorite Toy; Asking For A Friend
+# Mainstream Rock number ones, 2020–2026 (2026-12-24; docs/DATA.md §Genre charts)
+B|All Good Things|Machines|2017|For the Glory
+B|Bad Wolves|N.A.T.I.O.N.|2019|Sober; Killing Me Slowly
+B|AC/DC|POWER UP|2020|Shot in the Dark
+B*|Breaking Benjamin|Aurora|2020|Far Away
+B|Seether|Si Vis Pacem, Para Bellum|2020|Dangerous; Wasteland
+B*|Shinedown|Atlas Falls - Single|2020|Atlas Falls
+B|Corey Taylor|CMFT|2020|Black Eyes Blue
+B|Chris Cornell|No One Sings Like You Anymore, Vol. 1|2020|Patience
+B|Foo Fighters|Medicine At Midnight|2021|Shame Shame; Waiting On A War; Making A Fire
+B|Ayron Jones|Child Of The State|2021|Mercy
+B|Chevelle|NIRATIAS|2021|Self Destructor
+B|Volbeat|Servant Of The Mind|2021|Wait A Minute My Girl; Shotgun Blues
+B|The Pretty Reckless|Death By Rock And Roll|2021|Only Love Can Save Me Now
+B|Royal Blood|Typhoons|2021|Trouble's Coming
+B|Pop Evil|Versatile|2021|Survivor; Breathe Again
+B|Greta Van Fleet|The Battle at Garden’s Gate|2021|My Way, Soon
+B|Jelly Roll|Ballads of the Broken|2021|Dead Man Walking
+B|Rise Against|Nowhere Generation|2021|Nowhere Generation
+B|Asking Alexandria|See What’s on the Inside|2021|Alone Again
+B|Shinedown|Planet Zero|2022|Planet Zero; A Symptom Of Being Human; Daylight
+B*|Godsmack|Lighting Up the Sky|2022|Surrender
+B|Papa Roach|Ego Trip|2022|Leave a Light On; Cut The Line; No Apologies; Kill The Noise
+B|Three Days Grace|EXPLOSIONS|2022|Lifetime
+B|Disturbed|Divisive|2022|Unstoppable
+B|Ozzy Osbourne|Patient Number 9|2022|Patient Number 9
+B|Five Finger Death Punch|AfterLife|2022|Times Like These; The End
+B|Ghost|IMPERA|2022|Call Me Little Sunshine; Hunter’s Moon
+B|Muse|Will Of The People|2022|Won’t Stand Down
+B|Halestorm|Back From the Dead|2022|The Steeple; Back From The Dead
+B|Motionless In White|Scoring The End Of The World|2022|Masterpiece
+B|Highly Suspect|The Midnight Demon Club|2022|Natural Born Killer
+B|I Prevail|TRUE POWER|2022|Bad Things
+B|Metallica|72 Seasons|2023|Lux Æterna; 72 Seasons; Screaming Suicide; Too Far Gone?
+B|Avatar|Dance Devil Dance|2023|The Dirt I'm Buried In
+B|Ayron Jones|Chronicles Of The Kid|2023|Blood In The Water
+B|Corey Taylor|CMF2|2023|Beyond
+B*|Daughtry|ARTIFICIAL - Single|2023|ARTIFICIAL
+B|Pop Evil|Skeletons|2023|Skeletons
+B|Beartooth|The Surface|2023|Might Love Myself; I Was Alive
+B*|Breaking Benjamin|Endless|2024|Something Wicked; Awaken
+B|The Funeral Portrait|Greetings from Suffocate City|2024|Dark Thoughts; Holy Water; Suffocate City
+B*|Papa Roach|Even If It Kills Me - Single|2024|Even If It Kills Me
+B|Pearl Jam|Dark Matter|2024|Dark Matter; Wreckage
+B|NOTHING MORE|CARNAL|2024|FREEFALL; IF IT DOESN’T HURT
+B|Wage War|STIGMA|2024|MAGNETIC
+B|Seether|The Surface Seems So Far|2024|Judas Mind
+B*|Daughtry|Pieces - Single|2024|Pieces
+B*|Halestorm & I Prevail|can u see me in the dark? - Single|2024|can u see me in the dark?
+B|Three Days Grace|Alienation|2025|Kill Me Fast; Mayday; Apologies
+B*|Disturbed|I Will Not Break - Single|2025|I Will Not Break
+B|Sleep Theory|Afterglow|2025|Stuck in My Head; Static; Words Are Worthless
+B|Volbeat|God Of Angels Trust|2025|By a Monster’s Hand; Demonic Depression; Time Will Heal
+B|Deftones|private music|2025|my mind is a mountain
+B*|Bad Omens|Specter - Single|2025|Specter
+B|Mammoth|The End|2025|The Spell; The End
+B*|The Pretty Reckless|Dear God|2025|For I Am Death
+B*|Bad Omens|Dying To Love - Single|2025|Dying To Love
+B*|Poppy, Amy Lee & Courtney LaPlante|End of You - Single|2025|End of You
+B|Daughtry|SHOCK TO THE SYSTEM (PART TWO)|2025|THE BOTTOM
+B|Dayseeker|Creature In The Black Night|2025|Crawl Back To My Coffin
+B|Architects|The Sky, the Earth & All Between|2025|Everything Ends; Broken Mirror
+B*|Papa Roach|Wake Up Calling - Single|2026|Wake Up Calling
+B|Five Finger Death Punch|Legacy|2026|Eye of the Storm; Nails in the Coffin
+B|Shinedown|EI8HT|2026|Searchlight; Young Again; Dance, Kid, Dance; Killing Fields
+B|Evanescence|Sanctuary|2026|Who Will You Follow; Afterlife
+B*|A Perfect Circle|Starless - Single|2026|Starless
+B|From Ashes to New|Reflections|2026|Die for You
+B*|ICE NINE KILLS|Twisting The Knife (feat. Mckenna Grace) - Single|2026|Twisting The Knife
+B|The Warning|Everything’s Falling|2026|Kerosene
+B|Nickelback|Everything Under The Sun|2026|Rattle The Cage
+B*|Staind|The Space Between The Darkness And The Light|2026|Ghosts
+B*|twenty one pilots|Level of Concern - Single|2020|+Level of Concern
