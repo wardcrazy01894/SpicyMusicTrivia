@@ -18,58 +18,119 @@
 # The last field (best year-end rank, the iTunes collection matched, its
 # genre, "at": the chart place of each hit as year#rank, notes) is ignored
 # by the build.
-# Mainstream Rock number ones read: 2000–2009. 33 albums (4 E, 29 M) and 9 songs-only rows.
-# GONE FROM THE STORE: 1 album a search named has no record on iTunes any more — Get Born (itunes 2859605). The song went to the next album the search named, if there was one.
-# hits to add to rows already in the seed: 8
-#   Puddle of Mudd | Come Clean: Drift and Die (2002 #4)
-#   Nickelback | Dark Horse: Something In Your Mouth (2009 #4)
-#   3 Doors Down | The Better Life: Duck and Run (2001 #5)
-#   Nickelback | All the Right Reasons: Animals (2006 #5)
-#   Green Day | 21st Century Breakdown: Know Your Enemy (2009 #5)
-#   Shinedown | The Sound of Madness: Devour (2008 #6)
-#   Shinedown | The Sound of Madness: Sound of Madness (2009 #6)
-#   Trapt | Trapt: Still Frame (2003 #9)
-# no copy by the act in the store: 1
-#   2006 #7 Tool — The Pot
-M*|Metallica|S&M (Live)|1999|No Leaf Clover|# 2000 #3; itunes 579377398; genre Metal; at 2000#3; songs only: found by title, a live take (no studio copy in the store)
-M*|Metallica|I Disappear - Single|2000|I Disappear|# 2000 #4; itunes 579145449; genre Metal; at 2000#4; songs only: single
-M|AC/DC|Stiff Upper Lip|2000|Stiff Upper Lip|# 2000 #5; itunes 574051604; genre Hard Rock; at 2000#5
-M|Godsmack|Awake|2000|Awake|# 2001 #7; itunes 1444044913; genre Hard Rock; at 2001#7
+# Mainstream Rock number ones read: 1990–1999. 54 albums (5 E, 49 M) and 48 songs-only rows, 99 of them kept from earlier runs.
+# hits to add to rows already in the seed: 9
+#   INXS | X: Suicide Blonde (1990 #4)
+#   Van Halen | For Unlawful Carnal Knowledge: Runaround (1991 #5)
+#   Def Leppard | Adrenalize: Stand Up (Kick Love Into Motion) (1993 #5)
+#   U2 | Achtung Baby: Even Better Than the Real Thing (1992 #6)
+#   Van Halen | Balance: Don't Tell Me (What Love Can Do) (1995 #7)
+#   Metallica | Load: Hero of the Day (1996 #11)
+#   Aerosmith | Pump: Dulcimer Stomp / The Other Side (1990 #12)
+#   Collective Soul | Collective Soul: Where The River Flows (1996 #13)
+#   Damn Yankees | Damn Yankees: Coming of Age (1990 #18)
+# no copy by the act in the store: 2
+#   1993 #3 Coverdale and Page — Pride and Joy
+#   1998 #5 Kenny Wayne Shepherd Band — Blue on Black
+M|Eric Clapton|Journeyman|1989|Bad Love|# 1990 #6; itunes 1646560232; genre Rock; at 1990#6
+M|The Rolling Stones|Steel Wheels|1989|Almost Hear You Sigh|# 1990 #16; itunes 1440831242; genre Rock; at 1990#16
+E|Robert Plant|Manic Nirvana|1990|Hurting Kind (I've Got My Eyes On You)|# 1990 #1; itunes 254185249; genre Rock; at 1990#1
+M|ZZ Top|Recycler|1990|My Head's in Mississippi; Doubleback; Concrete and Steel|# 1990 #2, 3 charting songs; itunes 1727790268; genre Rock; at 1990#2 1990#3 1990#5
+M*|Johnny Van Zant|The Johnny Van Zant Collection|1990|Brickyard Road|# 1990 #7; itunes 1443995860; genre Rock; at 1990#7; songs only: compilation
+M|Bad Company|Holy Water|1990|Holy Water|# 1990 #11; itunes 401565603; genre Rock; at 1990#11
+M|Steve Winwood|Refugees of the Heart|1990|One & Only Man|# 1990 #14; itunes 723621510; genre Rock; at 1990#14
+M|Midnight Oil|Blue Sky Mining|1990|Blue Sky Mine|# 1990 #17; itunes 885256737; genre Rock; at 1990#17
+M|Little Feat|Representing the Mambo|1990|Texas Twister|# 1990 #19; itunes 357897124; genre Blues-Rock; at 1990#19
+M|Bruce Hornsby & The Range|Night On The Town|1990|Across the River|# 1990 #20; itunes 308095131; genre Pop; at 1990#20
+M|The Allman Brothers Band|Seven Turns|1990|Good Clean Fun|# 1990 #21; itunes 158437367; genre Rock; at 1990#21
+M|Yes|Union|1991|Lift Me Up|# 1991 #3; itunes 400967897; genre Rock; at 1991#3
+M|Tom Petty & The Heartbreakers|Into the Great Wide Open|1991|Learning to Fly; Out In the Cold|# 1991 #4, 2 charting songs; itunes 1440821504; genre Rock; at 1991#4 1991#12
+M|Rush|Roll the Bones|1991|Dreamline|# 1991 #6; itunes 642200510; genre Hard Rock; at 1991#6
+M|John Mellencamp|Whenever We Wanted|1991|Again Tonight; Get a Leg Up|# 1992 #7, 2 charting songs; itunes 1440798240; genre Rock; at 1992#7 1991#10
+M|The Rolling Stones|Flashpoint|1991|Highwire|# 1991 #8; itunes 1440819523; genre Rock; at 1991#8
+M|Dire Straits|On Every Street|1991|Heavy Fuel|# 1991 #15; itunes 299801486; genre Pop; at 1991#15
+E|The Black Crowes|The Southern Harmony and Musical Companion|1992|Remedy; Hotel Illness; Thorn in My Pride; Sting Me|# 1992 #1, 4 charting songs; itunes 1444056030; genre Rock; at 1992#1 1992#3 1992#4 1992#9
+M|Bad Company|Here Comes Trouble|1992|How About That|# 1992 #2; itunes 401569279; genre Rock; at 1992#2
+M|Bruce Springsteen|Human Touch|1992|Human Touch|# 1992 #5; itunes 192669706; genre Rock; at 1992#5
+M|EXTREME|III Sides to Every Story|1992|Rest In Peace|# 1992 #10; itunes 1440724126; genre Hard Rock; at 1992#10
+M|Blind Melon|Blind Melon|1992|No Rain|# 1993 #11; itunes 725821342; genre Adult Alternative; at 1993#11
+M|Peter Gabriel|Us|1992|Digging In the Dirt|# 1992 #12; itunes 987396877; genre Rock; at 1992#12
+M*|Aerosmith|Big Ones|1993|Deuces Are Wild|# 1994 #6; itunes 1440913261; genre Rock; at 1994#6; songs only: compilation
+M|Cry of Love|Brother|1993|Peace Pipe|# 1993 #6; itunes 192795723; genre Rock; at 1993#6; repackage? most tracks date from 1992
+M|Rush|Counterparts|1993|Stick It Out|# 1993 #7; itunes 642211626; genre Hard Rock; at 1993#7
+M*|AC/DC|Backtracks|1993|Big Gun|# 1993 #9; itunes 576003045; genre Hard Rock; at 1993#9; songs only: not found
+M|John Mellencamp|Human Wheels|1993|What If I Came Knocking|# 1993 #10; itunes 1435505666; genre Rock; at 1993#10
+M|Mick Jagger|Wandering Spirit|1993|Don't Tear Me Up|# 1993 #13; itunes 1469358206; genre Rock; at 1993#13
+M*|Van Halen|Live: Right Here, Right Now|1993|Won't Get Fooled Again|# 1993 #14; itunes 215638652; genre Hard Rock; at 1993#14; songs only: found by title, a live take (no studio copy in the store)
+E|Stone Temple Pilots|Purple|1994|Interstate Love Song; Vasoline|# 1994 #1, 2 charting songs; itunes 1466652597; genre Rock; at 1994#1 1994#8
+M|Pearl Jam|Vitalogy|1994|Better Man|# 1995 #3; itunes 426356461; genre Alternative; at 1995#3
+M|Pink Floyd|The Division Bell|1994|Keep Talking|# 1994 #4; itunes 1065976549; genre Rock; at 1994#4
+M|Seven Mary Three|Churn|1994|Cumbersome|# 1996 #4; itunes 1771523603; genre Rock; at 1996#4
+M|ZZ Top|Antenna|1994|Pincushion|# 1994 #5; itunes 299611154; genre Hard Rock; at 1994#5
+M*|Alice In Chains|Jar of Flies - EP|1994|No Excuses|# 1994 #7; itunes 268435274; genre Hard Rock; at 1994#7; songs only: single
+M|Brother Cane|Seeds|1995|And Fools Shine On|# 1995 #4; itunes 723413748; genre Rock; at 1995#4
+M|Red Hot Chili Peppers|One Hot Minute|1995|My Friends|# 1995 #6; itunes 945571209; genre Alternative; at 1995#6
+M|Spacehog|Resident Alien|1995|In the Meantime|# 1996 #6; itunes 40454930; genre Rock; at 1996#6
+M|Silverchair|Frogstomp|1995|Tomorrow)|# 1995 #8; itunes 977670791; genre Alternative; at 1995#8
+M|AC/DC|Ballbreaker|1995|Hard As a Rock|# 1995 #9; itunes 574049508; genre Hard Rock; at 1995#9
+M|Everclear|Sparkle And Fade|1995|Santa Monica|# 1996 #9; itunes 725839811; genre Pop; at 1996#9
+M*|Van Halen|Best of Van Halen, Vol. 1|1996|Me Wise Magic|# 1996 #2; itunes 977494377; genre Hard Rock; at 1996#2; songs only: compilation
+M|The Wallflowers|Bringing Down the Horse|1996|One Headlight|# 1997 #2; itunes 1440842473; genre Rock; at 1997#2
+M|Soundgarden|Down On the Upside|1996|Burden In My Hand; Blow Up the Outside World|# 1996 #3, 2 charting songs; itunes 1440866412; genre Hard Rock; at 1996#3 1996#8
+M|Tonic|Lemon Parade|1996|If You Could Only See|# 1997 #5; itunes 1440911250; genre Rock; at 1997#5
+M|Stone Temple Pilots|Tiny Music...Songs from the Vatican Gift Shop|1996|Trippin' On a Hole In a Paper Heart; Lady Picture Show; Big Bang Baby|# 1996 #7, 3 charting songs; itunes 302225725; genre Hard Rock; at 1996#7 1997#10 1996#15
+M|The Offspring|Ixnay on the Hombre|1996|Gone Away|# 1997 #9; itunes 1440901407; genre Alternative; at 1997#9
+M|Rush|Test for Echo|1996|Test for Echo|# 1996 #10; itunes 642222761; genre Hard Rock; at 1996#10
+M*|Van Halen|Studio Rarities 1988-2004|1996|Humans Being|# 1996 #14; itunes 1701190059; genre Hard Rock; at 1996#14; songs only: reissue
+E|Days of the New|Days of the New|1997|Touch, Peel and Stand; The Down Town|# 1997 #1, 2 charting songs; itunes 1423333238; genre Rock; at 1997#1 1998#2
+M|Sammy Hagar|Marching to Mars|1997|Little White Lie|# 1997 #4; itunes 1452789159; genre Hard Rock; at 1997#4
+M|Collective Soul|Disciplined Breakdown|1997|Listen; Precious Declaration|# 1997 #6, 2 charting songs; itunes 1576791858; genre Rock; at 1997#6 1997#7
+M|Creed|My Own Prison|1997|What's This Life For|# 1998 #6; itunes 1440666225; genre Hard Rock; at 1998#6
+E*|Metallica|Garage Inc.|1998|Turn the Page|# 1998 #1; itunes 579370472; genre Metal; at 1998#1; songs only: compilation
+M*|Pearl Jam|Live In Los Angeles 7.9.06|1998|Given to Fly|# 1998 #3; itunes 332123837; genre Alternative; at 1998#3; songs only: found by title, a live take (no studio copy in the store)
+M|Van Halen|Van Halen III|1998|Without You|# 1998 #4; itunes 215638174; genre Hard Rock; at 1998#4
+M|Brother Cane|Wishpool|1998|I Lie In the Bed I Make|# 1998 #7; itunes 1444115818; genre Rock; at 1998#7
+M|Jimmy Page & Robert Plant|Walking Into Clarksdale|1998|Most High|# 1998 #9; itunes 418799743; genre Rock; at 1998#9
+M|Kiss|Psycho Circus|1998|Psycho Circus|# 1998 #10; itunes 1443712321; genre Hard Rock; at 1998#10
+E|Collective Soul|Dosage|1999|Heavy|# 1999 #1; itunes 1576791716; genre Rock; at 1999#1
+M*|Metallica|S&M (Live)|1999|No Leaf Clover|# 2000 #3; itunes 579377398; genre Metal; at 2000#3; songs only: found by title, a live take (no studio copy in the store); in the seed as a songs-only row: add the hit there
+M|Buckcherry|Buckcherry|1999|Lit Up|# 1999 #4; itunes 1444114785; genre Hard Rock; at 1999#4
+M|Def Leppard|Euphoria|1999|Promises|# 1999 #5; itunes 1440907741; genre Hard Rock; at 1999#5
+M*|Metallica|I Disappear - Single|2000|I Disappear|# 2000 #4; itunes 579145449; genre Metal; at 2000#4; songs only: single; in the seed as a songs-only row: add the hit there
 M*|Aaron Lewis|The Singles 1996-2006|2001|Outside|# 2001 #6; itunes 1504250366; genre Pop; at 2001#6; songs only: found by title, a live take (no studio copy in the store)
-M|Tantric|Tantric|2001|Breakdown|# 2001 #8; itunes 302303711; genre Rock; at 2001#8
-M|Chevelle|Wonder What's Next|2002|Send the Pain Below|# 2003 #3; itunes 270139029; genre Hard Rock; at 2003#3
 M*|Godsmack|Good Times, Bad Times... Ten Years of Godsmack|2002|I Stand Alone|# 2002 #5; itunes 1440733489; genre Hard Rock; at 2002#5; songs only: reissue
-M*|Nirvana|Nirvana|2002|You Know You're Right|# 2002 #6; itunes 1413920644; genre Alternative; at 2002#6; songs only: compilation
+M*|Nirvana|Nirvana|2002|You Know You're Right|# 2002 #6; itunes 1413920644; genre Alternative; at 2002#6; songs only: compilation; in the seed as a songs-only row: add the hit there
 M*|Nickelback|All The Right Reasons (15th Anniversary Expanded Edition)|2002|Never Again|# 2002 #8; itunes 1524782379; genre Rock; at 2002#8; songs only: found by title, a live take (no studio copy in the store)
-E|Nickelback|The Long Road|2003|Figured You Out|# 2004 #1; itunes 214468219; genre Rock; at 2004#1
-E|Staind|14 Shades of Grey|2003|So Far Away|# 2003 #1; itunes 1291016; genre Hard Rock; at 2003#1
 M*|Jet|Are You Gonna Be My Girl|2003|Cold Hard Bitch|# 2004 #4; itunes 1388350872; genre Rock; at 2004#4; songs only: gone from the store
-M*|Puddle of Mudd|Best Of|2003|Away From Me|# 2003 #4; itunes 1443865202; genre Rock; at 2003#4; songs only: compilation
-M|Godsmack|Faceless|2003|Straight Out Of Line|# 2003 #5; itunes 1758236962; genre Rock; at 2003#5
-M|A Perfect Circle|Thirteenth Step|2003|Weak and Powerless|# 2003 #6; itunes 723637755; genre Hard Rock; at 2003#6
-M|Three Days Grace|Three Days Grace|2003|Just Like You|# 2004 #6; itunes 298376467; genre Hard Rock; at 2004#6
-M|Velvet Revolver|Contraband|2004|Fall to Pieces; Slither|# 2004 #2, 2 charting songs; itunes 283567566; genre Hard Rock; at 2004#2 2004#3
-M|Chevelle|This Type of Thinking (Could Do Us In)|2004|Vitamin R (Leading Us Along)|# 2004 #8; itunes 198107759; genre Hard Rock; at 2004#8
-M|Shinedown|Us and Them|2005|Save Me|# 2005 #2; itunes 80809491; genre Hard Rock; at 2005#2
-M|Seether|Karma and Effect|2005|Remedy|# 2005 #3; itunes 1440645695; genre Hard Rock; at 2005#3
-M|Audioslave|Out of Exile|2005|Be Yourself|# 2005 #4; itunes 1440715095; genre Hard Rock; at 2005#4
-M|Disturbed|Ten Thousand Fists|2005|Land of Confusion|# 2006 #8; itunes 1030227631; genre Hard Rock; at 2006#8
-M|Staind|Chapter V|2005|Right Here|# 2005 #8; itunes 76773779; genre Hard Rock; at 2005#8
-M|Mudvayne|Lost and Found|2005|Happy?|# 2005 #9; itunes 159108548; genre Metal; at 2005#9
-M|Breaking Benjamin|Phobia|2006|Breath|# 2007 #3; itunes 1440870735; genre Rock; at 2007#3
-M|Stone Sour|Come What(ever) May|2006|Through Glass|# 2006 #4; itunes 214472963; genre Hard Rock; at 2006#4
-M|Godsmack|IV|2006|Speak|# 2006 #6; itunes 1776030227; genre Rock; at 2006#6
-E|Seether|Finding Beauty In Negative Spaces|2007|Fake It|# 2007 #1; itunes 1440772813; genre Hard Rock; at 2007#1
-M|Puddle of Mudd|Famous|2007|Psycho|# 2008 #3; itunes 1440772112; genre Rock; at 2008#3
-M|Ozzy Osbourne|Black Rain|2007|I Don't Wanna Stop|# 2007 #6; itunes 918832275; genre Metal; at 2007#6
-M|Apocalyptica|Worlds Collide|2007|I Don't Care|# 2008 #9; itunes 1648318363; genre Rock; at 2008#9
-E|Disturbed|Indestructible|2008|Inside the Fire|# 2008 #1; itunes 1029755251; genre Hard Rock; at 2008#1
-M|Metallica|Death Magnetic|2008|The Day That Never Comes; Cyanide|# 2008 #4, 2 charting songs; itunes 579367503; genre Metal; at 2008#4 2009#9
-M|AC/DC|Black Ice|2008|Rock 'N' Roll Train|# 2008 #7; itunes 574052242; genre Hard Rock; at 2008#7
-M|Theory of a Deadman|Scars & Souvenirs|2008|Bad Girlfriend|# 2008 #8; itunes 277637081; genre Rock; at 2008#8
-M|Alice In Chains|Black Gives Way To Blue|2009|Check My Brain|# 2009 #2; itunes 1751195189; genre Rock; at 2009#2
-M|Papa Roach|Metamorphosis|2009|Lifeline|# 2009 #3; itunes 1444017620; genre Hard Rock; at 2009#3
-M*|Godsmack|The Oracle|2009|Whiskey Hangover|# 2009 #7; itunes 1440751158; genre Hard Rock; at 2009#7; songs only: reissue
-M|Three Days Grace|Life Starts Now|2009|Break|# 2009 #8; itunes 330253758; genre Hard Rock; at 2009#8
-M|Breaking Benjamin|Dear Agony|2009|I Will Not Bow|# 2009 #10; itunes 1440809131; genre Hard Rock; at 2009#10
-M|Cavo|Bright Nights * Dark Days|2009|Champagne|# 2009 #11; itunes 325418742; genre Rock; at 2009#11
+M*|Puddle of Mudd|Best Of|2003|Away From Me|# 2003 #4; itunes 1443865202; genre Rock; at 2003#4; songs only: compilation; in the seed as a songs-only row: add the hit there
+M*|Metallica|St. Anger|2003|All Within My Hands|# 2020 #6; itunes 579378997; genre Metal; at 2020#6; songs only: found by title
+M*|Godsmack|The Oracle|2009|Whiskey Hangover|# 2009 #7; itunes 1440751158; genre Hard Rock; at 2009#7; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Soundgarden|Echo of Miles: The Originals|2012|Live To Rise|# 2012 #4; itunes 1442557616; genre Hard Rock; at 2012#4; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Five Finger Death Punch|The Wrong Side of Heaven Volume 1 & 2|2013|Battle Born|# 2013 #3; itunes 1854215216; genre Metal; at 2013#3; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Stone Temple Pilots|High Rise (with Chester Bennington) - EP|2013|Out of Time|# 2013 #16; itunes 701431695; genre Rock; at 2013#16; songs only: single; in the seed as a songs-only row: add the hit there
+M*|The Pretty Reckless|Fucked Up World / Messed Up World - Single|2014|Messed Up World (F’d Up World)|# 2014 #6; itunes 1445167497; genre Hard Rock; at 2014#6; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Slash|Live At the Roxy 09.25.14 (feat. Myles Kennedy)|2014|World On Fire|# 2014 #14; itunes 1440914880; genre Hard Rock; at 2014#14; songs only: found by title, a live take (no studio copy in the store)
+M*|Metallica|Hardwired…To Self-Destruct (Deluxe Edition)|2016|Hardwired|# 2016 #11; itunes 1145498274; genre Metal; at 2016#11; songs only: found by title, a live take (no studio copy in the store)
+M*|The Glorious Sons|S.O.S. (Sawed Off Shotgun) - Single|2017|S.O.S. (An Open Letter)|# 2019 #2; itunes 1710182564; genre Spoken Word; at 2019#2; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Ozzy Osbourne|Ordinary Man|2019|Under the Graveyard|# 2019 #8; itunes 1493922560; genre Metal; at 2019#8; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Dirty Honey|Dirty Honey - EP|2019|When I'm Gone|# 2019 #19; itunes 1482163905; genre Rock; at 2019#19; songs only: soundtrack; in the seed as a songs-only row: add the hit there
+M*|Green Day|Father of All Motherfuckers|2019|Father of All...|# 2019 #20; itunes 1478976850; genre Alternative; at 2019#20; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Shinedown|Atlas Falls - Single|2020|Atlas Falls|# 2020 #13; itunes 1512827158; genre Hard Rock; at 2020#13; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Papa Roach|Kill The Noise (Acoustic) - Single|2021|Kill The Noise (Acoustic)|# 2021 #3; itunes 1597333087; genre Hard Rock; at 2021#3; songs only: found by title, another take (no plain copy in the store)
+M*|Godsmack|Lighting Up the Sky|2022|Surrender|# 2022 #3; itunes 1649793579; genre Rock; at 2022#3; songs only: reissue; in the seed as a songs-only row: add the hit there
+E*|LINKIN PARK|Lost Demos|2023|Lost|# 2023 #1; itunes 1668484895; genre Alternative; at 2023#1; songs only: compilation
+M*|Daughtry|ARTIFICIAL - Single|2023|ARTIFICIAL|# 2024 #15; itunes 1698594186; genre Rock; at 2024#15; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Breaking Benjamin|Endless|2024|Something Wicked; Awaken|# 2026 #3, 2 charting songs; itunes 6836924694; genre Hard Rock; at 2026#3 2024#5; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Papa Roach|Even If It Kills Me - Single|2024|Even If It Kills Me|# 2025 #4; itunes 1786479550; genre Rock; at 2025#4; songs only: single; in the seed as a songs-only row: add the hit there
+M*|LINKIN PARK|Friendly Fire: A Cappella + Instrumental - Single|2024|Friendly Fire (A Cappella)|# 2024 #17; itunes 1737512986; genre Hard Rock; at 2024#17; songs only: single
+M*|Daughtry|Pieces - Single|2024|Pieces|# 2024 #20; itunes 1734457330; genre Rock; at 2024#20; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Halestorm & I Prevail|can u see me in the dark? - Single|2024|can u see me in the dark?|# 2024 #21; itunes 1748191042; genre Hard Rock; at 2024#21; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Disturbed|I Will Not Break - Single|2025|I Will Not Break|# 2025 #3; itunes 1793862190; genre Rock; at 2025#3; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Bad Omens|Specter - Single|2025|Specter|# 2025 #14; itunes 1831595384; genre Metal; at 2025#14; songs only: single; in the seed as a songs-only row: add the hit there
+M*|The Pretty Reckless|Dear God|2025|For I Am Death|# 2025 #15; itunes 1878237662; genre Rock; at 2025#15; songs only: reissue; in the seed as a songs-only row: add the hit there
+M*|Bad Omens|Dying To Love - Single|2025|Dying To Love|# 2026 #16; itunes 1846478462; genre Metal; at 2026#16; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Poppy, Amy Lee & Courtney LaPlante|End of You - Single|2025|End of You|# 2026 #17; itunes 1837050617; genre Metal; at 2026#17; songs only: single; in the seed as a songs-only row: add the hit there
+E*|Papa Roach|Wake Up Calling - Single|2026|Wake Up Calling|# 2026 #1; itunes 1862338148; genre Rock; at 2026#1; songs only: single; in the seed as a songs-only row: add the hit there
+M*|A Perfect Circle|Starless - Single|2026|Starless|# 2026 #10; itunes 6770568776; genre Rock; at 2026#10; songs only: single; in the seed as a songs-only row: add the hit there
+M*|ICE NINE KILLS|Twisting The Knife (feat. Mckenna Grace) - Single|2026|Twisting The Knife|# 2026 #25; itunes 1871023713; genre Metal; at 2026#25; songs only: single; in the seed as a songs-only row: add the hit there
+M*|Staind|The Space Between The Darkness And The Light|2026|Ghosts|# 2026 #32; itunes 6831230092; genre Rock; at 2026#32; songs only: reissue; in the seed as a songs-only row: add the hit there
