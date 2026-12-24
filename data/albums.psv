@@ -261,8 +261,8 @@ B|Mumford & Sons|Sigh No More|2009|Little Lion Man; The Cave
 B|Florence + the Machine|Lungs|2009|Dog Days Are Over; You've Got the Love
 H|Vampire Weekend|Vampire Weekend|2008|A-Punk; Oxford Comma
 B|MGMT|Oracular Spectacular|2007|Kids; Electric Feel; Time to Pretend
-B|Foster the People|Torches|2011|Pumped Up Kicks; Helena Beat
-B|The Black Keys|El Camino|2011|Lonely Boy; Gold on the Ceiling
+B|Foster the People|Torches|2011|+Pumped Up Kicks; Helena Beat
+B|The Black Keys|El Camino|2011|+Lonely Boy; Gold on the Ceiling
 B|Kings of Leon|Only by the Night|2008|+Use Somebody; Sex on Fire; Notion
 E|twenty one pilots|Blurryface|2015|Stressed Out; Ride; Tear in My Heart
 B|Lizzo|Cuz I Love You|2019|Juice; Tempo
@@ -337,7 +337,7 @@ H|John Legend|Get Lifted|2004|Ordinary People; Used to Love U
 # --- House favourites (the owner's own rotation; see src/lib/eggs.ts) ---
 E|Ne-Yo|In My Own Words|2006|So Sick; -Sexy Love; -When You're Mad
 M|twenty one pilots|Vessel|2013|Holding on to You; Car Radio; House of Gold
-M|twenty one pilots|Trench|2018|Jumpsuit; Chlorine; My Blood
+M|twenty one pilots|Trench|2018|Jumpsuit; Chlorine; My Blood; The Hype
 B|Luke Combs|What You See Is What You Get|2019|Beer Never Broke My Heart; Even Though I'm Leaving; Does to Me
 M|Brett Young|Ticket to L.A.|2018|Here Tonight; Catch
 B|Demi Lovato|Unbroken|2011|Skyscraper; Give Your Heart a Break
@@ -636,7 +636,7 @@ B|Rihanna|Unapologetic|2012|Diamonds; Stay; Pour It Up
 B|Coldplay|Mylo Xyloto|2011|Paradise; Every Teardrop Is a Waterfall
 B|Coldplay|A Head Full of Dreams|2015|Adventure of a Lifetime; Hymn for the Weekend
 M|Panic! At the Disco|Death of a Bachelor|2016|Victorious; Death of a Bachelor; Emperor's New Clothes
-B|Panic! At the Disco|Pray for the Wicked|2018|High Hopes; Say Amen (Saturday Night); Hey Look Ma, I Made It
+B|Panic! At the Disco|Pray for the Wicked|2018|+High Hopes; Say Amen (Saturday Night); Hey Look Ma, I Made It
 B|Paramore|Paramore|2013|Still Into You; Ain't It Fun
 B|Kelly Clarkson|Stronger|2011|Stronger (What Doesn't Kill You); Mr. Know It All
 B|Maroon 5|Overexposed|2012|Payphone; One More Night; Daylight; Love Somebody
@@ -670,10 +670,10 @@ B|The Chainsmokers|Memories...Do Not Open|2017|Something Just Like This; Paris
 E|Imagine Dragons|Evolve|2017|Believer; Thunder; Whatever It Takes
 B|Fall Out Boy|Save Rock and Roll|2013|My Songs Know What You Did in the Dark (Light Em Up); The Phoenix
 H|The 1975|The 1975|2013|Chocolate; Sex
-B|The Neighbourhood|I Love You.|2013|Sweater Weather; Afraid
+B|The Neighbourhood|I Love You.|2013|+Sweater Weather; Afraid
 B|Mumford & Sons|Babel|2012|I Will Wait; Lover of the Light
 B|Of Monsters and Men|My Head Is an Animal|2011|Little Talks; Mountain Sound
-B|Gotye|Making Mirrors|2011|Somebody That I Used to Know; Eyes Wide Open
+B|Gotye|Making Mirrors|2011|+Somebody That I Used to Know; Eyes Wide Open
 H|Lana Del Rey|Ultraviolence|2014|West Coast; Brooklyn Baby
 B|Pharrell Williams|G I R L|2014|Happy; Marilyn Monroe
 B|Meghan Trainor|Title|2015|All About That Bass; Lips Are Movin; Dear Future Husband; Like I'm Gonna Lose You
@@ -909,11 +909,11 @@ B|Josh Turner|Your Man|2006|Your Man; Would You Go with Me
 M|Trace Adkins|Songs About Me|2005|Honky Tonk Badonkadonk; Songs About Me
 B|Darius Rucker|Learn to Live|2008|Don't Think I Don't Think About It; Alright; It Won't Be Like This for Long
 # 2010s and 2020s
-B|The Black Keys|Brothers|2010|Tighten Up; Howlin' for You
-B|Foo Fighters|Wasting Light|2011|Rope; Walk; These Days
+B|The Black Keys|Brothers|2010|+Tighten Up; Howlin' for You
+B|Foo Fighters|Wasting Light|2011|+Rope; Walk; These Days
 B|Greta Van Fleet|From the Fires|2017|Highway Tune; Safari Song
 E|Portugal. The Man|Woodstock|2017|Feel It Still; Live in the Moment
-B|Cage the Elephant|Melophobia|2013|Come a Little Closer; Cigarette Daydreams
+B|Cage the Elephant|Melophobia|2013|+Come a Little Closer; Cigarette Daydreams
 B|AJR|The Click|2017|Weak; Sober Up
 E|WALK THE MOON|TALKING IS HARD|2014|Shut Up and Dance; Different Colors
 E|Bastille|Bad Blood|2013|Pompeii; Flaws
@@ -1621,9 +1621,9 @@ B*|Ariana Grande|Santa Tell Me - Single|2013|Santa Tell Me
 B|Mac Miller|The Divine Feminine|2016|Cinderella
 B|Zara Larsson|So Good|2017|Lush Life
 B|Måneskin|Chosen|2017|Beggin'
-E|Dominic Fike|Don't Forget About Me, Demos|2018|Babydoll
+E|Dominic Fike|Don't Forget About Me, Demos|2018|Babydoll; -3 Nights
 E|Morgan Wallen|If I Know Me|2018|Chasin' You; Whiskey Glasses
-B|SHAED|MELT|2018|Trampoline
+B|SHAED|MELT|2018|+Trampoline
 E|Nat "King" Cole|The Christmas Song|2018|The Christmas Song (Merry Christmas To You)
 E*|SAINt JHN|Roses - Single|2018|Roses
 E|Chris Brown|Indigo (Extended)|2019|Under the Influence; No Guidance
@@ -2168,7 +2168,7 @@ B|R. City|What Dreams Are Made Of|2015|Locked Away
 B|Jeremih|Late Nights|2015|Don't Tell 'Em; Oui
 B|Fall Out Boy|American Beauty / American Psycho|2015|Centuries; Uma Thurman
 B|Demi Lovato|Confident|2015|Cool for the Summer
-B|X Ambassadors|VHS|2015|Renegades; Unsteady
+B|X Ambassadors|VHS|2015|+Renegades; Unsteady
 B|Elle King|Love Stuff|2015|Ex's & Oh's
 B|One Direction|Made In The A.M.|2015|Drag Me Down; Perfect
 B|Meek Mill|Dreams Worth More Than Money|2015|All Eyes on You
@@ -2781,7 +2781,7 @@ E|Natasha Bedingfield|Pocketful Of Sunshine|2008|Pocketful of Sunshine; -Love Li
 B|Mariah Carey|E=MC2|2008|Touch My Body
 E|Madonna|Hard Candy|2008|4 Minutes
 B|Finger Eleven|Them vs. You vs. Me|2007|Paralyzer
-B|Shinedown|The Sound of Madness|2008|Second Chance; Devour; Sound of Madness
+B|Shinedown|The Sound of Madness|2008|Second Chance; Devour; Sound of Madness; The Crow & the Butterfly
 B|Kardinal Offishall|Not 4 Sale|2008|Dangerous
 B|3OH!3|Want|2008|Don't Trust Me
 B|Kevin Rudolf|In the City|2008|Let It Rock [Edited]
@@ -5235,9 +5235,9 @@ B|Puddle of Mudd|Famous|2007|Psycho
 B|The Offspring|Rise and Fall, Rage and Grace|2008|+You're Gonna Go Far, Kid
 B|Staind|The Illusion of Progress|2008|Believe
 B|Anberlin|New Surrender|2008|Feel Good Drag
-B|Muse|The Resistance|2009|+Uprising
+B|Muse|The Resistance|2009|+Uprising; Resistance
 B|Silversun Pickups|Swoon|2009|Panic Switch
-B|Alice in Chains|Black Gives Way To Blue|2009|Check My Brain
+B|Alice in Chains|Black Gives Way To Blue|2009|Check My Brain; Your Decision
 B|Weezer|Weezer (Red Album)|2008|+Pork and Beans
 # Mainstream Rock number ones, 2000–2009 (2026-12-24; docs/DATA.md §Genre charts)
 B*|Metallica|S&M (Live)|1999|No Leaf Clover
@@ -5265,6 +5265,141 @@ B|AC/DC|Black Ice|2008|Rock 'N' Roll Train
 B|Theory of a Deadman|Scars & Souvenirs|2008|Bad Girlfriend
 B|Papa Roach|Metamorphosis|2009|Lifeline
 B*|Godsmack|The Oracle|2009|Whiskey Hangover
-B|Three Days Grace|Life Starts Now|2009|Break
+B|Three Days Grace|Life Starts Now|2009|Break; The Good Life; World So Cold
 B|Breaking Benjamin|Dear Agony|2009|I Will Not Bow
 B|Cavo|Bright Nights * Dark Days|2009|Champagne
+# Alternative number ones, 2010–2019 (2026-12-24; docs/DATA.md §Genre charts)
+B|Cage the Elephant|Cage the Elephant|2008|Back Against the Wall
+B|Thirty Seconds to Mars|This Is War|2009|Kings and Queens; This Is War
+B|Phoenix|Wolfgang Amadeus Phoenix|2009|1901
+B|Crash Kings|Crash Kings|2009|Mountain Man
+B|LINKIN PARK|A Thousand Suns|2010|The Catalyst; Waiting for the End
+B|Stone Temple Pilots|Stone Temple Pilots|2010|Between the Lines
+B|Kings of Leon|Come Around Sundown|2010|Radioactive
+B|Cage the Elephant|Thank You Happy Birthday|2011|Shake Me Down
+B|Bush|The Sea of Memories|2011|The Sound of Winter
+B|Death Cab for Cutie|Codes and Keys|2011|You Are a Tourist
+B|GROUPLOVE|Never Trust a Happy Song|2011|Tongue Tied
+B|Muse|The 2nd Law|2012|+Madness
+B|Fitz and The Tantrums|More Than Just a Dream|2013|Out of My League; The Walker
+B*|Big Data & Joywave|2.0|2013|Dangerous
+B|The Black Keys|Turn Blue|2014|+Fever
+B|Cold War Kids|Hold My Home|2014|First
+B|Milky Chance|Sadnecessary|2014|+Stolen Dance
+B|Bleachers|Strange Desire|2014|I Wanna Get Better
+B|Muse|Drones|2015|Dead Inside
+B|Cage the Elephant|Tell Me I'm Pretty|2015|Mess Around; Trouble
+B|Modest Mouse|Strangers to Ourselves|2015|Lampshades On Fire
+B|Mumford & Sons|Wilder Mind|2015|Believe
+B|Nothing But Thieves|Nothing But Thieves|2015|Trip Switch
+B|The Revivalists|Men Amongst Mountains|2015|Wish I Knew You
+B|AWOLNATION|Run|2015|Hollow Moon (Bad Wolf)
+B|Foals|What Went Down|2015|Mountain At My Gates
+B|blink-182|California|2016|Bored to Death
+B|Green Day|Revolution Radio|2016|Still Breathing; Bang Bang
+B|Judah & The Lion|Folk Hop n' Roll|2016|Take It All Back
+B|Kings of Leon|Walls|2016|Waste a Moment
+B|The Strumbellas|Hope|2016|Spirits
+B|KALEO|A / B|2016|Way Down We Go
+B*|Alice Merton|Mint|2016|No Roots
+B|Red Hot Chili Peppers|The Getaway|2016|Dark Necessities
+B|The Head and the Heart|Signs of Light|2016|All We Ever Knew
+B|Beck|Colors|2017|Up All Night
+B|WALK THE MOON|What If Nothing|2017|One Foot
+B|Rag'n'Bone Man|Human|2017|Human
+B|lovelytheband|Finding It Hard to Smile|2018|+Broken
+B|Two Feet|A 20 Something Fuck|2018|I Feel Like I'm Drowning
+B|Mumford & Sons|Delta|2018|Guiding Light
+B|Muse|Simulation Theory|2018|Thought Contagion
+B|Cage the Elephant|Social Cues|2019|Ready to Let Go; Social Cues
+B*|The Lumineers|III|2019|Gloria
+B|Matt Maeson|Bank on the Funeral|2019|Cringe
+B|Coldplay|Everyday Life|2019|Orphans
+B*|Lana Del Rey|Doin' Time - Single|2019|Doin' Time
+B|The Head and the Heart|Living Mirage|2019|Missed Connection
+B|The Black Keys|Let's Rock|2019|Lo/Hi
+B|Weezer|Weezer (Teal Album)|2019|Africa
+# Mainstream Rock number ones, 2010–2019 (2026-12-24; docs/DATA.md §Genre charts)
+B|Disturbed|Asylum|2010|Another Way to Die
+B|Alter Bridge|AB III|2010|Isolation
+B|Stone Sour|Audio Secrecy|2010|Say You'll Haunt Me
+B|Ozzy Osbourne|Scream|2010|Let Me Hear You Scream
+B|Avenged Sevenfold|Nightmare|2010|So Far Away
+B|My Darkest Days|My Darkest Days|2010|Porn Star Dancing
+B|Saving Abel|Miss America|2010|The Sex Is Good
+B|Volbeat|Beyond Hell/Above Heaven|2010|Heaven Nor Hell
+B|Chevelle|Hats Off to the Bull|2011|Face to the Floor
+B|Seether|Holding Onto Strings Better Left to Fray|2011|Country Song; Tonight
+B|Staind|Staind|2011|Not Again
+B|Five Finger Death Punch|American Capitalist|2011|Coming Down
+B|Theory of a Deadman|The Truth Is...|2011|Lowlife
+B|Adelitas Way|Home School Valedictorian|2011|Criticize
+B|Sixx:A.M.|This Is Gonna Hurt|2011|Lies of the Beautiful People
+B|Three Days Grace|Transit of Venus|2012|Chalk Outline; The High Road; Misery Loves My Company
+B|Shinedown|Amaryllis|2012|Bully; Unity
+B|Soundgarden|King Animal|2012|Been Away Too Long; By Crooked Steps
+B*|Soundgarden|Echo of Miles: The Originals|2012|Live To Rise
+B|Slash|Apocalyptic Love|2012|You're a Lie
+B|All That Remains|A War You Cannot Win|2012|Stand Up
+B|Halestorm|The Strange Case Of...|2012|Freak Like Me
+B|Stone Sour|House of Gold & Bones, Pt. 1|2012|Tired
+B|Young Guns|Bones|2012|Bones
+B|Avenged Sevenfold|Hail to the King|2013|Hail to the King; Shepherd of Fire
+B|Alice in Chains|The Devil Put Dinosaurs Here|2013|Hollow; Stone
+B*|Five Finger Death Punch|The Wrong Side of Heaven Volume 1 & 2|2013|Battle Born
+B|Pop Evil|Onyx|2013|Trenches; Torn to Pieces; Deal with the Devil
+B|Volbeat|Outlaw Gentlemen & Shady Ladies|2013|The Hangman's Body Count; Lola Montez
+B|Korn|The Paradigm Shift|2013|Never Never
+B|Device|Device|2013|Vilify
+B|Five Finger Death Punch|The Wrong Side of Heaven and the Righteous Side of Hell, Vol. 1|2013|Lift Me Up
+B*|Stone Temple Pilots|High Rise (with Chester Bennington) - EP|2013|Out of Time
+B|The Pretty Reckless|Going to Hell|2014|Heaven Knows; Follow Me Down
+B|Seether|Isolate and Medicate|2014|Words As Weapons
+B*|The Pretty Reckless|Fucked Up World / Messed Up World - Single|2014|Messed Up World (F’d Up World)
+B|Chevelle|La Gárgola|2014|Take Out the Gunman
+B|Foo Fighters|Sonic Highways|2014|Congregation
+B|LINKIN PARK|The Hunting Party|2014|Guilty All the Same; Until It's Gone
+B|Godsmack|1000hp|2014|1000hp
+B|Royal Blood|Royal Blood|2014|Little Monster
+B|Breaking Benjamin|Dark Before Dawn|2015|Failure; Angels Fall; Never Again
+B|Shinedown|Threat to Survival|2015|Cut the Cord; How Did You Love; State of My Head
+B|Disturbed|Immortalized|2015|The Sound of Silence; The Light; Open Your Eyes; The Vengeful One
+B|Three Days Grace|Human|2015|I Am Machine; Painkiller
+B|Pop Evil|Up|2015|Footsteps
+B|Five Finger Death Punch|Got Your Six|2015|Wash It All Away
+B|Zac Brown Band|Jekyll + Hyde|2015|Heavy Is the Head
+B|Bring Me The Horizon|That's the Spirit|2015|Throne
+B|Red Sun Rising|Polyester Zeal|2015|Emotionless; The Otherside
+B|Ghost|Meliora|2015|Square Hammer
+B|Papa Roach|F.E.A.R.|2015|Face Everything And Rise
+B|Halestorm|Into the Wild Life|2015|Apocalyptic; Amen
+B|Volbeat|Seal the Deal & Let's Boogie|2016|The Devil's Bleeding Crown; Black Rose
+B|Chevelle|The North Corridor|2016|Joyride (Omen)
+B|The Pretty Reckless|Who You Selling For|2016|Take Me Down
+B|Metallica|Hardwired…To Self-Destruct|2016|Atlas, Rise!
+B|Skillet|Unleashed|2016|Feel Invincible
+B*|Papa Roach|Crooked Teeth|2017|Help; Born for Greatness
+B*|The Glorious Sons|S.O.S. (Sawed Off Shotgun) - Single|2017|S.O.S. (An Open Letter)
+B|Royal Blood|How Did We Get So Dark?|2017|I Only Lie When I Love You; Lights Out
+B|Seether|Poison the Parish|2017|Let You Down
+B|Stone Sour|Hydrograd|2017|Song #3
+B|Foo Fighters|Concrete and Gold|2017|Run; The Sky Is a Neighborhood
+B|Disturbed|Evolution|2018|Are You Ready; No More; A Reason to Fight
+B|Five Finger Death Punch|And Justice for None|2018|Blue on Black; When the Seasons Change
+B|Ghost|Prequelle|2018|Rats; Dance Macabre
+B|Three Days Grace|Outsider|2018|The Mountain; Infra-Red
+B|Godsmack|When Legends Rise|2018|Bulletproof; When Legends Rise; Under Your Scars
+B|Bad Wolves|Disobey|2018|Zombie; Remember When
+B|Greta Van Fleet|Anthem of the Peaceful Army|2018|You're the One; When the Curtain Falls
+B|Halestorm|Vicious|2018|Uncomfortable
+B|Shinedown|ATTENTION ATTENTION|2018|GET UP; DEVIL; MONSTERS
+B|Pop Evil|Pop Evil|2018|Waking Lions
+B|Breaking Benjamin|Ember|2018|Torn In Two
+B|Volbeat|Rewind, Replay, Rebound|2019|Last Day Under the Sun
+B*|Ozzy Osbourne|Ordinary Man|2019|Under the Graveyard
+B|The Glorious Sons|A War On Everything|2019|Panic Attack
+B|Rival Sons|Feral Roots|2019|Do Your Worst
+B|Badflower|OK, I'M SICK|2019|Heroin
+B*|Dirty Honey|Dirty Honey - EP|2019|When I'm Gone
+B*|Green Day|Father of All Motherfuckers|2019|Father of All...
+B|Papa Roach|Who Do You Trust?|2019|Come Around
