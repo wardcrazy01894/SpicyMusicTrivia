@@ -6,6 +6,7 @@
 | -------------------------------------------- | ------------------------------------------------------ |
 | `data/albums.psv` — the hand-kept album list | audio: 30-second previews stream from Apple            |
 | `data/pins.json` — which iTunes / LRCLIB ids | artwork: served by Apple at the size asked for         |
+| `data/genres.json` — genre corrections       |                                                        |
 | `public/catalog.json` — the built catalogue  | lyrics: fetched from LRCLIB when a question needs them |
 
 **No audio, artwork or lyric text is downloaded into, stored in or served
@@ -72,6 +73,9 @@ it under: one that `GENRE_OF` (`src/lib/filter.ts`) does not know lands in
 "Other", and can be given a group in the same PR — but only if no album
 already in the live catalogue carries that label (PLAN §Free-play filters). To request one without
 touching the repo, use the 🐛 button on the site.
+
+An album iTunes files under the wrong genre is moved in `data/genres.json`
+(§The build, Genres), never by changing `GENRE_OF`.
 
 ## Candidates from the charts: `npm run seed-from-charts`
 
@@ -646,6 +650,27 @@ the new ones. A pin set by hand skips the title and artist checks, so it is
 also the way in for an album the search cannot match ("ABBA: The Album",
 "Seal II", _American Fool_ by "John Cougar"). Where the store has no
 original edition, the album stays as it is and BACKLOG.md says so.
+
+**Genres.** An album's genre is the label iTunes files its record under,
+and the store is sometimes wrong: Switchfoot's _The Beautiful Letdown_ is
+"Pop" there, so a Pop daily asked "Meant to Live" (issue #108).
+`data/genres.json` corrects one album at a time:
+
+```json
+{ "switchfoot|the beautiful letdown": "Rock" }
+```
+
+The key is the album's key in `data/pins.json` (`seedKey`: artist and album,
+lower case, punctuation dropped). The value is one of the app's genre groups
+— Pop, Rock, Alternative, Hip-Hop, R&B, Country, Gospel & Worship — and not
+an iTunes label; "Other" is not accepted. The build writes the album's `g`
+as a label that `genreOf` reads back as that group (`GROUP_LABEL` in
+`scripts/lib/catalog.mjs`; a test holds the two together) and stops on a
+group it does not know or a key that is no row of the seed, so an override
+cannot go stale when a row is renamed. An album with no entry keeps what
+iTunes says. Moving an album changes the filtered dailies of the group it
+leaves and the one it joins, from the first day of the refreshed catalogue
+(PLAN §A day's catalogue) — as adding an album does.
 
 **Re-pinning changes ids.** An album's id is its collection id and a song's
 its track id, so a re-pinned album is, to every save, a different album: a

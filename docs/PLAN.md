@@ -69,7 +69,7 @@ board id lists its genres in it, so a new group goes at the end, as Gospel
 & Worship did (2026-12) — and `GENRE_CHOICES` the order they are shown in,
 "Other" last. A label is only added to `GENRE_OF` while no
 album in the live catalogue carries it: regrouping an album that is already
-there would change that group's dailies. The preference is remembered (`prefs` in storage — not the
+there would change that group's dailies. A single album the store files under the wrong genre is moved in `data/genres.json` instead (DATA §The build, Genres): that is a catalogue change, so it reaches players with the catalogue's lead days, where an edit to `GENRE_OF` would re-roll the day in progress. The preference is remembered (`prefs` in storage — not the
 `filter` key free play used before dailies could be filtered, so nobody was
 moved onto a filtered daily by a filter they once ticked for free play).
 Signed in, it is saved on the account as well and follows the player to

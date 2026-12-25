@@ -21,11 +21,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   PREVIEW_PREFIX,
+  albumGenre,
   albumTracks,
   artworkBase,
   cleanName,
   matchHit,
   songRating,
+  parseGenreOverrides,
   parseSeed,
   pickLyrics,
   rankCollections,
@@ -179,6 +181,13 @@ const pins = existsSync(pinsFile)
   ? JSON.parse(await readFile(pinsFile))
   : { albums: {}, lyrics: {} }
 
+// The albums iTunes files under the wrong genre (docs/DATA.md §Genres).
+const genresFile = path.join(root, 'data/genres.json')
+const genreOverrides = parseGenreOverrides(
+  existsSync(genresFile) ? JSON.parse(await readFile(genresFile)) : {},
+  seeds,
+)
+
 const artists = new Map()
 const albums = []
 const songs = []
@@ -275,7 +284,7 @@ for (const seed of seeds) {
     n: seed.album,
     a: artistId,
     y: seed.year,
-    g: head.primaryGenreName ?? 'Music',
+    g: albumGenre(seed, head.primaryGenreName, genreOverrides),
     t: seed.tier,
     ...(seed.decadeEasy ? { de: 1 } : {}),
     ...(seed.genreEasy ? { ge: 1 } : {}),

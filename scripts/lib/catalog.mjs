@@ -90,6 +90,55 @@ export function seedKey(row) {
   return `${matchKey(row.artist)}|${matchKey(row.album)}`
 }
 
+/**
+ * The label the catalogue carries for an album that data/genres.json moves
+ * into a genre group. An album's `g` is an iTunes label, which the app
+ * groups with `genreOf` (src/lib/filter.ts), so an override is written as
+ * the label that reads back as the group asked for (a test holds the two
+ * together). "Other" is not here on purpose: an override says where an
+ * album belongs.
+ */
+export const GROUP_LABEL = {
+  Pop: 'Pop',
+  Rock: 'Rock',
+  Alternative: 'Alternative',
+  'Hip-Hop': 'Hip-Hop/Rap',
+  'R&B': 'R&B/Soul',
+  Country: 'Country',
+  'Gospel & Worship': 'Christian & Gospel',
+}
+
+/**
+ * data/genres.json: `{ "<artist>|<album>": "<group>" }`, keyed like the pins
+ * (`seedKey`). For the album iTunes files under the wrong genre: the group
+ * here wins over the store's label. Returns Map(key -> catalogue label).
+ * Throws on a group the app does not have and on a key that is no row of
+ * the seed: an override that stopped matching must not pass in silence.
+ */
+export function parseGenreOverrides(json, seeds) {
+  if (!json || typeof json !== 'object' || Array.isArray(json))
+    throw new Error(
+      'genres.json: expected an object of "artist|album": "group"',
+    )
+  const rows = new Set(seeds.map(seedKey))
+  const out = new Map()
+  for (const [key, group] of Object.entries(json)) {
+    if (typeof group !== 'string' || !Object.hasOwn(GROUP_LABEL, group))
+      throw new Error(
+        `genres.json: ${JSON.stringify(group)} is not a genre group (${Object.keys(GROUP_LABEL).join(', ')}): ${key}`,
+      )
+    if (!rows.has(key))
+      throw new Error(`genres.json: no album in albums.psv has the key ${key}`)
+    out.set(key, GROUP_LABEL[group])
+  }
+  return out
+}
+
+/** An album's `g`: its override if it has one, else what iTunes says. */
+export function albumGenre(seed, itunesGenre, overrides) {
+  return overrides.get(seedKey(seed)) ?? itunesGenre ?? 'Music'
+}
+
 const EDITION =
   /\b(remaster(ed)?|deluxe|edition|version|expanded|anniversary|bonus|mono|stereo|explicit|clean|legacy|special|platinum|collectors?|reissue|remix|mix|live|digital|single|edit|demo|super|complete|original|soundtrack)\b/i
 const GUEST = /^\s*(feat\.?|featuring|with|ft\.?)\s/i

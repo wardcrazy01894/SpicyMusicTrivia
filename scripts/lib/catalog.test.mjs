@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  GROUP_LABEL,
+  albumGenre,
   albumTracks,
   artworkBase,
   cleanName,
   matchHit,
+  parseGenreOverrides,
   parseSeed,
   pickCollection,
   pickLyrics,
@@ -13,6 +16,7 @@ import {
   slug,
   songRating,
 } from './catalog.mjs'
+import { GENRES, genreOf } from '../../src/lib/filter.ts'
 
 describe('parseSeed', () => {
   it('reads rows, skipping comments and blanks', () => {
@@ -382,5 +386,75 @@ describe('a rating of its own for one song (a mark before a hit)', () => {
     expect(() => songRating(row('H'), '-')).toThrow(/hard/)
     // No mark: the song has the row's rating, and says nothing of its own.
     expect(songRating(row('E'), undefined)).toEqual({})
+  })
+})
+
+describe('genre overrides (data/genres.json)', () => {
+  const seeds = parseSeed(
+    'B|Switchfoot|The Beautiful Letdown|2003|Meant to Live\n' +
+      'E|Prince|Purple Rain|1984|When Doves Cry',
+  )
+
+  it('reads an album key and a group into the label the catalogue carries', () => {
+    const overrides = parseGenreOverrides(
+      { 'switchfoot|the beautiful letdown': 'Rock' },
+      seeds,
+    )
+    expect(overrides.get('switchfoot|the beautiful letdown')).toBe('Rock')
+    expect(overrides.size).toBe(1)
+  })
+
+  it('writes a label for every group that the app reads back as that group', () => {
+    const groups = GENRES.filter((g) => g !== 'Other')
+    expect(Object.keys(GROUP_LABEL).sort()).toEqual([...groups].sort())
+    for (const group of groups) expect(genreOf(GROUP_LABEL[group])).toBe(group)
+  })
+
+  it('carries a group whose name is no iTunes label as one that is', () => {
+    const overrides = parseGenreOverrides(
+      { 'prince|purple rain': 'R&B' },
+      seeds,
+    )
+    expect(genreOf(overrides.get('prince|purple rain'))).toBe('R&B')
+  })
+
+  it('refuses a group the app does not have', () => {
+    expect(() =>
+      parseGenreOverrides({ 'prince|purple rain': 'Funk' }, seeds),
+    ).toThrow(/genres\.json: "Funk" is not a genre group.*prince\|purple rain/)
+  })
+
+  it('refuses "Other": an override names where an album belongs', () => {
+    expect(() =>
+      parseGenreOverrides({ 'prince|purple rain': 'Other' }, seeds),
+    ).toThrow(/not a genre group/)
+  })
+
+  it('refuses a key that is no row of the seed, so an override cannot go stale', () => {
+    expect(() =>
+      parseGenreOverrides(
+        { 'switchfoot|the beautiful let down': 'Rock' },
+        seeds,
+      ),
+    ).toThrow(
+      /genres\.json: no album in albums\.psv.*switchfoot\|the beautiful let down/,
+    )
+  })
+
+  it('refuses anything that is not an object of strings', () => {
+    expect(() => parseGenreOverrides([], seeds)).toThrow(/genres\.json/)
+    expect(() =>
+      parseGenreOverrides({ 'prince|purple rain': 3 }, seeds),
+    ).toThrow(/not a genre group/)
+  })
+
+  it('leaves an album without an override under its iTunes label', () => {
+    const overrides = parseGenreOverrides(
+      { 'switchfoot|the beautiful letdown': 'Rock' },
+      seeds,
+    )
+    expect(albumGenre(seeds[0], 'Pop', overrides)).toBe('Rock')
+    expect(albumGenre(seeds[1], 'Soundtrack', overrides)).toBe('Soundtrack')
+    expect(albumGenre(seeds[1], undefined, overrides)).toBe('Music')
   })
 })
