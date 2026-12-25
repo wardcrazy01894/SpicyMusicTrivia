@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 import {
   PREVIEW_PREFIX,
   albumGenre,
+  albumIdFor,
   albumTracks,
   artworkBase,
   cleanName,
@@ -229,13 +230,8 @@ for (const seed of seeds) {
 
   const artistId = slug(seed.artist)
   artists.set(artistId, { id: artistId, n: seed.artist })
-  // A songs-only row is not the record it is pinned to: two acts' hits can
-  // sit on one compilation, and a real album row may name the same record.
-  // Its id is its own (the artist's slug keeps it apart), and it lists its
-  // hits only.
-  const albumId = seed.songsOnly
-    ? `al${col.collectionId}-${artistId}`
-    : `al${col.collectionId}`
+  // A songs-only row has an id of its own (albumIdFor) and lists its hits only.
+  const albumId = albumIdFor(seed, col.collectionId)
   // Two rows that come to one id (the same act's songs-only rows on one
   // record, written apart): the second would shadow the first.
   if (albums.some((a) => a.id === albumId)) {

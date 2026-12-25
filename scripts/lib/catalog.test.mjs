@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   GROUP_LABEL,
   albumGenre,
+  albumIdFor,
   albumTracks,
   artworkBase,
   cleanName,
@@ -431,8 +433,8 @@ describe('genre overrides (data/genres.json)', () => {
   })
 
   it('refuses a file that is no object at all', () => {
-    expect(() => parseGenreOverrides(null, seeds)).toThrow(/genres\.json/)
-    expect(() => parseGenreOverrides('Rock', seeds)).toThrow(/genres\.json/)
+    expect(() => parseGenreOverrides(null, seeds)).toThrow(/expected an object/)
+    expect(() => parseGenreOverrides(5, seeds)).toThrow(/expected an object/)
   })
 
   it('refuses "Other": an override names where an album belongs', () => {
@@ -467,5 +469,35 @@ describe('genre overrides (data/genres.json)', () => {
     expect(albumGenre(seeds[0], 'Pop', overrides)).toBe('Rock')
     expect(albumGenre(seeds[1], 'Soundtrack', overrides)).toBe('Soundtrack')
     expect(albumGenre(seeds[1], undefined, overrides)).toBe('Music')
+  })
+
+  it('gives a songs-only row an id of its own on the record it shares', () => {
+    const [album, single] = parseSeed(
+      'E|Prince|Purple Rain|1984|When Doves Cry\n' +
+        'E*|Bruce Channel|Dirty Dancing|1962|Hey! Baby',
+    )
+    expect(albumIdFor(album, 123)).toBe('al123')
+    expect(albumIdFor(single, 456)).toBe('al456-bruce-channel')
+  })
+
+  // The REAL files: public/catalog.json must be the build of data/genres.json.
+  it('the built catalogue carries every override (rebuild after editing genres.json)', () => {
+    const read = (file) =>
+      readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
+    const rows = parseSeed(read('data/albums.psv'))
+    const overrides = parseGenreOverrides(
+      JSON.parse(read('data/genres.json')),
+      rows,
+    )
+    const pinned = JSON.parse(read('data/pins.json')).albums
+    const built = new Map(
+      JSON.parse(read('public/catalog.json')).albums.map((al) => [al.id, al.g]),
+    )
+    for (const row of rows) {
+      const label = overrides.get(seedKey(row))
+      if (label === undefined) continue
+      const id = albumIdFor(row, pinned[seedKey(row)])
+      expect(built.get(id), `${seedKey(row)} (${id})`).toBe(label)
+    }
   })
 })

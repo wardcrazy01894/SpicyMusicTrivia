@@ -134,6 +134,18 @@ export function parseGenreOverrides(json, seeds) {
   return out
 }
 
+/**
+ * An album's id in the catalogue: its iTunes collection. A songs-only row is
+ * not the record it is pinned to — two acts' hits can sit on one
+ * compilation, and a real album row may name the same record — so its id is
+ * its own: the artist's slug keeps it apart.
+ */
+export function albumIdFor(seed, collectionId) {
+  return seed.songsOnly
+    ? `al${collectionId}-${slug(seed.artist)}`
+    : `al${collectionId}`
+}
+
 /** An album's `g`: its override if it has one, else what iTunes says. */
 export function albumGenre(seed, itunesGenre, overrides) {
   return overrides.get(seedKey(seed)) ?? itunesGenre ?? 'Music'

@@ -27,7 +27,7 @@ import {
   dayLineups,
   lineupFor,
 } from './daily'
-import { type Filter, GENRES, NO_FILTER, genreOf, matches } from './filter'
+import { type Filter, GENRES, NO_FILTER, matches } from './filter'
 import { decades, freePool } from './freeplay'
 import { isClean } from './lyrics'
 import { PINNED_LINEUPS, pinnedLineup } from './pins'
@@ -148,23 +148,6 @@ describe('catalog.json', () => {
       expect(Object.values(pins.albums), al.n).toContain(
         Number(/^al(\d+)/.exec(al.id)?.[1]),
       )
-  })
-
-  it('carries every genre override of data/genres.json (rebuild after editing it)', () => {
-    const read = (file: string) =>
-      JSON.parse(
-        readFileSync(new URL(`../../data/${file}`, import.meta.url), 'utf8'),
-      ) as Record<string, unknown>
-    const overrides = read('genres.json') as Record<string, string>
-    const pinned = read('pins.json').albums as Record<string, number>
-    expect(Object.keys(overrides).length).toBeGreaterThan(0)
-    for (const [key, group] of Object.entries(overrides)) {
-      const albums = catalog.albums.filter(
-        (al) => Number(/^al(\d+)/.exec(al.id)?.[1]) === pinned[key],
-      )
-      expect(albums.length, key).toBeGreaterThan(0)
-      for (const al of albums) expect(genreOf(al.g), key).toBe(group)
-    }
   })
 
   it('has a deep enough easy pool for every game', () => {
