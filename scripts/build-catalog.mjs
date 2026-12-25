@@ -21,11 +21,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   PREVIEW_PREFIX,
+  albumGenre,
+  albumIdFor,
   albumTracks,
   artworkBase,
   cleanName,
   matchHit,
   songRating,
+  parseGenreOverrides,
   parseSeed,
   pickLyrics,
   rankCollections,
@@ -179,6 +182,13 @@ const pins = existsSync(pinsFile)
   ? JSON.parse(await readFile(pinsFile))
   : { albums: {}, lyrics: {} }
 
+// The albums iTunes files under the wrong genre (docs/DATA.md §Genres).
+const genresFile = path.join(root, 'data/genres.json')
+const genreOverrides = parseGenreOverrides(
+  existsSync(genresFile) ? JSON.parse(await readFile(genresFile)) : {},
+  seeds,
+)
+
 const artists = new Map()
 const albums = []
 const songs = []
@@ -220,13 +230,8 @@ for (const seed of seeds) {
 
   const artistId = slug(seed.artist)
   artists.set(artistId, { id: artistId, n: seed.artist })
-  // A songs-only row is not the record it is pinned to: two acts' hits can
-  // sit on one compilation, and a real album row may name the same record.
-  // Its id is its own (the artist's slug keeps it apart), and it lists its
-  // hits only.
-  const albumId = seed.songsOnly
-    ? `al${col.collectionId}-${artistId}`
-    : `al${col.collectionId}`
+  // A songs-only row has an id of its own (albumIdFor) and lists its hits only.
+  const albumId = albumIdFor(seed, col.collectionId)
   // Two rows that come to one id (the same act's songs-only rows on one
   // record, written apart): the second would shadow the first.
   if (albums.some((a) => a.id === albumId)) {
@@ -275,7 +280,7 @@ for (const seed of seeds) {
     n: seed.album,
     a: artistId,
     y: seed.year,
-    g: head.primaryGenreName ?? 'Music',
+    g: albumGenre(seed, head.primaryGenreName, genreOverrides),
     t: seed.tier,
     ...(seed.decadeEasy ? { de: 1 } : {}),
     ...(seed.genreEasy ? { ge: 1 } : {}),
