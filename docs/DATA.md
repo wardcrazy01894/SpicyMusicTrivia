@@ -670,7 +670,9 @@ group it does not know or a key that is no row of the seed, so an override
 cannot go stale when a row is renamed. An album with no entry keeps what
 iTunes says. Moving an album changes the filtered dailies of the group it
 leaves and the one it joins, from the first day of the refreshed catalogue
-(PLAN §A day's catalogue) — as adding an album does.
+(PLAN §A day's catalogue) — as adding an album does. Rebuild after editing the
+file: a guard on the real catalogue (`src/lib/dataset.test.ts`) fails while
+`public/catalog.json` does not carry an override.
 
 **Re-pinning changes ids.** An album's id is its collection id and a song's
 its track id, so a re-pinned album is, to every save, a different album: a

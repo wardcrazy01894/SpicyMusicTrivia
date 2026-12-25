@@ -424,6 +424,17 @@ describe('genre overrides (data/genres.json)', () => {
     ).toThrow(/genres\.json: "Funk" is not a genre group.*prince\|purple rain/)
   })
 
+  it('refuses a group that is only a property every object has', () => {
+    expect(() =>
+      parseGenreOverrides({ 'prince|purple rain': 'constructor' }, seeds),
+    ).toThrow(/not a genre group/)
+  })
+
+  it('refuses a file that is no object at all', () => {
+    expect(() => parseGenreOverrides(null, seeds)).toThrow(/genres\.json/)
+    expect(() => parseGenreOverrides('Rock', seeds)).toThrow(/genres\.json/)
+  })
+
   it('refuses "Other": an override names where an album belongs', () => {
     expect(() =>
       parseGenreOverrides({ 'prince|purple rain': 'Other' }, seeds),
