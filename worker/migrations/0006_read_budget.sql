@@ -1,6 +1,6 @@
 -- D1 bills rows READ, and the Workers Free plan allows 5,000,000 a day across
 -- the whole Cloudflare account (docs/OPERATIONS.md §D1 read budget). Two
--- things here read more the busier a day got; this migration makes both a
+-- things here read more the busier a day got. This migration makes both a
 -- handful of rows however many play.
 
 -- 1. "Every streak of this player" (/me on each visit, /player, signing in).
@@ -13,7 +13,7 @@ CREATE INDEX IF NOT EXISTS streaks_player ON streaks (player_id, board);
 -- scores — one row read per player, on every /score, /board and /boards, so
 -- a day's cost grew with the SQUARE of its players. A score is one of 21
 -- values (0..500 in 25s), so a day's board is kept as at most 21 rows here:
--- how many results have each score. The size is their sum; the rank of a
+-- how many results have each score. The size is their sum, and the rank of a
 -- score is one more than the sum of those above it.
 --
 -- The three triggers keep it exact, in the same transaction as the change to

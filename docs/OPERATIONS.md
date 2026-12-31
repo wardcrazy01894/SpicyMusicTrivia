@@ -163,6 +163,25 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   A worker deployed first by mistake still answers — it counts the scores
   the old way and logs `score_tally missing: run migration 0006` — it just
   does not save any reads until the migration is run.
+  **After migrating, and before deploying, check it took** — a table that
+  exists without its backfill or triggers does not trip the fallback, it
+  just reports wrong totals. This must return `3, 1, 0, 0`:
+
+  ```bash
+  npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml --command \
+    "SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name LIKE 'scores_tally_%') AS triggers, (SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name='streaks_player') AS idx, (SELECT COUNT(*) FROM (SELECT date,board,score,COUNT(*) AS n FROM scores GROUP BY date,board,score EXCEPT SELECT date,board,score,n FROM score_tally)) AS missing, (SELECT COUNT(*) FROM (SELECT date,board,score,n FROM score_tally EXCEPT SELECT date,board,score,COUNT(*) FROM scores GROUP BY date,board,score)) AS extra"
+  ```
+
+  If `worker:migrate` fails on a trigger with `incomplete input` (D1's
+  remote migration path splits statements itself and has mishandled trigger
+  bodies), look at what was created before doing anything else. Nothing
+  created: the old worker is unaffected. Partly created: apply the file with
+  `npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml --file
+worker/migrations/0006_read_budget.sql`, record it with `INSERT INTO
+d1_migrations (name) VALUES ('0006_read_budget.sql')`, and run the check
+  again. **To undo it, drop the three triggers BEFORE the table** — with the
+  triggers left behind, every new result fails on the missing table.
+
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other

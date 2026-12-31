@@ -890,7 +890,9 @@ among friends.
 
 **Read budget.** D1 bills rows read, and the free plan's 5 million a day are
 shared by every game on the account (OPERATIONS §D1 read budget), so no
-request reads more the busier a day gets. A board's size and a result's
+request's cost grows with the day's player count (`/boards` reads one tally
+row per distinct board and score that day — at worst one per result, never
+players squared). A board's size and a result's
 rank are never counted from the day's scores: `score_tally` (migration 0006)
 holds how many results a board has at each score that day — at most 21 rows,
 a score being 0–500 in 25s — and three triggers on `scores` keep it exact in
