@@ -805,10 +805,11 @@ that daily's own, with no chips.
 — every board of that game with at least one result that day and its player
 count, most players first (ties by id), at most 100 (`BOARDS_LIMIT`). `mode`
 must be a game id (`BOARDS`), never a filtered board; the date only has to be
-a real date, as for `/board`. It is one query over that day's rows alone
-(the `(date, board)` index, migration 0003) — the game's own board, and the
-ids that start `<game>~` — so its cost follows how much was played that day,
-not how many days are kept. It returns counts only: no names, ids or tokens. Ids that are
+a real date, as for `/board`. It is one query over that day's tally
+(`score_tally`, migration 0006; see Read budget below) — the game's own
+board, and the ids that start `<game>~` — so its cost follows how many
+boards were played that day, not how many players played them or how many
+days are kept. It returns counts only: no names, ids or tokens. Ids that are
 not boards (`isBoard`) are dropped, and the client skips any it cannot read
 itself (`parseBoard` — a kind of board added by a later build). The route is
 optional to the client: a worker deployed before it answers 404, and on that
@@ -886,6 +887,22 @@ Origin allowlist; 2 KB body cap (12 KB for `/score`, which carries the
 guesses). **Anti-cheat is a non-goal:** scores are
 computed in the browser and the answers ship in `catalog.json`. It is a game
 among friends.
+
+**Read budget.** D1 bills rows read, and the free plan's 5 million a day are
+shared by every game on the account (OPERATIONS §D1 read budget), so no
+request's cost grows with the day's player count (`/boards` reads one tally
+row per distinct board and score that day — at worst one per result, never
+players squared). A board's size and a result's
+rank are never counted from the day's scores: `score_tally` (migration 0006)
+holds how many results a board has at each score that day — at most 21 rows,
+a score being 0–500 in 25s — and three triggers on `scores` keep it exact in
+the same transaction as every insert, delete and by-hand update. The size
+is the sum; a rank is one more than the sum of those above the score (ties
+share a rank, as before). The top 50 are read off the
+`(board, date, score, created_at)` index and stop there. A player's streaks
+are read through `streaks_player` (`(player_id, board)`). On a database
+without migration 0006 the worker counts the old way, so the answers are the
+same either side of it.
 
 **Retention:** daily scores older than 400 days are pruned lazily from
 `/score` (no cron); so are anonymous players older than 30 days that never
