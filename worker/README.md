@@ -90,3 +90,17 @@ never saved any (always `null` for an anonymous player).
 `/login`'s optional `token` is the device's current token: if it belongs to an
 anonymous player, that player's results and streaks are folded into the
 account and the anonymous player is deleted.
+
+## Rows read
+
+D1 bills rows read, and the free plan's daily 5 million are shared by every
+game on the account (docs/OPERATIONS.md §D1 read budget). Every statement on
+a request path reads by key: a board's size and a result's rank come from
+`score_tally` (migration `0006_read_budget.sql`: results per board, day and
+score, kept exact by triggers on `scores`), never from counting the day's
+scores; a player's streaks from the `streaks_player` index. Never write
+`INSERT OR REPLACE INTO scores` (the tally would not see the replaced row).
+The "D1 read budget" tests in `api.test.mjs` run every request-path
+statement through `EXPLAIN QUERY PLAN` and fail on a table scan — a new
+query has to pass them. Without migration 0006 the worker counts the old
+way (same answers, more rows read).

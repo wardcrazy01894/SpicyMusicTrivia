@@ -684,11 +684,14 @@ export async function adoptAnonymous(db, deviceToken, accountId, now) {
   // Still-anonymous only: if the same device registered this player as an
   // account in the meantime, nothing of it is deleted. (A score posted with
   // the old token in this instant would be lost — acceptable for a game.)
+  // Asked as "is THIS player anonymous?" (one read by id): `player_id IN
+  // (SELECT id … WHERE username IS NULL)` made SQLite list every anonymous
+  // player first, three times per sign-in.
   for (const table of ['scores', 'streaks', 'tokens'])
     await db
       .prepare(
         `DELETE FROM ${table} WHERE player_id = ?1
-           AND player_id IN (SELECT id FROM players WHERE username IS NULL)`,
+           AND EXISTS (SELECT 1 FROM players p WHERE p.id = ?1 AND p.username IS NULL)`,
       )
       .bind(from.id)
       .run()
@@ -699,18 +702,75 @@ export async function adoptAnonymous(db, deviceToken, accountId, now) {
   return true
 }
 
-/** Sign this device out of an ACCOUNT (anonymous tokens are left alone). */
+/**
+ * Sign this device out of an ACCOUNT (anonymous tokens are left alone). The
+ * account check is one read by id, not a list of every account.
+ */
 export async function logoutToken(db, token) {
   await db
     .prepare(
-      `DELETE FROM tokens WHERE token_hash = ?1 AND player_id IN (
-         SELECT id FROM players WHERE username IS NOT NULL)`,
+      `DELETE FROM tokens WHERE token_hash = ?1 AND EXISTS (
+         SELECT 1 FROM players p WHERE p.id = tokens.player_id AND p.username IS NOT NULL)`,
     )
     .bind(await sha256Hex(token))
     .run()
 }
 
 // ---- Scores + streaks ---------------------------------------------------------
+
+/**
+ * D1 bills rows READ (docs/OPERATIONS.md §D1 read budget), and counting a
+ * day's scores reads one row per player. So a board's size and a result's
+ * rank come from `score_tally` (migration 0006): how many results a board
+ * has at each score that day — at most 21 rows, kept exact by triggers on
+ * `scores`. The size is their sum; a rank is one more than the sum of those
+ * above the score.
+ */
+const TALLY_OF_BOARD = `FROM score_tally WHERE date = ?2 AND board = ?1`
+const OWN_SCORE = `SELECT score FROM scores WHERE board = ?1 AND date = ?2 AND player_id = ?3`
+export const STANDING_SQL = `SELECT
+  (${OWN_SCORE}) AS score,
+  (SELECT COALESCE(SUM(n), 0) ${TALLY_OF_BOARD} AND score > (${OWN_SCORE})) AS better,
+  (SELECT COALESCE(SUM(n), 0) ${TALLY_OF_BOARD}) AS total`
+export const BOARD_TOTAL_SQL = `SELECT COALESCE(SUM(n), 0) AS total ${TALLY_OF_BOARD}`
+/** One day's boards of one game: `<game>` itself and whatever starts `<game>~`. */
+export const BOARDS_SQL = `SELECT board, SUM(n) AS total FROM score_tally
+  WHERE date = ?4 AND board >= ?1 AND board < ?3 AND (board = ?1 OR board >= ?2)
+  GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`
+
+/**
+ * The same three answers counted from `scores`, as they were before the
+ * tally: one row read per player on the board (per result of the day, for
+ * the boards). Only for a database that has not had migration 0006 —
+ * `withTally` falls back to them, so a worker deployed first still answers.
+ */
+const STANDING_SQL_COUNTED = `SELECT
+  (${OWN_SCORE}) AS score,
+  (SELECT COUNT(*) FROM scores WHERE board = ?1 AND date = ?2 AND score > (${OWN_SCORE})) AS better,
+  (SELECT COUNT(*) FROM scores WHERE board = ?1 AND date = ?2) AS total`
+const BOARD_TOTAL_SQL_COUNTED = `SELECT COUNT(*) AS total FROM scores WHERE board = ?1 AND date = ?2`
+const BOARDS_SQL_COUNTED = `SELECT board, COUNT(*) AS total FROM scores
+  WHERE date = ?4 AND (board = ?1 OR (board >= ?2 AND board < ?3))
+  GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`
+
+const tallyMissing = (e) => /no such table: score_tally/.test(String(e))
+
+/**
+ * Run `query(true)` — the statements that read the tally — and, on a
+ * database without that table, `query(false)`: the counted ones. Any other
+ * failure is the caller's.
+ */
+async function withTally(query) {
+  try {
+    return await query(true)
+  } catch (e) {
+    if (!tallyMissing(e)) throw e
+    console.warn('score_tally missing: run migration 0006', {
+      error: String(e),
+    })
+    return query(false)
+  }
+}
 
 /**
  * Store the player's result for (board, date) — the FIRST one stands — and
@@ -720,6 +780,9 @@ export async function logoutToken(db, token) {
  * they belong to: written once, on a row that has none and whose marks are
  * the ones sent. So a result from before guesses were kept gains them when
  * its device sends it again, and nothing ever replaces a row's guesses.
+ *
+ * The standing reads the player's own row by key and the board's tally
+ * (STANDING_SQL) — never the day's scores, however many played.
  */
 export async function submitAndRank(
   db,
@@ -727,31 +790,26 @@ export async function submitAndRank(
   playerId,
   now,
 ) {
-  const insert = db
-    .prepare(
-      `INSERT OR IGNORE INTO scores (board, date, player_id, score, marks, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+  const results = await withTally((tally) => {
+    const insert = db
+      .prepare(
+        `INSERT OR IGNORE INTO scores (board, date, player_id, score, marks, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+      )
+      .bind(board, date, playerId, score, marks, now)
+    const standing = db
+      .prepare(tally ? STANDING_SQL : STANDING_SQL_COUNTED)
+      .bind(board, date, playerId)
+    const keep = db
+      .prepare(
+        `UPDATE scores SET guesses = ?4 WHERE board = ?1 AND date = ?2
+           AND player_id = ?3 AND guesses IS NULL AND marks = ?5`,
+      )
+      .bind(board, date, playerId, guesses, marks)
+    return db.batch(
+      guesses === null ? [insert, standing] : [insert, keep, standing],
     )
-    .bind(board, date, playerId, score, marks, now)
-  const standing = db
-    .prepare(
-      `SELECT
-         (SELECT score FROM scores WHERE board = ?1 AND date = ?2 AND player_id = ?3) AS score,
-         (SELECT COUNT(*) FROM scores WHERE board = ?1 AND date = ?2 AND score >
-            (SELECT score FROM scores WHERE board = ?1 AND date = ?2 AND player_id = ?3)
-         ) AS better,
-         (SELECT COUNT(*) FROM scores WHERE board = ?1 AND date = ?2) AS total`,
-    )
-    .bind(board, date, playerId)
-  const keep = db
-    .prepare(
-      `UPDATE scores SET guesses = ?4 WHERE board = ?1 AND date = ?2
-         AND player_id = ?3 AND guesses IS NULL AND marks = ?5`,
-    )
-    .bind(board, date, playerId, guesses, marks)
-  const results = await db.batch(
-    guesses === null ? [insert, standing] : [insert, keep, standing],
-  )
+  })
   const row = results.at(-1).results[0]
   return {
     score: Number(row.score),
@@ -828,23 +886,25 @@ export async function readBoard(
     CASE WHEN st.last_played_date = s.date THEN st.current ELSE 0 END AS streak`
   const from = `FROM scores s JOIN players p ON p.id = s.player_id
     LEFT JOIN streaks st ON st.board = s.board AND st.player_id = s.player_id`
-  const top = db
-    .prepare(
-      `SELECT ${cols} ${from} WHERE s.board = ?1 AND s.date = ?2
-       ORDER BY s.score DESC, s.created_at ASC, s.player_id ASC LIMIT ?3`,
-    )
-    .bind(board, date, TOP_LIMIT)
-  const count = db
-    .prepare(
-      `SELECT COUNT(*) AS total FROM scores WHERE board = ?1 AND date = ?2`,
-    )
-    .bind(board, date)
-  const mine = db
-    .prepare(
-      `SELECT ${cols} ${from} WHERE s.board = ?1 AND s.date = ?2 AND s.player_id = ?3`,
-    )
-    .bind(board, date, playerId ?? -1)
-  const [topRes, countRes, mineRes] = await db.batch([top, count, mine])
+  const [topRes, countRes, mineRes] = await withTally((tally) => {
+    // Walks the (board, date, score, created_at) index from the top and
+    // stops after TOP_LIMIT rows: the same cost on a board of any size.
+    const top = db
+      .prepare(
+        `SELECT ${cols} ${from} WHERE s.board = ?1 AND s.date = ?2
+         ORDER BY s.score DESC, s.created_at ASC, s.player_id ASC LIMIT ?3`,
+      )
+      .bind(board, date, TOP_LIMIT)
+    const count = db
+      .prepare(tally ? BOARD_TOTAL_SQL : BOARD_TOTAL_SQL_COUNTED)
+      .bind(board, date)
+    const mine = db
+      .prepare(
+        `SELECT ${cols} ${from} WHERE s.board = ?1 AND s.date = ?2 AND s.player_id = ?3`,
+      )
+      .bind(board, date, playerId ?? -1)
+    return db.batch([top, count, mine])
+  })
   const own = mineRes.results[0]
   const open = !!own || dayIsOver(date, now)
   const shape = (r) => {
@@ -895,23 +955,23 @@ function storedGuesses(row) {
  * `clip~deep~d1980~grock`). Most players first, ties by id, at most
  * BOARDS_LIMIT.
  *
- * Reads that day's rows only, through the (date, board) index of migration
- * 0003: the game's own board, and the ids from `clip~` up to (not including)
- * `clip\x7f`, i.e. everything that starts `clip~`. So the cost follows how
- * much was played that day, not how many days are kept. (On a database
- * without that index the answer is the same, just read the slow way.) Ids that are not
+ * Reads the tally of that game's boards that day (`score_tally`, migration
+ * 0006): the game's own board, and the ids from `clip~` up to (not
+ * including) `clip\x7f`, i.e. everything that starts `clip~` — at most 21
+ * rows a board, so the cost follows how many boards were played, not how
+ * many players played them or how many days are kept. (On a database without
+ * that table the answer is the same, counted from that day's scores through
+ * the (date, board) index of migration 0003.) Ids that are not
  * boards (`isBoard`) are dropped rather than echoed. Counts only: no names,
  * ids or tokens.
  */
 export async function listBoards(db, mode, date) {
-  const res = await db
-    .prepare(
-      `SELECT board, COUNT(*) AS total FROM scores
-       WHERE date = ?4 AND (board = ?1 OR (board >= ?2 AND board < ?3))
-       GROUP BY board ORDER BY total DESC, board ASC LIMIT ?5`,
-    )
-    .bind(mode, mode + '~', mode + '\x7f', date, BOARDS_LIMIT)
-    .all()
+  const res = await withTally((tally) =>
+    db
+      .prepare(tally ? BOARDS_SQL : BOARDS_SQL_COUNTED)
+      .bind(mode, mode + '~', mode + '\x7f', date, BOARDS_LIMIT)
+      .all(),
+  )
   return (res.results ?? [])
     .filter((r) => isBoard(r.board))
     .map((r) => ({ board: r.board, total: Number(r.total) || 0 }))
@@ -1012,7 +1072,19 @@ export async function readProgress(db, playerId, now) {
   }
 }
 
+/**
+ * Delete every result from before `cutoff`. Their tally goes first, so the
+ * trigger that follows each deleted score finds nothing left to adjust.
+ */
 export async function pruneOldScores(db, cutoff) {
+  try {
+    await db
+      .prepare(`DELETE FROM score_tally WHERE date < ?1`)
+      .bind(cutoff)
+      .run()
+  } catch (e) {
+    if (!tallyMissing(e)) throw e
+  }
   const res = await db
     .prepare(`DELETE FROM scores WHERE date < ?1`)
     .bind(cutoff)

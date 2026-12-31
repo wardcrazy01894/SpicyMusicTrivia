@@ -34,6 +34,10 @@ import {
   validateGuesses,
   MAX_GUESSES_JSON,
   adoptAnonymous,
+  readProgress,
+  loginAccount,
+  logoutToken,
+  pruneOldScores,
 } from './api-lib.mjs'
 // The client builds the board ids the worker checks: they must never disagree.
 import { boardId, parseBoard } from '../src/lib/board.ts'
@@ -70,6 +74,44 @@ function freshDb(upTo = Infinity) {
     raw.exec(readFileSync(new URL(f, dir), 'utf8'))
   return d1(raw)
 }
+
+/**
+ * A database that notes every statement run through it (SQL + arguments), so
+ * a test can ask SQLite how it would run each one (`planOf`).
+ */
+function spyOn(target) {
+  const seen = []
+  const noting = (sql, args, stmt) => {
+    const note = (fn) => () => {
+      seen.push({ sql, args })
+      return fn()
+    }
+    return {
+      all: note(stmt.all),
+      run: note(stmt.run),
+      first: note(stmt.first),
+    }
+  }
+  return {
+    seen,
+    prepare: (sql) => {
+      const stmt = target.prepare(sql)
+      return {
+        ...noting(sql, [], stmt),
+        bind: (...args) => noting(sql, args, stmt.bind(...args)),
+      }
+    },
+    batch: async (stmts) => stmts.map((s) => s.all()),
+  }
+}
+/** SQLite's plan for a noted statement, as one line. */
+const planOf = ({ sql, args }, on = db) =>
+  on
+    .prepare('EXPLAIN QUERY PLAN ' + sql)
+    .bind(...args)
+    .all()
+    .results.map((r) => r.detail)
+    .join(' | ')
 
 const tok = (c) => c.repeat(48)
 const PASS = 'ab'.repeat(32)
@@ -897,30 +939,42 @@ describe('every board of a game on a day (real SQL)', () => {
     expect(many.every((b) => isBoard(b.board))).toBe(true)
   })
 
-  it('reads a range of the index, never the whole table', async () => {
-    const seen = []
-    const spy = {
-      prepare: (sql) => ({
-        bind: (...args) => {
-          seen.push({ sql, args })
-          return db.prepare(sql).bind(...args)
-        },
-      }),
-    }
+  it('reads a range of the tally, never the scores themselves', async () => {
+    for (const [board, players] of [
+      ['clip', [1, 2, 3]],
+      ['clip~d1980', [1, 2]],
+      ['tracks', [1, 2, 3, 4]],
+    ])
+      for (const id of players) await raw(board, id)
+    const spy = spyOn(db)
     await listBoards(spy, 'clip', day)
-    expect(seen).toHaveLength(1)
-    const plan = db
-      .prepare('EXPLAIN QUERY PLAN ' + seen[0].sql)
-      .bind(...seen[0].args)
-      .all()
-      .results.map((r) => r.detail)
-      .join(' | ')
-    expect(plan).toMatch(/SEARCH/)
-    expect(plan).toMatch(/USING (COVERING )?INDEX/)
-    expect(plan).not.toMatch(/SCAN (scores|s)\b/)
-    // …and of that day only (migration 0003): the cost does not grow with
-    // how many days of results are kept.
+    expect(spy.seen).toHaveLength(1)
+    const plan = planOf(spy.seen[0])
+    // One day's rows of one game in `score_tally` (migration 0006): a row
+    // per board and score, so the cost follows how many boards were played,
+    // not how many players played them or how many days are kept.
+    expect(plan).toMatch(
+      /SEARCH score_tally USING PRIMARY KEY \(date=\? AND board>\? AND board<\?\)/,
+    )
+    expect(plan).not.toMatch(/scores/)
+  })
+
+  it('without migration 0006 it answers the same, from that day’s scores', async () => {
+    db = freshDb(5)
+    for (const [board, players] of [
+      ['clip', [1, 2, 3]],
+      ['clip~d1980', [1, 2]],
+      ['tracks', [1, 2, 3, 4]],
+    ])
+      for (const id of players) await raw(board, id)
+    const spy = spyOn(db)
+    expect(await listBoards(spy, 'clip', day)).toEqual([
+      { board: 'clip', total: 3 },
+      { board: 'clip~d1980', total: 2 },
+    ])
+    const plan = planOf(spy.seen.at(-1))
     expect(plan).toMatch(/scores_day \(date=\?/)
+    expect(plan).not.toMatch(/SCAN (scores|s)\b/)
     expect(plan).not.toMatch(/scores_rank/)
   })
 
@@ -1415,5 +1469,222 @@ describe('a player’s stats, from a leaderboard row', () => {
       404,
     )
     expect((await post('/player', { board: 'mix', date })).status).toBe(400)
+  })
+})
+
+/**
+ * D1 bills rows READ, and the Workers Free plan allows 5,000,000 a day across
+ * the whole account (docs/OPERATIONS.md §D1 read budget). These pin how each
+ * request-path statement is run: by key, never by walking a table, a day's
+ * scores or the list of players.
+ */
+describe('D1 read budget', () => {
+  const NOW = new Date('2026-12-12T12:00:00Z')
+  const day = '2026-12-12'
+  const play = async (t, board, date, marks, on = db) => {
+    const p = await ensurePlayer(on, tok(t), NOW.getTime())
+    const v = { board, date, marks, score: scoreForMarks(marks) }
+    const standing = await submitAndRank(on, v, p.id, NOW.getTime())
+    await updateStreak(on, v, p.id, NOW.getTime())
+    return { ...p, standing }
+  }
+  const tally = (on = db) =>
+    on
+      .prepare(
+        'SELECT date, board, score, n FROM score_tally ORDER BY date, board, score',
+      )
+      .all().results
+  const truth = (on = db) =>
+    on
+      .prepare(
+        `SELECT date, board, score, COUNT(*) AS n FROM scores
+         GROUP BY date, board, score ORDER BY date, board, score`,
+      )
+      .all().results
+
+  it('no request walks a table: a result, a board, a profile, a sign-in', async () => {
+    await play('a', 'mix', day, '44444')
+    await play('b', 'mix', day, '43210')
+    const acct = await play('c', 'mix', day, '33333')
+    await registerAccount(db, acct, 'carol', PASS)
+    const spy = spyOn(db)
+    const d = await ensurePlayer(spy, tok('d'), NOW.getTime())
+    const v = { board: 'mix', date: day, marks: '22222', score: 250 }
+    await submitAndRank(
+      spy,
+      { ...v, guesses: validateGuesses(null, v.marks) },
+      d.id,
+      NOW.getTime(),
+    )
+    await updateStreak(spy, v, d.id, NOW.getTime())
+    await readBoard(spy, 'mix', day, d.id, NOW)
+    await listBoards(spy, 'mix', day)
+    await readPlayer(spy, 'mix', day, d.id)
+    await readProgress(spy, d.id, NOW)
+    // Signing in on the device that just played folds it into the account.
+    const login = await loginAccount(
+      spy,
+      'carol',
+      PASS,
+      NOW.getTime(),
+      tok('d'),
+    )
+    expect(login.ok).toBe(true)
+    await logoutToken(spy, login.value.token)
+    expect(spy.seen.length).toBeGreaterThan(20)
+    for (const stmt of spy.seen) {
+      const plan = planOf(stmt)
+      const where = `${stmt.sql}\n→ ${plan}`
+      // (`SCAN CONSTANT ROW` is a SELECT with no FROM: it reads nothing.)
+      expect(plan.replace(/SCAN CONSTANT ROW/g, ''), where).not.toMatch(
+        /\bSCAN\b/,
+      )
+      // "Is this player anonymous?" is one read by id — never the list of
+      // every anonymous player (or every account), built for each request.
+      expect(plan, where).not.toMatch(
+        /sqlite_autoindex_players_1 \(username[=<>]\?\) \| CREATE BLOOM/,
+      )
+      expect(plan, where).not.toMatch(/BLOOM FILTER/)
+    }
+  })
+
+  it('a standing and a board’s size come from the tally, not the day’s scores', async () => {
+    await play('a', 'mix', day, '44444')
+    const spy = spyOn(db)
+    const b = await ensurePlayer(spy, tok('b'), NOW.getTime())
+    await submitAndRank(
+      spy,
+      { board: 'mix', date: day, marks: '43210', score: 250 },
+      b.id,
+      NOW.getTime(),
+    )
+    await readBoard(spy, 'mix', day, b.id, NOW)
+    const plans = spy.seen.map((s) => planOf(s))
+    // Counting a day's rows through either index reads every one of them.
+    for (const plan of plans) {
+      expect(plan).not.toMatch(/scores_day/)
+      expect(plan).not.toMatch(/scores_rank \(board=\? AND date=\? AND score>/)
+    }
+    expect(
+      plans.filter((p) =>
+        /SEARCH score_tally USING PRIMARY KEY \(date=\? AND board=\?/.test(p),
+      ).length,
+    ).toBe(2)
+  })
+
+  it('the tally gives the same rank and total as counting would', async () => {
+    const marks = ['44444', '43210', '44444', '00000', '43210', '33333']
+    const got = []
+    for (const [i, m] of marks.entries())
+      got.push((await play('abcdef'[i], 'mix', day, m)).standing)
+    expect(got.map((s) => [s.score, s.rank, s.total])).toEqual([
+      [500, 1, 1],
+      [250, 2, 2],
+      [500, 1, 3],
+      [0, 4, 4],
+      [250, 3, 5],
+      [375, 3, 6],
+    ])
+    expect((await readBoard(db, 'mix', day)).total).toBe(6)
+    expect((await readBoard(db, 'mix~deep', day)).total).toBe(0)
+    expect(tally()).toEqual(truth())
+  })
+
+  it('the tally follows every change to the scores', async () => {
+    await play('a', 'mix', day, '44444')
+    await play('a', 'mix', day, '00000') // a replay: ignored
+    await play('b', 'mix', day, '44444')
+    await play('b', 'clip~d1980', day, '43210')
+    await play('c', 'mix', '2026-12-11', '43210')
+    expect(tally()).toEqual(truth())
+    expect(tally()).toHaveLength(3)
+    // Signing in moves an anonymous device's results to the account — where
+    // the account has that day already, the device's is dropped.
+    const acct = await play('d', 'mix', day, '11111')
+    await registerAccount(db, acct, 'dana', PASS)
+    expect(await adoptAnonymous(db, tok('b'), acct.id, NOW.getTime())).toBe(
+      true,
+    )
+    expect(tally()).toEqual(truth())
+    expect((await readBoard(db, 'mix', day)).total).toBe(2)
+    // A fix made by hand (docs/OPERATIONS.md) is followed too.
+    db.prepare(
+      `UPDATE scores SET score = 0, marks = '00000' WHERE player_id = ?1 AND board = 'mix'`,
+    )
+      .bind(acct.id)
+      .run()
+    expect(tally()).toEqual(truth())
+    // Pruning old days empties their tally, and leaves no zero rows behind.
+    expect(await pruneOldScores(db, day)).toBe(1)
+    expect(tally()).toEqual(truth())
+    expect(tally().every((r) => r.n > 0 && r.date === day)).toBe(true)
+    db.prepare('DELETE FROM scores').run()
+    expect(tally()).toEqual([])
+  })
+
+  it('migration 0006 counts the results already there', async () => {
+    const raw = new DatabaseSync(':memory:')
+    const dir = new URL('./migrations/', import.meta.url)
+    const files = readdirSync(dir).sort()
+    for (const f of files.slice(0, 5))
+      raw.exec(readFileSync(new URL(f, dir), 'utf8'))
+    const old = d1(raw)
+    await play('a', 'mix', day, '44444', old)
+    await play('b', 'mix', day, '44444', old)
+    await play('c', 'mix', day, '43210', old)
+    await play('a', 'clip', '2026-12-11', '43210', old)
+    for (const f of files.slice(5))
+      raw.exec(readFileSync(new URL(f, dir), 'utf8'))
+    expect(tally(old)).toEqual(truth(old))
+    expect(tally(old)).toHaveLength(3)
+    expect((await play('d', 'mix', day, '33333', old)).standing).toEqual({
+      score: 375,
+      rank: 3,
+      total: 4,
+    })
+  })
+
+  it('a worker deployed before migration 0006 still answers, by counting', async () => {
+    db = freshDb(5)
+    await play('a', 'mix', day, '44444')
+    expect((await play('b', 'mix', day, '43210')).standing).toEqual({
+      score: 250,
+      rank: 2,
+      total: 2,
+    })
+    const board = await readBoard(db, 'mix', day)
+    expect(board.total).toBe(2)
+    expect(board.entries.map((e) => e.score)).toEqual([500, 250])
+    expect(await pruneOldScores(db, '2026-12-13')).toBe(2)
+  })
+
+  it('any other database error is not mistaken for a missing tally', async () => {
+    const broken = {
+      prepare: () => ({
+        bind: () => ({
+          all: () => {
+            throw new Error('D1_ERROR: database is locked')
+          },
+        }),
+      }),
+      batch: async (stmts) => stmts.map((s) => s.all()),
+    }
+    await expect(readBoard(broken, 'mix', day)).rejects.toThrow(/locked/)
+    await expect(listBoards(broken, 'mix', day)).rejects.toThrow(/locked/)
+  })
+
+  it('a player’s streaks are found by player, not by reading every streak', async () => {
+    const a = await play('a', 'mix', day, '44444')
+    await play('a', 'clip', day, '44444')
+    await play('b', 'mix', day, '44444')
+    const spy = spyOn(db)
+    const me = await readProgress(spy, a.id, NOW)
+    expect(me.streaks.map((s) => s.board)).toEqual(['clip', 'mix'])
+    const plan = planOf(spy.seen.find((s) => /FROM streaks/.test(s.sql)))
+    expect(plan).toMatch(
+      /SEARCH streaks USING INDEX streaks_player \(player_id=\?\)/,
+    )
+    // The index is in board order, so nothing is sorted afterwards either.
+    expect(plan).not.toMatch(/TEMP B-TREE/)
   })
 })

@@ -12,7 +12,8 @@
 | Domain (optional)          | none yet — see §Custom domain            | ~$10/yr |
 
 Free-tier headroom: Workers Free allows 100,000 requests/day and D1 Free 5 GB
-and 5 million row reads/day; a finished daily is two or three requests. The
+and 5 million row reads/day — shared by every game on the account (§D1 read
+budget); a finished daily is two or three requests. The
 music APIs are called by each player's own browser, so there is no shared
 quota for the site to exhaust.
 
@@ -154,6 +155,14 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
   site is harmless but pointless: it ignores the guesses (and refuses a
   score whose guesses push it past its 2 KB cap; the site sends it again on
   a later visit).
+- The read budget (§D1 read budget below) needs migration
+  `0006_read_budget.sql` (the `score_tally` table, its triggers, and the
+  `streaks_player` index): `npm run worker:migrate`, **then**
+  `npm run worker:deploy`. Run the migration first: from that moment the
+  triggers keep the tally, and the worker deployed before it is unaffected.
+  A worker deployed first by mistake still answers — it counts the scores
+  the old way and logs `score_tally missing: run migration 0006` — it just
+  does not save any reads until the migration is run.
 - The `[[ratelimits]]` bindings need no account resource. The worker refuses
   to run without `RATE_LIMITER`.
 - There is no cron trigger (the account's free slots are used by other
@@ -161,6 +170,61 @@ Afterwards: `npm run worker:deploy` for code changes; `npm run worker:migrate`
 - Logs: `npx wrangler tail -c worker/wrangler.toml`.
 - Local: `npm run worker:migrate:local && npm run worker:dev`, with
   `VITE_API_ENDPOINT=http://localhost:8787` in `.env.local`.
+
+### D1 read budget
+
+D1 bills **rows read**, and the Workers Free plan allows **5,000,000 a day
+(resets 00:00 UTC) across the whole Cloudflare account** — every game's
+database shares it. Past the cap, D1 queries fail until the reset: here the
+leaderboards, streak sync and sign-in answer 503 (the games themselves still
+play), and the other games' backends fail with it. On 2026-12-30 a sibling
+game (CampusPinShowdown, ~800 players that day) read ~6M rows in 24 h because
+each board read and each submit re-read the whole day's scores — a cost that
+grows with the **square** of a day's players. This worker had the same
+shape; since migration 0006 it does not:
+
+| Request                    | Rows read before (N = players on that board that day) | Now                                      |
+| -------------------------- | ----------------------------------------------------- | ---------------------------------------- |
+| `/score` (standing)        | up to 2 × N                                           | at most ~45 (two keyed rows + the tally) |
+| `/board`                   | N + ~150                                              | ~150 (the top 50) + at most 21           |
+| `/boards`                  | every result of the day, all games                    | at most 21 × that game's boards that day |
+| `/me`, `/player` streaks   | every streak in the table                             | that player's streaks                    |
+| sign-in on a played device | every anonymous player × 3 + every streak × 3         | that device's own rows                   |
+| sign-out                   | every account                                         | two rows                                 |
+
+How: a board's size and a result's rank come from **`score_tally`** — how
+many results a board has at each score that day (a score is one of 21
+values), kept exact by three triggers on `scores`, in the same transaction
+as the change. Nothing is cached and nothing goes stale. The other rows of
+the table are a missing index (`streaks_player`) and two "is this player
+anonymous?" checks that listed every player. Tests pin the query plans
+(`worker/api.test.mjs`, "D1 read budget").
+
+What still grows:
+
+- the **retention prune** (once per UTC day, from the first `/score`) looks
+  at every anonymous player to find the ones with nothing to their name:
+  about three rows read per anonymous player, a day. Two results landing at
+  the same instant can each run it;
+- `/player` reads one player's kept results (at most 1,500).
+
+To see what is spending the budget:
+
+```bash
+npx wrangler d1 insights smt-api --timePeriod 1d --sort-type sum \
+  --sort-by reads --limit 12 --json -c worker/wrangler.toml
+```
+
+Look at `totalRowsRead` and `avgRowsRead` per query. A query whose average
+grows with the day's player count is the one to fix.
+
+If the tally is ever suspected of drifting (it cannot through the worker; a
+by-hand `INSERT OR REPLACE INTO scores` would do it), rebuild it:
+
+```bash
+npx wrangler d1 execute smt-api --remote -c worker/wrangler.toml --command \
+  "DELETE FROM score_tally; INSERT INTO score_tally (date, board, score, n) SELECT date, board, score, COUNT(*) FROM scores GROUP BY date, board, score"
+```
 
 ### Bug reports (the `GH_TOKEN` secret)
 
